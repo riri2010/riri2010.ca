@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>riri2010</title>
+<meta name="description" content="Games and small projects by riri2010. Play Corlanes Hunts, a hunting game that runs in your browser.">
+<link rel="canonical" href="https://riri2010.ca/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="riri2010">
+<meta property="og:description" content="Games and small projects. Play Corlanes Hunts in your browser.">
+<meta property="og:url" content="https://riri2010.ca/">
+<meta property="og:image" content="https://riri2010.ca/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#173a44">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--cream:#fbefd6;--ink:#21140b;--wood:#dfb980;--orange:#f08a3c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;min-height:100svh;display:flex;background:#173a44 url(scene.svg) center bottom/cover no-repeat;color:var(--cream);font:500 17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;position:relative}
+/* Flowers in front of the post */
+body::after{content:"";position:absolute;inset:auto 0 0;height:clamp(96px,17vh,170px);background:url(fireweed.svg) center bottom/auto 100% repeat-x;pointer-events:none}
+main{width:min(1160px,100%);margin:0 auto;padding:clamp(32px,8vh,88px) clamp(20px,5vw,56px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px clamp(24px,5vw,72px)}
+h1{margin:0;font:800 clamp(72px,11vw,136px)/.9 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em}
+header p{margin:14px 0 0;font-size:clamp(18px,2vw,21px);max-width:24em}
+
+nav{position:relative;padding:34px 0 clamp(130px,24vh,230px);display:flex;flex-direction:column;gap:18px}
+nav::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 15px);width:30px;border-radius:7px 7px 0 0;background:linear-gradient(90deg,#8d5f38 0 30%,#6a4325 30% 72%,#4b2e19 72%)}
+nav a{position:relative;display:block;padding:14px 46px 16px 24px;color:var(--ink);text-decoration:none;background:linear-gradient(180deg,#f0d3a0,var(--wood) 14% 86%,#b98d55);clip-path:polygon(0 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,0 100%);transition:transform .18s ease}
+/* Every other board points left */
+nav a:nth-child(even){padding:14px 24px 16px 46px;clip-path:polygon(30px 0,100% 0,100% 100%,30px 100%,0 50%)}
+nav a.main{padding-block:24px 26px;background:linear-gradient(180deg,#ffb06b,var(--orange) 9% 91%,#b95a1c)}
+nav b{display:block;font:700 30px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
+nav .main b{font-size:clamp(40px,5vw,50px);font-weight:800}
+nav span{display:block;margin-top:3px;font-weight:600;line-height:1.35}
+nav a:hover{transform:translateX(8px)}
+nav a:nth-child(even):hover{transform:translateX(-8px)}
+nav a:focus-visible{outline:4px solid var(--ink);outline-offset:-8px}
+
+/* Short, wide windows: keep the peaks below the title */
+@media(min-width:761px) and (min-aspect-ratio:8/5){body{background-position:center 30%}h1{font-size:clamp(72px,min(11vw,17vh),136px)}}
+@media(max-width:760px){
+  main{grid-template-columns:minmax(0,560px);grid-template-rows:auto 1fr;padding-top:36px}
+  nav{padding-top:24px}
+}
+@media(prefers-reduced-motion:reduce){nav a{transition:none}nav a:hover,nav a:nth-child(even):hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>riri2010</h1>
+    <p>Games and small projects. Pick a trail.</p>
+  </header>
+  <!-- Each link is a board on the signpost. To add one, copy an <a> line. -->
+  <nav aria-label="Links">
+    <a class="main" href="https://riri2010.github.io/corlanes-hunts/"><b>Corlanes Hunts</b><span>Play my hunting game in your browser. Needs a keyboard and mouse.</span></a>
+    <a href="https://github.com/riri2010"><b>GitHub</b><span>See my code</span></a>
+  </nav>
+</main>
+</body>
+</html>
