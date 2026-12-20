@@ -205,7 +205,9 @@ const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
 const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
 const PICS = '158b21e5';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
-const [palettes, shapes] = ['palettes', 'spots'].map(f => fetch(`${f}.json?${PICS}`).then(r => r.json()));   // shapes: what can be clicked, pixel by pixel
+// The server is sometimes too busy to answer, so ask up to four times before giving up.
+async function again(ask){ for(let wait = 400; ; wait *= 2) try { return await ask(); } catch(e){ if(wait > 2000) throw e; await new Promise(r => setTimeout(r, wait)); } }
+const [palettes, shapes] = ['palettes', 'spots'].map(f => again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())));   // shapes: what can be clicked, pixel by pixel
 // Some private browsers scramble what a page reads back from a canvas. There, show the plain picture.
 const readable = (() => { mix.fillStyle = '#4080c0'; mix.fillRect(0, 0, 8, 8); const d = mix.getImageData(0, 0, 8, 8).data; for(let i = 0; i < 256; i += 4) if(Math.abs(d[i]-64) + Math.abs(d[i+1]-128) + Math.abs(d[i+2]-192) > 9) return false; return true; })();
 // 8x8 ordered pattern: it stays still from frame to frame, so moving things don't make the whole picture crawl.
@@ -285,7 +287,7 @@ const PARTS = {hearth:['left', 'right', 'mask'], fireside:['left', 'right', 'mas
 const TRACKS = ['outside', 'frontleft', 'frontright']; let trips = 0;
 try { trips = +sessionStorage.trips || 0; } catch {}
 const worn = () => trips >= 8 ? 3 : trips >= 3 ? 2 : 1;
-async function load(file){ const img = new Image(); img.src = file.includes('/') ? file : `scenes/${file}.webp?${PICS}`; await img.decode(); return img; }
+const load = file => again(async () => { const img = new Image(); img.src = file.includes('/') ? file : `scenes/${file}.webp?${PICS}`; await img.decode(); return img; });
 const flat = img => { const g = layer(img.width, img.height, {willReadFrequently:true}); g.drawImage(img, 0, 0); return g.canvas; };   // decoded once, so every drawing of it is identical
 function picture(name){
   const file = TRACKS.includes(name) && worn() > 1 ? `${name}-${worn()}` : name;
