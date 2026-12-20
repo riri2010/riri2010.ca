@@ -12,34 +12,46 @@
 <meta property="og:url" content="http://riri2010.ca/">
 <meta property="og:image" content="http://riri2010.ca/preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#140c08">
+<meta name="theme-color" content="#2c190d">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:dark;--ink:#140c08;--cream:#f4ecd8;--glow:#ffc56a;--bar:64px}
+:root{color-scheme:dark;--ink:#140c08;--cream:#f4ecd8;--glow:#ffc56a}
 *{box-sizing:border-box}
+body{cursor:url(ui/cursor-arrow.png) 0 0,auto}a,button,#map path{cursor:url(ui/cursor-hand.png) 10 1,pointer}
 html,body{margin:0;height:100%}
-body{min-height:100vh;min-height:100svh;background:var(--ink);color:var(--cream);font:17px/1.35 Arimo,Arial,"Liberation Sans",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center}
-main{width:min(100vw,calc((100vh - var(--bar))*1.6));width:min(100vw,calc((100svh - var(--bar))*1.6))}
-#stage{position:relative;aspect-ratio:16/10;overflow:hidden;background:#24160e}
+body{height:100vh;height:100svh;background:var(--ink);color:var(--cream);font:17px/1.35 Arimo,Arial,"Liberation Sans",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header,footer{flex:none;position:relative;z-index:1;background:#3a2213 url(ui/header.png) center/auto 100% repeat-x;image-rendering:pixelated;box-shadow:0 0 14px rgb(0 0 0/.7)}
+header{height:clamp(50px,9svh,78px);display:flex;align-items:center;justify-content:center}
+h1{margin:0;height:100%}h1 a,h1 img{display:block;width:auto;height:100%}
+h1 a:focus-visible{outline:3px solid var(--glow);outline-offset:-4px}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--ink)}
+#view{position:relative;flex:none;overflow:hidden;background:#24160e}
 #pic,#map{position:absolute;inset:0;width:100%;height:100%;display:block}
-#map path{fill:transparent;stroke:transparent;stroke-width:5;stroke-linejoin:round;cursor:pointer}
+#map path{fill:transparent;stroke:transparent;stroke-width:5;stroke-linejoin:round}
 #map a,#map g{outline:none}
 #map .hot:hover path{fill:rgb(255 214 140/.14)}
 #map .hot:focus-visible path{stroke:var(--glow);fill:rgb(255 214 140/.14)}
 .show #map path{stroke:rgb(255 197 106/.8)}
-button,.nav{font:inherit;color:var(--cream);background:rgb(20 12 8/.78);border:2px solid rgb(244 236 216/.4);border-radius:6px;cursor:pointer}
+button,.nav{font:inherit;color:var(--cream);background:rgb(14 7 3/.8);border:2px solid;border-color:#855733 #1a0d06 #2a170b #9a6740;border-radius:4px}
 button:hover,.nav:hover{border-color:var(--glow);color:var(--glow)}
 button:focus-visible,.nav:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .nav{position:absolute;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .nav[hidden]{display:none}
-.turn{top:50%;width:clamp(40px,5vw,60px);height:clamp(56px,8vw,92px);margin-top:calc(clamp(56px,8vw,92px)/-2)}
-.turn svg{width:45%;fill:currentColor}
+.turn{top:50%;width:96px;height:72px;margin-top:-36px;background:none;border-color:transparent}
+.turn:hover{border-color:transparent}.turn img{width:72px;transition:transform .12s steps(3);filter:drop-shadow(0 3px 0 rgb(0 0 0/.45))}
+#left:hover img{transform:translateX(-6px)}#right:hover img{transform:translateX(6px)}
+.nav img,#spots img{display:block;image-rendering:pixelated}#back img{height:34px}#spots img{height:32px}
 #left{left:10px}#right{right:10px}
-#back{left:50%;bottom:10px;transform:translateX(-50%);padding:8px 18px;min-height:44px;white-space:nowrap}
-footer{min-height:var(--bar);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-#line{margin:0}
+#back{left:50%;bottom:10px;transform:translateX(-50%);padding:4px 16px 4px 12px;min-height:46px;gap:12px;white-space:nowrap}
+footer{background-image:url(ui/footer.png);padding:10px 16px;display:flex;align-items:center;gap:12px 16px}
+#line{margin:0;flex:1;min-height:48px;display:flex;align-items:center;padding:6px 14px}
+#line,#bag li{background:rgb(14 7 3/.66);border:2px solid;border-color:#1a0d06 #855733 #9a6740 #2a170b;border-radius:4px}
+#bag{margin:0;padding:0;display:flex;gap:6px;list-style:none}
+#bag li{width:48px;height:48px;display:flex}
+#bag button{flex:1;padding:0;border:0;background:none}
+#bag img{width:100%;height:100%;object-fit:contain;display:block;image-rendering:pixelated}
 #visits{font:700 74px Arimo,Arial,"Liberation Sans",sans-serif;text-anchor:middle;fill:#2a1a12;pointer-events:none}
-#player{position:fixed;z-index:5;right:10px;bottom:10px;width:clamp(280px,30vw,420px);border:2px solid rgb(244 236 216/.4);border-radius:8px;overflow:hidden;background:var(--ink)}
+#player{position:absolute;z-index:5;right:10px;bottom:calc(100% + 10px);width:clamp(280px,30vw,420px);border:2px solid rgb(244 236 216/.4);border-radius:8px;overflow:hidden;background:var(--ink)}
 #player.left{right:auto;left:10px}
 #player[hidden]{display:none}
 #player div:first-child{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;font-size:15px}
@@ -47,43 +59,47 @@ footer{min-height:var(--bar);padding:10px 14px;display:flex;align-items:center;j
 #player button{min-height:40px;padding:4px 12px;font-size:15px}
 #screen{aspect-ratio:16/9;min-height:200px;width:100%;background:#000}
 #screen iframe{width:100%;height:100%;border:0;display:block}
-#spots{flex:none;min-height:44px;padding:6px 14px;font-size:15px}
+#spots{flex:none;min-height:48px;display:flex;align-items:center;gap:10px;padding:6px 14px;font-size:15px}
 #spots[aria-pressed=true]{color:var(--glow);border-color:var(--glow)}
 noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
-@media(max-width:600px){body{font-size:16px}footer{align-items:flex-start;padding-top:14px}#back{bottom:6px;font-size:14px;padding:4px 12px}}
+@media(max-width:860px){footer{flex-wrap:wrap;padding:8px 10px}#line{flex-basis:60%}#bag{order:3;width:100%;justify-content:center}#bag li{width:auto;max-width:48px;flex:1;aspect-ratio:1;height:auto}}
+@media(max-width:600px){body{font-size:16px}#back{bottom:6px;font-size:14px;padding:4px 12px}.turn{width:56px;height:56px;margin-top:-28px}.turn img{width:48px}#left{left:2px}#right{right:2px}}
+@media(max-height:480px){header{height:40px}h1{font-size:24px}footer{padding:5px 10px;flex-wrap:nowrap}#line{flex-basis:0;min-height:40px}#bag{order:0;width:auto}#bag li{width:34px;height:34px;flex:none}#spots{min-height:40px}}
 </style>
 </head>
 <body>
-<main>
-  <div id="stage">
+<header><h1><a href="#outside"><img src="ui/name.png" width="223" height="52" alt="Riri2010.ca"></a></h1></header>
+<main id="stage">
+  <div id="view">
     <canvas id="pic" width="1600" height="1000" role="img"></canvas>
     <noscript><img src="preview.png" alt="A log cabin in a snowy pine forest, with a mailbox out front." style="width:100%"></noscript>
     <svg id="map" viewBox="0 0 1600 1000" role="group" aria-label="Things you can click"></svg>
-    <a class="nav turn" id="left" hidden><svg viewBox="0 0 30 48" aria-hidden="true"><path d="M26 4v40L4 24Z"/></svg></a>
-    <a class="nav turn" id="right" hidden><svg viewBox="0 0 30 48" aria-hidden="true"><path d="M4 4v40L26 24Z"/></svg></a>
-    <a class="nav" id="back" hidden></a>
+    <a class="nav turn" id="left" hidden><img src="ui/left.png" alt=""></a>
+    <a class="nav turn" id="right" hidden><img src="ui/right.png" alt=""></a>
+    <a class="nav" id="back" hidden><img alt=""><span></span></a>
   </div>
-  <footer>
-    <p id="line" aria-live="polite"></p>
-    <button id="spots" type="button" aria-pressed="false">Show clickable spots</button>
-  </footer>
-  <section id="player" aria-label="Record player" hidden><div><span>Now playing</span><button id="move" type="button">Move</button><button id="stop" type="button">Stop</button></div><div id="screen"></div></section>
-  <noscript><p>This cabin needs JavaScript. You can still <a href="https://riri2010.github.io/corlanes-hunts/">play Corlanes Hunts</a> or <a href="https://github.com/riri2010">visit my GitHub</a>.</p></noscript>
 </main>
+<footer>
+  <p id="line" aria-live="polite"></p>
+  <ul id="bag" aria-label="Inventory"></ul>
+  <button id="spots" type="button" aria-pressed="false"><img src="ui/look.png" alt=""><span>Show clickable spots</span></button>
+  <section id="player" aria-label="Record player" hidden><div><span>Now playing</span><button id="move" type="button">Move</button><button id="stop" type="button">Stop</button></div><div id="screen"></div></section>
+</footer>
+<noscript><p>This cabin needs JavaScript. You can still <a href="https://riri2010.github.io/corlanes-hunts/">play Corlanes Hunts</a> or <a href="https://github.com/riri2010">visit my GitHub</a>.</p></noscript>
 <script>
 const GAME = 'https://riri2010.github.io/corlanes-hunts/', GITHUB = 'https://github.com/riri2010', YOUTUBE = 'https://www.youtube.com/@Riri2010', DISCORD = 'https://discord.com/users/512713839327051819';
 
 
-// Outlines of everything clickable, traced from the 3D model (1600 x 1000)
+// Outlines of everything clickable, traced from the 3D model. 0,0 to 1600,1000 is the middle of the picture.
 const SHAPES = {
-  1:{door:[[769,675],[769,513],[771,513],[852,513],[852,673],[851,676],[845,681],[775,680]], mailbox:[[1316,740],[1317,734],[1319,729],[1323,721],[1335,705],[1363,693],[1366,693],[1376,696],[1411,722],[1424,740],[1424,762],[1424,806],[1396,1000],[1342,1000],[1317,788],[1316,779]]},
-  2:{stairs:[[0,415],[73,521],[211,799],[211,863],[203,869],[70,958],[49,960],[0,960]], stove:[[603,684],[643,641],[781,626],[785,625],[790,625],[795,625],[800,625],[805,625],[810,625],[815,625],[819,626],[957,641],[997,684],[997,697],[997,976],[996,981],[993,986],[989,991],[985,995],[982,996],[618,996],[615,995],[611,991],[607,986],[604,981],[603,976],[603,697]], pot:[[654,611],[654,609],[655,608],[671,595],[672,594],[682,588],[720,566],[720,566],[720,566],[720,566],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[731,565],[732,566],[732,566],[732,566],[769,588],[779,594],[780,594],[796,608],[797,609],[798,611],[797,612],[774,652],[769,659],[768,660],[767,661],[765,662],[759,664],[756,665],[754,665],[751,666],[747,667],[744,667],[740,667],[736,668],[732,668],[727,668],[723,668],[719,668],[715,668],[711,668],[707,667],[703,667],[700,667],[697,666],[694,665],[692,665],[686,663],[684,662],[683,661],[682,660],[677,653],[655,614],[654,612]], wood:[[1045,682],[1276,682],[1281,684],[1330,706],[1330,907],[1073,907],[1070,901],[1045,862]]},
-  3:{records:[[186,705],[301,548],[324,547],[420,547],[443,548],[475,678],[475,826],[461,866],[429,904],[208,906],[186,871]], chair:[[412,764],[415,749],[423,737],[576,573],[588,566],[606,562],[622,560],[638,560],[654,560],[670,560],[682,560],[693,561],[705,563],[718,566],[727,570],[738,578],[746,590],[798,710],[799,723],[791,854],[789,865],[786,874],[773,902],[761,924],[756,933],[751,940],[715,981],[475,963],[431,915],[428,901],[412,772]]},
-  4:{door:[[433,265],[457,266],[708,275],[729,276],[729,828],[708,844],[457,862],[433,849]], cards:[[732,366],[900,368],[900,520],[734,521]], book:[[731,614],[737,605],[808,602],[883,610],[909,623],[894,842],[757,853],[743,828],[731,621]]},
-  5:{stairs:[[735,160],[738,0],[923,0],[1243,311],[1463,675],[1556,882],[1556,963],[1311,963],[1293,963],[1280,955],[1215,889],[1153,822],[750,234],[745,220],[735,173]], board:[[456,289],[771,289],[772,291],[772,442],[458,442],[456,441]], computer:[[770,623],[782,505],[786,505],[908,505],[1003,612],[1004,613],[1004,614],[1003,614],[907,635],[775,634],[770,633]]},
-  7:{main:[[589,728],[600,184],[1011,193],[1000,736]]},
-  8:{github:[[359,419],[368,170],[587,172],[803,186],[803,186],[803,187],[794,434],[361,419],[359,419]], youtube:[[370,556],[371,556],[804,537],[804,537],[804,537],[815,785],[380,804]], discord:[[932,710],[956,264],[956,263],[1098,266],[1212,276],[1189,724],[933,711],[933,711]]},
-  9:{window:[[656,603],[671,397],[969,397],[982,608],[982,626],[656,621]], bed:[[512,588],[680,594],[838,598],[864,590],[892,700],[886,935],[838,1000],[692,1000],[692,768],[462,757],[462,655],[505,640]], table:[[879,670],[881,645],[995,647],[1004,672],[1004,685],[994,824],[889,821],[879,682]], photo:[[949,658],[950,627],[990,625],[990,656]]}
+  1:{door:'M770 520L852 522L852 676L846 680L780 680L770 676Z', mailbox:'M1366 692L1372 692L1382 708L1398 712L1416 724L1420 732L1420 746L1426 756L1424 812L1420 816L1390 816L1384 822L1392 866L1384 872L1384 1000L1380 1006L1360 1006L1352 998L1352 852L1344 842L1352 810L1338 798L1318 788L1318 734L1322 722L1334 704L1360 700Z'},
+  2:{stairs:'M-340 20L-296 36L-286 46L-246 108L-240 112L-232 128L-212 152L-200 174L-194 178L-186 194L-180 198L-172 214L-152 238L-140 260L-120 280L-102 280L-92 284L-84 292L-84 398L32 518L40 518L48 512L64 512L74 520L74 650L84 658L86 672L210 798L210 864L200 870L150 870L144 868L134 856L126 854L102 868L82 890L82 948L70 958L38 960L-4 956L-12 942L-26 928L-26 924L-34 918L-34 914L-54 894L-62 894L-78 910L-80 944L-86 952L-106 960L-128 958L-132 952L-132 890L-152 872L-152 788L-172 766L-278 766L-298 786L-298 940L-302 948L-316 950L-316 738L-300 724L-300 716L-316 700L-328 694L-336 698L-404 698L-454 658L-458 658L-472 644L-480 642L-480 478L-474 476L-474 468L-480 466L-480 442L-470 442L-452 422L-454 416L-476 394L-480 394L-480 188L-472 192L-472 196L-456 210L-456 214L-440 228L-440 232L-424 246L-424 250L-408 264L-408 268L-356 324L-346 324L-330 308L-330 40L-342 26Z', stove:'M820 634L838 634L842 640L954 640L960 642L998 684L998 696L994 700L966 702L960 708L960 870L974 898L974 910L960 924L960 932L964 934L972 950L996 970L996 982L984 990L974 990L968 984L958 958L938 934L664 934L642 960L632 986L626 990L616 990L614 986L606 984L604 972L632 946L638 932L642 930L640 922L626 910L628 896L642 866L642 710L634 702L610 702L608 698L604 698L604 682L642 642L648 640L676 642L680 658L694 666L742 668L770 660L778 636Z', pot:'M720 566L732 566L742 580L752 580L772 588L788 606L798 610L792 618L786 618L778 626L776 650L766 664L734 670L714 670L684 664L676 652L672 624L656 616L656 608L664 606L672 598L672 594L694 582L714 578Z', wood:'M1242 672L1268 682L1278 682L1288 692L1308 702L1330 706L1330 906L1320 908L1310 900L1094 900L1092 904L1084 904L1044 846L1046 684L1058 682L1062 686L1070 686L1074 682L1090 682L1098 688L1106 688L1112 680L1122 676L1134 678L1140 684L1148 684L1158 676L1176 676L1182 682L1206 676L1224 684L1234 674Z'},
+  3:{records:'M374 548L444 550L448 584L444 598L444 634L442 648L438 652L438 674L442 678L470 678L476 682L474 714L428 734L414 752L414 776L418 786L428 796L428 904L418 904L416 880L408 872L228 872L220 880L218 902L214 906L208 906L204 900L202 878L196 872L190 872L186 866L186 710L192 702L228 690L234 684L234 678L230 676L232 666L270 654L290 642L298 564L302 552L354 552Z', chair:'M590 556L704 556L714 560L718 566L734 572L744 582L752 606L752 686L756 690L770 688L788 694L796 702L800 712L800 730L792 744L794 836L790 870L754 940L742 946L726 946L720 952L718 972L712 984L706 984L702 978L700 952L694 938L590 934L494 924L486 934L482 962L472 964L464 928L458 924L438 922L430 916L428 910L426 794L414 780L412 754L426 734L454 720L460 720L528 684L548 680L554 674L560 604L570 580L574 578L576 566L580 564L580 560Z'},
+  4:{door:'M440 264L704 274L730 278L728 828L686 828L674 830L670 836L662 836L660 832L630 832L616 834L606 842L602 842L598 836L578 836L550 838L542 846L532 840L516 840L490 842L482 844L480 848L474 848L470 844L460 844L456 848L434 848L432 272L434 266Z', cards:'M738 364L898 368L902 378L900 520L734 522L732 368Z', book:'M858 600L882 600L892 614L910 624L910 628L898 638L896 838L892 844L886 840L884 822L870 820L868 804L862 798L770 804L762 812L762 852L756 854L752 848L752 836L744 830L742 824L740 632L732 624L732 614L740 604L812 602L828 610L838 610Z'},
+  5:{stairs:'M738 160L822 160L884 224L890 222L906 206L906 166L910 160L916 160L920 166L920 266L1020 370L1024 370L1044 350L1042 160L1064 160L1208 312L1214 314L1224 306L1238 306L1246 314L1244 414L1276 490L1312 524L1310 616L1332 638L1348 638L1462 676L1462 694L1472 710L1472 716L1556 882L1556 960L1550 964L1536 962L1496 936L1488 924L1486 914L1464 892L1332 892L1312 912L1310 962L1298 964L1278 954L1274 942L1262 932L1258 916L1240 898L1226 896L1216 890L1214 838L1196 820L1190 820L1180 830L1160 830L1154 824L1152 662L1048 554L1048 550L1018 522L1018 518L988 490L988 486L958 458L958 454L926 424L926 420L896 392L896 388L866 360L866 356L836 328L836 324L806 296L806 292L776 264L776 260L752 238L736 182L734 168Z', board:'M462 288L772 290L772 442L458 442L456 292Z', computer:'M788 504L908 506L910 606L918 612L918 618L912 622L912 632L908 636L794 636L772 622L780 608L780 512L782 506Z'},
+  7:{main:'M602 184L956 190L1008 192L1012 196L1004 656L1000 736L960 738L590 728L588 694L598 218Z'},
+  8:{github:'M372 170L512 176L578 176L582 172L590 172L598 178L626 180L802 186L804 214L794 434L786 436L362 420L360 360L366 188L368 172Z', youtube:'M792 536L804 538L806 542L816 756L814 786L432 804L380 802L370 596L372 556Z', discord:'M962 262L1044 268L1102 266L1106 270L1120 272L1196 274L1210 276L1214 282L1192 710L1190 722L1184 726L950 714L936 712L932 708L954 274L956 266Z'},
+  9:{window:'M694 396L940 396L950 400L970 418L970 594L982 606L982 624L928 626L920 608L912 606L902 626L870 626L864 624L862 618L866 596L856 586L842 590L840 618L832 610L808 600L758 596L708 596L690 604L682 612L682 616L674 616L662 604L662 598L670 592L670 420L674 408Z', bed:'M526 580L534 582L546 598L564 598L594 592L624 594L632 598L662 602L676 616L682 614L688 604L700 598L722 594L804 598L824 604L840 614L838 596L846 586L858 586L866 592L866 680L876 690L880 690L894 708L894 720L900 738L900 786L904 810L900 816L896 816L894 826L896 880L886 888L888 940L874 956L874 960L860 972L860 990L856 994L844 994L838 998L838 1070L836 1078L830 1084L806 1086L794 1078L792 962L788 958L680 952L678 812L692 788L692 772L686 766L642 768L498 764L484 760L484 654L488 646L500 644L508 636L512 626L512 590L516 584Z', table:'M912 604L918 604L926 616L930 642L934 646L948 648L952 658L988 660L990 652L996 650L1002 662L1006 680L996 690L996 818L992 824L984 824L980 818L980 798L974 786L974 730L970 726L910 724L904 728L902 736L898 736L896 732L888 688L880 682L880 652L884 646L894 646L900 640L902 620Z', photo:'M952 624L990 626L990 660L980 662L950 658L948 648Z'}
 };
 
 // Each scene: picture, text, ways out, and what each spot does.
@@ -94,7 +110,8 @@ const SCENES = {
     spots:{door:['Go inside','#hearth'], mailbox:['Look at the mailbox','#mailbox']}},
   hearth: {n:2, alt:'A cast iron stove with a fire burning and a cookpot on top.', left:'desk', right:'lounge', back:['outside','Go outside'],
     line:'The stove is lit. Turn left to find the computer.',
-    spots:{stairs:['Go to the stairs','#desk'], stove:['Stove',null,'The fire is nice and warm.'], pot:['Cookpot',null,'Something is simmering.'], wood:['Firewood',null,'Plenty for the winter.']}},
+    spots:{stairs:['Go to the stairs','#desk'], stove:['Sit by the fire','#fireside'], pot:['Cookpot',null,'Something is simmering.'], wood:['Firewood',null,'Plenty for the winter.']}},
+  fireside: {n:12, alt:'A wood fire burning behind the open stove door, with glowing logs and coals.', back:['hearth','Step back'], line:'Stay as long as you like.', spots:{}},
   lounge: {n:3, alt:'A record player and an armchair beside a row of green kitchen cabinets.', left:'hearth', right:'door',
     line:'Have a seat. The record player is in the corner.',
     spots:{records:['Record player',records], chair:['Armchair',null,'A good spot to listen to music.']}},
@@ -109,7 +126,7 @@ const SCENES = {
     spots:{main:['Play Corlanes Hunts',GAME]}},
   cards: {n:8, alt:'A cork board with business cards for GitHub, YouTube and Discord.', back:['door','Step back'], line:'Pick a card.',
     spots:{github:['Visit my GitHub',GITHUB], youtube:['Visit my YouTube channel',YOUTUBE], discord:['Find me on Discord',DISCORD]}},
-  loft: {n:9, alt:'A loft bedroom with a quilted bed, an end table, and a small TV on a footlocker.', back:['desk','Go downstairs'], line:'Up in the loft.',
+  loft: {n:9, alt:'A loft bedroom with a quilted bed, an end table, and a small TV on a dresser.', back:['desk','Go downstairs'], line:'Up in the loft.',
     spots:{window:['Window',null,'Snow, pines and more snow.'], bed:['Bed',null,'Very cosy.'], table:['Look at the end table','#photo'], photo:['Look at the photo','#photo']}},
   guestbook: {n:10, alt:'An open guestbook that shows the number of visits to this site.', back:['door','Step back'], line:'Thanks for visiting.', spots:{}},
   photo: {n:11, alt:'A framed photo of a dark-faced, cream-coloured cat resting its chin in the sun.', back:['loft','Step back'], line:'A nap in the sun.', spots:{}}
@@ -157,20 +174,40 @@ async function records(){
 }
 function stop(){ $('player').hidden = true; $('screen').replaceChildren(); say('The record has stopped.'); }
 // ---- Picture ----------------------------------------------------------------------------------
-// Each room is a full-colour 400x250 picture. Effects are drawn on top of it, and the 256-colour
-// dithering runs last, so anything animated gets the same look as the room.
-// To animate a room, add a function here. It draws one frame on a 400x250 canvas; t is in seconds:
+// Each room is a full-colour 640x350 picture. Its middle 400x250 always shows; the rest is margin that
+// fills wide or tall screens. Effects are drawn on top, and the 256-colour dithering runs last, so
+// anything animated gets the same look as the room.
+// To animate a room, add a function here. It draws one frame; 0,0 to 400,250 is the middle part and t is in seconds:
 //   EFFECTS.outside = (g, t) => { g.fillStyle = '#fff'; g.fillRect(50, t * 20 % 250, 1, 1); };
 const EFFECTS = {}, FPS = 15;
-const PW = 400, PH = 250, rooms = {};
+const FULL = [640, 350], CORE = [400, 250], rooms = {};
 const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
-const mix = layer(PW, PH, {willReadFrequently:true}), out = layer(PW, PH), screen2d = $('pic').getContext('2d');
-const PICS = '3b2a08a7';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
+const mix = layer(8, 8, {willReadFrequently:true}), out = layer(8, 8), screen2d = $('pic').getContext('2d');
+const PICS = '162fbfdc';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
 const palettes = fetch(`palettes.json?${PICS}`).then(r => r.json());
 // Some private browsers scramble what a page reads back from a canvas. There, show the plain picture.
 const readable = (() => { mix.fillStyle = '#4080c0'; mix.fillRect(0, 0, 8, 8); const d = mix.getImageData(0, 0, 8, 8).data; for(let i = 0; i < 256; i += 4) if(Math.abs(d[i]-64) + Math.abs(d[i+1]-128) + Math.abs(d[i+2]-192) > 9) return false; return true; })();
 // 8x8 ordered pattern: it stays still from frame to frame, so moving things don't make the whole picture crawl.
 const BAYER = Array.from({length:64}, (_, i) => { let x = i & 7, y = i >> 3, v = 0; for(let b = 0; b < 3; b++){ v = v * 4 + (((x ^ y) & 1) * 2 + (y & 1)); x >>= 1; y >>= 1; } return v; });
+const STEP = new Uint8Array(64 << 8);   // 256 -> 32 colour steps, nudged to hide the steps between table entries
+for(let q = 0; q < 64; q++) for(let v = 0; v < 256; v++) STEP[q << 8 | v] = (v * 31 + q * 4) / 255;
+let PW, PH, LEFT, TOP, SPOT, NUDGE, done, dots, last, lastRoom, detail = 4;
+
+// Fit the picture to the space between the header and the footer.
+function fit(){
+  const {clientWidth:W, clientHeight:H} = $('stage'), s = Math.min(W / CORE[0], H / CORE[1]);   // screen pixels per picture pixel
+  const even = (space, i) => Math.max(CORE[i], Math.min(FULL[i], Math.ceil(space / s / 2) * 2));
+  const w = even(W, 0), h = even(H, 1), k = Math.min(detail, Math.max(1, Math.ceil(s * Math.min(devicePixelRatio, 2))));
+  const view = $('view').style; view.width = w * s + 'px'; view.height = h * s + 'px';
+  if(w === PW && h === PH && screen2d.canvas.width === w * k) return;
+  PW = w; PH = h; LEFT = (w - CORE[0]) / 2; TOP = (h - CORE[1]) / 2; lastRoom = null;
+  for(const g of [mix, out]){ g.canvas.width = w; g.canvas.height = h; }
+  screen2d.canvas.width = w * k; screen2d.canvas.height = h * k;
+  $('map').setAttribute('viewBox', [-LEFT * 4, -TOP * 4, w * 4, h * 4].join(' '));
+  SPOT = new Uint8Array(w * h); NUDGE = new Uint16Array(w * h); last = new Uint32Array(w * h);
+  for(let y = 0, i = 0; y < h; y++) for(let x = 0; x < w; x++, i++){ SPOT[i] = BAYER[(y & 7) << 3 | x & 7]; NUDGE[i] = BAYER[(y + 3 & 7) << 3 | (x + 5 & 7)] << 8; }
+  done = out.createImageData(w, h); dots = new Uint32Array(done.data.buffer);
+}
 
 // For every colour (32 steps per channel), the two palette colours to mix and how much of the second one.
 function table(base64){
@@ -186,35 +223,244 @@ function table(base64){
   }
   return {one, two, amount};
 }
+// A room with a fire has its lighting baked three ways: burning low, leaning left and leaning right. The mask says what stands in front of the flames.
+const FIRES = {hearth: {box: [170, 174, 60, 50], sheets: [[200, 208.9, 88], [200, 211.4, 90], [200, 216.2, 94]], sparks: [178, 180, 44, 36], count: 7, fps: 15}, fireside: {box: [48, 20, 304, 206], sheets: [[200, 180.7, 341], [200, 187.7, 366], [200, 203.4, 422]], sparks: [51, 22, 298, 198], count: 26, fps: 20}};
+async function load(file){ const img = new Image(); img.src = `scenes/${file}.webp?${PICS}`; await img.decode(); return img; }
 function picture(name){
   return rooms[name] ??= (async () => {
-    const img = new Image(); img.src = `scenes/${name}.webp?${PICS}`;
-    const [pal] = await Promise.all([palettes, img.decode()]);
-    return {img, pal:pal[name]};
+    const [pal, img, left, right, mask] = await Promise.all([palettes, ...[name].concat(FIRES[name] ? [name+'-left', name+'-right', name+'-mask'] : []).map(load)]);
+    return {img, left, right, mask, pal:pal[name]};
   })().catch(e => { delete rooms[name]; throw e; });
 }
+const whole = (g, img) => g.drawImage(img, (CORE[0] - FULL[0]) / 2, (CORE[1] - FULL[1]) / 2);
 function draw(room, name, t){
-  mix.globalCompositeOperation = 'source-over'; mix.globalAlpha = 1; mix.drawImage(room.img, 0, 0, PW, PH);
-  if(EFFECTS[name]){ mix.save(); EFFECTS[name](mix, t); mix.restore(); }
+  mix.setTransform(1, 0, 0, 1, LEFT, TOP); mix.globalCompositeOperation = 'source-over'; mix.globalAlpha = 1; whole(mix, room.img);
+  if(EFFECTS[name]){ mix.save(); EFFECTS[name](mix, t, room); mix.restore(); }
+  let top = 0, end = PH;   // rows that changed
   if(readable){
-    const {one, two, amount} = room.table ??= table(room.pal), src = mix.getImageData(0, 0, PW, PH), s = src.data, d = new Uint32Array(s.buffer);
-    for(let y = 0, i = 0; y < PH; y++) for(let x = 0; x < PW; x++, i++){
-      const j = i * 4, m = BAYER[(y & 7) << 3 | x & 7], q = BAYER[(y + 3 & 7) << 3 | (x + 5 & 7)] * 4;   // q hides the steps between table entries
-      const k = (s[j] * 31 + q) / 255 << 10 | ((s[j+1] * 31 + q) / 255 | 0) << 5 | (s[j+2] * 31 + q) / 255;
-      d[i] = m < amount[k] ? two[k] : one[k];
+    const {one, two, amount} = room.table ??= table(room.pal), src = new Uint32Array(mix.getImageData(0, 0, PW, PH).data.buffer), fresh = lastRoom !== name;
+    top = PH; end = 0; lastRoom = name;
+    for(let y = 0, i = 0; y < PH; y++){
+      let changed = false;
+      for(const stop = i + PW; i < stop; i++){
+        const c = src[i];
+        if(c === last[i] && !fresh) continue;   // most of a snowy scene stands still, so skip it
+        last[i] = c; changed = true;
+        const q = NUDGE[i], k = STEP[q | c & 255] << 10 | STEP[q | c >> 8 & 255] << 5 | STEP[q | c >> 16 & 255];
+        dots[i] = SPOT[i] < amount[k] ? two[k] : one[k];
+      }
+      if(changed){ if(y < top) top = y; end = y + 1; }
     }
-    out.putImageData(src, 0, 0);
+    if(top >= end) return;
+    out.putImageData(done, 0, 0, 0, top, PW, end - top);
   }
-  screen2d.imageSmoothingEnabled = false; screen2d.drawImage(readable ? out.canvas : mix.canvas, 0, 0, 1600, 1000);
+  screen2d.imageSmoothingEnabled = false;
+  const {width:w, height:h} = screen2d.canvas;
+  screen2d.drawImage(readable ? out.canvas : mix.canvas, 0, top, PW, end - top, 0, top * h / PH, w, (end - top) * h / PH);
 }
-let timer;
+
+// ---- Effects ----------------------------------------------------------------------------------
+// Smooth random wobble between 0 and 1. Every flicker below comes from this, so light and flames always agree.
+const rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const wob = (t, seed) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return rnd(i + seed * 57) * (1 - u) + rnd(i + 1 + seed * 57) * u; };
+const blaze = t => Math.min(1, Math.max(0, .1 + .42 * wob(t * 1.3, 1) + .3 * wob(t * 3.7, 2) + .2 * wob(t * 8.3, 3)));   // how high the fire burns
+const lean = t => .65 * wob(t * .8, 4) + .35 * wob(t * 2.9, 5);   // 0 = left, 1 = right
+const sprite = (w, h, paint) => { const g = layer(w, h); paint(g); return g.canvas; };
+const halo = sprite(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgb(255 150 50)'); r.addColorStop(.3, 'rgb(255 130 40/.4)'); r.addColorStop(1, 'rgb(255 110 30/0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+function glow(g, x, y, r, a){ g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.drawImage(halo, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+
+// The fire shader. Three sheets of flame, back to front, each hidden by the logs that stand before it.
+const SHADER = `
+precision highp float;
+uniform sampler2D N, M; uniform vec2 S; uniform vec3 L[3]; uniform float T, P, K;
+// How deep inside a flame this spot is (below 0 = outside), and its streaks. p is in metres, up from the coals.
+vec2 sheet(vec2 p, float s, float size){
+  float u = max(p.y, 0.) / (.3 * size), wide = 1. - smoothstep(.17, .3, abs(p.x + sin(s) * .03));
+  vec4 a = texture2D(N, vec2(p.x * .55 + s, p.y * .5 - T * .3)), b = texture2D(N, vec2(p.x * 1.5 + s * 2.3, p.y * 1.2 - T * .82));
+  float x = p.x + ((a.r - .5) * .21 * smoothstep(0., 1., u) + (b.g - .5) * .065 * smoothstep(.05, .7, u) - K * .13 * u * u) * size;
+  float tongue = texture2D(N, vec2(x * 1.15 + s * 1.7, T * .05 + s)).b, tall = wide * (.42 + 1.05 * smoothstep(.36, .64, tongue)) * P;
+  float f = texture2D(N, vec2(x * 2.3 + s * 3.1, p.y * .78 - T * .66)).a * .64 + texture2D(N, vec2(x * 4.9 - s, p.y * 1.7 - T * 1.5)).r * .36;
+  return vec2(1. - u / max(tall, .05) + (f - .5) * (1. + 2.1 * u) - smoothstep(.95, 1.4, u), f);
+}
+void main(){
+  vec2 px = vec2(gl_FragCoord.x, S.y - gl_FragCoord.y);
+  vec3 m = texture2D(M, vec2(px.x / S.x, px.y / S.y * .5)).rgb; float hot = texture2D(M, vec2(px.x / S.x, .5 + px.y / S.y * .5)).r;
+  vec3 c = vec3(0.);
+  for(int i = 0; i < 3; i++){
+    float s = float(i) * .37 + .11, see = i == 0 ? m.r : i == 1 ? m.g : m.b;
+    vec2 p = vec2(px.x - L[i].x, L[i].y - px.y) / L[i].z, d = sheet(p, s, i == 2 ? .42 : 1.);
+    float body = smoothstep(0., .32, d.x), core = smoothstep(.25, 1.15, d.x), rim = body * (1. - smoothstep(.1, .42, d.x));
+    float heat = (body * (.42 + core * 1.1) * (.45 + 1.1 * d.y) + rim * .22) * smoothstep(-.012, .07, p.y) * see * (i == 2 ? .6 : .9);   // clear near the wood, where the gas has only just caught
+    c += heat * mix(vec3(1., .2, .016), mix(vec3(1., .42, .05), vec3(1., .78, .34), smoothstep(.55, 1.25, heat)), smoothstep(.05, .6, heat));   // dim flame is red, hot flame is yellow
+    c += vec3(.03, .06, .2) * body * (1. - smoothstep(0., .05, p.y)) * see * .4;
+  }
+  vec2 q = vec2(px.x - L[1].x, L[1].y - px.y) / L[1].z;
+  c += vec3(.5, .13, .015) * exp(-dot(q - vec2(0., .1), (q - vec2(0., .1)) * vec2(14., 16.))) * .3 * P * m.r;   // air lit by the fire
+  float pulse = texture2D(N, q * 1.1 + vec2(T * .013, -T * .02)).g * .6 + texture2D(N, q * 2.7 - vec2(T * .03, T * .011)).b * .4;   // coals breathe
+  c += vec3(1., .3, .035) * hot * smoothstep(.38, .68, pulse) * (.5 + .5 * P);
+  gl_FragColor = vec4(1. - exp(-c * 1.55), 1.);
+}`;
+// Soft random texture that repeats without a seam, so the shader can look noise up instead of working it out.
+function noiseTexture(){
+  const n = 256, d = new Uint8Array(n * n * 4);
+  for(let c = 0; c < 4; c++){
+    const v = new Float32Array(n * n); let lo = 9, hi = -9;
+    for(let o = 0, cells = 8, amp = 1; o < 4; o++, cells *= 2, amp *= .5){
+      const g = Float32Array.from({length:cells * cells}, (_, i) => rnd(i * 1.37 + o * 911 + c * 4001)), k = cells / n, ease = f => f * f * f * (f * (f * 6 - 15) + 10);
+      for(let y = 0; y < n; y++){
+        const Y = y * k | 0, v0 = Y * cells, v1 = (Y + 1) % cells * cells, b = ease(y * k - Y);
+        for(let x = 0; x < n; x++){ const X = x * k | 0, X1 = (X + 1) % cells, a = ease(x * k - X); v[y * n + x] += amp * ((g[v0 + X] * (1 - a) + g[v0 + X1] * a) * (1 - b) + (g[v1 + X] * (1 - a) + g[v1 + X1] * a) * b); }
+      }
+    }
+    for(const x of v){ if(x < lo) lo = x; if(x > hi) hi = x; }
+    for(let i = 0; i < n * n; i++) d[i * 4 + c] = (v[i] - lo) / (hi - lo) * 255;
+  }
+  return d;
+}
+// Computers without a real graphics chip, or too slow for the shader, play a short recording of the same fire instead.
+let gl, recorded = false;
+const LOOP = {frames:48, across:8, fps:12, start:100};
+const looped = (f, t) => { const u = t % 4, w = Math.max(0, u - 3); return f(LOOP.start + u) * (1 - w) + f(LOOP.start + u - 4) * w; };   // its last second fades into its first
+function flames(room, name){
+  if(recorded || room.flames) return;
+  const f = FIRES[name], c = gl?.canvas ?? document.createElement('canvas');
+  try {
+    if(!gl){
+      gl = c.getContext('webgl', {alpha:false, antialias:false, depth:false, failIfMajorPerformanceCaveat:true, powerPreference:'low-power'});
+      if(!gl) throw 0;
+      c.addEventListener('webglcontextlost', () => { recorded = true; });
+      const p = gl.createProgram();
+      for(const [type, code] of [[gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'], [gl.FRAGMENT_SHADER, SHADER]]){
+        const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(p, s);
+        if(!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s));
+      }
+      gl.linkProgram(p); gl.useProgram(p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.bindAttribLocation(p, 0, 'a'); const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      gl.u = Object.fromEntries(['N', 'M', 'S', 'L', 'T', 'P', 'K'].map(k => [k, gl.getUniformLocation(p, k)]));
+      gl.uniform1i(gl.u.N, 0); gl.uniform1i(gl.u.M, 1);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noiseTexture());
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.activeTexture(gl.TEXTURE1);
+    }
+    room.flames = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, room.flames); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, room.mask);
+    for(const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  } catch(e) { if(e) console.warn('Fire shader:', e); gl = null; recorded = true; }
+}
+function shade(room, name, t, power, side){   // draws the flames on black and returns the canvas
+  const f = FIRES[name], [,, w, h] = f.box, c = gl.canvas;
+  if(c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  gl.viewport(0, 0, w, h); gl.bindTexture(gl.TEXTURE_2D, room.flames);
+  gl.uniform2f(gl.u.S, w, h); gl.uniform3fv(gl.u.L, f.sheets.flatMap(([x, y, z]) => [x - f.box[0], y - f.box[1], z]));
+  gl.uniform1f(gl.u.T, t % 2000); gl.uniform1f(gl.u.P, .86 + .5 * power); gl.uniform1f(gl.u.K, side * 2 - 1);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); return c;
+}
+function fire(g, t, room, name){
+  const f = FIRES[name], [x, y, w, h] = f.box, live = !recorded, power = live ? blaze(t) : looped(blaze, t), side = live ? lean(t) : looped(lean, t), right = power * side, left = power * (1 - side);
+  g.globalAlpha = left / (1 - right + 1e-4); whole(g, room.left);   // the whole room's light follows the fire
+  g.globalAlpha = right; whole(g, room.right); g.globalAlpha = 1;
+  flames(room, name); g.globalCompositeOperation = 'screen';
+  if(!recorded) g.drawImage(shade(room, name, t, power, side), x, y);
+  else {
+    room.loop ??= load(name+'-loop').then(i => { room.loop = i; }, () => {});
+    if(room.loop instanceof Image){ const i = Math.floor(t * LOOP.fps) % LOOP.frames; g.drawImage(room.loop, i % LOOP.across * w, Math.floor(i / LOOP.across) * h, w, h, x, y, w, h); }
+  }
+  // sparks
+  g.globalCompositeOperation = 'lighter'; g.beginPath(); g.rect(...f.sparks); g.clip();
+  const [sx, sy, m] = f.sheets[1];
+  for(let i = 0; i < f.count; i++){
+    const life = 1.5 + rnd(i) * 1.6, c = t / life + rnd(i + 40), k = Math.floor(c), u = c - k, r = rnd(k * 7.3 + i * 91);
+    if(r > .5) continue;
+    const px = sx + ((r * 4 % 1 - .5) * .42 + (wob(u * 4, k + i) - .5) * .16 * u + (side - .5) * .1 * u) * m, py = sy - (.06 + .42 * u * (1.35 - .35 * u)) * m;
+    g.fillStyle = u < .35 ? '#ffd890' : '#ff8a2c'; g.globalAlpha = Math.max(0, 1 - u) * (.55 + .45 * wob(t * 14, i)); g.fillRect(px, py, 1, 1);
+  }
+}
+// Snow: [how many, size, speed down, drift, strength]. Far flakes stay out of the way of whatever is close (the path).
+function snow(g, t, kinds, path){
+  let i = 0; g.fillStyle = '#fbfdff';
+  for(const [count, size, speed, drift, a, far] of kinds){
+    g.save(); if(far) g.clip(path, 'evenodd'); g.globalAlpha = a;
+    for(const stop = i + count; i < stop; i++){
+      const v = speed * (.75 + .5 * rnd(i + .5)), x = rnd(i) * 680 + drift * t + Math.sin(t * (.5 + rnd(i + .2)) + i) * size * 2.2, y = rnd(i + .7) * 366 + v * t;
+      g.fillRect((x % 680 + 680) % 680 - 140, y % 366 - 58, size, size);
+    }
+    g.restore();
+  }
+}
+const puff = sprite(48, 48, g => {   // one soft, uneven ball of smoke
+  for(let i = 0; i < 26; i++){ const a = rnd(i) * 6.3, d = rnd(i + 30) * 13, r = 6 + rnd(i + 60) * 8, x = 24 + Math.cos(a) * d, y = 24 + Math.sin(a) * d, s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, 'rgb(236 240 246/.2)'); s.addColorStop(1, 'rgb(236 240 246/0)'); g.fillStyle = s; g.fillRect(0, 0, 48, 48); }
+});
+function smoke(g, t, x, y){
+  for(let i = 0; i < 18; i++){
+    const u = (t / 11 + i / 18) % 1, r = 2 + 13 * u ** .8, px = x + 34 * u ** 1.5 + (wob(t * .25 + i * .4, 8) - .5) * 14 * u, py = y - 56 * u ** .85;
+    g.globalAlpha = .62 * Math.min(1, u * 9) * (1 - u) ** .85; g.save(); g.translate(px, py); g.rotate(i * 2.4 + t * .12 * (i % 2 ? 1 : -1)); g.drawImage(puff, -r, -r, r * 2, r * 2); g.restore();
+  }
+  g.globalAlpha = 1;
+}
+const CABIN = new Path2D('M-140 -60H540V310H-140ZM79 124L117 80H256L264 124L249 128V184H96V128Z'), BOX = new Path2D('M-140 -60H540V310H-140ZM50 62L62 10L180 3L285 8L306 45H318V-20H382V29H328V44L338 60V184L343 202H57L49 184Z');
+const flicker = (t, seed) => .5 * wob(t * 5, seed) + .3 * wob(t * 11, seed + 20) + .2 * wob(t * 1.5, seed + 40);
+EFFECTS.outside = (g, t) => {
+  smoke(g, t, 187.5, 66);
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgb(255 110 20)'; g.globalAlpha = .16 * blaze(t);   // the fire shows in the windows
+  g.fillRect(127, 133, 14, 15); g.fillRect(163, 133, 14, 15); g.fillRect(198, 133, 9, 10);
+  glow(g, 220.3, 134, 17, .1 + .3 * flicker(t, 9));
+  snow(g, t, [[200, 1, 9, 1.5, .55, 1], [150, 1, 15, 3, .85], [60, 1.5, 24, 5, .85], [16, 2, 34, 8, .8]], CABIN);
+};
+EFFECTS.mailbox = (g, t) => snow(g, t, [[150, 1, 10, 2, .7, 1], [95, 1.5, 18, 4, .85, 1], [34, 2.4, 32, 7, .9], [12, 4, 50, 11, .8]], BOX);
+EFFECTS.hearth = (g, t, room) => {
+  g.save(); fire(g, t, room, 'hearth'); g.restore();
+  glow(g, 141, 101.4, 15, .08 + .26 * flicker(t, 11));   // lantern
+  const a = flicker(t, 12), sway = (wob(t * 2.3, 13) - .5) * 1.6; glow(g, 258.9, 90, 12, .1 + .22 * a);   // candle
+  g.fillStyle = '#ffb040'; g.fillRect(258.1, 90, 1.7, 2.2); g.fillStyle = '#fff0b8'; g.fillRect(258.4 + sway * .3, 88.6 - a, 1.1, 2.4 + a); g.fillStyle = '#ff9a30'; g.globalAlpha = .7; g.fillRect(258.6 + sway, 87.4 - a * 1.4, .8, 1.5);
+};
+EFFECTS.fireside = (g, t, room) => fire(g, t, room, 'fireside');
+EFFECTS.loft = (g, t) => glow(g, 228.6, 157.8, 22, .05 + .24 * flicker(t, 14));
+
+// Runs a room's animation. It never takes more than about a third of the computer's time: slower machines get fewer frames.
+let timer, repaint;
+new ResizeObserver(() => repaint?.()).observe($('stage'));
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 async function paint(name){
   const s = SCENES[name]; let room;
   try { room = await picture(name); } catch { if(now === s) say("This picture didn't load. Try refreshing the page."); return; }
   if(now !== s) return;
-  clearInterval(timer); draw(room, name, performance.now() / 1000); $('pic').dataset.room = name;
-  if(EFFECTS[name] && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-    timer = setInterval(() => { if(!document.hidden) draw(room, name, performance.now() / 1000); }, 1000 / FPS);
+  clearTimeout(timer); fit(); lastRoom = null; draw(room, name, performance.now() / 1000); $('pic').dataset.room = name;
+  repaint = () => { fit(); draw(room, name, performance.now() / 1000); };
+  if(!EFFECTS[name] || still.matches) return;
+  let costs = [], cost = 0;   // ms for a typical recent drawing; the odd hiccup doesn't count
+  const tick = () => {
+    const t0 = performance.now();
+    if(!document.hidden){
+      draw(room, name, t0 / 1000);
+      costs = [performance.now() - t0, ...costs.slice(0, 6)]; cost = [...costs].sort((a, b) => a - b)[costs.length >> 1];
+      if(costs.length > 6 && cost > 22){   // struggling: first the recorded fire, then a smaller picture to fill
+        if(FIRES[name] && !recorded) recorded = true;
+        else if(detail > 2){ detail = 2; fit(); }
+        costs = [];
+      }
+    }
+    timer = setTimeout(tick, Math.max(1000 / (FIRES[name]?.fps ?? FPS) - (performance.now() - t0), Math.min(cost * 2, 400), 4));
+  };
+  timer = setTimeout(tick, 1000 / FPS);
+}
+
+// ---- Inventory --------------------------------------------------------------------------------
+// Nothing to pick up yet. To add something, list it here with a picture in items/, then call give('key') from a spot:
+//   const ITEMS = {key:['Brass key', 'It might open something.']};
+const ITEMS = {}, SLOTS = 8;
+let bag = [];
+try { bag = JSON.parse(localStorage.bag).filter(k => Object.hasOwn(ITEMS, k)); } catch {}
+const has = key => bag.includes(key);
+function give(key){ if(!has(key) && bag.length < SLOTS){ bag.push(key); showBag(); } }
+function take(key){ bag = bag.filter(k => k !== key); showBag(); }
+function showBag(){
+  try { localStorage.bag = JSON.stringify(bag); } catch {}
+  $('bag').replaceChildren(...Array.from({length:SLOTS}, (_, i) => {
+    const li = document.createElement('li'), key = bag[i];
+    if(!key){ li.setAttribute('aria-label', 'Empty'); li.onpointerenter = e => { if(e.pointerType === 'mouse') say(bag.length ? 'An empty slot in your inventory.' : 'Your inventory is empty.'); }; li.onpointerleave = e => { if(e.pointerType === 'mouse') say(now.line); }; return li; }
+    const [name, words] = ITEMS[key], b = document.createElement('button'), img = new Image();
+    img.src = `items/${key}.webp`; img.alt = name; b.type = 'button'; b.append(img); b.onclick = () => say(words);
+    b.onpointerenter = e => { if(e.pointerType === 'mouse') say(name); }; b.onpointerleave = li.onpointerleave; li.append(b); return li;
+  }));
 }
 
 const say = t => { $('line').textContent = t; };
@@ -224,11 +470,11 @@ function show(){
   now = s;
   paint(name); $('pic').setAttribute('aria-label', s.alt);
   link($('left'), s.left, 'Turn left'); link($('right'), s.right, 'Turn right');
-  link($('back'), s.back?.[0], s.back?.[1]); $('back').textContent = s.back?.[1] ?? '';
+  link($('back'), s.back?.[0], s.back?.[1]); const [icon, words] = $('back').children; words.textContent = s.back?.[1] ?? ''; if(s.back) icon.src = `ui/${{'Go outside':'door', 'Go downstairs':'stairs'}[s.back[1]] ?? 'down'}.png`;
   $('map').replaceChildren(...Object.entries(s.spots).map(([key, [label, to, words]]) => {
     const act = typeof to === 'function' ? to : () => say(words), go = typeof to === 'string';
     const el = document.createElementNS(NS, go ? 'a' : 'g'), p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', 'M' + SHAPES[s.n][key].map(q => q.join(' ')).join('L') + 'Z');
+    p.setAttribute('d', SHAPES[s.n][key]);
     el.append(p); el.setAttribute('class', 'hot'); el.setAttribute('aria-label', label); el.dataset.spot = key;
     if(go) el.setAttribute('href', to);
     else {
@@ -254,7 +500,7 @@ addEventListener('keydown', e => {
 });
 $('spots').onclick = () => { const on = $('stage').classList.toggle('show'); $('spots').setAttribute('aria-pressed', on); };
 if(matchMedia('(hover: none)').matches) $('spots').click();   // touch screens can't hover, so start with outlines on
-show();
+show(); showBag();
 addEventListener('load', () => { for(const n in SCENES) picture(n).catch(() => {}); });   // no waiting between rooms
 </script>
 </body>
