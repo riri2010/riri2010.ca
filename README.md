@@ -1,7 +1,9 @@
 # riri2010.ca
 
-The landing page at https://riri2010.ca, served by GitHub Pages. Plain HTML, no build step.
+A point-and-click cabin, served by GitHub Pages. Plain HTML, no build step.
 
-To add a link, copy one of the `<a>` lines in `index.html` and change the address and text. Each one becomes a board on the signpost.
+- `index.html` holds the page. The `SCENES` list near the bottom sets what each spot says or where it goes.
+- `scenes/` holds the pictures: Blender renders in 256 colours with dithering.
+- `SHAPES` in `index.html` holds the clickable outlines, traced from the 3D model.
 
 `CNAME` ties the site to the domain, so don't delete it.
