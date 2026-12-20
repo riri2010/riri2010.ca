@@ -67,9 +67,8 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
   <noscript><p>This cabin needs JavaScript. You can still <a href="https://riri2010.github.io/corlanes-hunts/">play Corlanes Hunts</a> or <a href="https://github.com/riri2010">visit my GitHub</a>.</p></noscript>
 </main>
 <script>
-const GAME = 'https://riri2010.github.io/corlanes-hunts/', GITHUB = 'https://github.com/riri2010';
+const GAME = 'https://riri2010.github.io/corlanes-hunts/', GITHUB = 'https://github.com/riri2010', YOUTUBE = 'https://www.youtube.com/@Riri2010';
 const SOON = 'Nothing here yet. Coming soon.';
-const PLAYLIST = '';   // the part after "list=" in a public or unlisted YouTube playlist's address
 
 // Outlines of everything clickable, traced from the 3D model (1600 x 1000)
 const SHAPES = {
@@ -79,8 +78,8 @@ const SHAPES = {
   4:{door:[[547,259],[852,259],[852,858],[829,874],[570,874],[547,858]], cards:[[856,357],[856,355],[1044,355],[1044,526],[856,526],[856,525]], book:[[875,559],[875,554],[1019,554],[1036,620],[1037,625],[1014,900],[905,900],[896,863],[880,639]]},
   5:{stairs:[[735,160],[738,0],[923,0],[1243,311],[1463,675],[1556,882],[1556,963],[1311,963],[1293,963],[1280,955],[1215,889],[1153,822],[750,234],[745,220],[735,173]], shelf:[[126,256],[407,256],[439,273],[439,818],[408,848],[127,848],[126,270]], board:[[456,289],[771,289],[772,291],[772,442],[458,442],[456,441]], computer:[[737,596],[757,470],[761,470],[918,470],[930,470],[951,596],[951,634],[922,640],[770,640],[737,634]], spare1:[[252,539],[274,536],[401,536],[401,605],[385,611],[252,611]], spare2:[[313,317],[385,317],[401,323],[401,393],[332,393],[313,389]]},
   7:{main:[[138,715],[149,184],[520,192],[521,193],[510,722],[509,723]], game2:[[578,198],[803,192],[810,444],[810,444],[585,450],[584,450]], game3:[[862,430],[870,179],[870,178],[1096,185],[1088,437],[1087,437]], game4:[[1155,197],[1156,197],[1382,193],[1386,445],[1385,445],[1160,449]], exp1:[[619,717],[623,491],[888,496],[884,721]], exp2:[[949,484],[949,484],[1215,476],[1221,702],[956,709],[955,709]]},
-  8:{github:[[349,317],[356,122],[380,123],[632,132],[632,133],[625,327],[375,318],[351,317]], s2:[[658,115],[682,114],[934,108],[939,302],[938,303],[664,310],[663,309],[663,309]], s3:[[966,335],[971,141],[971,140],[996,140],[1246,147],[1241,342],[1240,342],[990,335]], s4:[[349,424],[374,423],[625,414],[625,415],[632,608],[632,609],[380,617],[356,618]], s5:[[659,594],[663,400],[687,400],[938,406],[934,600],[683,595]]},
-  9:{window:[[687,578],[700,398],[961,398],[972,582],[972,598],[687,593]], bed:[[359,730],[361,723],[364,718],[369,714],[566,561],[568,560],[572,558],[858,562],[865,564],[870,569],[870,574],[869,734],[849,934],[849,939],[842,943],[831,944],[372,925],[364,924],[362,920]], table:[[882,632],[884,614],[983,616],[990,634],[990,645],[981,766],[901,763],[890,763],[882,643]], photo:[[945,624],[946,589],[976,590],[976,590],[975,625],[946,624]], locker:[[307,842],[397,776],[796,788],[796,944],[794,954],[785,1000],[307,1000]], tv:[[376,810],[378,716],[392,552],[392,551],[393,551],[394,550],[395,549],[529,545],[530,545],[530,545],[531,546],[532,548],[554,654],[554,784],[540,799],[519,820],[498,820],[376,816]]}
+  8:{github:[[349,317],[356,122],[380,123],[632,132],[632,133],[625,327],[375,318],[351,317]], youtube:[[658,115],[682,114],[934,108],[939,302],[938,303],[664,310],[663,309],[663,309]], s3:[[966,335],[971,141],[971,140],[996,140],[1246,147],[1241,342],[1240,342],[990,335]], s4:[[349,424],[374,423],[625,414],[625,415],[632,608],[632,609],[380,617],[356,618]], s5:[[659,594],[663,400],[687,400],[938,406],[934,600],[683,595]]},
+  9:{window:[[687,578],[700,398],[961,398],[972,582],[972,598],[687,593]], bed:[[359,730],[361,723],[364,718],[369,714],[566,561],[568,560],[572,558],[858,562],[865,564],[870,569],[870,574],[869,734],[849,934],[849,939],[842,943],[831,944],[372,925],[364,924],[362,920]], table:[[882,632],[884,614],[983,616],[990,634],[990,645],[981,766],[901,763],[890,763],[882,643]], photo:[[943,624],[943,594],[978,595],[978,596],[978,625],[943,624]], locker:[[307,842],[397,776],[796,788],[796,944],[794,954],[785,1000],[307,1000]], tv:[[376,810],[378,716],[392,552],[392,551],[393,551],[394,550],[395,549],[529,545],[530,545],[530,545],[531,546],[532,548],[554,654],[554,784],[540,799],[519,820],[498,820],[376,816]]}
 };
 
 // Each scene: picture, text, ways out, and what each spot does.
@@ -103,14 +102,15 @@ const SCENES = {
     line:'Click the computer to play Corlanes Hunts, or take the stairs up to the loft.',
     spots:{stairs:['Go up to the loft','#loft'], shelf:['Bookshelf',null,SOON], board:['Look at the bulletin board','#games'], computer:['Play Corlanes Hunts',GAME],
       spare1:['Mystery box',null,SOON], spare2:['Mystery box',null,SOON]}},
-  mailbox: {n:6, alt:'The side of the mailbox. It reads: email coming soon.', back:['outside','Step back'], line:'My email address will be painted here soon.', spots:{}},
+  mailbox: {n:6, alt:'The side of the mailbox, with my email address painted on it.', back:['outside','Step back'], line:'Write to me any time.', spots:{}},
   games: {n:7, alt:'A bulletin board with pictures of games pinned to it.', back:['desk','Step back'], line:'Corlanes Hunts is ready to play. More games are coming.',
     spots:{main:['Play Corlanes Hunts',GAME], game2:['Game 2',null,SOON], game3:['Game 3',null,SOON], game4:['Game 4',null,SOON], exp1:['Experiment 1',null,SOON], exp2:['Experiment 2',null,SOON]}},
   cards: {n:8, alt:'A cork board with business cards and sticky notes.', back:['door','Step back'], line:'Pick a card.',
-    spots:{github:['Visit my GitHub',GITHUB], s2:['Blank card',null,SOON], s3:['Blank card',null,SOON], s4:['Blank card',null,SOON], s5:['Blank card',null,SOON]}},
+    spots:{github:['Visit my GitHub',GITHUB], youtube:['Visit my YouTube channel',YOUTUBE], s3:['Blank card',null,SOON], s4:['Blank card',null,SOON], s5:['Blank card',null,SOON]}},
   loft: {n:9, alt:'A loft bedroom with a quilted bed, an end table, and a small TV on a footlocker.', back:['desk','Go downstairs'], line:'Up in the loft.',
-    spots:{window:['Window',null,'Snow, pines and more snow.'], bed:['Bed',null,'Very cosy.'], table:['End table',null,SOON], photo:['Photo',null,SOON], locker:['Footlocker',null,SOON], tv:['TV',null,SOON]}},
-  guestbook: {n:10, alt:'An open guestbook that shows the number of visits to this site.', back:['door','Step back'], line:'Thanks for visiting.', spots:{}}
+    spots:{window:['Window',null,'Snow, pines and more snow.'], bed:['Bed',null,'Very cosy.'], table:['Look at the end table','#photo'], photo:['Look at the photo','#photo'], locker:['Footlocker',null,SOON], tv:['TV',null,SOON]}},
+  guestbook: {n:10, alt:'An open guestbook that shows the number of visits to this site.', back:['door','Step back'], line:'Thanks for visiting.', spots:{}},
+  photo: {n:11, alt:'A framed photo of a dark-faced, cream-coloured cat resting its chin in the sun.', back:['loft','Step back'], line:'A nap in the sun.', spots:{}}
 };
 const MOVED = {workshop:'desk', library:'desk', portfolio:'desk', blog:'desk'};   // old addresses still work
 
@@ -138,12 +138,16 @@ function writeVisits(){
 }
 
 // Record player: the YouTube player stays in view while it plays, and closing it stops the music (YouTube's rules).
-function records(){
-  if(!PLAYLIST) return say('No records yet. Coming soon.');
+// songs.json lists the videos from my playlist. Each click plays 100 of them in a random order.
+async function records(){
+  let ids;
+  try { ids = await (await fetch('songs.json')).json(); } catch { return say("The record player won't start right now. Try again later."); }
+  if(now !== SCENES.lounge || $('player').open) return;
+  for(let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
   const f = document.createElement('iframe');
-  f.title = 'My playlist on YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+  f.title = 'Songs from my YouTube playlist'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
   f.referrerPolicy = 'strict-origin-when-cross-origin';
-  f.src = 'https://www.youtube-nocookie.com/embed/videoseries?autoplay=1&list=' + encodeURIComponent(PLAYLIST);
+  f.src = `https://www.youtube-nocookie.com/embed/${ids[0]}?autoplay=1&playlist=${ids.slice(1, 100).join()}`;
   $('screen').replaceChildren(f); $('player').showModal();
 }
 const say = t => { $('line').textContent = t; };
