@@ -38,6 +38,12 @@ button:focus-visible,.nav:focus-visible{outline:3px solid var(--glow);outline-of
 #back{left:50%;bottom:10px;transform:translateX(-50%);padding:8px 18px;min-height:44px;white-space:nowrap}
 footer{min-height:var(--bar);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 #line{margin:0}
+#visits{font:700 74px Arimo,Arial,"Liberation Sans",sans-serif;text-anchor:middle;fill:#2a1a12;pointer-events:none}
+dialog{width:min(94vw,860px);padding:14px;border:2px solid rgb(244 236 216/.4);border-radius:8px;background:var(--ink);color:var(--cream)}
+dialog::backdrop{background:rgb(10 5 3/.75)}
+#screen{aspect-ratio:16/9;min-height:200px;max-width:100%;background:#000;margin-bottom:12px}
+#screen iframe{width:100%;height:100%;border:0;display:block}
+#stop{min-height:44px;padding:8px 18px}
 #spots{flex:none;min-height:44px;padding:6px 14px;font-size:15px}
 #spots[aria-pressed=true]{color:var(--glow);border-color:var(--glow)}
 noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
@@ -57,24 +63,24 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
     <p id="line" aria-live="polite"></p>
     <button id="spots" type="button" aria-pressed="false">Show clickable spots</button>
   </footer>
+  <dialog id="player" aria-label="Record player"><div id="screen"></div><button id="stop" type="button">Stop the record</button></dialog>
   <noscript><p>This cabin needs JavaScript. You can still <a href="https://riri2010.github.io/corlanes-hunts/">play Corlanes Hunts</a> or <a href="https://github.com/riri2010">visit my GitHub</a>.</p></noscript>
 </main>
 <script>
 const GAME = 'https://riri2010.github.io/corlanes-hunts/', GITHUB = 'https://github.com/riri2010';
 const SOON = 'Nothing here yet. Coming soon.';
+const PLAYLIST = '';   // the part after "list=" in a public or unlisted YouTube playlist's address
 
 // Outlines of everything clickable, traced from the 3D model (1600 x 1000)
 const SHAPES = {
   1:{door:[[769,675],[769,513],[771,513],[852,513],[852,673],[851,676],[845,681],[775,680]], mailbox:[[1316,740],[1317,734],[1319,729],[1323,721],[1335,705],[1363,693],[1366,693],[1376,696],[1411,722],[1424,740],[1424,762],[1424,806],[1396,1000],[1342,1000],[1317,788],[1316,779]]},
   2:{stairs:[[0,415],[73,521],[211,799],[211,863],[203,869],[70,958],[49,960],[0,960]], stove:[[615,681],[650,641],[787,630],[800,630],[813,630],[950,641],[985,681],[985,699],[953,970],[951,973],[945,974],[655,974],[649,973],[647,970],[615,699]], pot:[[651,614],[652,612],[670,592],[722,560],[726,559],[730,560],[780,590],[797,607],[799,610],[798,614],[797,617],[772,659],[770,661],[765,663],[757,665],[747,666],[735,667],[722,667],[710,667],[699,666],[690,665],[683,663],[680,661],[652,617]], wood:[[1050,688],[1271,688],[1324,712],[1324,907],[1078,907],[1050,862]], trunk:[[1279,732],[1310,730],[1460,730],[1492,732],[1593,770],[1593,813],[1588,915],[1558,917],[1386,917],[1350,915],[1283,860],[1279,770]], spare1:[[631,369],[698,369],[702,373],[702,436],[638,436],[631,435]], spare2:[[898,373],[902,369],[969,369],[969,435],[962,436],[898,436]], spare3:[[1354,662],[1462,662],[1501,673],[1501,756],[1387,756],[1354,740]]},
-  3:{board:[[461,191],[1099,191],[1099,499],[461,499]], computer:[[862,592],[882,470],[1056,470],[1084,470],[1110,611],[1110,653],[1084,661],[913,661],[871,653],[862,630]]},
-  4:{door:[[547,259],[852,259],[852,858],[829,874],[570,874],[547,858]], cards:[[856,357],[856,355],[1044,355],[1044,526],[856,526],[856,525]]},
-  5:{stairs:[[735,160],[738,0],[923,0],[1243,311],[1463,675],[1556,882],[1556,963],[1311,963],[1293,963],[1280,955],[1215,889],[1153,822],[750,234],[745,220],[735,173]], shelf:[[126,256],[407,256],[439,273],[439,818],[408,848],[127,848],[126,270]], chair:[[797,713],[845,553],[855,548],[1055,551],[1056,556],[1085,726],[1085,898],[797,875]], pictures:[[482,287],[620,282],[704,282],[813,300],[813,378],[813,379],[705,392],[622,392],[485,387],[482,386]], album:[[485,634],[502,517],[714,517],[714,519],[709,636],[486,636]], spare1:[[252,539],[274,536],[401,536],[401,605],[385,611],[252,611]], spare2:[[313,317],[385,317],[401,323],[401,393],[332,393],[313,389]]},
+  3:{cabinets:[[869,598],[1344,598],[1442,622],[1442,637],[1422,889],[1410,915],[896,915],[890,889],[877,831],[869,611]], uppers:[[869,229],[875,206],[1396,206],[1396,219],[1379,432],[1335,435],[877,435],[869,241]], pictures:[[299,303],[477,297],[570,297],[719,317],[720,319],[720,404],[572,418],[481,418],[304,413],[299,412]], records:[[186,705],[301,547],[443,547],[448,550],[475,678],[475,826],[461,866],[429,904],[426,905],[422,906],[208,906],[205,905],[186,871]], chair:[[430,747],[527,563],[555,557],[768,560],[786,709],[786,868],[740,957],[683,953],[430,932]]},
+  4:{door:[[547,259],[852,259],[852,858],[829,874],[570,874],[547,858]], cards:[[856,357],[856,355],[1044,355],[1044,526],[856,526],[856,525]], book:[[875,559],[875,554],[1019,554],[1036,620],[1037,625],[1014,900],[905,900],[896,863],[880,639]]},
+  5:{stairs:[[735,160],[738,0],[923,0],[1243,311],[1463,675],[1556,882],[1556,963],[1311,963],[1293,963],[1280,955],[1215,889],[1153,822],[750,234],[745,220],[735,173]], shelf:[[126,256],[407,256],[439,273],[439,818],[408,848],[127,848],[126,270]], board:[[456,289],[771,289],[772,291],[772,442],[458,442],[456,441]], computer:[[737,596],[757,470],[761,470],[918,470],[930,470],[951,596],[951,634],[922,640],[770,640],[737,634]], spare1:[[252,539],[274,536],[401,536],[401,605],[385,611],[252,611]], spare2:[[313,317],[385,317],[401,323],[401,393],[332,393],[313,389]]},
   7:{main:[[138,715],[149,184],[520,192],[521,193],[510,722],[509,723]], game2:[[578,198],[803,192],[810,444],[810,444],[585,450],[584,450]], game3:[[862,430],[870,179],[870,178],[1096,185],[1088,437],[1087,437]], game4:[[1155,197],[1156,197],[1382,193],[1386,445],[1385,445],[1160,449]], exp1:[[619,717],[623,491],[888,496],[884,721]], exp2:[[949,484],[949,484],[1215,476],[1221,702],[956,709],[955,709]]},
   8:{github:[[349,317],[356,122],[380,123],[632,132],[632,133],[625,327],[375,318],[351,317]], s2:[[658,115],[682,114],[934,108],[939,302],[938,303],[664,310],[663,309],[663,309]], s3:[[966,335],[971,141],[971,140],[996,140],[1246,147],[1241,342],[1240,342],[990,335]], s4:[[349,424],[374,423],[625,414],[625,415],[632,608],[632,609],[380,617],[356,618]], s5:[[659,594],[663,400],[687,400],[938,406],[934,600],[683,595]]},
-  9:{page:[[96,898],[96,83],[1504,83],[1504,898]]},
-  10:{page:[[96,898],[96,83],[1504,83],[1504,898]]},
-  11:{bed:[[185,835],[188,824],[193,817],[200,810],[486,594],[488,593],[493,591],[836,591],[843,593],[849,599],[893,819],[895,835],[893,1000],[188,1000]], trunk:[[874,668],[899,665],[1041,665],[1067,668],[1102,696],[1102,734],[1098,836],[1073,838],[912,838],[886,836],[877,794],[874,702]], photo:[[913,678],[914,597],[983,598],[983,680],[983,680],[913,678]], window:[[632,613],[647,400],[953,400],[968,613],[968,631],[632,631]]}
+  9:{window:[[687,578],[700,398],[961,398],[972,582],[972,598],[687,593]], bed:[[359,730],[361,723],[364,718],[369,714],[566,561],[568,560],[572,558],[858,562],[865,564],[870,569],[870,574],[869,734],[849,934],[849,939],[842,943],[831,944],[372,925],[364,924],[362,920]], table:[[882,632],[884,614],[983,616],[990,634],[990,645],[981,766],[901,763],[890,763],[882,643]], photo:[[945,624],[946,589],[976,590],[976,590],[975,625],[946,624]], locker:[[307,842],[397,776],[796,788],[796,944],[794,954],[785,1000],[307,1000]], tv:[[376,810],[378,716],[392,552],[392,551],[393,551],[394,550],[395,549],[529,545],[530,545],[530,545],[531,546],[532,548],[554,654],[554,784],[540,799],[519,820],[498,820],[376,816]]}
 };
 
 // Each scene: picture, text, ways out, and what each spot does.
@@ -83,50 +89,81 @@ const SCENES = {
   outside: {n:1, alt:'A log cabin in a snowy pine forest, with a mailbox out front.',
     line:'Click the door to go inside. Corlanes Hunts is on the computer in there.',
     spots:{door:['Go inside','#hearth'], mailbox:['Look at the mailbox','#mailbox']}},
-  hearth: {n:2, alt:'A cast iron stove with a fire burning and a cookpot on top.', left:'library', right:'workshop', back:['outside','Go outside'],
-    line:'The stove is lit. Turn right to find the computer.',
-    spots:{stairs:['Go to the stairs','#library'], stove:['Stove',null,'The fire is nice and warm.'], pot:['Cookpot',null,'Something is simmering.'], wood:['Firewood',null,'Plenty for the winter.'],
+  hearth: {n:2, alt:'A cast iron stove with a fire burning and a cookpot on top.', left:'desk', right:'lounge', back:['outside','Go outside'],
+    line:'The stove is lit. Turn left to find the computer.',
+    spots:{stairs:['Go to the stairs','#desk'], stove:['Stove',null,'The fire is nice and warm.'], pot:['Cookpot',null,'Something is simmering.'], wood:['Firewood',null,'Plenty for the winter.'],
       trunk:['Trunk',null,SOON], spare1:['Mystery box',null,SOON], spare2:['Mystery box',null,SOON], spare3:['Mystery box',null,SOON]}},
-  workshop: {n:3, alt:'A workbench with a computer showing Corlanes Hunts, under a bulletin board.', left:'hearth', right:'door',
-    line:'Click the computer to play Corlanes Hunts.',
-    spots:{board:['Look at the bulletin board','#games'], computer:['Play Corlanes Hunts',GAME]}},
-  door: {n:4, alt:'The front door, with a coat, boots, a bench and a small board of business cards.', left:'workshop', right:'library',
-    line:'My business cards are pinned up by the door.',
-    spots:{door:['Go outside','#outside'], cards:['Look at the business cards','#cards']}},
-  library: {n:5, alt:'A bookshelf, a photo album on a table, an armchair, and stairs up to the loft.', left:'door', right:'hearth',
-    line:'Open the photo album, or take the stairs up to the loft.',
-    spots:{stairs:['Go up to the loft','#loft'], chair:['Armchair',null,'A good spot to read.'], shelf:['Bookshelf',null,SOON], pictures:['Pictures',null,SOON], album:['Open the photo album','#portfolio'],
+  lounge: {n:3, alt:'A record player and an armchair beside a row of green kitchen cabinets.', left:'hearth', right:'door',
+    line:'Have a seat. The record player is in the corner.',
+    spots:{cabinets:['Kitchen cabinets',null,SOON], uppers:['Kitchen cabinets',null,SOON], pictures:['Pictures',null,SOON], records:['Play a record',records], chair:['Armchair',null,'A good spot to listen to music.']}},
+  door: {n:4, alt:'The front door, with a coat, boots, a guestbook, a bench and a small board of business cards.', left:'lounge', right:'desk',
+    line:'My guestbook and business cards are here by the door.',
+    spots:{door:['Go outside','#outside'], cards:['Look at the business cards','#cards'], book:['Open the guestbook','#guestbook']}},
+  desk: {n:5, alt:'A desk under the stairs, with a computer showing Corlanes Hunts, a bookshelf and a bulletin board.', left:'door', right:'hearth',
+    line:'Click the computer to play Corlanes Hunts, or take the stairs up to the loft.',
+    spots:{stairs:['Go up to the loft','#loft'], shelf:['Bookshelf',null,SOON], board:['Look at the bulletin board','#games'], computer:['Play Corlanes Hunts',GAME],
       spare1:['Mystery box',null,SOON], spare2:['Mystery box',null,SOON]}},
   mailbox: {n:6, alt:'The side of the mailbox. It reads: email coming soon.', back:['outside','Step back'], line:'My email address will be painted here soon.', spots:{}},
-  games: {n:7, alt:'A bulletin board with pictures of games pinned to it.', back:['workshop','Step back'], line:'Corlanes Hunts is ready to play. More games are coming.',
+  games: {n:7, alt:'A bulletin board with pictures of games pinned to it.', back:['desk','Step back'], line:'Corlanes Hunts is ready to play. More games are coming.',
     spots:{main:['Play Corlanes Hunts',GAME], game2:['Game 2',null,SOON], game3:['Game 3',null,SOON], game4:['Game 4',null,SOON], exp1:['Experiment 1',null,SOON], exp2:['Experiment 2',null,SOON]}},
   cards: {n:8, alt:'A cork board with business cards and sticky notes.', back:['door','Step back'], line:'Pick a card.',
     spots:{github:['Visit my GitHub',GITHUB], s2:['Blank card',null,SOON], s3:['Blank card',null,SOON], s4:['Blank card',null,SOON], s5:['Blank card',null,SOON]}},
-  portfolio: {n:9, alt:'A photo album open to a portfolio page with placeholder pictures.', back:['library','Close the album'], line:'My projects will go here. Click the page to turn it.', spots:{page:['Turn the page','#blog']}},
-  blog: {n:10, alt:'A photo album open to a blog page with a placeholder post.', back:['library','Close the album'], line:'My blog will go here. Click the page to turn it back.', spots:{page:['Turn back','#portfolio']}},
-  loft: {n:11, alt:'A loft bedroom with a quilted bed, and a lantern and photo on a trunk, under a window.', back:['library','Go downstairs'], line:'Up in the loft.',
-    spots:{window:['Window',null,'Snow, pines and more snow.'], bed:['Bed',null,'Very cosy.'], trunk:['Trunk',null,SOON], photo:['Photo',null,SOON]}}
+  loft: {n:9, alt:'A loft bedroom with a quilted bed, an end table, and a small TV on a footlocker.', back:['desk','Go downstairs'], line:'Up in the loft.',
+    spots:{window:['Window',null,'Snow, pines and more snow.'], bed:['Bed',null,'Very cosy.'], table:['End table',null,SOON], photo:['Photo',null,SOON], locker:['Footlocker',null,SOON], tv:['TV',null,SOON]}},
+  guestbook: {n:10, alt:'An open guestbook that shows the number of visits to this site.', back:['door','Step back'], line:'Thanks for visiting.', spots:{}}
 };
+const MOVED = {workshop:'desk', library:'desk', portfolio:'desk', blog:'desk'};   // old addresses still work
 
 const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 let now;
+
+// Guestbook: one visit per browser session, counted by the free Abacus service.
+// Copies of this page that aren't on riri2010.ca only read the number.
+const visits = (async () => {
+  let seen = location.hostname !== 'riri2010.ca';
+  try { seen ||= !!sessionStorage.visited; } catch {}
+  const r = await fetch(`https://abacus.jasoncameron.dev/${seen ? 'get' : 'hit'}/riri2010-ca/visits`);
+  if(!r.ok) throw Error(r.status);
+  const n = (await r.json()).value;
+  if(!seen) try { sessionStorage.visited = 1; } catch {}   // only once it has really been counted
+  return n;
+})();
+visits.catch(() => {});
+function writeVisits(){
+  const t = document.createElementNS(NS, 'text'); t.id = 'visits';
+  t.setAttribute('x', 1112); t.setAttribute('y', 618); t.textContent = '...';
+  $('map').append(t);
+  visits.then(n => { t.textContent = n.toLocaleString('en-CA'); if(t.isConnected) say(`Thanks for visiting. Visits so far: ${t.textContent}.`); },
+              () => { t.textContent = '?'; if(t.isConnected) say("The guestbook can't be read right now. Try again later."); });
+}
+
+// Record player: the YouTube player stays in view while it plays, and closing it stops the music (YouTube's rules).
+function records(){
+  if(!PLAYLIST) return say('No records yet. Coming soon.');
+  const f = document.createElement('iframe');
+  f.title = 'My playlist on YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.src = 'https://www.youtube-nocookie.com/embed/videoseries?autoplay=1&list=' + encodeURIComponent(PLAYLIST);
+  $('screen').replaceChildren(f); $('player').showModal();
+}
 const say = t => { $('line').textContent = t; };
 function link(el, to, label){ el.hidden = !to; if(to){ el.href = '#'+to; el.setAttribute('aria-label', label); } }
 function show(){
-  const id = location.hash.slice(1), name = Object.hasOwn(SCENES, id) ? id : 'outside', s = SCENES[name];
-  now = s;
+  const hash = location.hash.slice(1), id = MOVED[hash] ?? hash, name = Object.hasOwn(SCENES, id) ? id : 'outside', s = SCENES[name];
+  now = s; $('player').close();
   $('pic').src = `scenes/${name}.png`; $('pic').alt = s.alt;
   link($('left'), s.left, 'Turn left'); link($('right'), s.right, 'Turn right');
   link($('back'), s.back?.[0], s.back?.[1]); $('back').textContent = s.back?.[1] ?? '';
   $('map').replaceChildren(...Object.entries(s.spots).map(([key, [label, to, words]]) => {
-    const el = document.createElementNS(NS, to ? 'a' : 'g'), p = document.createElementNS(NS, 'path');
+    const act = typeof to === 'function' ? to : () => say(words), go = typeof to === 'string';
+    const el = document.createElementNS(NS, go ? 'a' : 'g'), p = document.createElementNS(NS, 'path');
     p.setAttribute('d', 'M' + SHAPES[s.n][key].map(q => q.join(' ')).join('L') + 'Z');
     el.append(p); el.setAttribute('class', 'hot'); el.setAttribute('aria-label', label); el.dataset.spot = key;
-    if(to) el.setAttribute('href', to);
+    if(go) el.setAttribute('href', to);
     else {
       el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
-      el.onclick = () => say(words);
-      el.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); say(words); } };
+      el.onclick = act;
+      el.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); act(); } };
     }
     el.onpointerenter = e => { if(e.pointerType === 'mouse') say(label); };
     el.onpointerleave = e => { if(e.pointerType === 'mouse') say(s.line); };
@@ -134,10 +171,13 @@ function show(){
     return el;
   }));
   say(s.line);
+  if(name === 'guestbook') writeVisits();
 }
+$('player').addEventListener('close', () => $('screen').replaceChildren());
+$('stop').onclick = () => $('player').close();
 addEventListener('hashchange', show);
 addEventListener('keydown', e => {
-  if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if(e.altKey || e.ctrlKey || e.metaKey || $('player').open) return;
   const to = {ArrowLeft: now.left, ArrowRight: now.right, Escape: now.back?.[0]}[e.key];
   if(to) location.hash = to;
 });
