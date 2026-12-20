@@ -165,7 +165,7 @@ const EFFECTS = {}, FPS = 15;
 const PW = 400, PH = 250, rooms = {};
 const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(PW, PH, {willReadFrequently:true}), out = layer(PW, PH), screen2d = $('pic').getContext('2d');
-const PICS = '575dbfa4';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
+const PICS = '3b2a08a7';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
 const palettes = fetch(`palettes.json?${PICS}`).then(r => r.json());
 // Some private browsers scramble what a page reads back from a canvas. There, show the plain picture.
 const readable = (() => { mix.fillStyle = '#4080c0'; mix.fillRect(0, 0, 8, 8); const d = mix.getImageData(0, 0, 8, 8).data; for(let i = 0; i < 256; i += 4) if(Math.abs(d[i]-64) + Math.abs(d[i+1]-128) + Math.abs(d[i+2]-192) > 9) return false; return true; })();
