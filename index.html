@@ -83,7 +83,7 @@ const SHAPES = {
   5:{stairs:[[735,160],[738,0],[923,0],[1243,311],[1463,675],[1556,882],[1556,963],[1311,963],[1293,963],[1280,955],[1215,889],[1153,822],[750,234],[745,220],[735,173]], board:[[456,289],[771,289],[772,291],[772,442],[458,442],[456,441]], computer:[[770,623],[782,505],[786,505],[908,505],[1003,612],[1004,613],[1004,614],[1003,614],[907,635],[775,634],[770,633]]},
   7:{main:[[589,728],[600,184],[1011,193],[1000,736]]},
   8:{github:[[359,419],[368,170],[587,172],[803,186],[803,186],[803,187],[794,434],[361,419],[359,419]], youtube:[[370,556],[371,556],[804,537],[804,537],[804,537],[815,785],[380,804]], discord:[[932,710],[956,264],[956,263],[1098,266],[1212,276],[1189,724],[933,711],[933,711]]},
-  9:{window:[[687,578],[700,398],[961,398],[972,582],[972,598],[687,593]], bed:[[359,730],[361,723],[364,718],[369,714],[566,561],[568,560],[572,558],[858,562],[865,564],[870,569],[870,574],[869,734],[849,934],[849,939],[842,943],[831,944],[372,925],[364,924],[362,920]], table:[[882,632],[884,614],[983,616],[990,634],[990,645],[981,766],[901,763],[890,763],[882,643]], photo:[[943,624],[943,594],[978,595],[978,596],[978,625],[943,624]]}
+  9:{window:[[656,603],[671,397],[969,397],[982,608],[982,626],[656,621]], bed:[[512,588],[680,594],[838,598],[864,590],[892,700],[886,935],[838,1000],[692,1000],[692,768],[462,757],[462,655],[505,640]], table:[[879,670],[881,645],[995,647],[1004,672],[1004,685],[994,824],[889,821],[879,682]], photo:[[949,658],[950,627],[990,625],[990,656]]}
 };
 
 // Each scene: picture, text, ways out, and what each spot does.
@@ -165,7 +165,7 @@ const EFFECTS = {}, FPS = 15;
 const PW = 400, PH = 250, rooms = {};
 const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(PW, PH, {willReadFrequently:true}), out = layer(PW, PH), screen2d = $('pic').getContext('2d');
-const PICS = '4350d2cd';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
+const PICS = '575dbfa4';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
 const palettes = fetch(`palettes.json?${PICS}`).then(r => r.json());
 // Some private browsers scramble what a page reads back from a canvas. There, show the plain picture.
 const readable = (() => { mix.fillStyle = '#4080c0'; mix.fillRect(0, 0, 8, 8); const d = mix.getImageData(0, 0, 8, 8).data; for(let i = 0; i < 256; i += 4) if(Math.abs(d[i]-64) + Math.abs(d[i+1]-128) + Math.abs(d[i+2]-192) > 9) return false; return true; })();
