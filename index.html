@@ -39,11 +39,14 @@ button:focus-visible,.nav:focus-visible{outline:3px solid var(--glow);outline-of
 footer{min-height:var(--bar);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 #line{margin:0}
 #visits{font:700 74px Arimo,Arial,"Liberation Sans",sans-serif;text-anchor:middle;fill:#2a1a12;pointer-events:none}
-dialog{width:min(94vw,860px);padding:14px;border:2px solid rgb(244 236 216/.4);border-radius:8px;background:var(--ink);color:var(--cream)}
-dialog::backdrop{background:rgb(10 5 3/.75)}
-#screen{aspect-ratio:16/9;min-height:200px;max-width:100%;background:#000;margin-bottom:12px}
+#player{position:fixed;z-index:5;right:10px;bottom:10px;width:clamp(280px,30vw,420px);border:2px solid rgb(244 236 216/.4);border-radius:8px;overflow:hidden;background:var(--ink)}
+#player.left{right:auto;left:10px}
+#player[hidden]{display:none}
+#player div:first-child{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;font-size:15px}
+#player span{flex:1}
+#player button{min-height:40px;padding:4px 12px;font-size:15px}
+#screen{aspect-ratio:16/9;min-height:200px;width:100%;background:#000}
 #screen iframe{width:100%;height:100%;border:0;display:block}
-#stop{min-height:44px;padding:8px 18px}
 #spots{flex:none;min-height:44px;padding:6px 14px;font-size:15px}
 #spots[aria-pressed=true]{color:var(--glow);border-color:var(--glow)}
 noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
@@ -53,7 +56,8 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
 <body>
 <main>
   <div id="stage">
-    <img id="pic" src="scenes/outside.png" width="1600" height="1000" alt="A log cabin in a snowy pine forest, with a mailbox out front.">
+    <canvas id="pic" width="1600" height="1000" role="img"></canvas>
+    <noscript><img src="preview.png" alt="A log cabin in a snowy pine forest, with a mailbox out front." style="width:100%"></noscript>
     <svg id="map" viewBox="0 0 1600 1000" role="group" aria-label="Things you can click"></svg>
     <a class="nav turn" id="left" hidden><svg viewBox="0 0 30 48" aria-hidden="true"><path d="M26 4v40L4 24Z"/></svg></a>
     <a class="nav turn" id="right" hidden><svg viewBox="0 0 30 48" aria-hidden="true"><path d="M4 4v40L26 24Z"/></svg></a>
@@ -63,7 +67,7 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
     <p id="line" aria-live="polite"></p>
     <button id="spots" type="button" aria-pressed="false">Show clickable spots</button>
   </footer>
-  <dialog id="player" aria-label="Record player"><div id="screen"></div><button id="stop" type="button">Stop the record</button></dialog>
+  <section id="player" aria-label="Record player" hidden><div><span>Now playing</span><button id="move" type="button">Move</button><button id="stop" type="button">Stop</button></div><div id="screen"></div></section>
   <noscript><p>This cabin needs JavaScript. You can still <a href="https://riri2010.github.io/corlanes-hunts/">play Corlanes Hunts</a> or <a href="https://github.com/riri2010">visit my GitHub</a>.</p></noscript>
 </main>
 <script>
@@ -73,7 +77,7 @@ const SOON = 'Nothing here yet. Coming soon.';
 // Outlines of everything clickable, traced from the 3D model (1600 x 1000)
 const SHAPES = {
   1:{door:[[769,675],[769,513],[771,513],[852,513],[852,673],[851,676],[845,681],[775,680]], mailbox:[[1316,740],[1317,734],[1319,729],[1323,721],[1335,705],[1363,693],[1366,693],[1376,696],[1411,722],[1424,740],[1424,762],[1424,806],[1396,1000],[1342,1000],[1317,788],[1316,779]]},
-  2:{stairs:[[0,415],[73,521],[211,799],[211,863],[203,869],[70,958],[49,960],[0,960]], stove:[[615,681],[650,641],[787,630],[800,630],[813,630],[950,641],[985,681],[985,699],[953,970],[951,973],[945,974],[655,974],[649,973],[647,970],[615,699]], pot:[[651,614],[652,612],[670,592],[722,560],[726,559],[730,560],[780,590],[797,607],[799,610],[798,614],[797,617],[772,659],[770,661],[765,663],[757,665],[747,666],[735,667],[722,667],[710,667],[699,666],[690,665],[683,663],[680,661],[652,617]], wood:[[1050,688],[1271,688],[1324,712],[1324,907],[1078,907],[1050,862]], trunk:[[1279,732],[1310,730],[1460,730],[1492,732],[1593,770],[1593,813],[1588,915],[1558,917],[1386,917],[1350,915],[1283,860],[1279,770]], spare1:[[631,369],[698,369],[702,373],[702,436],[638,436],[631,435]], spare2:[[898,373],[902,369],[969,369],[969,435],[962,436],[898,436]], spare3:[[1354,662],[1462,662],[1501,673],[1501,756],[1387,756],[1354,740]]},
+  2:{stairs:[[0,415],[73,521],[211,799],[211,863],[203,869],[70,958],[49,960],[0,960]], stove:[[603,684],[643,641],[781,626],[785,625],[790,625],[795,625],[800,625],[805,625],[810,625],[815,625],[819,626],[957,641],[997,684],[997,697],[997,976],[996,981],[993,986],[989,991],[985,995],[982,996],[618,996],[615,995],[611,991],[607,986],[604,981],[603,976],[603,697]], pot:[[654,611],[654,609],[655,608],[671,595],[672,594],[682,588],[720,566],[720,566],[720,566],[720,566],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[731,565],[732,566],[732,566],[732,566],[769,588],[779,594],[780,594],[796,608],[797,609],[798,611],[797,612],[774,652],[769,659],[768,660],[767,661],[765,662],[759,664],[756,665],[754,665],[751,666],[747,667],[744,667],[740,667],[736,668],[732,668],[727,668],[723,668],[719,668],[715,668],[711,668],[707,667],[703,667],[700,667],[697,666],[694,665],[692,665],[686,663],[684,662],[683,661],[682,660],[677,653],[655,614],[654,612]], wood:[[1045,682],[1276,682],[1281,684],[1330,706],[1330,907],[1073,907],[1070,901],[1045,862]], trunk:[[1279,744],[1281,736],[1288,735],[1316,733],[1476,733],[1505,735],[1539,746],[1577,762],[1590,772],[1596,791],[1596,811],[1596,916],[1347,916],[1335,907],[1283,856],[1279,767]], spare1:[[631,369],[698,369],[702,373],[702,436],[638,436],[631,435]], spare2:[[898,373],[902,369],[969,369],[969,435],[962,436],[898,436]], spare3:[[1354,658],[1462,658],[1501,669],[1501,752],[1387,752],[1354,736]]},
   3:{cabinets:[[869,598],[1344,598],[1442,622],[1442,637],[1422,889],[1410,915],[896,915],[890,889],[877,831],[869,611]], uppers:[[869,229],[875,206],[1396,206],[1396,219],[1379,432],[1335,435],[877,435],[869,241]], pictures:[[299,303],[477,297],[570,297],[719,317],[720,319],[720,404],[572,418],[481,418],[304,413],[299,412]], records:[[186,705],[301,547],[443,547],[448,550],[475,678],[475,826],[461,866],[429,904],[426,905],[422,906],[208,906],[205,905],[186,871]], chair:[[430,747],[527,563],[555,557],[768,560],[786,709],[786,868],[740,957],[683,953],[430,932]]},
   4:{door:[[547,259],[852,259],[852,858],[829,874],[570,874],[547,858]], cards:[[856,357],[856,355],[1044,355],[1044,526],[856,526],[856,525]], book:[[875,559],[875,554],[1019,554],[1036,620],[1037,625],[1014,900],[905,900],[896,863],[880,639]]},
   5:{stairs:[[735,160],[738,0],[923,0],[1243,311],[1463,675],[1556,882],[1556,963],[1311,963],[1293,963],[1280,955],[1215,889],[1153,822],[750,234],[745,220],[735,173]], shelf:[[126,256],[407,256],[439,273],[439,818],[408,848],[127,848],[126,270]], board:[[456,289],[771,289],[772,291],[772,442],[458,442],[456,441]], computer:[[737,596],[757,470],[761,470],[918,470],[930,470],[951,596],[951,634],[922,640],[770,640],[737,634]], spare1:[[252,539],[274,536],[401,536],[401,605],[385,611],[252,611]], spare2:[[313,317],[385,317],[401,323],[401,393],[332,393],[313,389]]},
@@ -94,7 +98,7 @@ const SCENES = {
       trunk:['Trunk',null,SOON], spare1:['Mystery box',null,SOON], spare2:['Mystery box',null,SOON], spare3:['Mystery box',null,SOON]}},
   lounge: {n:3, alt:'A record player and an armchair beside a row of green kitchen cabinets.', left:'hearth', right:'door',
     line:'Have a seat. The record player is in the corner.',
-    spots:{cabinets:['Kitchen cabinets',null,SOON], uppers:['Kitchen cabinets',null,SOON], pictures:['Pictures',null,SOON], records:['Play a record',records], chair:['Armchair',null,'A good spot to listen to music.']}},
+    spots:{cabinets:['Kitchen cabinets',null,SOON], uppers:['Kitchen cabinets',null,SOON], pictures:['Pictures',null,SOON], records:['Record player',records], chair:['Armchair',null,'A good spot to listen to music.']}},
   door: {n:4, alt:'The front door, with a coat, boots, a guestbook, a bench and a small board of business cards.', left:'lounge', right:'desk',
     line:'My guestbook and business cards are here by the door.',
     spots:{door:['Go outside','#outside'], cards:['Look at the business cards','#cards'], book:['Open the guestbook','#guestbook']}},
@@ -137,25 +141,89 @@ function writeVisits(){
               () => { t.textContent = '?'; if(t.isConnected) say("The guestbook can't be read right now. Try again later."); });
 }
 
-// Record player: the YouTube player stays in view while it plays, and closing it stops the music (YouTube's rules).
+// Record player: the YouTube player sits in a corner and keeps playing from room to room.
+// YouTube's rules: it has to stay in view, at least 200x200, with nothing on top of it.
 // songs.json lists the videos from my playlist. Each click plays 100 of them in a random order.
 async function records(){
+  if(!$('player').hidden) return stop();
   let ids;
   try { ids = await (await fetch('songs.json')).json(); } catch { return say("The record player won't start right now. Try again later."); }
-  if(now !== SCENES.lounge || $('player').open) return;
+  if(!$('player').hidden) return;
   for(let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
   const f = document.createElement('iframe');
   f.title = 'Songs from my YouTube playlist'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
   f.referrerPolicy = 'strict-origin-when-cross-origin';
   f.src = `https://www.youtube-nocookie.com/embed/${ids[0]}?autoplay=1&playlist=${ids.slice(1, 100).join()}`;
-  $('screen').replaceChildren(f); $('player').showModal();
+  $('screen').replaceChildren(f); $('player').hidden = false;
+  say('The record is playing. Keep exploring if you like.');
 }
+function stop(){ $('player').hidden = true; $('screen').replaceChildren(); say('The record has stopped.'); }
+// ---- Picture ----------------------------------------------------------------------------------
+// Each room is a full-colour 400x250 picture. Effects are drawn on top of it, and the 256-colour
+// dithering runs last, so anything animated gets the same look as the room.
+// To animate a room, add a function here. It draws one frame on a 400x250 canvas; t is in seconds:
+//   EFFECTS.outside = (g, t) => { g.fillStyle = '#fff'; g.fillRect(50, t * 20 % 250, 1, 1); };
+const EFFECTS = {}, FPS = 15;
+const PW = 400, PH = 250, rooms = {};
+const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
+const mix = layer(PW, PH, {willReadFrequently:true}), out = layer(PW, PH), screen2d = $('pic').getContext('2d');
+const palettes = fetch('palettes.json').then(r => r.json());
+// Some private browsers scramble what a page reads back from a canvas. There, show the plain picture.
+const readable = (() => { mix.fillStyle = '#4080c0'; mix.fillRect(0, 0, 8, 8); const d = mix.getImageData(0, 0, 8, 8).data; for(let i = 0; i < 256; i += 4) if(Math.abs(d[i]-64) + Math.abs(d[i+1]-128) + Math.abs(d[i+2]-192) > 9) return false; return true; })();
+// 8x8 ordered pattern: it stays still from frame to frame, so moving things don't make the whole picture crawl.
+const BAYER = Array.from({length:64}, (_, i) => { let x = i & 7, y = i >> 3, v = 0; for(let b = 0; b < 3; b++){ v = v * 4 + (((x ^ y) & 1) * 2 + (y & 1)); x >>= 1; y >>= 1; } return v; });
+
+// For every colour (32 steps per channel), the two palette colours to mix and how much of the second one.
+function table(base64){
+  const pal = Uint8Array.from(atob(base64), c => c.charCodeAt(0)), n = pal.length / 3, rgba = new Uint32Array(n);
+  for(let i = 0; i < n; i++) rgba[i] = (255 << 24 | pal[i*3+2] << 16 | pal[i*3+1] << 8 | pal[i*3]) >>> 0;
+  const near = (r, g, b) => { let best = 1e9, k = 0; for(let i = 0, j = 0; i < n; i++, j += 3){ const x = r-pal[j], y = g-pal[j+1], z = b-pal[j+2], d = 3*x*x + 4*y*y + 2*z*z; if(d < best){ best = d; k = i; } } return k; };
+  const one = new Uint32Array(32768), two = new Uint32Array(32768), amount = new Uint8Array(32768);
+  for(let i = 0; i < 32768; i++){
+    const r = (i >> 10) * 255 / 31, g = (i >> 5 & 31) * 255 / 31, b = (i & 31) * 255 / 31, a = near(r, g, b), A = a * 3;
+    const c = near(2*r - pal[A], 2*g - pal[A+1], 2*b - pal[A+2]), C = c * 3, x = pal[C]-pal[A], y = pal[C+1]-pal[A+1], z = pal[C+2]-pal[A+2], l = x*x + y*y + z*z;
+    one[i] = rgba[a]; two[i] = rgba[c];
+    amount[i] = l ? Math.max(0, Math.min(64, Math.round(64 * ((r-pal[A])*x + (g-pal[A+1])*y + (b-pal[A+2])*z) / l))) : 0;
+  }
+  return {one, two, amount};
+}
+function picture(name){
+  return rooms[name] ??= (async () => {
+    const img = new Image(); img.src = `scenes/${name}.webp`;
+    const [pal] = await Promise.all([palettes, img.decode()]);
+    return {img, pal:pal[name]};
+  })().catch(e => { delete rooms[name]; throw e; });
+}
+function draw(room, name, t){
+  mix.globalCompositeOperation = 'source-over'; mix.globalAlpha = 1; mix.drawImage(room.img, 0, 0, PW, PH);
+  if(EFFECTS[name]){ mix.save(); EFFECTS[name](mix, t); mix.restore(); }
+  if(readable){
+    const {one, two, amount} = room.table ??= table(room.pal), src = mix.getImageData(0, 0, PW, PH), s = src.data, d = new Uint32Array(s.buffer);
+    for(let y = 0, i = 0; y < PH; y++) for(let x = 0; x < PW; x++, i++){
+      const j = i * 4, m = BAYER[(y & 7) << 3 | x & 7], q = BAYER[(y + 3 & 7) << 3 | (x + 5 & 7)] * 4;   // q hides the steps between table entries
+      const k = (s[j] * 31 + q) / 255 << 10 | ((s[j+1] * 31 + q) / 255 | 0) << 5 | (s[j+2] * 31 + q) / 255;
+      d[i] = m < amount[k] ? two[k] : one[k];
+    }
+    out.putImageData(src, 0, 0);
+  }
+  screen2d.imageSmoothingEnabled = false; screen2d.drawImage(readable ? out.canvas : mix.canvas, 0, 0, 1600, 1000);
+}
+let timer;
+async function paint(name){
+  const s = SCENES[name]; let room;
+  try { room = await picture(name); } catch { if(now === s) say("This picture didn't load. Try refreshing the page."); return; }
+  if(now !== s) return;
+  clearInterval(timer); draw(room, name, performance.now() / 1000); $('pic').dataset.room = name;
+  if(EFFECTS[name] && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    timer = setInterval(() => { if(!document.hidden) draw(room, name, performance.now() / 1000); }, 1000 / FPS);
+}
+
 const say = t => { $('line').textContent = t; };
 function link(el, to, label){ el.hidden = !to; if(to){ el.href = '#'+to; el.setAttribute('aria-label', label); } }
 function show(){
   const hash = location.hash.slice(1), id = MOVED[hash] ?? hash, name = Object.hasOwn(SCENES, id) ? id : 'outside', s = SCENES[name];
-  now = s; $('player').close();
-  $('pic').src = `scenes/${name}.png`; $('pic').alt = s.alt;
+  now = s;
+  paint(name); $('pic').setAttribute('aria-label', s.alt);
   link($('left'), s.left, 'Turn left'); link($('right'), s.right, 'Turn right');
   link($('back'), s.back?.[0], s.back?.[1]); $('back').textContent = s.back?.[1] ?? '';
   $('map').replaceChildren(...Object.entries(s.spots).map(([key, [label, to, words]]) => {
@@ -177,18 +245,18 @@ function show(){
   say(s.line);
   if(name === 'guestbook') writeVisits();
 }
-$('player').addEventListener('close', () => $('screen').replaceChildren());
-$('stop').onclick = () => $('player').close();
+$('stop').onclick = stop;
+$('move').onclick = () => $('player').classList.toggle('left');
 addEventListener('hashchange', show);
 addEventListener('keydown', e => {
-  if(e.altKey || e.ctrlKey || e.metaKey || $('player').open) return;
+  if(e.altKey || e.ctrlKey || e.metaKey) return;
   const to = {ArrowLeft: now.left, ArrowRight: now.right, Escape: now.back?.[0]}[e.key];
   if(to) location.hash = to;
 });
 $('spots').onclick = () => { const on = $('stage').classList.toggle('show'); $('spots').setAttribute('aria-pressed', on); };
 if(matchMedia('(hover: none)').matches) $('spots').click();   // touch screens can't hover, so start with outlines on
 show();
-addEventListener('load', () => { for(const n in SCENES) new Image().src = `scenes/${n}.png`; });   // no waiting between rooms
+addEventListener('load', () => { for(const n in SCENES) picture(n).catch(() => {}); });   // no waiting between rooms
 </script>
 </body>
 </html>
