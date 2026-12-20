@@ -71,19 +71,19 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
   <noscript><p>This cabin needs JavaScript. You can still <a href="https://riri2010.github.io/corlanes-hunts/">play Corlanes Hunts</a> or <a href="https://github.com/riri2010">visit my GitHub</a>.</p></noscript>
 </main>
 <script>
-const GAME = 'https://riri2010.github.io/corlanes-hunts/', GITHUB = 'https://github.com/riri2010', YOUTUBE = 'https://www.youtube.com/@Riri2010';
-const SOON = 'Nothing here yet. Coming soon.';
+const GAME = 'https://riri2010.github.io/corlanes-hunts/', GITHUB = 'https://github.com/riri2010', YOUTUBE = 'https://www.youtube.com/@Riri2010', DISCORD = 'https://discord.com/users/512713839327051819';
+
 
 // Outlines of everything clickable, traced from the 3D model (1600 x 1000)
 const SHAPES = {
   1:{door:[[769,675],[769,513],[771,513],[852,513],[852,673],[851,676],[845,681],[775,680]], mailbox:[[1316,740],[1317,734],[1319,729],[1323,721],[1335,705],[1363,693],[1366,693],[1376,696],[1411,722],[1424,740],[1424,762],[1424,806],[1396,1000],[1342,1000],[1317,788],[1316,779]]},
-  2:{stairs:[[0,415],[73,521],[211,799],[211,863],[203,869],[70,958],[49,960],[0,960]], stove:[[603,684],[643,641],[781,626],[785,625],[790,625],[795,625],[800,625],[805,625],[810,625],[815,625],[819,626],[957,641],[997,684],[997,697],[997,976],[996,981],[993,986],[989,991],[985,995],[982,996],[618,996],[615,995],[611,991],[607,986],[604,981],[603,976],[603,697]], pot:[[654,611],[654,609],[655,608],[671,595],[672,594],[682,588],[720,566],[720,566],[720,566],[720,566],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[731,565],[732,566],[732,566],[732,566],[769,588],[779,594],[780,594],[796,608],[797,609],[798,611],[797,612],[774,652],[769,659],[768,660],[767,661],[765,662],[759,664],[756,665],[754,665],[751,666],[747,667],[744,667],[740,667],[736,668],[732,668],[727,668],[723,668],[719,668],[715,668],[711,668],[707,667],[703,667],[700,667],[697,666],[694,665],[692,665],[686,663],[684,662],[683,661],[682,660],[677,653],[655,614],[654,612]], wood:[[1045,682],[1276,682],[1281,684],[1330,706],[1330,907],[1073,907],[1070,901],[1045,862]], trunk:[[1279,744],[1281,736],[1288,735],[1316,733],[1476,733],[1505,735],[1539,746],[1577,762],[1590,772],[1596,791],[1596,811],[1596,916],[1347,916],[1335,907],[1283,856],[1279,767]], spare1:[[631,369],[698,369],[702,373],[702,436],[638,436],[631,435]], spare2:[[898,373],[902,369],[969,369],[969,435],[962,436],[898,436]], spare3:[[1354,658],[1462,658],[1501,669],[1501,752],[1387,752],[1354,736]]},
-  3:{cabinets:[[869,598],[1344,598],[1442,622],[1442,637],[1422,889],[1410,915],[896,915],[890,889],[877,831],[869,611]], uppers:[[869,229],[875,206],[1396,206],[1396,219],[1379,432],[1335,435],[877,435],[869,241]], pictures:[[299,303],[477,297],[570,297],[719,317],[720,319],[720,404],[572,418],[481,418],[304,413],[299,412]], records:[[186,705],[301,547],[443,547],[448,550],[475,678],[475,826],[461,866],[429,904],[426,905],[422,906],[208,906],[205,905],[186,871]], chair:[[430,747],[527,563],[555,557],[768,560],[786,709],[786,868],[740,957],[683,953],[430,932]]},
-  4:{door:[[547,259],[852,259],[852,858],[829,874],[570,874],[547,858]], cards:[[856,357],[856,355],[1044,355],[1044,526],[856,526],[856,525]], book:[[875,559],[875,554],[1019,554],[1036,620],[1037,625],[1014,900],[905,900],[896,863],[880,639]]},
-  5:{stairs:[[735,160],[738,0],[923,0],[1243,311],[1463,675],[1556,882],[1556,963],[1311,963],[1293,963],[1280,955],[1215,889],[1153,822],[750,234],[745,220],[735,173]], shelf:[[126,256],[407,256],[439,273],[439,818],[408,848],[127,848],[126,270]], board:[[456,289],[771,289],[772,291],[772,442],[458,442],[456,441]], computer:[[737,596],[757,470],[761,470],[918,470],[930,470],[951,596],[951,634],[922,640],[770,640],[737,634]], spare1:[[252,539],[274,536],[401,536],[401,605],[385,611],[252,611]], spare2:[[313,317],[385,317],[401,323],[401,393],[332,393],[313,389]]},
-  7:{main:[[138,715],[149,184],[520,192],[521,193],[510,722],[509,723]], game2:[[578,198],[803,192],[810,444],[810,444],[585,450],[584,450]], game3:[[862,430],[870,179],[870,178],[1096,185],[1088,437],[1087,437]], game4:[[1155,197],[1156,197],[1382,193],[1386,445],[1385,445],[1160,449]], exp1:[[619,717],[623,491],[888,496],[884,721]], exp2:[[949,484],[949,484],[1215,476],[1221,702],[956,709],[955,709]]},
-  8:{github:[[349,317],[356,122],[380,123],[632,132],[632,133],[625,327],[375,318],[351,317]], youtube:[[658,115],[682,114],[934,108],[939,302],[938,303],[664,310],[663,309],[663,309]], s3:[[966,335],[971,141],[971,140],[996,140],[1246,147],[1241,342],[1240,342],[990,335]], s4:[[349,424],[374,423],[625,414],[625,415],[632,608],[632,609],[380,617],[356,618]], s5:[[659,594],[663,400],[687,400],[938,406],[934,600],[683,595]]},
-  9:{window:[[687,578],[700,398],[961,398],[972,582],[972,598],[687,593]], bed:[[359,730],[361,723],[364,718],[369,714],[566,561],[568,560],[572,558],[858,562],[865,564],[870,569],[870,574],[869,734],[849,934],[849,939],[842,943],[831,944],[372,925],[364,924],[362,920]], table:[[882,632],[884,614],[983,616],[990,634],[990,645],[981,766],[901,763],[890,763],[882,643]], photo:[[943,624],[943,594],[978,595],[978,596],[978,625],[943,624]], locker:[[307,842],[397,776],[796,788],[796,944],[794,954],[785,1000],[307,1000]], tv:[[376,810],[378,716],[392,552],[392,551],[393,551],[394,550],[395,549],[529,545],[530,545],[530,545],[531,546],[532,548],[554,654],[554,784],[540,799],[519,820],[498,820],[376,816]]}
+  2:{stairs:[[0,415],[73,521],[211,799],[211,863],[203,869],[70,958],[49,960],[0,960]], stove:[[603,684],[643,641],[781,626],[785,625],[790,625],[795,625],[800,625],[805,625],[810,625],[815,625],[819,626],[957,641],[997,684],[997,697],[997,976],[996,981],[993,986],[989,991],[985,995],[982,996],[618,996],[615,995],[611,991],[607,986],[604,981],[603,976],[603,697]], pot:[[654,611],[654,609],[655,608],[671,595],[672,594],[682,588],[720,566],[720,566],[720,566],[720,566],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[726,565],[731,565],[732,566],[732,566],[732,566],[769,588],[779,594],[780,594],[796,608],[797,609],[798,611],[797,612],[774,652],[769,659],[768,660],[767,661],[765,662],[759,664],[756,665],[754,665],[751,666],[747,667],[744,667],[740,667],[736,668],[732,668],[727,668],[723,668],[719,668],[715,668],[711,668],[707,667],[703,667],[700,667],[697,666],[694,665],[692,665],[686,663],[684,662],[683,661],[682,660],[677,653],[655,614],[654,612]], wood:[[1045,682],[1276,682],[1281,684],[1330,706],[1330,907],[1073,907],[1070,901],[1045,862]]},
+  3:{records:[[186,705],[301,547],[443,547],[448,550],[475,678],[475,826],[461,866],[429,904],[426,905],[422,906],[208,906],[205,905],[186,871]], chair:[[430,747],[527,563],[555,557],[768,560],[786,709],[786,868],[740,957],[683,953],[430,932]]},
+  4:{door:[[547,259],[852,259],[852,858],[829,874],[570,874],[547,858]], cards:[[856,357],[856,355],[1044,355],[1044,526],[856,526],[856,525]], book:[[854,627],[858,616],[939,615],[1026,627],[1048,642],[1048,650],[1032,888],[1031,888],[1028,888],[876,888],[873,888],[872,888],[872,887],[867,860],[854,634]]},
+  5:{stairs:[[735,160],[738,0],[923,0],[1243,311],[1463,675],[1556,882],[1556,963],[1311,963],[1293,963],[1280,955],[1215,889],[1153,822],[750,234],[745,220],[735,173]], board:[[456,289],[771,289],[772,291],[772,442],[458,442],[456,441]], computer:[[770,623],[782,505],[786,505],[908,505],[1003,612],[1004,613],[1004,614],[1003,614],[907,635],[775,634],[770,633]]},
+  7:{main:[[589,728],[600,184],[1011,193],[1000,736]]},
+  8:{github:[[359,419],[368,170],[587,172],[803,186],[803,186],[803,187],[794,434],[361,419],[359,419]], youtube:[[370,556],[371,556],[804,537],[804,537],[804,537],[815,785],[380,804]], discord:[[932,710],[956,264],[956,263],[1098,266],[1212,276],[1189,724],[933,711],[933,711]]},
+  9:{window:[[687,578],[700,398],[961,398],[972,582],[972,598],[687,593]], bed:[[359,730],[361,723],[364,718],[369,714],[566,561],[568,560],[572,558],[858,562],[865,564],[870,569],[870,574],[869,734],[849,934],[849,939],[842,943],[831,944],[372,925],[364,924],[362,920]], table:[[882,632],[884,614],[983,616],[990,634],[990,645],[981,766],[901,763],[890,763],[882,643]], photo:[[943,624],[943,594],[978,595],[978,596],[978,625],[943,624]]}
 };
 
 // Each scene: picture, text, ways out, and what each spot does.
@@ -94,25 +94,23 @@ const SCENES = {
     spots:{door:['Go inside','#hearth'], mailbox:['Look at the mailbox','#mailbox']}},
   hearth: {n:2, alt:'A cast iron stove with a fire burning and a cookpot on top.', left:'desk', right:'lounge', back:['outside','Go outside'],
     line:'The stove is lit. Turn left to find the computer.',
-    spots:{stairs:['Go to the stairs','#desk'], stove:['Stove',null,'The fire is nice and warm.'], pot:['Cookpot',null,'Something is simmering.'], wood:['Firewood',null,'Plenty for the winter.'],
-      trunk:['Trunk',null,SOON], spare1:['Mystery box',null,SOON], spare2:['Mystery box',null,SOON], spare3:['Mystery box',null,SOON]}},
+    spots:{stairs:['Go to the stairs','#desk'], stove:['Stove',null,'The fire is nice and warm.'], pot:['Cookpot',null,'Something is simmering.'], wood:['Firewood',null,'Plenty for the winter.']}},
   lounge: {n:3, alt:'A record player and an armchair beside a row of green kitchen cabinets.', left:'hearth', right:'door',
     line:'Have a seat. The record player is in the corner.',
-    spots:{cabinets:['Kitchen cabinets',null,SOON], uppers:['Kitchen cabinets',null,SOON], pictures:['Pictures',null,SOON], records:['Record player',records], chair:['Armchair',null,'A good spot to listen to music.']}},
-  door: {n:4, alt:'The front door, with a coat, boots, a guestbook, a bench and a small board of business cards.', left:'lounge', right:'desk',
+    spots:{records:['Record player',records], chair:['Armchair',null,'A good spot to listen to music.']}},
+  door: {n:4, alt:'The front door, with a coat and boots, a board of business cards above a table with a guestbook, and a small dining table for two.', left:'lounge', right:'desk',
     line:'My guestbook and business cards are here by the door.',
     spots:{door:['Go outside','#outside'], cards:['Look at the business cards','#cards'], book:['Open the guestbook','#guestbook']}},
-  desk: {n:5, alt:'A desk under the stairs, with a computer showing Corlanes Hunts, a bookshelf and a bulletin board.', left:'door', right:'hearth',
-    line:'Click the computer to play Corlanes Hunts, or take the stairs up to the loft.',
-    spots:{stairs:['Go up to the loft','#loft'], shelf:['Bookshelf',null,SOON], board:['Look at the bulletin board','#games'], computer:['Play Corlanes Hunts',GAME],
-      spare1:['Mystery box',null,SOON], spare2:['Mystery box',null,SOON]}},
+  desk: {n:5, alt:'A desk under the stairs, with a laptop showing Corlanes Hunts, a bookshelf and a bulletin board.', left:'door', right:'hearth',
+    line:'Click the laptop to play Corlanes Hunts, or take the stairs up to the loft.',
+    spots:{stairs:['Go up to the loft','#loft'], board:['Look at the bulletin board','#games'], computer:['Play Corlanes Hunts',GAME]}},
   mailbox: {n:6, alt:'The side of the mailbox, with my email address painted on it.', back:['outside','Step back'], line:'Write to me any time.', spots:{}},
-  games: {n:7, alt:'A bulletin board with pictures of games pinned to it.', back:['desk','Step back'], line:'Corlanes Hunts is ready to play. More games are coming.',
-    spots:{main:['Play Corlanes Hunts',GAME], game2:['Game 2',null,SOON], game3:['Game 3',null,SOON], game4:['Game 4',null,SOON], exp1:['Experiment 1',null,SOON], exp2:['Experiment 2',null,SOON]}},
-  cards: {n:8, alt:'A cork board with business cards and sticky notes.', back:['door','Step back'], line:'Pick a card.',
-    spots:{github:['Visit my GitHub',GITHUB], youtube:['Visit my YouTube channel',YOUTUBE], s3:['Blank card',null,SOON], s4:['Blank card',null,SOON], s5:['Blank card',null,SOON]}},
+  games: {n:7, alt:'A bulletin board with a Corlanes Hunts poster pinned to it.', back:['desk','Step back'], line:'Corlanes Hunts is ready to play.',
+    spots:{main:['Play Corlanes Hunts',GAME]}},
+  cards: {n:8, alt:'A cork board with business cards for GitHub, YouTube and Discord.', back:['door','Step back'], line:'Pick a card.',
+    spots:{github:['Visit my GitHub',GITHUB], youtube:['Visit my YouTube channel',YOUTUBE], discord:['Find me on Discord',DISCORD]}},
   loft: {n:9, alt:'A loft bedroom with a quilted bed, an end table, and a small TV on a footlocker.', back:['desk','Go downstairs'], line:'Up in the loft.',
-    spots:{window:['Window',null,'Snow, pines and more snow.'], bed:['Bed',null,'Very cosy.'], table:['Look at the end table','#photo'], photo:['Look at the photo','#photo'], locker:['Footlocker',null,SOON], tv:['TV',null,SOON]}},
+    spots:{window:['Window',null,'Snow, pines and more snow.'], bed:['Bed',null,'Very cosy.'], table:['Look at the end table','#photo'], photo:['Look at the photo','#photo']}},
   guestbook: {n:10, alt:'An open guestbook that shows the number of visits to this site.', back:['door','Step back'], line:'Thanks for visiting.', spots:{}},
   photo: {n:11, alt:'A framed photo of a dark-faced, cream-coloured cat resting its chin in the sun.', back:['loft','Step back'], line:'A nap in the sun.', spots:{}}
 };
@@ -167,7 +165,8 @@ const EFFECTS = {}, FPS = 15;
 const PW = 400, PH = 250, rooms = {};
 const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(PW, PH, {willReadFrequently:true}), out = layer(PW, PH), screen2d = $('pic').getContext('2d');
-const palettes = fetch('palettes.json').then(r => r.json());
+const PICS = 'c4cf00d1';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
+const palettes = fetch(`palettes.json?${PICS}`).then(r => r.json());
 // Some private browsers scramble what a page reads back from a canvas. There, show the plain picture.
 const readable = (() => { mix.fillStyle = '#4080c0'; mix.fillRect(0, 0, 8, 8); const d = mix.getImageData(0, 0, 8, 8).data; for(let i = 0; i < 256; i += 4) if(Math.abs(d[i]-64) + Math.abs(d[i+1]-128) + Math.abs(d[i+2]-192) > 9) return false; return true; })();
 // 8x8 ordered pattern: it stays still from frame to frame, so moving things don't make the whole picture crawl.
@@ -189,7 +188,7 @@ function table(base64){
 }
 function picture(name){
   return rooms[name] ??= (async () => {
-    const img = new Image(); img.src = `scenes/${name}.webp`;
+    const img = new Image(); img.src = `scenes/${name}.webp?${PICS}`;
     const [pal] = await Promise.all([palettes, img.decode()]);
     return {img, pal:pal[name]};
   })().catch(e => { delete rooms[name]; throw e; });
