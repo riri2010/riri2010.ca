@@ -317,7 +317,10 @@ function ride(){
 function park(silent){
   if(!riding) return; riding = false; $('ride').hidden = true; $('rideframe').src = 'about:blank';
   if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .1);
-  if(!silent) say('You ride back into the clearing and park the snowmobile against the wall.');
+  if(silent) return;      // the ride starts and ends out front, so that's where you come back to
+  const words = 'You ride back up to the cabin and switch off the engine.';
+  if(here === 'outside') return say(words);
+  location.hash = 'outside'; let n = 0; const t = setInterval(() => { if(here === 'outside' && !busy('outside')){ clearInterval(t); say(words); } else if(++n > 60) clearInterval(t); }, 50);
 }
 addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'exit') park(); });
 
@@ -415,7 +418,7 @@ const EFFECTS = {}, FPS = 15, still = matchMedia('(prefers-reduced-motion: reduc
 const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
 const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = 'a5430286';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
+const PICS = 'edd56c3d';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
 // The server is sometimes too busy to answer, so ask up to four times before giving up.
 async function again(ask){ for(let wait = 400; ; wait *= 2) try { return await ask(); } catch(e){ if(wait > 2000) throw e; await new Promise(r => setTimeout(r, wait)); } }
 const [palettes, shapes] = ['palettes', 'spots'].map(f => again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())));   // shapes: what can be clicked, pixel by pixel

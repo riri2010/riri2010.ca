@@ -502,7 +502,9 @@ function placeAt(x, z, dx, dz){
   sled.q = qaxis([0, 1, 0], Math.atan2(dx, dz)); sled.rev = false; sled.air = 0; sled.upsideDown = 0; sled.last = null;
 }
 function placeOnTrail(i){ const p = TRAILPTS[i], f = dot([p.dx, 0, p.dz], qrot(sled.q, [0, 0, 1])) < 0 ? -1 : 1; placeAt(p.x, p.z, p.dx * f, p.dz * f); }      // facing the way you were going
-function placeAtStart(){ const [x, y] = WJ.sled.at, [fx, fy] = WJ.sled.facing; placeAt(x, -y, fx, -fy); }      // where it's parked behind the cabin
+// You start out front of the cabin, beside the path down from the porch steps, facing away down toward the road (cabin's map: x east, y north)
+const START = {at:[.6, -14], facing:[0, -1]};
+function placeAtStart(){ placeAt(START.at[0], -START.at[1], START.facing[0], -START.facing[1]); introT = 0; introOn = true; armed = false; }
 const input = {throttle:0, brake:0, steer:0};
 let landed = 0;      // how hard the last landing was, for the thump
 function step(dt){
@@ -659,7 +661,10 @@ function toggleMute(){ muted = !muted; try { localStorage.snowMuted = muted ? '1
 
 // ---- Controls: keyboard, a gamepad, or the touch buttons ------------------------------------------------------------
 const keys = new Set();
-addEventListener('keydown', e => { if(e.repeat) return; keys.add(e.code); if(e.code === 'KeyR') placeOnTrail(nearTrail(sled.p[0], sled.p[2]).i); if(e.code === 'KeyC') camMode = (camMode + 1) % 2; if(e.code === 'KeyM') toggleMute(); if(e.code === 'KeyP') dither = !dither; if(['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); });
+addEventListener('keydown', e => {
+  if(asking){ askKey(e); return; } if(mapOpen){ mapKey(e); return; } if(e.repeat) return;
+  keys.add(e.code); if(e.code === 'KeyR') placeOnTrail(nearTrail(sled.p[0], sled.p[2]).i); if(e.code === 'KeyC') camMode = (camMode + 1) % 2; if(e.code === 'KeyN') toggleMute(); if(e.code === 'KeyP') dither = !dither;
+  if(e.code === 'KeyM' && running) openMap(); if(['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 const touch = {left:0, right:0, gas:0, brake:0};
 for(const b of document.querySelectorAll('[data-touch]')){
@@ -670,7 +675,8 @@ function readInput(){
   const k = c => keys.has(c) ? 1 : 0; let thr = Math.max(k('KeyW'), k('ArrowUp'), touch.gas), brk = Math.max(k('KeyS'), k('ArrowDown'), k('Space'), touch.brake), st = Math.max(k('KeyD'), k('ArrowRight'), touch.right) - Math.max(k('KeyA'), k('ArrowLeft'), touch.left);
   const pad = navigator.getGamepads?.()[0];
   if(pad){ const ax = pad.axes[0] || 0; if(Math.abs(ax) > .15) st = ax; thr = Math.max(thr, pad.buttons[7]?.value || 0, pad.buttons[0]?.pressed ? 1 : 0); brk = Math.max(brk, pad.buttons[6]?.value || 0, pad.buttons[1]?.pressed ? 1 : 0);
-    if(pad.buttons[3]?.pressed && !readInput.y) placeOnTrail(nearTrail(sled.p[0], sled.p[2]).i); readInput.y = pad.buttons[3]?.pressed; }
+    if(pad.buttons[3]?.pressed && !readInput.y) placeOnTrail(nearTrail(sled.p[0], sled.p[2]).i); readInput.y = pad.buttons[3]?.pressed;
+    if(pad.buttons[8]?.pressed && !readInput.back) openMap(); readInput.back = pad.buttons[8]?.pressed; }
   input.throttle = thr; input.brake = brk; input.steer = clamp(st, -1, 1);
 }
 
@@ -746,16 +752,21 @@ function drawHud(t){
   const kmh = Math.round(Math.abs(sled.fwd || 0) * 3.6), txt = (sled.rev ? 'R ' : '') + kmh + ' km/h';
   const sh = (s, x, y, c = '#ffe6a0') => { g.fillStyle = '#000'; g.fillText(s, x + 1, y + 1); g.fillStyle = c; g.fillText(s, x, y); };
   g.textAlign = 'right'; sh(txt, W - 6, TOUCH ? 6 : H - 16); g.textAlign = 'left';
-  const y0 = window.parent === window ? 6 : 6 + Math.ceil(48 * (devicePixelRatio || 1) / scale);      // below the Back to the cabin button
-  if(t < 14 && !TOUCH){ sh('W/S: go, brake, reverse   A/D: steer', 6, y0, '#fff'); sh('R: back on a trail   C: camera   M: sound', 6, y0 + 12, '#fff'); if(window.parent !== window) sh('Esc: back to the cabin', 6, y0 + 24, '#fff'); }
-  if(muted) sh('sound off (M)', 6, H - 16, '#fff');
+  const y0 = 6 + Math.ceil(48 * (devicePixelRatio || 1) / scale);      // below the buttons at the top
+  if(t < 14 && !TOUCH){ sh('W/S: go, brake, reverse   A/D: steer', 6, y0, '#fff'); sh('R: back on a trail   C: camera   M: map   N: sound', 6, y0 + 12, '#fff'); if(window.parent !== window) sh('Esc: back to the cabin', 6, y0 + 24, '#fff'); }
+  if(muted) sh('sound off (N)', W - 6 - g.measureText('sound off (N)').width, TOUCH ? 18 : H - 28, '#fff');
   gl.bindTexture(gl.TEXTURE_2D, hudTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, g.canvas);
 }
 function render(t, dt){
   const s = sled, R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]);
   // camera: follows behind, ignores the sled's pitch so jumps don't throw it about, and stays above the snow
   const flat = norm([F[0], 0, F[2]]);
-  if(camMode === 0){
+  if(camMode === 0 && introOn){
+    // the opening shot: from in front of the sled looking back at it and the cabin, then swinging round behind it into the follow camera
+    const u = smooth(0, 1, (introT - .5) / 2.8), a = Math.PI * (1 - u), d = [-flat[0] * Math.cos(a) - flat[2] * Math.sin(a), 0, flat[0] * Math.sin(a) - flat[2] * Math.cos(a)];
+    cam.p = add(add(s.p, mul(d, mix(8.5, 6.2, u))), [0, mix(2.1, 2.5, u), 0]); cam.look = add(sub(s.p, mul(d, mix(7, 2.5, u))), [0, mix(1.9, .9, u), 0]);
+    const gy = heightAt(cam.p[0], cam.p[2]) + 1.1; if(cam.p[1] < gy) cam.p[1] = gy; if(u >= 1) introOn = false;
+  } else if(camMode === 0){
     const want = add(add(s.p, mul(flat, -6.2)), [0, 2.5, 0]); cam.p = add(cam.p, mul(sub(want, cam.p), 1 - Math.exp(-dt * 4.5)));
     const gy = heightAt(cam.p[0], cam.p[2]) + 1.1; if(cam.p[1] < gy) cam.p[1] = gy;
     cam.look = add(cam.look, mul(sub(add(add(s.p, mul(flat, 2.5)), [0, .9, 0]), cam.look), 1 - Math.exp(-dt * 9)));
@@ -824,28 +835,130 @@ function render(t, dt){
   gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
+// ---- Near the cabin: ride back up to it and it asks whether you want to go in -------------------------------------------
+// The cabin and its porch on the cabin's map (x east, y north). It asks once you come within HOME.ask metres, and only after you've
+// been more than HOME.arm away, so starting out front or answering No doesn't make it ask again straight away.
+const HOME = {x0:-4.8, x1:2.9, y0:-5.18, y1:2.72, ask:8, arm:12};
+let armed = false, asking = false, askYes = true, padReady = false, padStick = 0;
+const askBox = document.getElementById('ask'), yesBtn = document.getElementById('askyes'), noBtn = document.getElementById('askno');
+function homeNear(){ const x = sled.p[0], y = -sled.p[2], qx = clamp(x, HOME.x0, HOME.x1), qy = clamp(y, HOME.y0, HOME.y1); return {d:Math.hypot(x - qx, y - qy), ax:x - qx, ay:y - qy}; }
+function checkHome(){ const {d} = homeNear(); if(!armed){ if(d > HOME.arm) armed = true; return; } if(d < HOME.ask){ armed = false; openAsk(); } }
+function openAsk(){
+  asking = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0; document.querySelectorAll('.pad button').forEach(b => b.classList.remove('on'));
+  document.getElementById('askhint').textContent = TOUCH ? '' : 'Y / N, or arrows and Enter'; askBox.hidden = false; pickAsk(true);
+}
+function closeAsk(){ asking = false; askBox.hidden = true; }
+function pickAsk(yes){ askYes = yes; yesBtn.classList.toggle('sel', yes); noBtn.classList.toggle('sel', !yes); (yes ? yesBtn : noBtn).focus({preventScroll:true}); }
+function answerAsk(yes){
+  closeAsk();
+  if(yes && window.parent !== window){ leave(); return; }      // on its own page there's no cabin to go to, so Yes does what No does
+  // No: turn the sled to face away from the cabin and set it a little further out, so you ride off rather than straight back in
+  const {d, ax, ay} = homeNear(), cx = (HOME.x0 + HOME.x1) / 2, cy = (HOME.y0 + HOME.y1) / 2, x = sled.p[0], y = -sled.p[2];
+  let fx = d > .1 ? ax / d : x - cx, fy = d > .1 ? ay / d : y - cy; const l = Math.hypot(fx, fy) || 1; fx /= l; fy /= l;
+  placeAt(x + fx * 1.5, -(y + fy * 1.5), fx, -fy);
+}
+function askKey(e){
+  e.handledHere = true; if(e.repeat) return; const c = e.code;
+  if(['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'Tab'].includes(c)){ e.preventDefault(); pickAsk(!askYes); }
+  else if(c === 'Enter' || c === 'Space'){ e.preventDefault(); answerAsk(askYes); }
+  else if(c === 'KeyY'){ e.preventDefault(); answerAsk(true); }
+  else if(c === 'KeyN' || c === 'Escape'){ e.preventDefault(); answerAsk(false); }
+}
+yesBtn.addEventListener('click', e => { e.preventDefault(); answerAsk(true); }); noBtn.addEventListener('click', e => { e.preventDefault(); answerAsk(false); });
+for(const b of [yesBtn, noBtn]) b.addEventListener('pointerdown', e => e.stopPropagation());
+// the gamepad while paused: A answers (or picks), B says No, the stick or d-pad moves between Yes and No; on the map the stick pans,
+// the shoulder buttons zoom and B or Back closes it. A button held down when it paused has to be let go first.
+function padWhilePaused(dt){
+  const pad = navigator.getGamepads?.()[0]; if(!pad) return; const b = i => !!pad.buttons[i]?.pressed, any = pad.buttons.some(x => x.pressed);
+  if(!padReady){ if(!any) padReady = true; return; }
+  const ax = pad.axes[0] || 0, ay = pad.axes[1] || 0, dir = b(14) || ax < -.5 ? -1 : b(15) || ax > .5 ? 1 : 0;
+  if(asking){
+    if(dir && dir !== padStick) pickAsk(dir < 0); padStick = dir;
+    if(b(0)){ padReady = false; answerAsk(askYes); } else if(b(1)){ padReady = false; answerAsk(false); }
+  } else if(mapOpen){
+    if(b(1) || b(8)){ padReady = false; closeMap(); return; }
+    const sp = 700 * dt; if(Math.abs(ax) > .15) view.tx -= ax * sp; if(Math.abs(ay) > .15) view.ty -= ay * sp;
+    if(b(4)) zoomAt(innerWidth / 2, innerHeight / 2, Math.exp(-dt * 1.6)); if(b(5)) zoomAt(innerWidth / 2, innerHeight / 2, Math.exp(dt * 1.6)); placeSheet();
+  }
+}
+
+// ---- The trail map (M): the same map as the one in the cabin's trunk, with where you are and which way you're facing -------
+// world/map.webp is 2134 x 2196; the sheet maps the cabin's world to it at 3 m a pixel: px = 34 + (x + 3100) / 3, py = 34 + (3500 - y) / 3.
+const MAPW = 2134, MAPH = 2196, mapEl = document.getElementById('map'), sheet = document.getElementById('sheet'), mapImg = document.getElementById('mapimg'), youEl = document.getElementById('you'), youArrow = document.getElementById('youarrow');
+const toMap = (x, y) => [34 + (x + 3100) / 3, 34 + (3500 - y) / 3];
+let mapOpen = false; const view = {z:1, tx:0, ty:0};
+function fitZoom(){ return Math.min(innerWidth / MAPW, innerHeight / MAPH); }
+function placeSheet(){
+  const z = view.z, w = MAPW * z, h = MAPH * z;
+  view.tx = w <= innerWidth ? (innerWidth - w) / 2 : clamp(view.tx, innerWidth - w, 0); view.ty = h <= innerHeight ? (innerHeight - h) / 2 : clamp(view.ty, innerHeight - h, 0);
+  sheet.style.transform = `translate(${view.tx}px, ${view.ty}px) scale(${z})`;
+  const F = qrot(sled.q, [0, 0, 1]), [px, py] = toMap(sled.p[0], -sled.p[2]);
+  youEl.style.transform = `translate(${view.tx + px * z}px, ${view.ty + py * z}px)`; youArrow.setAttribute('transform', `rotate(${Math.atan2(F[0], -F[2]) * 180 / Math.PI})`);
+}
+function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
+function openMap(){
+  if(mapOpen || asking || !running) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
+  if(!mapImg.src) mapImg.src = 'world/map.webp';      // loaded the first time it's opened, not at the start
+  const [px, py] = toMap(sled.p[0], -sled.p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
+  mapEl.hidden = false; placeSheet();
+}
+function closeMap(){ mapOpen = false; mapEl.hidden = true; drags.clear(); }
+function mapKey(e){
+  e.handledHere = true; const c = e.code, pan = 80;
+  if(c === 'KeyM' || c === 'Escape'){ e.preventDefault(); if(!e.repeat) closeMap(); return; }
+  if(c === 'ArrowLeft' || c === 'KeyA') view.tx += pan; else if(c === 'ArrowRight' || c === 'KeyD') view.tx -= pan; else if(c === 'ArrowUp' || c === 'KeyW') view.ty += pan; else if(c === 'ArrowDown' || c === 'KeyS') view.ty -= pan;
+  else if(c === 'Equal' || c === 'NumpadAdd') zoomAt(innerWidth / 2, innerHeight / 2, 1.25); else if(c === 'Minus' || c === 'NumpadSubtract') zoomAt(innerWidth / 2, innerHeight / 2, .8); else return;
+  e.preventDefault(); placeSheet();
+}
+// drag to move, two fingers to pinch, the wheel to zoom
+const drags = new Map(); let pinch = null;
+mapEl.addEventListener('pointerdown', e => { if(e.target.closest('button')) return; e.preventDefault(); try { mapEl.setPointerCapture(e.pointerId); } catch {} drags.set(e.pointerId, [e.clientX, e.clientY]); mapEl.classList.add('drag'); pinch = null; });
+mapEl.addEventListener('pointermove', e => {
+  const p = drags.get(e.pointerId); if(!p) return; const pts = [...drags.values()];
+  if(drags.size === 1){ view.tx += e.clientX - p[0]; view.ty += e.clientY - p[1]; }
+  else if(drags.size === 2){ const [a, b] = pts, d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); drags.set(e.pointerId, [e.clientX, e.clientY]); const [c, d] = [...drags.values()], d1 = Math.hypot(c[0] - d[0], c[1] - d[1]);
+    if(d0 > 0) zoomAt((c[0] + d[0]) / 2, (c[1] + d[1]) / 2, d1 / d0); view.tx += (c[0] + d[0] - a[0] - b[0]) / 2; view.ty += (c[1] + d[1] - a[1] - b[1]) / 2; placeSheet(); return; }
+  drags.set(e.pointerId, [e.clientX, e.clientY]); placeSheet();
+});
+const endDrag = e => { drags.delete(e.pointerId); if(!drags.size) mapEl.classList.remove('drag'); };
+mapEl.addEventListener('pointerup', endDrag); mapEl.addEventListener('pointercancel', endDrag);
+mapEl.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * .0015)); placeSheet(); }, {passive:false});
+document.getElementById('mapclose').addEventListener('click', e => { e.preventDefault(); closeMap(); });
+const mapBtn = document.getElementById('mapbtn'); mapBtn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); mapBtn.blur(); if(mapOpen) closeMap(); else openMap(); });
+mapBtn.addEventListener('pointerdown', e => e.stopPropagation());
+addEventListener('resize', () => { if(mapOpen){ view.z = Math.max(view.z, fitZoom()); placeSheet(); } });
+
+// ---- TEMPORARY: a coordinate readout for finding spots to put things. Remove this block, its call in frame() and #coords in index.html.
+const coordsEl = document.getElementById('coords'); let coordsAt = 0;
+function showCoords(now){
+  if(now - coordsAt < .1 || !ready) return; coordsAt = now; const F = qrot(sled.q, [0, 0, 1]), deg = (Math.atan2(F[0], -F[2]) * 180 / Math.PI + 360) % 360;
+  coordsEl.textContent = `x ${sled.p[0].toFixed(1)} E   y ${(-sled.p[2]).toFixed(1)} N   height ${sled.p[1].toFixed(1)} m   heading ${Math.round(deg)}° ${['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8]}`;
+}
+
 // ---- Run ------------------------------------------------------------------------------------------------------------
-let lastT = performance.now() / 1000, acc = 0, running = false, ready = false, away = false, clock = 0;
+let lastT = performance.now() / 1000, acc = 0, running = false, ready = false, away = false, clock = 0, introT = 0, introOn = true, fresh = false;
 let fpsNow = 0, fpsN = 0, fpsT = 0;
 function frame(){
   const now = performance.now() / 1000, dt = Math.min(.1, now - lastT); lastT = now; fpsN++; if(now - fpsT > 1){ fpsNow = fpsN / (now - fpsT); fpsN = 0; fpsT = now; }
-  if(running){ readInput(); acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ step(1 / 240); if(n % 2) leaveTracks(); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; }
+  if(running && !asking && !mapOpen){ readInput(); acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ step(1 / 240); if(n % 2) leaveTracks(); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; introT += dt; checkHome(); }
+  else if(running){ acc = 0; padWhilePaused(dt); sled.rpm += (1600 - sled.rpm) * Math.min(1, dt * 3); input.throttle = input.brake = 0; sound(); clock += dt; }      // paused for the question or the map: idle
+  showCoords(now);      // TEMPORARY
   budget = 3; if(!away) render(clock, dt); requestAnimationFrame(frame);      // nothing drawn while the cabin has it put away
 }
 const startBox = document.getElementById('start'), startGo = startBox.querySelector('.go');
-function begin(e){ if(running || !ready) return; e?.preventDefault?.(); running = true; away = false; startBox.hidden = true; if(ears) ears.resume(); startSound().catch(err => console.warn('sound', err)); }
-startBox.addEventListener('pointerdown', begin); addEventListener('keydown', e => { if(!running && !['KeyM', 'KeyP', 'Escape'].includes(e.code)) begin(); });
+function begin(e){ if(running || !ready) return; e?.preventDefault?.(); if(fresh){ placeAtStart(); fresh = false; } running = true; away = false; startBox.hidden = true; if(ears) ears.resume(); startSound().catch(err => console.warn('sound', err)); }
+startBox.addEventListener('pointerdown', begin); addEventListener('keydown', e => { if(!running && !['KeyN', 'KeyP', 'Escape'].includes(e.code)) begin(); });
 // Back to the cabin: the site that opened this in a frame closes it. On its own page the game just carries on.
 function leave(){
-  if(window.parent === window) return; running = false; away = true; startBox.hidden = false; keys.clear(); for(const k in touch) touch[k] = 0; if(ears) ears.suspend();      // the start box waits for you to come back
+  if(window.parent === window) return; running = false; away = true; fresh = true; startBox.hidden = false; closeMap(); closeAsk(); keys.clear(); for(const k in touch) touch[k] = 0; if(ears) ears.suspend();      // the start box waits for you to come back
   window.parent.postMessage({snowmobile:'exit'}, location.origin);
 }
-addEventListener('keydown', e => { if(e.code === 'Escape'){ e.preventDefault(); leave(); } });
+addEventListener('keydown', e => { if(e.code === 'Escape' && !asking && !mapOpen && !e.handledHere){ e.preventDefault(); leave(); } });
 for(const b of document.querySelectorAll('[data-exit]')) b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); leave(); });
 for(const b of document.querySelectorAll('[data-exit]')) b.addEventListener('pointerdown', e => e.stopPropagation());
 if(window.parent === window) document.body.classList.add('alone');
 // when the site shows it again after you've left, wait for a click so the sound can start again
-addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'resume'){ away = false; startBox.hidden = false; if(ears) ears.resume(); } });
+addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'resume'){ away = false; startBox.hidden = false; if(fresh){ placeAtStart(); fresh = false; } if(ears) ears.resume(); } });
 startBox.addEventListener('pointerdown', () => { if(ears && ears.state === 'suspended') ears.resume(); });
 (async () => {
   try {
@@ -857,4 +970,4 @@ startBox.addEventListener('pointerdown', () => { if(ears && ears.state === 'susp
   } catch(err){ console.error(err); startGo.textContent = 'The valley did not load. Try again in a moment.'; }
 })();
 window.__game = {sled, input, place:placeOnTrail, start:placeAtStart, at:placeAt, sim:(sec, inp) => { for(let i = 0; i < sec * 240; i++){ Object.assign(input, inp); step(1 / 240); if(i % 2) leaveTracks(); } flushMarks(); },
-  fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, dropped:() => droppedTrees, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};
+  fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, openAsk, openMap, closeMap, get asking(){ return asking; }, get mapOpen(){ return mapOpen; }, intro:t => { if(t !== undefined){ introT = t; introOn = true; } return [introOn, introT]; }, dropped:() => droppedTrees, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};
