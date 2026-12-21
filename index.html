@@ -196,8 +196,8 @@ const SCENES = {
   photoback: {alt:'The back of the photo frame. Handwritten on brown paper: a red heart and the name Wallace.', back:['photo','Turn it back over'], line:'There is a note on the back.', spots:{photo:['Turn it back over','#photo']}},
   bed: {alt:'The view from bed: knees under a plaid quilt, and a small TV on the dresser.', back:['landing','Get out of bed'], line:'Click the TV to turn it on.',
     spots:{tv:[() => tv.on ? 'Turn off the TV' : 'Turn on the TV',watch]}},
-  landing: {alt:'The other end of the loft: storage totes, a box of Christmas lights, a dirt bike helmet and gloves, and the railing around the stairs.', left:'loft', right:'loft', line:'The stairs go down to the desk.',
-    spots:{stairs:['Go downstairs','#desk']}},
+  landing: {alt:'The other end of the loft: storage totes, a box of Christmas lights, a snowmobile helmet and gloves, and the railing around the stairs.', left:'loft', right:'loft', line:'The stairs go down to the desk.',
+    spots:{stairs:['Go downstairs','#desk'], helmet:['Take the helmet',helmet]}},
   // Windows: the back arrow returns to whichever room you looked out from.
   backleft: {alt:'Through a frosty window: a chopping block with an axe in it, birches and pines.', back:['hearth','Step back'], line:'The woodpile started out there.', spots:{}},
   backright: {alt:'Through a frosty window: birches and snowy pines.', back:['hearth','Step back'], line:'Birches and pines behind the cabin.', spots:{}},
@@ -271,7 +271,7 @@ function binoculars(){
 }
 
 // Taken things leave their place empty: the patch covers where they were.
-const PATCHES = {door:['nk', 'keys', [331,169,9,11]], cards:['nk', 'keys', [373,240,39,42]], trunkopen:['nm', 'map', [223,180,67,61]]};   // part, item, x, y, width, height
+const PATCHES = {landing:['nh', 'helmet', [478,211,62,59]], door:['nk', 'keys', [331,169,9,11]], cards:['nk', 'keys', [373,240,39,42]], trunkopen:['nm', 'map', [223,180,67,61]]};   // part, item, x, y, width, height
 function mend(room, name){
   const p = PATCHES[name]; if(!p || room.mended || !room[p[0]] || !has(p[1])) return;
   room.mended = true; room.img.getContext('2d').drawImage(room[p[0]], p[2][0], p[2][1]);
@@ -287,6 +287,11 @@ function lid(){
 function takeMap(){
   give('map'); delete SCENES.trunkopen.spots.map; sound('page', .8); show();
   say('You take the trail map. It folds out to show the hills around here.');
+}
+// The snowmobile helmet on the loft tote. Out on the snowmobile you wear it once it's in your bag.
+function helmet(){
+  give('helmet'); delete SCENES.landing.spots.helmet; show();
+  say("You take the snowmobile helmet. You wouldn't race or jump without it.");
 }
 // The keys on the card board.
 function keys(){
@@ -418,7 +423,7 @@ const EFFECTS = {}, FPS = 15, still = matchMedia('(prefers-reduced-motion: reduc
 const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
 const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = 'edd56c3d';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
+const PICS = '38376226';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
 // The server is sometimes too busy to answer, so ask up to four times before giving up.
 async function again(ask){ for(let wait = 400; ; wait *= 2) try { return await ask(); } catch(e){ if(wait > 2000) throw e; await new Promise(r => setTimeout(r, wait)); } }
 const [palettes, shapes] = ['palettes', 'spots'].map(f => again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())));   // shapes: what can be clicked, pixel by pixel
@@ -499,7 +504,7 @@ function table(base64){
 // A room with a fire has its lighting baked three ways: burning low, leaning left and leaning right. The mask says what stands in front of the flames.
 const FIRES = {hearth: {box: [170, 174, 60, 50], sheets: [[200, 208.9, 88], [200, 211.4, 90], [200, 216.2, 94]], sparks: [178, 180, 44, 36], count: 7, fps: 15}, fireside: {box: [48, 20, 304, 206], sheets: [[200, 180.7, 341], [200, 187.7, 366], [200, 203.4, 422]], sparks: [51, 22, 298, 198], count: 26, fps: 20}};
 const WINDOWS = ['backleft', 'backright', 'frontleft', 'frontright', 'lakeview'];
-const PARTS = {cards:['nk'], trunkopen:['nm'], outside:['door', 'sway'], door:['door', 'nk'], mailbox:['sway'], yard:['sway'], yardopen:['sway'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
+const PARTS = {landing:['nh'], cards:['nk'], trunkopen:['nm'], outside:['door', 'sway'], door:['door', 'nk'], mailbox:['sway'], yard:['sway'], yardopen:['sway'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
 // Footprints: every few trips between the cabin and the snow, the path gets more worn. -2 and -3 are the same view with more prints.
 const TRACKS = ['outside', 'frontleft', 'frontright']; let trips = 0;
 try { trips = +sessionStorage.trips || 0; } catch {}
@@ -919,7 +924,8 @@ $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
 const ITEMS = {log:['Firewood', 'It would burn well. The stove is downstairs.', () => here === 'fireside' && (stoke(), true)],
   binoculars:['Binoculars', 'An old pair, still sharp.', () => (lookWith(!aiming), true)],
   map:['Trail map', 'A folded trail map of the hills around here. Click it to unfold it.', () => (openMap(), true)],
-  keys:['Snowmobile keys', 'A ring of keys on an orange float.', () => here === 'yardopen' && (sled(), true)]}, SLOTS = 8;
+  keys:['Snowmobile keys', 'A ring of keys on an orange float.', () => here === 'yardopen' && (sled(), true)],
+  helmet:['Snowmobile helmet', 'Black with an orange stripe. You put it on for racing or stunts; easy riding is fine without it.']}, SLOTS = 8;
 let bag = [];
 try { bag = JSON.parse(localStorage.bag).filter(k => Object.hasOwn(ITEMS, k)); } catch {}
 const has = key => bag.includes(key);
@@ -998,6 +1004,7 @@ $('stop').onclick = stop;
 if(has('binoculars')) delete SCENES.hearth.spots.binoculars;
 if(has('map')) delete SCENES.trunkopen.spots.map;
 if(has('keys')) delete SCENES.cards.spots.keys;
+if(has('helmet')) delete SCENES.landing.spots.helmet;
 // while aiming the binoculars, a click on a spot is a choice of what to look at, not the spot's usual action
 $('map').addEventListener('click', e => { const el = e.target.closest('[data-spot]'); if(!aiming || !el) return; e.preventDefault(); e.stopImmediatePropagation(); lookAt(el.dataset.spot); }, true);
 $('view').addEventListener('click', e => { if(aiming && !e.target.closest('[data-spot], .nav') && !hit(e)) lookWith(false, 'You lower the binoculars.'); });

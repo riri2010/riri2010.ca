@@ -739,6 +739,32 @@ async function loadSledModel(url){
   MODEL = out;
 }
 loadSledModel('models/snowmobile.glb').catch(e => console.warn('sled model', e));
+// ---- You (models/rider.glb): the player's own model, already seated in the sled's space, boots on the footboards and gloves on the grips.
+// Until it loads, or if it can't, the box-built rider above stands in.
+async function loadPart(url){
+  const buf = await (await fetch(url)).arrayBuffer(), dv = new DataView(buf), jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 20 + jl + 8;
+  const acc = i => { const a = J.accessors[i], v = J.bufferViews[a.bufferView], o = bin + (v.byteOffset || 0) + (a.byteOffset || 0), n = a.count * {SCALAR:1, VEC2:2, VEC3:3}[a.type];
+    return a.componentType === 5126 ? new Float32Array(buf.slice(o, o + n * 4)) : a.componentType === 5123 ? new Uint16Array(buf.slice(o, o + n * 2)) : new Uint32Array(buf.slice(o, o + n * 4)); };
+  const pr = J.meshes[0].primitives[0], P = acc(pr.attributes.POSITION), N = acc(pr.attributes.NORMAL), T = acc(pr.attributes.TEXCOORD_0), I = acc(pr.indices), d = [];
+  for(const i of I) d.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], T[i * 2], T[i * 2 + 1]);
+  const a = new Float32Array(d), vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 32, 24); gl.bindVertexArray(null);
+  const im = J.images[J.textures[J.materials[pr.material].pbrMetallicRoughness.baseColorTexture.index].source], v = J.bufferViews[im.bufferView];
+  const bmp = await createImageBitmap(new Blob([new Uint8Array(buf, bin + (v.byteOffset || 0), v.byteLength)], {type:im.mimeType}));
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  return {vao, n:a.length / 8, tex};
+}
+let YOU = null, HELMET = null;
+loadPart('models/rider.glb').then(m => { YOU = m; }, e => console.warn('rider model', e));
+// The helmet (models/helmet.glb, fitted to your head): you wear it once it's in your bag in the cabin (?helmet=1 to try it on).
+loadPart('models/helmet.glb').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
+let helmetAt = -9, helmetOn = false;
+function wearingHelmet(){
+  const now = performance.now(); if(now - helmetAt < 1000) return helmetOn; helmetAt = now;
+  if(new URLSearchParams(location.search).get('helmet') === '1') return helmetOn = true;
+  try { return helmetOn = JSON.parse(localStorage.bag || '[]').includes('helmet'); } catch { return helmetOn = false; }
+}
 let YARD = null; const SLED = buildSled(), RIDER = buildRider();
 const shadowMesh = (() => { const m = new Mesh(); for(let k = 0; k < 12; k++){ const a = k / 12 * 6.283, b = (k + 1) / 12 * 6.283; m.tri([0, 0, 0], [Math.cos(b) * .75, 0, Math.sin(b) * 1.45], [Math.cos(a) * .75, 0, Math.sin(a) * 1.45], [0, 0, 0], {dir:[0, 1, 0]}); } return m.upload(); })();
 const cam = {p:[0, 5, 0], look:[0, 0, 0]};
@@ -793,7 +819,10 @@ function render(t, dt){
   const body = basis(R, U, F, s.p);
   if(MODEL){
     const K = SM.scale, X = SM.skiPivot[0] * K, Z = SM.skiPivot[2] * K + SM.at[2], BY = SM.barPivot[1] * K + SM.at[1], BZ = SM.barPivot[2] * K + SM.at[2];
-    drawMesh(MODEL.rider, body); gl.disable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, MODEL.tex); gl.uniform1i(u.uPaint, 2);
+    if(YOU){ gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, YOU.tex); gl.uniform1i(u.uPaint, 2); drawMesh(YOU, body, {map:1, col:[1, 1, 1]});
+      if(HELMET && wearingHelmet()){ gl.bindTexture(gl.TEXTURE_2D, HELMET.tex); drawMesh(HELMET, body, {map:1, col:[1, 1, 1]}); } }
+    else drawMesh(MODEL.rider, body);
+    gl.disable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, MODEL.tex); gl.uniform1i(u.uPaint, 2);
     drawMesh(MODEL.body, body, {map:1, col:[1, 1, 1]});
     for(const [m, n, x] of [[MODEL.skiL, 0, -X], [MODEL.skiR, 1, X]]){
       const ys = clamp(-.12 - REST + s.comp[n], -.6, -.3), sr = Math.cos(s.steer), si = Math.sin(s.steer), Fs = add(mul(F, sr), mul(R, si)), Rs = sub(mul(R, sr), mul(F, si));
