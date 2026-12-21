@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Align Five</title>
+<link rel="icon" href="../../ui/icon-alignfive.png">
+<style>
+  /* One phone-shaped canvas, centred on a dark velvet ground; the game draws its own buttons. The build is gzipped and unpacks itself, so any plain host can serve it. */
+  :root {
+    --bg: #1b0a10;
+    --bg-deep: #0d0408;
+    --fg: #f1e4d2;
+    --muted: #9c8577;
+    --accent: #e2b64a;
+    --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color-scheme: dark;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at 50% 30%, var(--bg) 0%, var(--bg-deep) 100%);
+    color: var(--fg);
+    font-family: var(--font-ui);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 10px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  #frame {
+    position: relative;
+    height: min(100%, calc((100vw - 32px) * 20 / 9));
+    aspect-ratio: 9 / 20;
+    max-width: 100%;
+    background: #000;
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .06);
+    overflow: hidden;
+  }
+  #unity-canvas { width: 100%; height: 100%; display: block; background: #000; }
+  #loading {
+    position: absolute; inset: 0; display: grid; place-items: center; gap: 12px;
+    align-content: center; text-align: center; color: var(--fg); background: var(--bg-deep);
+  }
+  #loading[hidden] { display: none !important; }
+  #bar { width: 60%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+  #fill { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+  #status { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #hint { font-size: 12px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  @media (prefers-reduced-motion: reduce) { #fill { transition: none; } }
+</style>
+<div id="frame">
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading">
+    <div style="font-size:22px;letter-spacing:.12em">ALIGN FIVE</div>
+    <div id="bar"><div id="fill"></div></div>
+    <div id="status">Loading…</div>
+  </div>
+</div>
+<script src="Build/WebGL.loader.js"></script>
+<script>
+  (function () {
+    var canvas = document.getElementById("unity-canvas");
+    var fill = document.getElementById("fill");
+    var status = document.getElementById("status");
+    var loading = document.getElementById("loading");
+    function fit() {
+      var r = canvas.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+    }
+    window.addEventListener("resize", fit);
+    fit();
+    createUnityInstance(canvas, {
+      dataUrl: "Build/WebGL.data.unityweb",
+      frameworkUrl: "Build/WebGL.framework.js.unityweb",
+      codeUrl: "Build/WebGL.wasm.unityweb",
+      companyName: "Riri2010",
+      productName: "Align Five",
+      productVersion: "0.1.0",
+      matchWebGLToCanvasSize: false,
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    }, function (p) {
+      fill.style.width = Math.round(p * 100) + "%";
+      status.textContent = "Loading " + Math.round(p * 100) + "%";
+    }).then(function () {
+      loading.hidden = true;
+      fit();
+    }).catch(function (err) {
+      status.textContent = "Could not start: " + err;
+    });
+  })();
+</script>

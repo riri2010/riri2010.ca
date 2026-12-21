@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Riri2010.ca</title>
-<meta name="description" content="A cabin in the snow. Look around, and play Corlanes Hunts on the computer inside.">
+<meta name="description" content="A cabin in the snow. Look around, and play the games on the laptop inside.">
 <link rel="canonical" href="http://riri2010.ca/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Riri2010.ca">
-<meta property="og:description" content="A cabin in the snow. Look around, and play Corlanes Hunts on the computer inside.">
+<meta property="og:description" content="A cabin in the snow. Look around, and play the games on the laptop inside.">
 <meta property="og:url" content="http://riri2010.ca/">
 <meta property="og:image" content="http://riri2010.ca/preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -70,6 +70,16 @@ footer{background:#3a2213 url(ui/footer.png) top/calc(480*var(--icon)) calc(40*v
 #prev:hover img{transform:translateX(calc(-2*var(--px)))}#next:hover img{transform:translateX(calc(2*var(--px)))}
 #book.small{inset:calc(8px);pointer-events:auto;background:#e6d8b8;border:2px solid #6a4428;border-radius:4px;box-shadow:0 4px 18px rgb(0 0 0/.6);font-size:16px;overflow:auto}
 #book.small #leaves{position:static;overflow:visible;padding:14px 18px 64px}#book.small #words{height:auto;columns:auto!important;transform:none!important}#book.small .nav{display:none}
+#window{position:absolute;inset:6px;z-index:4;display:flex;flex-direction:column;background:#0d0705;border:2px solid;border-color:#9a6740 #2a170b #1a0d06 #855733;border-radius:6px;box-shadow:0 6px 30px rgb(0 0 0/.75);overflow:hidden}
+#window[hidden]{display:none}
+#bar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;background:#3a2213 url(ui/footer.png) top/calc(480*var(--icon)) calc(40*var(--icon));border-bottom:2px solid #1a0d06}
+#bar img{width:24px;height:24px;image-rendering:pixelated;flex:none}
+#bar h2{flex:1;margin:0;font-size:16px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+#bar a,#bar button{min-height:40px;padding:6px 12px;font-size:15px;display:flex;align-items:center;color:var(--cream);text-decoration:none;background:rgb(14 7 3/.8);border:2px solid;border-color:#855733 #1a0d06 #2a170b #9a6740;border-radius:4px}
+#bar a:hover,#bar button:hover{border-color:var(--glow);color:var(--glow)}
+#bar a:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+#program{flex:1;width:100%;border:0;background:#000;display:block}
+@media(max-width:600px){#bar a{display:none}}
 #sound{flex:none;min-height:48px;min-width:48px;display:flex;align-items:center;justify-content:center;padding:6px}
 #spots{flex:none;min-height:48px;display:flex;align-items:center;gap:10px;padding:6px 14px;font-size:15px}
 #spots[aria-pressed=true]{color:var(--glow);border-color:var(--glow)}
@@ -93,6 +103,10 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
       <button class="nav" id="prev" type="button" aria-label="Turn back a page" data-quiet hidden><img src="ui/left.png" alt=""></button>
       <button class="nav" id="next" type="button" aria-label="Turn the page" data-quiet hidden><img src="ui/right.png" alt=""></button></div>
   </div>
+  <section id="window" aria-labelledby="title" hidden>
+  <div id="bar"><img id="badge" src="" alt=""><h2 id="title"></h2><a id="tab" target="_blank" rel="noopener">Open in new tab</a><button id="close" type="button">Close</button></div>
+  <iframe id="program" title="" allow="autoplay; fullscreen; gamepad"></iframe>
+</section>
 </main>
 <footer>
   <p id="line" aria-live="polite"></p>
@@ -101,7 +115,7 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
   <button id="spots" type="button" aria-pressed="false"><img src="ui/look.png" alt=""><span>Show clickable spots</span></button>
   <section id="player" aria-label="Record player" hidden><div><span>Now playing</span><button id="move" type="button">Move</button><button id="stop" type="button">Stop</button></div><div id="screen"></div></section>
 </footer>
-<noscript><p>This cabin needs JavaScript. You can still <a href="https://riri2010.github.io/corlanes-hunts/">play Corlanes Hunts</a> or <a href="https://github.com/riri2010">visit my GitHub</a>.</p></noscript>
+<noscript><p>This cabin needs JavaScript. You can still play <a href="https://riri2010.github.io/corlanes-hunts/">Corlanes Hunts</a> or <a href="games/align-five/">Align Five</a>, or <a href="https://github.com/riri2010">visit my GitHub</a>.</p></noscript>
 <script>
 const GAME = 'https://riri2010.github.io/corlanes-hunts/', GITHUB = 'https://github.com/riri2010', YOUTUBE = 'https://www.youtube.com/@Riri2010', DISCORD = 'https://discord.com/users/512713839327051819';
 
@@ -110,10 +124,10 @@ const GAME = 'https://riri2010.github.io/corlanes-hunts/', GITHUB = 'https://git
 // A spot is [label, where it goes], [label, null, what it says] or [label, function].
 const SCENES = {
   outside: {alt:'A log cabin in a snowy forest below a ring of mountains, with a mailbox out front, an outhouse in the trees and a frozen lake to the right.',
-    line:'Click the door to go inside. Corlanes Hunts is on the computer in there.',
+    line:'Click the door to go inside. There are games on the laptop in there.',
     spots:{door:['Go inside','#hearth'], mailbox:['Look at the mailbox','#mailbox']}},
   hearth: {alt:'A cast iron stove with a fire burning and a cookpot on top.', left:'desk', right:'lounge', back:['outside','Go outside'],
-    line:'The stove is lit. Turn left to find the computer.',
+    line:'The stove is lit. Turn left to find the laptop.',
     spots:{stairs:['Go to the stairs','#desk'], stove:['Sit by the fire','#fireside'], pot:['Cookpot',null,'Something is simmering.'], wood:['Take a piece of firewood',wood], binoculars:['Take the binoculars',binoculars],
       windowleft:['Look out the window','#backleft'], windowright:['Look out the window','#backright']}},
   fireside: {alt:'A wood fire burning behind the open stove door, with glowing logs and coals.', back:['hearth','Step back'], line:'Stay as long as you like.',
@@ -125,9 +139,9 @@ const SCENES = {
     line:'My guestbook and business cards are here by the door.',
     spots:{door:['Go outside','#outside'], cards:['Look at the business cards','#cards'], book:['Open the guestbook','#guestbook'],
       frontleft:['Look out the window','#frontleft'], frontright:['Look out the window','#frontright']}},
-  desk: {alt:'A desk under the stairs, with a laptop showing Corlanes Hunts, a bookshelf and a bulletin board.', left:'door', right:'hearth',
-    line:'Click the laptop to play Corlanes Hunts, or take the stairs up to the loft.',
-    spots:{shelf:['Look at the books','#books'], stairs:['Go up to the loft','#loft'], board:['Look at the bulletin board','#games'], computer:['Play Corlanes Hunts',GAME],
+  desk: {alt:'A desk under the stairs, with a laptop, a bookshelf and a bulletin board.', left:'door', right:'hearth',
+    line:'Click the laptop to play a game, or take the stairs up to the loft.',
+    spots:{shelf:['Look at the books','#books'], stairs:['Go up to the loft','#loft'], board:['Look at the bulletin board','#games'], computer:['Use the laptop','#laptop'],
       windowleft:['Look out the window','#backleft'], frontleft:['Look out the window','#frontleft']}},
   books: {alt:'A close-up of the bookshelf. One red book has CREDITS on its spine in gold.', back:['desk','Step back'], line:'Some of these books are pages of my site. Pick one to read.',
     spots:{credits:['Read the Credits book','#credits']}},
@@ -135,7 +149,9 @@ const SCENES = {
   credits: {alt:'The Credits book, open on a desk.', book:'credits', back:['books','Put the book back'], line:'Use the arrows to turn the pages.', spots:{}},
   mailbox: {alt:'The side of the mailbox, with my email address painted on it. Behind it, a frozen lake and mountains.', back:['outside','Step back'], line:'Write to me any time.', spots:{}},
   games: {alt:'A bulletin board with a Corlanes Hunts poster pinned to it.', back:['desk','Step back'], line:'Corlanes Hunts is ready to play.',
-    spots:{main:['Play Corlanes Hunts',GAME]}},
+    spots:{main:['Play Corlanes Hunts',() => run('corlanes')]}},
+  laptop: {alt:'The laptop up close. Its desktop has two programs on it: Corlanes Hunts and Align Five.', back:['desk','Step back'], line:'Click a program to start it.',
+    spots:{corlanes:['Play Corlanes Hunts',() => run('corlanes')], alignfive:['Play Align Five (opens in its own tab)','games/align-five/']}},
   cards: {alt:'A cork board with business cards for GitHub, YouTube and Discord.', back:['door','Step back'], line:'Pick a card.',
     spots:{github:['Visit my GitHub',GITHUB], youtube:['Visit my YouTube channel',YOUTUBE], discord:['Find me on Discord',DISCORD]}},
   loft: {alt:'A loft bedroom with a quilted bed, an end table, and a small TV on a dresser.', left:'landing', right:'landing', back:['desk','Go downstairs'], line:'Up in the loft.',
@@ -249,7 +265,7 @@ function sound(n, vol = 1, delay = 0){
 }
 function air(){      // the loops for this place fade in, the others fade out; quieter while music or the TV plays, louder while the fire flares
   if(!ears) return;
-  const want = quiet ? {} : AIR[here] ?? {}, duck = !$('player').hidden || (here === 'bed' && tv.on) ? .35 : 1, hot = performance.now() / 1000 - fed < FLARE ? 1.5 : 1;
+  const want = quiet || playing ? {} : AIR[here] ?? {}, duck = !$('player').hidden || (here === 'bed' && tv.on) ? .35 : 1, hot = performance.now() / 1000 - fed < FLARE ? 1.5 : 1;
   for(const n of new Set([...Object.keys(loops), ...Object.keys(want)])){
     const v = (want[n] ?? 0) * duck * (n === 'fire' || n === 'stove' ? hot : 1) * SOUNDS[n][1];
     if(!loops[n]){
@@ -294,7 +310,7 @@ const EFFECTS = {}, FPS = 15, still = matchMedia('(prefers-reduced-motion: reduc
 const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
 const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = '401602c6';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
+const PICS = '746a3466';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
 // The server is sometimes too busy to answer, so ask up to four times before giving up.
 async function again(ask){ for(let wait = 400; ; wait *= 2) try { return await ask(); } catch(e){ if(wait > 2000) throw e; await new Promise(r => setTimeout(r, wait)); } }
 const [palettes, shapes] = ['palettes', 'spots'].map(f => again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())));   // shapes: what can be clicked, pixel by pixel
@@ -668,6 +684,26 @@ async function paint(name){
 }
 
 
+// ---- The laptop's programs ------------------------------------------------------------------------
+// Each one runs in a window over the cabin. Closing it unloads the program, so it stops making noise and frees its memory.
+const PROGRAMS = {corlanes:['Corlanes Hunts', GAME, 'ui/icon-corlanes.png']};      // Align Five is its own experience: its icon opens it in a new tab instead
+let playing = null;
+function run(key){
+  const [name, url, badge] = PROGRAMS[key]; playing = key;
+  if(!$('player').hidden) stop();      // one thing playing music at a time
+  $('title').textContent = name; $('badge').src = badge; $('tab').href = url; $('program').title = name; $('program').src = url;
+  $('window').hidden = false; air(); say(`${name} is running. Close its window to come back to the cabin.`);
+  $('program').focus();
+}
+function quit(){
+  if(!playing) return;
+  const name = PROGRAMS[playing][0]; playing = null;
+  $('window').hidden = true; $('program').src = 'about:blank'; air(); say(`You close ${name}.`);
+  $('map').querySelector('[data-spot]')?.focus({preventScroll:true});
+}
+$('close').onclick = quit;
+$('tab').onclick = () => setTimeout(quit, 100);      // it carries on in its own tab
+
 // ---- Books ----------------------------------------------------------------------------------
 // The words flow down the left page, then the right, then on to the next two; the arrows slide them along.
 // Where the pages would be too small to read (phones), the book opens as a plain page over the picture instead.
@@ -736,7 +772,7 @@ function link(el, to, label){
   el.href = '#'+to; el.setAttribute('aria-label', label);
   el.onpointerenter = e => { if(e.pointerType === 'mouse') say(label); }; el.onpointerleave = e => { if(e.pointerType === 'mouse') say(idle()); };
 }
-const idle = () => here === 'bed' && tv.on ? 'The TV is on.' : now.line;   // what the text box says when nothing is pointed at
+const idle = () => playing ? `${PROGRAMS[playing][0]} is running. Close its window to come back to the cabin.` : here === 'bed' && tv.on ? 'The TV is on.' : now.line;   // what the text box says when nothing is pointed at
 const labelOf = k => { const l = now.spots[k][0]; return typeof l === 'function' ? l() : l; };
 const relabel = () => { for(const el of $('map').children) el.setAttribute('aria-label', labelOf(el.dataset.spot)); };
 function show(){
@@ -764,7 +800,7 @@ function show(){
   $('map').replaceChildren(...Object.entries(s.spots).map(([key, [, to, words]]) => {
     const go = typeof to === 'string', el = document.createElement(go ? 'a' : 'button');
     el.dataset.spot = key; el.draggable = false; el.setAttribute('aria-label', labelOf(key));
-    if(go){ el.href = to; if(key === 'door' && DOORS[name]) el.onclick = e => { if(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); openDoor(to.slice(1)); }; } else { el.type = 'button'; el.onclick = typeof to === 'function' ? to : () => say(words); }
+    if(go){ el.href = to; if(to.startsWith('games/')){ el.target = '_blank'; el.rel = 'noopener'; } if(key === 'door' && DOORS[name]) el.onclick = e => { if(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); openDoor(to.slice(1)); }; } else { el.type = 'button'; el.onclick = typeof to === 'function' ? to : () => say(words); }
     el.onfocus = () => { if(el.matches(':focus-visible')){ focused = key; say(labelOf(key)); repaint?.(); } };
     el.onblur = () => { if(focused === key){ focused = null; repaint?.(); } };
     return el;
@@ -787,9 +823,10 @@ $('stop').onclick = stop;
 if(has('binoculars')) delete SCENES.hearth.spots.binoculars;
 $('sound').onclick = hush; if(quiet){ $('sound').setAttribute('aria-pressed', false); $('sound').firstChild.src = 'ui/quiet.png'; }
 $('move').onclick = () => $('player').classList.toggle('left');
-addEventListener('hashchange', show);
+addEventListener('hashchange', () => { quit(); show(); });
 addEventListener('keydown', e => {
   if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if(playing){ if(e.key === 'Escape') quit(); return; }
   if(now.book && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return turn(e.key === 'ArrowLeft' ? -1 : 1);
   const to = {ArrowLeft: now.left, ArrowRight: now.right, ArrowDown: now.back?.[0], Escape: now.back?.[0]}[e.key];
   if(to) location.hash = to;
