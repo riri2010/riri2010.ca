@@ -35,11 +35,11 @@ button:focus-visible,.nav:focus-visible{outline:3px solid var(--glow);outline-of
 .nav{position:absolute;display:flex;align-items:center;justify-content:center;padding:calc(6*var(--px));-webkit-tap-highlight-color:transparent}
 .nav[hidden]{display:none}
 .nav img,#spots img{display:block;image-rendering:pixelated}
-.turn img{width:calc(22*var(--px));height:calc(16*var(--px))}#back img{width:calc(16*var(--px));height:calc(22*var(--px))}#spots img{width:calc(16*var(--icon));height:auto}
+.turn img{width:calc(22*var(--px));height:calc(16*var(--px))}#back img{width:calc(23*var(--px));height:calc(20*var(--px))}#spots img,#sound img{width:calc(16*var(--icon));height:auto}
 .turn{top:calc(var(--mid) - 14*var(--px))}
 #left{left:calc(var(--side) - 2*var(--px))}#right{right:calc(var(--side) - 2*var(--px))}
-#left:hover img{transform:translateX(calc(-2*var(--px)))}#right:hover img{transform:translateX(calc(2*var(--px)))}#back:hover img{transform:translateY(calc(2*var(--px)))}
-#back{left:calc(50% - 14*var(--px));bottom:calc(var(--low) - 2*var(--px))}
+#left:hover img{transform:translateX(calc(-2*var(--px)))}#right:hover img{transform:translateX(calc(2*var(--px)))}#back:hover img{transform:translateX(calc(-2*var(--px)))}
+#back{left:calc(50% - 17*var(--px));bottom:calc(var(--low) - 2*var(--px))}
 footer{background:#3a2213 url(ui/footer.png) top/calc(480*var(--icon)) calc(40*var(--icon));padding:10px 16px;display:flex;align-items:center;gap:12px 16px}
 #line{margin:0;flex:1;min-height:48px;display:flex;align-items:center;padding:6px 14px}
 #line,#bag li{background:rgb(14 7 3/.66);border:2px solid;border-color:#1a0d06 #855733 #9a6740 #2a170b;border-radius:4px}
@@ -55,6 +55,22 @@ footer{background:#3a2213 url(ui/footer.png) top/calc(480*var(--icon)) calc(40*v
 #player button{min-height:40px;padding:4px 12px;font-size:15px}
 #screen{aspect-ratio:16/9;min-height:200px;width:100%;background:#000}
 #screen iframe{width:100%;height:100%;border:0;display:block}
+#book{position:absolute;inset:0;pointer-events:none;color:#2b1a0e;font:calc(6.2*var(--dot,2px))/1.3 Georgia,"Times New Roman",serif}
+#book[hidden]{display:none}
+#leaves{position:absolute;overflow:hidden;pointer-events:auto}
+#words{width:100%;height:100%;column-fill:auto;transition:transform .25s ease-out}
+#words h1{font-size:1.9em;font-weight:normal;font-variant:small-caps;letter-spacing:.04em;text-align:center;margin:.3em 0 .45em}
+#words h2{font-size:1.12em;font-variant:small-caps;letter-spacing:.03em;margin:.9em 0 .3em;padding-bottom:.1em;border-bottom:1px solid rgb(60 35 15/.35);break-after:avoid}
+#words .title{padding-top:5em;break-after:column}#words .title h1{font-size:2.4em;margin-bottom:.6em}#book.small #words .title{height:auto;padding:0}
+#words p{margin:0 0 .5em}#words .lede{text-align:center;font-style:italic}#words .note{font-style:italic;font-size:.9em;opacity:.85}#words .end{text-align:center;margin-top:1.5em;font-variant:small-caps}
+#words ul{margin:0;padding:0;list-style:none}#words li{margin:0 0 .5em;break-inside:avoid}
+#words a{color:#6a2414;text-decoration-thickness:1px;text-underline-offset:.15em}#words a:hover{color:#a03218}
+#words a:focus-visible{outline:2px solid #a03218;outline-offset:1px}
+#book .nav{pointer-events:auto;border:0;background:none}#book .nav img{width:calc(22*var(--px));height:calc(16*var(--px))}
+#prev:hover img{transform:translateX(calc(-2*var(--px)))}#next:hover img{transform:translateX(calc(2*var(--px)))}
+#book.small{inset:calc(8px);pointer-events:auto;background:#e6d8b8;border:2px solid #6a4428;border-radius:4px;box-shadow:0 4px 18px rgb(0 0 0/.6);font-size:16px;overflow:auto}
+#book.small #leaves{position:static;overflow:visible;padding:14px 18px 64px}#book.small #words{height:auto;columns:auto!important;transform:none!important}#book.small .nav{display:none}
+#sound{flex:none;min-height:48px;min-width:48px;display:flex;align-items:center;justify-content:center;padding:6px}
 #spots{flex:none;min-height:48px;display:flex;align-items:center;gap:10px;padding:6px 14px;font-size:15px}
 #spots[aria-pressed=true]{color:var(--glow);border-color:var(--glow)}
 noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
@@ -72,12 +88,16 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
     <div id="map" role="group" aria-label="Things you can click"></div>
     <a class="nav turn" id="left" hidden><img src="ui/left.png" alt=""></a>
     <a class="nav turn" id="right" hidden><img src="ui/right.png" alt=""></a>
-    <a class="nav" id="back" hidden><img src="ui/down.png" alt=""></a>
+    <a class="nav" id="back" hidden><img src="ui/back.png" alt=""></a>
+    <div id="book" hidden><div id="leaves"><div id="words"></div></div>
+      <button class="nav" id="prev" type="button" aria-label="Turn back a page" data-quiet hidden><img src="ui/left.png" alt=""></button>
+      <button class="nav" id="next" type="button" aria-label="Turn the page" data-quiet hidden><img src="ui/right.png" alt=""></button></div>
   </div>
 </main>
 <footer>
   <p id="line" aria-live="polite"></p>
   <ul id="bag" aria-label="Inventory"></ul>
+  <button id="sound" type="button" aria-pressed="true" aria-label="Sound"><img src="ui/sound.png" alt=""></button>
   <button id="spots" type="button" aria-pressed="false"><img src="ui/look.png" alt=""><span>Show clickable spots</span></button>
   <section id="player" aria-label="Record player" hidden><div><span>Now playing</span><button id="move" type="button">Move</button><button id="stop" type="button">Stop</button></div><div id="screen"></div></section>
 </footer>
@@ -94,7 +114,7 @@ const SCENES = {
     spots:{door:['Go inside','#hearth'], mailbox:['Look at the mailbox','#mailbox']}},
   hearth: {alt:'A cast iron stove with a fire burning and a cookpot on top.', left:'desk', right:'lounge', back:['outside','Go outside'],
     line:'The stove is lit. Turn left to find the computer.',
-    spots:{stairs:['Go to the stairs','#desk'], stove:['Sit by the fire','#fireside'], pot:['Cookpot',null,'Something is simmering.'], wood:['Take a piece of firewood',wood],
+    spots:{stairs:['Go to the stairs','#desk'], stove:['Sit by the fire','#fireside'], pot:['Cookpot',null,'Something is simmering.'], wood:['Take a piece of firewood',wood], binoculars:['Take the binoculars',binoculars],
       windowleft:['Look out the window','#backleft'], windowright:['Look out the window','#backright']}},
   fireside: {alt:'A wood fire burning behind the open stove door, with glowing logs and coals.', back:['hearth','Step back'], line:'Stay as long as you like.',
     spots:{fire:[() => has('log') ? 'Put the log on the fire' : 'The fire',stoke]}},
@@ -107,8 +127,12 @@ const SCENES = {
       frontleft:['Look out the window','#frontleft'], frontright:['Look out the window','#frontright']}},
   desk: {alt:'A desk under the stairs, with a laptop showing Corlanes Hunts, a bookshelf and a bulletin board.', left:'door', right:'hearth',
     line:'Click the laptop to play Corlanes Hunts, or take the stairs up to the loft.',
-    spots:{stairs:['Go up to the loft','#loft'], board:['Look at the bulletin board','#games'], computer:['Play Corlanes Hunts',GAME],
+    spots:{shelf:['Look at the books','#books'], stairs:['Go up to the loft','#loft'], board:['Look at the bulletin board','#games'], computer:['Play Corlanes Hunts',GAME],
       windowleft:['Look out the window','#backleft'], frontleft:['Look out the window','#frontleft']}},
+  books: {alt:'A close-up of the bookshelf. One red book has CREDITS on its spine in gold.', back:['desk','Step back'], line:'Some of these books are pages of my site. Pick one to read.',
+    spots:{credits:['Read the Credits book','#credits']}},
+  // A book: its words are in books/<book>.html, and they're laid out over the open pages of scenes/book.webp.
+  credits: {alt:'The Credits book, open on a desk.', book:'credits', back:['books','Put the book back'], line:'Use the arrows to turn the pages.', spots:{}},
   mailbox: {alt:'The side of the mailbox, with my email address painted on it. Behind it, a frozen lake and mountains.', back:['outside','Step back'], line:'Write to me any time.', spots:{}},
   games: {alt:'A bulletin board with a Corlanes Hunts poster pinned to it.', back:['desk','Step back'], line:'Corlanes Hunts is ready to play.',
     spots:{main:['Play Corlanes Hunts',GAME]}},
@@ -169,18 +193,30 @@ async function records(){
   f.src = `https://www.youtube-nocookie.com/embed/${ids[0]}?autoplay=1&playlist=${ids.slice(1, 100).join()}`;
   $('screen').replaceChildren(f); $('player').hidden = false;
   if(tv.on) watch();
-  say('The record is playing. Keep exploring if you like.');
+  air(); say('The record is playing. Keep exploring if you like.');
 }
 // The TV upstairs. The video is only downloaded once someone turns it on.
 function watch(){
   tv.on = !tv.on; tv.since = performance.now() / 1000;
   if(tv.on){
     if(!$('player').hidden) stop();
-    if(!video){ video = document.createElement('video'); Object.assign(video, {src:'tv.mp4', loop:true, playsInline:true}); picture('bed').then(async room => { room.shine ??= await load('bed-tv'); }).catch(() => {}); }
+    if(!video){ video = document.createElement('video'); Object.assign(video, {src:'tv.mp4', loop:true, playsInline:true, muted:quiet}); picture('bed').then(async room => { room.shine ??= await load('bed-tv'); }).catch(() => {}); }
     video.play().catch(e => { if(e.name === 'AbortError' || !tv.on) return; watch(); say("The TV won't turn on right now. Try again later."); });
   } else video.pause();
   if(here === 'bed'){ say(idle()); paint('bed'); }
-  relabel();
+  relabel(); air();
+}
+
+// The binoculars: once taken, the shelf is empty in every lighting of the room.
+const NB = [334,144,44,24];   // x, y, width, height of the shelf in the picture
+function pocket(room){
+  if(room.pocketed || !room.nb || !has('binoculars')) return;
+  room.pocketed = true; const [x, y, w, h] = NB;
+  ['img', 'left', 'right'].forEach((k, i) => room[k].getContext('2d').drawImage(room.nb, 0, i * h, w, h, x, y, w, h));
+}
+function binoculars(){
+  give('binoculars'); delete SCENES.hearth.spots.binoculars; sound('binoculars', .8); show();
+  say('You take the binoculars. They might come in handy somewhere high up.');
 }
 
 // Firewood: take a piece from the rack, then put it on the fire.
@@ -190,10 +226,64 @@ function wood(){
 }
 function stoke(){
   if(!has('log')) return say('It could use another log. The firewood is beside the stove.');
-  take('log'); relabel(); fed = performance.now() / 1000; say('The fire flares up.');
+  take('log'); relabel(); fed = performance.now() / 1000; say('The fire flares up.'); sound('log', .9); air(); setTimeout(air, FLARE * 1000 + 100);
   if(here === 'fireside') paint('fireside');
 }
-function stop(){ $('player').hidden = true; $('screen').replaceChildren(); say('The record has stopped.'); }
+function stop(){ $('player').hidden = true; $('screen').replaceChildren(); say('The record has stopped.'); air(); }
+
+// ---- Sound: real recordings from Freesound and Kenney (listed in the Credits book), made mono, 11 kHz and 8-bit like an old adventure game, mixed with Web Audio so the loops have no gaps.
+// Nothing plays until the first click or key press, and the speaker button turns it all off.
+const SOUNDS = {"wind":[421269,0.37987],"wind-in":[551250,0.3856],"stove":[429975,0.3033],"fire":[551250,0.719],"door-open":[9702,0.31338],"door-close":[11136,0.22168],"step-wood-1":[5844,0.73674],"step-wood-2":[5844,0.79728],"step-wood-3":[5844,0.91156],"step-snow-1":[5844,0.74155],"step-snow-2":[5844,0.50741],"step-snow-3":[5844,0.52636],"binoculars":[14333,0.46804],"log":[25358,0.89424],"page":[7277,0.90769],"book-open":[5292,0.71777],"book-close":[6174,0.67156],"click":[950,0.41431]};   // name: [length in samples at 11025 Hz, volume]. The files are 8-bit and as loud as they go; the volume brings each back down
+const AIR = {outside:{wind:.5}, mailbox:{wind:.55}, hearth:{'wind-in':.25, stove:.55}, fireside:{fire:.75, 'wind-in':.12},
+  lounge:{'wind-in':.35, stove:.3}, door:{'wind-in':.4, stove:.22}, desk:{'wind-in':.35, stove:.3}, games:{'wind-in':.35, stove:.28}, cards:{'wind-in':.42, stove:.2}, guestbook:{'wind-in':.42, stove:.2},
+  loft:{'wind-in':.5, stove:.1}, bed:{'wind-in':.5, stove:.08}, landing:{'wind-in':.5, stove:.12}, photo:{'wind-in':.45, stove:.1}, photoback:{'wind-in':.45, stove:.1},
+  backleft:{'wind-in':.6, stove:.35}, backright:{'wind-in':.6, stove:.35}, frontleft:{'wind-in':.6, stove:.2}, frontright:{'wind-in':.6, stove:.2}, lakeview:{'wind-in':.65, stove:.08}};
+let ears, master, quiet = false, came = null; const tracks = {}, loops = {};
+try { quiet = localStorage.quiet === '1'; } catch {}
+const pick = (...n) => n[Math.random() * n.length | 0];
+const track = n => tracks[n] ??= again(() => fetch(`sounds/${n}.wav?${PICS}`).then(r => { if(!r.ok) throw Error(r.status); return r.arrayBuffer(); })).then(b => ears.decodeAudioData(b));
+const span = n => [0, SOUNDS[n][0] / 11025];      // where the recording starts and how long it is, in seconds
+function sound(n, vol = 1, delay = 0){
+  if(quiet || !ears || !SOUNDS[n]) return;
+  track(n).then(b => { const s = ears.createBufferSource(), g = ears.createGain(), [a, len] = span(n, b); s.buffer = b; g.gain.value = vol * SOUNDS[n][1]; s.connect(g).connect(master); s.start(ears.currentTime + delay, a, len); }).catch(() => {});
+}
+function air(){      // the loops for this place fade in, the others fade out; quieter while music or the TV plays, louder while the fire flares
+  if(!ears) return;
+  const want = quiet ? {} : AIR[here] ?? {}, duck = !$('player').hidden || (here === 'bed' && tv.on) ? .35 : 1, hot = performance.now() / 1000 - fed < FLARE ? 1.5 : 1;
+  for(const n of new Set([...Object.keys(loops), ...Object.keys(want)])){
+    const v = (want[n] ?? 0) * duck * (n === 'fire' || n === 'stove' ? hot : 1) * SOUNDS[n][1];
+    if(!loops[n]){
+      if(!v) continue;
+      const g = ears.createGain(); g.gain.value = 0; g.connect(master); loops[n] = g;
+      track(n).then(b => { const s = ears.createBufferSource(), [a, len] = span(n, b); s.buffer = b; s.loop = true; s.loopStart = a; s.loopEnd = a + len; s.connect(g); s.start(0, a + Math.random() * len * .8); }).catch(() => {});
+    }
+    loops[n].gain.setTargetAtTime(v, ears.currentTime, .5);
+  }
+}
+function wake(){
+  if(quiet) return;
+  if(ears){ if(ears.state === 'suspended' && !document.hidden) ears.resume(); return; }
+  const A = window.AudioContext || window.webkitAudioContext; if(!A) return;
+  ears = new A(); master = ears.createGain(); master.connect(ears.destination);
+  for(const n of ['click', 'door-open', 'door-close', 'step-wood-1', 'step-snow-1']) track(n).catch(() => {});
+  air();
+}
+function hush(){
+  quiet = !quiet; try { localStorage.quiet = quiet ? '1' : ''; } catch {}
+  $('sound').setAttribute('aria-pressed', !quiet); $('sound').firstChild.src = quiet ? 'ui/quiet.png' : 'ui/sound.png';
+  if(video) video.muted = quiet;
+  if(!quiet) wake(); if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .06); air(); say(quiet ? 'Sound off.' : 'Sound on.');
+}
+function openDoor(to){
+  if(swinging(here)) return;
+  sound('door-open', .75);
+  if(still.matches){ came = 'door'; location.hash = to; return; }
+  swing = {room:here, at:performance.now() / 1000, dir:1}; paint(here);
+  setTimeout(() => { came = 'door'; location.hash = to; }, OPEN * 1000);
+}
+addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
+document.addEventListener('visibilitychange', () => { if(ears) document.hidden ? ears.suspend() : quiet || ears.resume(); });
+addEventListener('click', e => { const b = e.target.closest('button'); if(b && b.id !== 'sound' && !('quiet' in b.dataset) && !['binoculars', 'fire'].includes(b.dataset.spot)) sound('click', .5); }, true);
 // ---- Picture ----------------------------------------------------------------------------------
 // Each room is a full-colour 640x350 picture. One picture pixel is always a whole number of screen dots, so every
 // pixel is the same size in any window. Bigger windows show more of the picture; at least LEAST always shows.
@@ -204,7 +294,7 @@ const EFFECTS = {}, FPS = 15, still = matchMedia('(prefers-reduced-motion: reduc
 const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
 const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = '158b21e5';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
+const PICS = '401602c6';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
 // The server is sometimes too busy to answer, so ask up to four times before giving up.
 async function again(ask){ for(let wait = 400; ; wait *= 2) try { return await ask(); } catch(e){ if(wait > 2000) throw e; await new Promise(r => setTimeout(r, wait)); } }
 const [palettes, shapes] = ['palettes', 'spots'].map(f => again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())));   // shapes: what can be clicked, pixel by pixel
@@ -251,7 +341,9 @@ function outline([x0, y0, w, h, runs]){
   return {on, fill, edge, size:fill.length, box:[x0, y0, w, h]};
 }
 let pointed = null, focused = null;   // the spot under the pointer, and the one chosen with the keyboard
-const lit = room => Object.entries(room.spots).filter(([k]) => Object.hasOwn(now.spots, k) && (k === pointed || k === focused || $('spots').getAttribute('aria-pressed') === 'true'));
+let hint = 'door';   // until someone has been inside once
+try { if(localStorage.inside) hint = null; } catch {}
+const lit = room => Object.entries(room.spots).filter(([k]) => Object.hasOwn(now.spots, k) && (k === pointed || k === focused || (k === hint && here === 'outside') || $('spots').getAttribute('aria-pressed') === 'true'));
 const within = (list, f) => { for(const p of list){ const x = p % FULL[0] - X0, y = (p / FULL[0] | 0) - Y0; if(x >= 0 && x < PW && y >= 0 && y < PH) f(y * PW + x, x, y); } };
 // Which spot is at this point of the screen? Fingers may miss by a little.
 function hit(e){
@@ -282,7 +374,7 @@ function table(base64){
 // A room with a fire has its lighting baked three ways: burning low, leaning left and leaning right. The mask says what stands in front of the flames.
 const FIRES = {hearth: {box: [170, 174, 60, 50], sheets: [[200, 208.9, 88], [200, 211.4, 90], [200, 216.2, 94]], sparks: [178, 180, 44, 36], count: 7, fps: 15}, fireside: {box: [48, 20, 304, 206], sheets: [[200, 180.7, 341], [200, 187.7, 366], [200, 203.4, 422]], sparks: [51, 22, 298, 198], count: 26, fps: 20}};
 const WINDOWS = ['backleft', 'backright', 'frontleft', 'frontright', 'lakeview'];
-const PARTS = {hearth:['left', 'right', 'mask'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
+const PARTS = {outside:['door'], door:['door'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
 // Footprints: every few trips between the cabin and the snow, the path gets more worn. -2 and -3 are the same view with more prints.
 const TRACKS = ['outside', 'frontleft', 'frontright']; let trips = 0;
 try { trips = +sessionStorage.trips || 0; } catch {}
@@ -290,6 +382,7 @@ const worn = () => trips >= 8 ? 3 : trips >= 3 ? 2 : 1;
 const load = file => again(async () => { const img = new Image(); img.src = file.includes('/') ? file : `scenes/${file}.webp?${PICS}`; await img.decode(); return img; });
 const flat = img => { const g = layer(img.width, img.height, {willReadFrequently:true}); g.drawImage(img, 0, 0); return g.canvas; };   // decoded once, so every drawing of it is identical
 function picture(name){
+  name = SCENES[name]?.book ? 'book' : name;   // every book opens on the same desk
   const file = TRACKS.includes(name) && worn() > 1 ? `${name}-${worn()}` : name;
   return rooms[file] ??= (async () => {
     const parts = PARTS[name] ?? [], [pals, all, img, ...more] = await Promise.all([palettes, shapes, load(file), ...parts.map(p => load(`${name}-${p}`))]);
@@ -299,10 +392,24 @@ function picture(name){
   })().catch(e => { delete rooms[file]; throw e; });
 }
 const whole = (g, img) => g.drawImage(img, (CORE[0] - FULL[0]) / 2, (CORE[1] - FULL[1]) / 2);
+// Going from one scene to the next, the last picture fades out over the new one.
+const FADE = .4, was = layer(1, 1); let shown, faded = -9;
+// The front door opens before you go through it: frames rendered at 15, 35, 55 and 75 degrees.
+const DOORS = {"outside":[310,178,26,42,4],"door":[229,111,72,171,4]}, OPEN = .55;   // x, y, width, height, frames
+let swing = {room:null, at:-9, dir:1};
+const swinging = name => swing.room === name && performance.now() / 1000 - swing.at < OPEN + .1;
+const busy = name => performance.now() / 1000 - faded < FADE || swinging(name);
+function doorway(g, name, room){
+  const d = DOORS[name]; if(!d || !room.door || swing.room !== name) return;
+  let p = Math.min(1, Math.max(0, (performance.now() / 1000 - swing.at) / OPEN)); if(swing.dir < 0) p = 1 - p;
+  const f = Math.round(p * d[4]); if(f > 0) g.drawImage(room.door, 0, (f - 1) * d[3], d[2], d[3], d[0] - 120, d[1] - 50, d[2], d[3]);
+}
 function draw(room, name, t){
-  mix.setTransform(1, 0, 0, 1, LEFT, TOP); mix.globalCompositeOperation = 'source-over'; mix.globalAlpha = 1; whole(mix, room.img);
+  mix.setTransform(1, 0, 0, 1, LEFT, TOP); mix.globalCompositeOperation = 'source-over'; mix.globalAlpha = 1; whole(mix, room.img); doorway(mix, name, room);
   STILL[name]?.(mix);
   if(EFFECTS[name]){ mix.save(); EFFECTS[name](mix, t, room); mix.restore(); }
+  const k = 1 - (performance.now() / 1000 - faded) / FADE;
+  if(k > 0){ mix.save(); mix.setTransform(1, 0, 0, 1, 0, 0); mix.globalAlpha = smooth(k); mix.drawImage(was.canvas, 0, 0, PW, PH); mix.restore(); }
   const marks = lit(room), chosen = marks.filter(([k]) => k === pointed || k === focused);
   if(!readable){
     screen2d.drawImage(mix.canvas, 0, 0); screen2d.fillStyle = `rgb(${GLOW})`;
@@ -540,10 +647,12 @@ async function paint(name){
   const s = SCENES[name]; let room;
   try { room = await picture(name); } catch { if(now === s) say("This picture didn't load. Try refreshing the page."); return; }
   if(now !== s) return;
-  clearTimeout(timer); rooms.now = room; fit(); lastRoom = null; const clock = () => still.matches && name !== 'bed' ? 100 : performance.now() / 1000;   // with reduced motion, time stands still
+  if(shown && shown !== name && !still.matches){ was.canvas.width = PW; was.canvas.height = PH; was.drawImage(mix.canvas, 0, 0); faded = performance.now() / 1000; }
+  shown = name; pocket(room);
+  clearTimeout(timer); rooms.now = room; fit(); leaf(); lastRoom = null; const clock = () => still.matches && name !== 'bed' ? 100 : performance.now() / 1000;   // with reduced motion, time stands still
   draw(room, name, clock()); $('pic').dataset.room = name;
-  repaint = () => { fit(); draw(room, name, clock()); };
-  const moving = () => name === 'bed' ? tv.on || performance.now() / 1000 - tv.since < 1 : EFFECTS[name] && !still.matches;
+  repaint = () => { fit(); leaf(); draw(room, name, clock()); };
+  const moving = () => busy(name) || (name === 'bed' ? tv.on || performance.now() / 1000 - tv.since < 1 : EFFECTS[name] && !still.matches);
   if(!moving()) return;
   let costs = [], cost = 0;   // ms for a typical recent drawing; the odd hiccup doesn't count
   const tick = () => {
@@ -553,17 +662,57 @@ async function paint(name){
       costs = [performance.now() - t0, ...costs.slice(0, 6)]; cost = [...costs].sort((a, b) => a - b)[costs.length >> 1];
       if(costs.length > 6 && cost > 22 && FIRES[name] && !recorded){ recorded = true; costs = []; }   // struggling: play the recorded fire
     }
-    if(moving()) timer = setTimeout(tick, Math.max(1000 / (name === 'bed' ? 20 : FIRES[name]?.fps ?? FPS) - (performance.now() - t0), Math.min(cost * 2, 400), 4));
+    if(moving()) timer = setTimeout(tick, Math.max(1000 / (busy(name) ? 30 : name === 'bed' ? 20 : FIRES[name]?.fps ?? FPS) - (performance.now() - t0), Math.min(cost * 2, 400), 4));
   };
   timer = setTimeout(tick, 1000 / FPS);
 }
 
 
+// ---- Books ----------------------------------------------------------------------------------
+// The words flow down the left page, then the right, then on to the next two; the arrows slide them along.
+// Where the pages would be too small to read (phones), the book opens as a plain page over the picture instead.
+const BOOK = {"left":[179,77,122,195],"right":[338,77,122,195]};   // the text area of each page in the picture: x, y, width, height
+let leafAt = 0, spreads = 1;
+function leaf(){
+  const b = $('book'), w = $('words'); if(b.hidden || X0 === undefined) return;
+  const [lx, ly, lw, lh] = BOOK.left, gap = BOOK.right[0] - lx - lw, small = DOT * 6.2 < 11;
+  b.classList.toggle('small', small); b.style.setProperty('--dot', DOT + 'px');
+  if(small){ $('leaves').removeAttribute('style'); return; }
+  Object.assign($('leaves').style, {left:(lx - X0) * DOT + 'px', top:(ly - Y0) * DOT + 'px', width:(lw * 2 + gap) * DOT + 'px', height:lh * DOT + 'px'});
+  w.style.columnWidth = lw * DOT + 'px'; w.style.columnGap = gap * DOT + 'px'; w.style.columnCount = 'auto';
+  spreads = Math.max(1, Math.ceil(Math.round((w.scrollWidth + gap * DOT) / ((lw + gap) * DOT)) / 2)); leafAt = Math.min(leafAt, spreads - 1);
+  w.style.transform = `translateX(${-leafAt * 2 * (lw + gap) * DOT}px)`;
+  const at = (el, x, y) => { el.style.left = (x - X0) * DOT + 'px'; el.style.top = (y - Y0) * DOT + 'px'; };
+  at($('prev'), lx - 4, ly + lh - 3); at($('next'), BOOK.right[0] + lw - 26, ly + lh - 3);
+  $('prev').hidden = leafAt === 0; $('next').hidden = leafAt >= spreads - 1;
+  // links on pages out of sight can't be tabbed to
+  for(const a of w.querySelectorAll('a')){ const r = a.getBoundingClientRect(), q = $('leaves').getBoundingClientRect(); a.tabIndex = r.right <= q.left || r.left >= q.right ? -1 : 0; }
+}
+function turn(d){
+  const n = Math.min(spreads - 1, Math.max(0, leafAt + d)); if(n === leafAt) return;
+  leafAt = n; sound('page', .8); leaf(); say(`Pages ${n * 2 + 1} and ${n * 2 + 2} of ${spreads * 2}`);
+}
+async function openBook(key){
+  $('book').hidden = false; leafAt = 0; const w = $('words');
+  if(w.dataset.book !== key){
+    w.replaceChildren(); delete w.dataset.book;
+    try {
+      const text = await again(() => fetch(`books/${key}.html?${PICS}`).then(r => { if(!r.ok) throw Error(r.status); return r.text(); }));
+      if(now.book !== key) return;
+      w.innerHTML = text; w.dataset.book = key;
+      for(const a of w.querySelectorAll('a[href^="http"]')){ a.target = '_blank'; a.rel = 'noopener'; }
+    } catch { if(now.book === key) say("This book won't open right now. Try again later."); return; }
+  }
+  leaf();
+}
+$('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
+
 // ---- Inventory --------------------------------------------------------------------------------
 // To add something, list it here with a picture in items/, then call give('key') from a spot:
 //   key:['Brass key', 'It might open something.']
 // A function after the words runs when the thing is clicked; if it returns true, the words are skipped.
-const ITEMS = {log:['Firewood', 'It would burn well. The stove is downstairs.', () => here === 'fireside' && (stoke(), true)]}, SLOTS = 8;
+const ITEMS = {log:['Firewood', 'It would burn well. The stove is downstairs.', () => here === 'fireside' && (stoke(), true)],
+  binoculars:['Binoculars', 'An old pair, still sharp. Somewhere high up would be a good place to use them.']}, SLOTS = 8;
 let bag = [];
 try { bag = JSON.parse(localStorage.bag).filter(k => Object.hasOwn(ITEMS, k)); } catch {}
 const has = key => bag.includes(key);
@@ -596,16 +745,26 @@ function show(){
     if(WINDOWS.includes(name) && Object.values(now.spots).some(x => x[1] === '#'+name)) s.back[0] = from;   // step back to where you were
     if(['outside', 'mailbox'].includes(from) !== ['outside', 'mailbox'].includes(name)) try { sessionStorage.trips = ++trips; } catch {}
   }
-  now = s; here = name; pointed = focused = null;
+  if(from && from !== name){
+    const door = came === 'door', OUT = ['outside', 'mailbox'];
+    if(door){ if(DOORS[name]){ swing = {room:name, at:performance.now() / 1000 + .15, dir:-1}; sound('door-close', .7, .15 + OPEN); } else sound('door-close', .7, .3); }
+    else if(s.book) sound('book-open', .8);
+    else if(SCENES[from].book) sound('book-close', .8);
+    else sound(OUT.includes(name) ? pick('step-snow-1', 'step-snow-2', 'step-snow-3') : pick('step-wood-1', 'step-wood-2', 'step-wood-3'), .45);
+    if(hint && !OUT.includes(name)){ hint = null; try { localStorage.inside = 1; } catch {} }
+  }
+  came = null;
+  now = s; here = name; pointed = focused = null; air();
+  if(s.book) openBook(s.book); else $('book').hidden = true;
   if(video) name === 'bed' && tv.on ? video.play().catch(() => {}) : video.pause();
   paint(name); $('pic').setAttribute('aria-label', s.alt);
-  link($('left'), s.left, 'Turn left'); link($('right'), s.right, 'Turn right'); link($('back'), s.back?.[0], s.back?.[1]);
+  link($('left'), s.left, 'Turn left'); link($('right'), s.right, 'Turn right'); link($('back'), s.left || s.right ? null : s.back?.[0], s.back?.[1]);   // where you can turn around, there's no need for it
   // Links and buttons for the spots. They are invisible: the highlight is drawn into the picture. The one under the pointer
   // covers the view (.at), so clicks, middle clicks and right clicks all work as they would on any link.
   $('map').replaceChildren(...Object.entries(s.spots).map(([key, [, to, words]]) => {
     const go = typeof to === 'string', el = document.createElement(go ? 'a' : 'button');
     el.dataset.spot = key; el.draggable = false; el.setAttribute('aria-label', labelOf(key));
-    if(go) el.href = to; else { el.type = 'button'; el.onclick = typeof to === 'function' ? to : () => say(words); }
+    if(go){ el.href = to; if(key === 'door' && DOORS[name]) el.onclick = e => { if(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); openDoor(to.slice(1)); }; } else { el.type = 'button'; el.onclick = typeof to === 'function' ? to : () => say(words); }
     el.onfocus = () => { if(el.matches(':focus-visible')){ focused = key; say(labelOf(key)); repaint?.(); } };
     el.onblur = () => { if(focused === key){ focused = null; repaint?.(); } };
     return el;
@@ -625,10 +784,13 @@ $('view').onpointermove = $('view').onpointerdown = aim;
 $('view').onpointerleave = e => point(null, e.pointerType === 'mouse');
 $('view').onclick = e => { if(e.target === $('pic') || e.target === $('map') || e.target === $('view')){ const k = hit(e); if(k) $('map').querySelector(`[data-spot=${k}]`).click(); } };   // a tap that landed before its link was in place
 $('stop').onclick = stop;
+if(has('binoculars')) delete SCENES.hearth.spots.binoculars;
+$('sound').onclick = hush; if(quiet){ $('sound').setAttribute('aria-pressed', false); $('sound').firstChild.src = 'ui/quiet.png'; }
 $('move').onclick = () => $('player').classList.toggle('left');
 addEventListener('hashchange', show);
 addEventListener('keydown', e => {
   if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if(now.book && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return turn(e.key === 'ArrowLeft' ? -1 : 1);
   const to = {ArrowLeft: now.left, ArrowRight: now.right, ArrowDown: now.back?.[0], Escape: now.back?.[0]}[e.key];
   if(to) location.hash = to;
 });
