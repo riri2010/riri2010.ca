@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Out on the snowmobile</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+  #start { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; font: bold 15px/1.5 monospace; text-align: center; background: rgb(0 0 0 / .45); cursor: pointer; text-shadow: 2px 2px 0 #000; }
+  #start[hidden] { display: none; }
+  #start h1 { margin: 0 0 .5em; font-size: 26px; color: #ffc56a; }
+  #start p { margin: .3em; }
+  #start .go { margin-top: 1.2em; color: #ffe6a0; animation: blink 1.2s steps(2) infinite; }
+  #start a { color: #9cc4ff; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .pad { position: fixed; bottom: 18px; display: none; gap: 14px; }
+  .pad button { width: 76px; height: 76px; border-radius: 50%; border: 3px solid rgb(255 255 255 / .6); background: rgb(0 0 0 / .3); color: #fff; font: bold 16px monospace; touch-action: none; }
+  .pad button.on { background: rgb(255 197 106 / .5); }
+  #steer { left: 18px; } #pedals { right: 18px; }
+  #exit { position: fixed; top: 10px; left: 10px; z-index: 5; padding: 7px 12px; border: 2px solid rgb(255 255 255 / .6); border-radius: 6px; background: rgb(0 0 0 / .45); color: #fff; font: bold 13px monospace; cursor: pointer; touch-action: manipulation; }
+  #exit:hover, #exit:focus-visible { background: rgb(255 197 106 / .45); }
+  .alone #exit { display: none; }
+  @media (pointer: coarse) { .pad { display: flex; } #keys { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button id="exit" data-exit>&#9664; Back to the cabin</button>
+<div id="start">
+  <div>
+    <h1>Out on the snowmobile</h1>
+    <p>The trail up to the lookout starts behind the cabin. The spur out front runs down to the road.</p>
+    <p id="keys">W / up arrow: throttle &nbsp; S / down / space: brake, hold to reverse<br>A D / arrows: steer &nbsp; R: back on a trail &nbsp; C: camera &nbsp; M: sound &nbsp; Esc: back to the cabin</p>
+    <p>Gamepad: stick to steer, right trigger to go, left trigger to brake</p>
+    <p class="go">Click, tap or press a key to start</p>
+    <p><a href="sounds/README.md" target="_blank" rel="noopener">Sound credits</a></p>
+  </div>
+</div>
+<div class="pad" id="steer"><button data-touch="left" aria-label="Steer left">&#9664;</button><button data-touch="right" aria-label="Steer right">&#9654;</button></div>
+<div class="pad" id="pedals"><button data-touch="brake" aria-label="Brake">STOP</button><button data-touch="gas" aria-label="Throttle">GO</button></div>
+<script src="game.js"></script>
+</body>
+</html>

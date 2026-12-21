@@ -76,6 +76,7 @@ body.aiming #view{cursor:crosshair}
 #window[hidden]{display:none}
 #mapview{position:absolute;inset:6px;z-index:4;display:flex;flex-direction:column;background:#0d0705;border:2px solid;border-color:#9a6740 #2a170b #1a0d06 #855733;border-radius:6px;box-shadow:0 6px 30px rgb(0 0 0/.75);overflow:hidden}
 #mapview[hidden]{display:none}
+#ride{position:fixed;inset:0;z-index:50;background:#000}#ride[hidden]{display:none}#ride iframe{display:block;width:100%;height:100%;border:0}
 #mapbar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#3a2414,#24150b);color:#f4ecd8}
 #mapbar h2{flex:1;margin:0;font-size:1rem}
 #mapbar button{font:inherit;color:#f4ecd8;background:rgb(244 236 216/.12);border:1px solid rgb(244 236 216/.35);border-radius:4px;padding:2px 10px;cursor:pointer;min-width:2.2em}
@@ -114,6 +115,7 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
       <button class="nav" id="prev" type="button" aria-label="Turn back a page" data-quiet hidden><img src="ui/left.png" alt=""></button>
       <button class="nav" id="next" type="button" aria-label="Turn the page" data-quiet hidden><img src="ui/right.png" alt=""></button></div>
   </div>
+  <section id="ride" aria-label="Out on the snowmobile" hidden><iframe id="rideframe" title="Out on the snowmobile" allow="autoplay; fullscreen; gamepad"></iframe></section>
   <section id="mapview" aria-label="Trail map" hidden>
   <div id="mapbar"><h2>Trail map</h2><button id="mapout" type="button" aria-label="Zoom out">&minus;</button><button id="mapin" type="button" aria-label="Zoom in">+</button><button id="mapclose" type="button">Fold it up</button></div>
   <div id="mapsheet"><img id="mapimg" alt="A trail map of the area around the cabin: the cabin by Whiskeyjack Lake in a wide valley, the Whiskeyjack forest service road passing south of it, creeks running down from the hills, and a dashed red trail climbing north to the fire lookout on Lookout Hill, with named peaks all around." draggable="false"></div>
@@ -146,7 +148,7 @@ const SCENES = {
     spots:{front:['Go back around front','#outside'], tarp:['Pull the tarp off',tarp], pit:['Fire pit',null,'An old crusher cone from a rock crusher, turned into a fire pit. Cold ashes and a couple of charred logs inside.'], benches:['Benches',null,'Split logs on round legs. One has been brushed off.'],
       block:['Splitting block',null,'The splitting block, with the maul resting on it and split wood all around.'], woodpile:['Woodpile',null,'Firewood stacked against the back wall to dry.'],
       tools:['Tools',null,'A bow saw, an axe, an ice auger and a coil of rope hang on the wall, with a snow shovel leaning beside them.']}},
-  yardopen: {alt:'The clearing behind the cabin, with the tarp pulled off an old red snowmobile parked against the back wall.',
+  yardopen: {alt:'The clearing behind the cabin, with the tarp pulled off an old orange snowmobile parked against the back wall.',
     line:'The tarp is off the snowmobile.',
     spots:{front:['Go back around front','#outside'], sled:['Snowmobile',sled], tarp:['Put the tarp back on',tarp], pit:['Fire pit',null,'An old crusher cone from a rock crusher, turned into a fire pit. Cold ashes and a couple of charred logs inside.'], benches:['Benches',null,'Split logs on round legs. One has been brushed off.'],
       block:['Splitting block',null,'The splitting block, with the maul resting on it and split wood all around.'], woodpile:['Woodpile',null,'Firewood stacked against the back wall to dry.'],
@@ -299,11 +301,25 @@ function tarp(){
   tarpOff = !tarpOff; try { if(tarpOff) localStorage.tarp = 1; else localStorage.removeItem('tarp'); } catch {}
   if(tarpOff) MOVED.yard = 'yardopen'; else delete MOVED.yard;
   came = 'quiet'; sound('tarp', .8);
-  if(location.hash === '#yard'){ show(); say(tarpOff ? 'You pull the tarp off. Underneath is an old red snowmobile.' : 'You pull the tarp back over the snowmobile.'); } else location.replace('#yard');
+  if(location.hash === '#yard'){ show(); say(tarpOff ? 'You pull the tarp off. Underneath is an old orange snowmobile.' : 'You pull the tarp back over the snowmobile.'); } else location.replace('#yard');
 }
 function sled(){
-  say(has('keys') ? "You turn the key. The engine coughs a few times but won't catch in this cold. Maybe another day." : 'An old snowmobile. The key is missing.');
+  if(has('keys')) ride(); else say('An old snowmobile. The key is missing.');
 }
+// With the keys it starts, and the valley opens up full-window over the cabin. The game says when you head back.
+var riding = false;      // var: the room code can ask before this line has run
+function ride(){
+  if(riding) return; riding = true; say('You turn the key and pull the cord. The old engine catches.');
+  const f = $('rideframe'); f.src = `games/snowmobile/index.html?${PICS}`; $('ride').hidden = false;
+  if(master) master.gain.setTargetAtTime(0, ears.currentTime, .1);
+  f.addEventListener('load', () => f.focus(), {once:true});
+}
+function park(silent){
+  if(!riding) return; riding = false; $('ride').hidden = true; $('rideframe').src = 'about:blank';
+  if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .1);
+  if(!silent) say('You ride back into the clearing and park the snowmobile against the wall.');
+}
+addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'exit') park(); });
 
 // The binoculars: click them in the inventory, then click what to look at. The mountains get a closer look; the shelf takes them back.
 let aiming = false;
@@ -399,7 +415,7 @@ const EFFECTS = {}, FPS = 15, still = matchMedia('(prefers-reduced-motion: reduc
 const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
 const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = '425d9f20';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
+const PICS = 'a5430286';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
 // The server is sometimes too busy to answer, so ask up to four times before giving up.
 async function again(ask){ for(let wait = 400; ; wait *= 2) try { return await ask(); } catch(e){ if(wait > 2000) throw e; await new Promise(r => setTimeout(r, wait)); } }
 const [palettes, shapes] = ['palettes', 'spots'].map(f => again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())));   // shapes: what can be clicked, pixel by pixel
@@ -437,13 +453,14 @@ function fit(){
 
 // ---- Highlights ------------------------------------------------------------------------------
 // Each clickable shape was rendered from the 3D model onto the picture's own pixels: a box, then how many pixels are off, on, off, on...
+// Some shapes carry a second, convex one that is only for clicking.
 const GLOW = [255, 197, 106], GLOWING = (255 << 24 | GLOW[2] << 16 | GLOW[1] << 8 | GLOW[0]) >>> 0;
-function outline([x0, y0, w, h, runs]){
+function outline([x0, y0, w, h, runs, clicks]){
   const on = new Uint8Array(FULL[0] * FULL[1]), fill = [], edge = []; let i = 0, bit = 0;
   for(const r of runs.split(' ')){ if(bit) for(let k = i; k < i + +r; k++){ const p = (y0 + (k / w | 0)) * FULL[0] + x0 + k % w; on[p] = 1; fill.push(p); } i += +r; bit ^= 1; }
   const seen = new Uint8Array(on);
   for(const p of fill) for(const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const x = p % FULL[0] + dx, y = (p / FULL[0] | 0) + dy, q = y * FULL[0] + x; if(x >= 0 && x < FULL[0] && y >= 0 && y < FULL[1] && !seen[q]){ seen[q] = 1; edge.push(q); } }
-  return {on, fill, edge, size:fill.length, box:[x0, y0, w, h]};
+  return {on, hit:clicks ? outline(clicks).on : on, fill, edge, size:fill.length, box:[x0, y0, w, h]};
 }
 let pointed = null, focused = null;   // the spot under the pointer, and the one chosen with the keyboard
 let hint = 'door';   // until someone has been inside once
@@ -457,7 +474,7 @@ function hit(e){
   const all = Object.entries(room.spots).filter(([k]) => Object.hasOwn(now.spots, k)).sort((a, b) => a[1].size - b[1].size);
   for(let r = 0; r <= reach; r++) for(const [k, s] of all) for(let dy = -r; dy <= r; dy++) for(let dx = -r; dx <= r; dx++){
     if(Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-    const X = x + dx, Y = y + dy; if(X >= 0 && X < FULL[0] && Y >= 0 && Y < FULL[1] && s.on[Y * FULL[0] + X]) return k;
+    const X = x + dx, Y = y + dy; if(X >= 0 && X < FULL[0] && Y >= 0 && Y < FULL[1] && s.hit[Y * FULL[0] + X]) return k;
   }
   return null;
 }
@@ -484,17 +501,23 @@ const PARTS = {cards:['nk'], trunkopen:['nm'], outside:['door', 'sway'], door:['
 const TRACKS = ['outside', 'frontleft', 'frontright']; let trips = 0;
 try { trips = +sessionStorage.trips || 0; } catch {}
 const worn = () => trips >= 8 ? 3 : trips >= 3 ? 2 : 1;
+// The way round to the clearing out back wears in too, the more you go back and forth. <view>-yt holds it at three levels,
+// laid over whichever door path is showing. YTRAIL: where each view's patch goes (x, y, width, height).
+const YTRAIL = {"outside":[323,221,77,25]}; let yardTrips = 0;
+try { yardTrips = +sessionStorage.yardTrips || 0; } catch {}
+const trodden = () => yardTrips >= 8 ? 3 : yardTrips >= 3 ? 2 : yardTrips >= 1 ? 1 : 0;
 const load = file => again(async () => { const img = new Image(); img.src = file.includes('/') ? file : `scenes/${file}.webp?${PICS}`; await img.decode(); return img; });
 const flat = img => { const g = layer(img.width, img.height, {willReadFrequently:true}); g.drawImage(img, 0, 0); return g.canvas; };   // decoded once, so every drawing of it is identical
 function picture(name){
   name = SCENES[name]?.book ? 'book' : name;   // every book opens on the same desk
-  const file = TRACKS.includes(name) && worn() > 1 ? `${name}-${worn()}` : name;
-  return rooms[file] ??= (async () => {
-    const parts = PARTS[name] ?? [], [pals, all, img, ...more] = await Promise.all([palettes, shapes, load(file), ...parts.map(p => load(`${name}-${p}`))]);
+  const file = TRACKS.includes(name) && worn() > 1 ? `${name}-${worn()}` : name, lvl = YTRAIL[name] ? trodden() : 0, key = lvl ? `${file}+yt${lvl}` : file;
+  return rooms[key] ??= (async () => {
+    const parts = PARTS[name] ?? [], [pals, all, img, yt, ...more] = await Promise.all([palettes, shapes, load(file), lvl ? load(`${name}-yt`) : null, ...parts.map(p => load(`${name}-${p}`))]);
     const room = {file, img:flat(img), pal:pals[name], spots:Object.fromEntries(Object.entries(all[name] ?? {}).map(([k, v]) => [k, outline(v)]))};
     parts.forEach((p, i) => { room[p] = flat(more[i]); });
+    if(lvl){ const [x, y, w, ht] = YTRAIL[name]; room.img.getContext('2d').drawImage(yt, 0, (lvl - 1) * ht, w, ht, x, y, w, ht); }
     return room;
-  })().catch(e => { delete rooms[file]; throw e; });
+  })().catch(e => { delete rooms[key]; throw e; });
 }
 const whole = (g, img) => g.drawImage(img, (CORE[0] - FULL[0]) / 2, (CORE[1] - FULL[1]) / 2);
 // Going from one scene to the next, the last picture fades out over the new one.
@@ -790,7 +813,7 @@ async function paint(name){
   let costs = [], cost = 0;   // ms for a typical recent drawing; the odd hiccup doesn't count
   const tick = () => {
     const t0 = performance.now();
-    if(!document.hidden){
+    if(!document.hidden && !riding){      // the cabin rests while you're out on the snowmobile
       draw(room, name, t0 / 1000);
       costs = [performance.now() - t0, ...costs.slice(0, 6)]; cost = [...costs].sort((a, b) => a - b)[costs.length >> 1];
       if(costs.length > 6 && cost > 22 && FIRES[name] && !recorded){ recorded = true; costs = []; }   // struggling: play the recorded fire
@@ -925,6 +948,8 @@ function show(){
   if(from && from !== name){
     if(WINDOWS.includes(name) && Object.values(now.spots).some(x => x[1] === '#'+name)) s.back[0] = from;   // step back to where you were
     if(OUTSIDE.includes(from) !== OUTSIDE.includes(name)) try { sessionStorage.trips = ++trips; } catch {}
+    const yd = n => n === 'yard' || n === 'yardopen';
+    if((from === 'outside' && yd(name)) || (yd(from) && name === 'outside')) try { sessionStorage.yardTrips = ++yardTrips; } catch {}
   }
   if(from && from !== name){
     const door = came === 'door', OUT = OUTSIDE; swing = {room:null, at:-9, dir:1};
@@ -936,7 +961,7 @@ function show(){
     else sound(OUT.includes(name) ? pick('step-snow-1', 'step-snow-2', 'step-snow-3') : pick('step-wood-1', 'step-wood-2', 'step-wood-3'), .45);
     if(hint && !OUT.includes(name)){ hint = null; try { localStorage.inside = 1; } catch {} }
   }
-  came = null; if(!$('mapview').hidden) $('mapview').hidden = true;
+  came = null; if(!$('mapview').hidden) $('mapview').hidden = true; if(from !== name) park(true);      // the ride ends only if you go somewhere else
   now = s; here = name; pointed = focused = null; air();
   if(s.book) openBook(s.book); else $('book').hidden = true;
   if(video) name === 'bed' && tv.on ? video.play().catch(() => {}) : video.pause();

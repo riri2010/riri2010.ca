@@ -1,0 +1,860 @@
+'use strict';
+// Out on the snowmobile: the valley around the cabin, ridden on the old sled. A tiny WebGL2 engine with an N64-style look (small picture, lighting per vertex, fog, one blurry
+// snow texture), a snowmobile you can drive, and the cabin site's own dithering as the very last step.
+
+// ---- Palette: the cabin's outdoor colours (tools/palette.py) -----------------------------------------------------
+const PALETTE = 'w8bKyMrMw8TGo663pqqvRWhtGhsbtrzCW2dxZ3WAoaeuzczMiF4/kLHLx8fHDxQVSCIFIxUMODw4ztDRFBkT5MGsJhEExsjKf4GA1NTUDhQPu8HGlqOvMhYEVGJsprG804RCnLLEpqalfabIgJOjOEBGn6u2CxELXkIvz8rCHhQMW15e2dnYsolrBgwHtLvBpK+6ury/6tLADw0LycrNyMjIHSQZXW16AwUEJRoTc4GNIScoyMnKwcC/UikLi5ilJCwwQUZHharJnKy7SzIhy8zMyMjLuLa1SiYNt7m8sri+EBUWBgYDja/Lx8jJwbCntsDMp661bHqIFBgZMzoqEgkEv726x8nMGAcAWoCDyMvOHCIkgajIu7/DGB4fzM7PycfEvKSVwcXJsrrBsbW6HBILaWln0M7LsK6sSXZ8rbG2r7e+iKS7IUplpnJKxMbJkZ6qKxUHLTAuMiMZwMHDCg4NKjI3PiYX3qN4oaGgxMXFx8XDub/FXy8JqLK8ysrKCggHAAQAoK24fD4Ktba3wsPFeIeVukU0mZyenaOpTzsydnd3TVRXysvNrqyqv8LGPC4pzcvJzL2zu7m3k7LM4uPjm6i0uL7Dj5SYHhgUk3VoysnJqa2yPBoCxcnNnLjODQQBrLW9JyokQB4JPG92xcbHjDEnAwIBmLXNyMjJxsfIRjcxLTAky8vLkq3DmlQfAQEBycvNQ09ZyszPe0orNhwLPUdPPUAyyMnM/8Vqo5iRwcnRzMrIsrKwLRECS0tJvcDEycnKxMPCv8TJxcfKlrTOjo+OGQwFv8DBNWNqZjgXIgwBGjtUlbPM0tLSNDxBx8O7LBoPt7SwKh8YW1ZPzMvLsLjAxcjLBQkGiqzJlLPMDxERh4iHy8zOsl0WorzSy8rKxsfJkrLMf520CAwKxcfJfY6dLzY4TlpkAAAAqLjGvb7Ag42WP0M+q8HTxsjLAAAA////yB4UlhQP60Yj/8Vq/+agKDweGSMUWm48PFqMeKDIHh4iyNLhbkYoRi0c';
+
+// ---- Small maths ---------------------------------------------------------------------------------------------------
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = a => Math.hypot(a[0], a[1], a[2]), norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const madd = (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+// quaternions [x, y, z, w]
+const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const qrot = (q, v) => { const u = [q[0], q[1], q[2]], t = mul(cross(u, v), 2); return add(add(v, mul(t, q[3])), cross(u, t)); };
+const qnorm = q => { const l = Math.hypot(...q); return q.map(x => x / l); };
+const qaxis = (ax, a) => [ax[0] * Math.sin(a / 2), ax[1] * Math.sin(a / 2), ax[2] * Math.sin(a / 2), Math.cos(a / 2)];
+// 4x4 matrices, column major
+function perspective(fovy, aspect, near, far){ const f = 1 / Math.tan(fovy / 2), d = near - far; return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / d, -1, 0, 0, 2 * far * near / d, 0]); }
+function lookAt(e, t, up){ const z = norm(sub(e, t)), x = norm(cross(up, z)), y = cross(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]); }
+function mmul(a, b){ const o = new Float32Array(16); for(let c = 0; c < 4; c++) for(let r = 0; r < 4; r++){ let s = 0; for(let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
+const basis = (R, U, F, p) => new Float32Array([...R, 0, ...U, 0, ...F, 0, ...p, 1]);
+function invert(a){      // 4x4 inverse (the usual cofactor form), for the sky's view rays
+  const [a00, a01, a02, a03, a10, a11, a12, a13, a20, a21, a22, a23, a30, a31, a32, a33] = a;
+  const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11, b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12;
+  const b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30, b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31, b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+  const d = 1 / (b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06);
+  return new Float32Array([(a11 * b11 - a12 * b10 + a13 * b09) * d, (a02 * b10 - a01 * b11 - a03 * b09) * d, (a31 * b05 - a32 * b04 + a33 * b03) * d, (a22 * b04 - a21 * b05 - a23 * b03) * d,
+    (a12 * b08 - a10 * b11 - a13 * b07) * d, (a00 * b11 - a02 * b08 + a03 * b07) * d, (a32 * b02 - a30 * b05 - a33 * b01) * d, (a20 * b05 - a22 * b02 + a23 * b01) * d,
+    (a10 * b10 - a11 * b08 + a13 * b06) * d, (a01 * b08 - a00 * b10 - a03 * b06) * d, (a30 * b04 - a31 * b02 + a33 * b00) * d, (a21 * b02 - a20 * b04 - a23 * b00) * d,
+    (a11 * b07 - a10 * b09 - a12 * b06) * d, (a00 * b09 - a01 * b07 + a02 * b06) * d, (a31 * b01 - a30 * b03 - a32 * b00) * d, (a20 * b03 - a21 * b01 + a22 * b00) * d]);
+}
+// a steady pseudo-random field, so the map is the same every visit
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+function vnoise(x, y){ const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+  return mix(mix(hash(i, j), hash(i + 1, j), a), mix(hash(i, j + 1), hash(i + 1, j + 1), a), b); }
+const fbm = (x, y, o = 4) => { let t = 0, a = .5, f = 1; for(let k = 0; k < o; k++){ t += a * vnoise(x * f + k * 17.1, y * f - k * 9.3); a *= .5; f *= 2.03; } return t; };
+let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ---- WebGL ---------------------------------------------------------------------------------------------------------
+const canvas = document.getElementById('game'), gl = canvas.getContext('webgl2', {antialias:false, alpha:false, powerPreference:'high-performance'});
+if(!gl){ document.getElementById('start').innerHTML = '<p>This needs WebGL 2, which this browser does not have turned on.</p>'; throw new Error('no webgl2'); }
+function program(vs, fs){
+  const p = gl.createProgram();
+  for(const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]){
+    const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\nprecision highp float;precision highp int;\n' + src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s);
+  }
+  gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; for(let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++){ const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); }
+  return {p, u};
+}
+// Everything solid: lit per vertex like the N64 (Gouraud), fogged toward the horizon. Terrain also gets the snow texture and track marks.
+const SOLID = program(`
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aCol; layout(location=3) in vec2 aUv;
+uniform mat4 uVP, uM; uniform vec3 uSun, uSunCol, uAmb, uCam; uniform vec2 uFog; uniform float uFogScale;
+out vec3 vCol; out float vFog; out vec3 vW; out vec2 vUv;
+void main(){ vUv = aUv; vec4 w = uM * vec4(aPos, 1.); vec3 n = normalize(mat3(uM) * aNor);
+  vCol = aCol * (uAmb + uSunCol * max(dot(n, uSun), 0.));
+  vFog = clamp((distance(w.xyz, uCam) - uFog.x) / (uFog.y - uFog.x), 0., 1.) * uFogScale; vW = w.xyz; gl_Position = uVP * w; }`, `
+in vec3 vCol; in float vFog; in vec3 vW; in vec2 vUv; uniform vec3 uFogCol, uCam; uniform vec3 uMarkW; uniform float uTex, uAlpha, uMap, uTreeFar; uniform sampler2D uSnow, uMarks, uPaint; out vec4 o;
+void main(){ vec3 c = vCol; if(uMap > 0.) c *= texture(uPaint, vUv).rgb;
+  if(uTex > 0.){ c *= mix(1., texture(uSnow, vW.xz / 3.).r, uTex);
+    vec2 mu = (vW.xz - uMarkW.xy) / uMarkW.z; float m = all(greaterThan(mu, vec2(0))) && all(lessThan(mu, vec2(1))) ? texture(uMarks, mu).r : 0.; c *= 1. - .26 * m; c.b += .03 * m;
+    float f = vUv.x * smoothstep(uTreeFar - 110., uTreeFar + 10., distance(vW, uCam)); c = mix(c, c * vec3(.22, .29, .26), f * .85); }      // the forest, far off, where there are no tree cards
+  o = vec4(mix(c, uFogCol, vFog), uAlpha); }`);
+// The sky: horizon haze up to a winter blue.
+const SKY = program(`
+const vec2 P[3] = vec2[3](vec2(-1,-1), vec2(3,-1), vec2(-1,3)); out vec2 vP; void main(){ vP = P[gl_VertexID]; gl_Position = vec4(vP, .9999, 1.); }`, `
+in vec2 vP; uniform mat4 uInv; uniform vec3 uCam, uFogCol, uTop; out vec4 o;
+void main(){ vec4 p = uInv * vec4(vP, 1., 1.); vec3 d = normalize(p.xyz / p.w - uCam); o = vec4(mix(uFogCol, uTop, smoothstep(0., .45, d.y)), 1.); }`);
+// Points: falling snow (moved in the shader, wrapped around the camera) and the spray off the track.
+const POINTS = program(`
+layout(location=0) in vec3 aPos; layout(location=1) in float aSize; uniform mat4 uVP; uniform vec3 uCam; uniform float uTime, uFall, uH; uniform vec2 uFog; out float vFog;
+void main(){ vec3 w = aPos;
+  if(uFall > 0.){ vec3 box = vec3(44., 26., 44.); vec3 s = aPos * box + vec3(sin(uTime * .7 + aPos.x * 30.) * .6 + uTime * 1.2, -uTime * uFall * (.7 + aPos.y * .5), uTime * .5); w = uCam + mod(s - uCam, box) - box * .5; }
+  float d = distance(w, uCam); vFog = clamp((d - uFog.x) / (uFog.y - uFog.x), 0., 1.);
+  gl_Position = uVP * vec4(w, 1.); gl_PointSize = clamp(aSize * uH / max(d, .1), 1., 4.); }`, `
+in float vFog; uniform vec3 uCol, uFogCol; out vec4 o; void main(){ o = vec4(mix(uCol, uFogCol, vFog), 1.); }`);
+// Tree cards: pictures of the cabin's own trees (tools/render_cards.py), each a flat card that turns to face you, cut out sharply like the N64 did.
+const CARD = program(`
+layout(location=0) in vec3 aFoot; layout(location=1) in vec2 aCorner; layout(location=2) in vec3 aUvT;
+uniform mat4 uVP; uniform vec3 uCam, uRight; uniform vec2 uFog; out vec2 vUv; out float vFog, vTint, vDist;
+void main(){ vec3 w = aFoot + uRight * aCorner.x + vec3(0., aCorner.y, 0.); vUv = aUvT.xy; vTint = aUvT.z; vDist = distance(aFoot.xz, uCam.xz);
+  vFog = clamp((distance(w, uCam) - uFog.x) / (uFog.y - uFog.x), 0., 1.); gl_Position = uVP * vec4(w, 1.); }`, `
+in vec2 vUv; in float vFog, vTint, vDist; uniform sampler2D uTrees; uniform vec3 uFogCol; uniform float uBias, uKeep, uFar; out vec4 o;
+void main(){ if(fract(52.983 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) < smoothstep(uFar - 120., uFar, vDist)) discard;      // far trees dissolve into the forest-dark ground
+  vec2 t = vUv * vec2(textureSize(uTrees, 0)); float lod = log2(max(length(dFdx(t)), length(dFdy(t)))) + uBias;
+  vec4 c = texture(uTrees, vUv, uBias); c.a *= 1. + max(lod, 0.) * uKeep;      // smaller mipmaps average the edges away; this puts the thickness back
+  if(c.a < .38) discard; o = vec4(mix(c.rgb * vTint, uFogCol, vFog), 1.); }`);
+// Last of all: the cabin site's dithering. Each low-res pixel is nudged by an 8x8 ordered pattern into 32 steps per channel,
+// looked up in a table of two palette colours and a mix amount, and the pattern picks one of the two. Then it is scaled up whole.
+const POST = program(`
+const vec2 P[3] = vec2[3](vec2(-1,-1), vec2(3,-1), vec2(-1,3)); void main(){ gl_Position = vec4(P[gl_VertexID], 0., 1.); }`, `
+uniform sampler2D uScene, uHud, uOne, uTwo; uniform ivec2 uLow, uOff; uniform int uScale, uDither; out vec4 o;
+int bayer(int x, int y){ int v = 0; for(int b = 0; b < 3; b++){ v = v * 4 + (((x ^ y) & 1) * 2 + (y & 1)); x >>= 1; y >>= 1; } return v; }
+void main(){
+  ivec2 f = ivec2(gl_FragCoord.xy) - uOff; if(f.x < 0 || f.y < 0){ o = vec4(0, 0, 0, 1); return; }
+  ivec2 p = f / uScale; if(p.x >= uLow.x || p.y >= uLow.y){ o = vec4(0, 0, 0, 1); return; }
+  vec3 c = texelFetch(uScene, p, 0).rgb; vec4 h = texelFetch(uHud, ivec2(p.x, uLow.y - 1 - p.y), 0); c = mix(c, h.rgb, h.a);
+  if(uDither == 0){ o = vec4(c, 1.); return; }
+  int X = p.x, Y = uLow.y - 1 - p.y; float q = float(bayer((X + 5) & 7, (Y + 3) & 7));
+  ivec3 s = clamp(ivec3(floor((floor(c * 255. + .5) * 31. + q * 4.) / 255.)), 0, 31); int i = s.r << 10 | s.g << 5 | s.b;
+  vec4 a = texelFetch(uOne, ivec2(i & 1023, i >> 10), 0); vec3 b = texelFetch(uTwo, ivec2(i & 1023, i >> 10), 0).rgb;
+  o = vec4(float(bayer(X & 7, Y & 7)) < floor(a.a * 255. + .5) ? b : a.rgb, 1.); }`);
+
+// The table for that last step, built from the palette exactly as the cabin site builds it (index.html: table()).
+function ditherTables(){
+  const pal = Uint8Array.from(atob(PALETTE), c => c.charCodeAt(0)), n = pal.length / 3;
+  const near = (r, g, b) => { let best = 1e9, k = 0; for(let i = 0, j = 0; i < n; i++, j += 3){ const x = r - pal[j], y = g - pal[j + 1], z = b - pal[j + 2], d = 3 * x * x + 4 * y * y + 2 * z * z; if(d < best){ best = d; k = i; } } return k; };
+  const one = new Uint8Array(32768 * 4), two = new Uint8Array(32768 * 4);
+  for(let i = 0; i < 32768; i++){
+    const r = (i >> 10) * 255 / 31, g = (i >> 5 & 31) * 255 / 31, b = (i & 31) * 255 / 31, a = near(r, g, b), A = a * 3;
+    const c = near(2 * r - pal[A], 2 * g - pal[A + 1], 2 * b - pal[A + 2]), C = c * 3, x = pal[C] - pal[A], y = pal[C + 1] - pal[A + 1], z = pal[C + 2] - pal[A + 2], l = x * x + y * y + z * z;
+    one.set([pal[A], pal[A + 1], pal[A + 2], l ? clamp(Math.round(64 * ((r - pal[A]) * x + (g - pal[A + 1]) * y + (b - pal[A + 2]) * z) / l), 0, 64) : 0], i * 4);
+    two.set([pal[C], pal[C + 1], pal[C + 2], 255], i * 4);
+  }
+  return [one, two].map(d => texture(1024, 32, d, gl.NEAREST));
+}
+function texture(w, h, data, filter, fmt = gl.RGBA, ifmt = gl.RGBA8, wrap = gl.CLAMP_TO_EDGE){
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, gl.UNSIGNED_BYTE, data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); return t;
+}
+const [ONE, TWO] = ditherTables();
+
+// ---- Meshes: flat-shaded triangles with a colour per face (or per vertex for the ground) ----------------------------
+class Mesh {
+  constructor(){ this.d = []; }
+  tri(a, b, c, col, out){      // out: a point the face must face away from (inside of a solid), or an 'up' direction
+    let n = norm(cross(sub(b, a), sub(c, a)));
+    if(out && dot(n, out.dir ?? sub(a, out)) < 0){ [b, c] = [c, b]; n = mul(n, -1); }
+    for(const p of [a, b, c]) this.d.push(...p, ...n, ...(col.length === 3 ? col : col(p)));
+  }
+  quad(a, b, c, d, col, out){ this.tri(a, b, c, col, out); this.tri(a, c, d, col, out); }
+  hexa(v, col, cols){      // 8 corners, ordered like a box: bottom face 0-3 then top face 4-7, each anticlockwise seen from above
+    const c = mul(v.reduce(add, [0, 0, 0]), 1 / 8), F = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
+    F.forEach((f, i) => this.quad(v[f[0]], v[f[1]], v[f[2]], v[f[3]], cols?.[i] ?? col, c));
+  }
+  box(x0, y0, z0, x1, y1, z1, col, cols, m){ let v = [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]; if(m) v = v.map(m); this.hexa(v, col, cols); }
+  beam(a, b, w, h, col){      // a box from a to b, w wide and h tall
+    const d = norm(sub(b, a)), s = norm(cross(Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0], d)), u = cross(d, s), W = mul(s, w / 2), H = mul(u, h / 2);
+    this.hexa([sub(sub(a, W), H), sub(add(a, W), H), sub(add(b, W), H), sub(sub(b, W), H), add(sub(a, W), H), add(add(a, W), H), add(add(b, W), H), add(sub(b, W), H)].map((p, i) => p), col);
+  }
+  cone(cx, cy, cz, r0, r1, h, n, col, top, rot = 0){      // a ring from radius r0 at cy up to r1 at cy+h, capped
+    const c = [cx, cy + h / 2, cz];
+    for(let k = 0; k < n; k++){
+      const a = rot + 2 * Math.PI * k / n, b = rot + 2 * Math.PI * (k + 1) / n, P = (r, y, t) => [cx + r * Math.cos(t), y, cz + r * Math.sin(t)];
+      this.quad(P(r0, cy, a), P(r0, cy, b), P(r1, cy + h, b), P(r1, cy + h, a), col, c);
+      if(r1 > .001) this.tri([cx, cy + h, cz], P(r1, cy + h, a), P(r1, cy + h, b), top ?? col, {dir:[0, 1, 0]});
+      this.tri([cx, cy, cz], P(r0, cy, b), P(r0, cy, a), col, {dir:[0, -1, 0]});
+    }
+  }
+  upload(){
+    const a = new Float32Array(this.d), vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+    for(let i = 0; i < 3; i++){ gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
+    gl.bindVertexArray(null); return {vao, n:a.length / 9};
+  }
+}
+
+// ---- The valley -----------------------------------------------------------------------------------------------------
+// The real valley around the cabin, 6.2 km square (world/: valley.png, forest.png and valley.json from tools/build_world.py,
+// world.json from the cabin). Game axes: X = east, Y = up, Z = south, so a place at (east x, north y, up z) on the cabin's map
+// is (x, z, -y) here. The cabin is at the origin.
+const POWDER = 0, TRAIL = 1, ICE = 2;
+let WJ, VJ, CELL = 7.5, NC = 2, NR = 2, X0 = 0, Z0 = 0, HT, SURF, FOREST;
+const M2G = (x, y, z = 0) => [x, z, -y];
+async function pixels(url){
+  const bmp = await createImageBitmap(await (await fetch(url)).blob(), {colorSpaceConversion:'none', premultiplyAlpha:'none'});
+  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(bmp, 0, 0);
+  return g.getImageData(0, 0, c.width, c.height).data;
+}
+async function loadWorld(){
+  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json').then(r => r.json()), fetch('world/world.json').then(r => r.json()), pixels('world/valley.png'), pixels('world/forest.png')]);
+  VJ = vj; WJ = wj; CELL = vj.cell; NC = vj.columns; NR = vj.rows; X0 = vj.x0; Z0 = -vj.y1;
+  const n = NC * NR, Q = new Int32Array(n); HT = new Float32Array(n); SURF = new Uint8Array(n); FOREST = new Uint8Array(n);
+  for(let j = 0, k = 0; j < NR; j++) for(let i = 0; i < NC; i++, k++){      // each height is stored as its change from what its neighbours predict
+    const zz = V[k * 4] * 256 + V[k * 4 + 1], r = zz & 1 ? -(zz + 1) / 2 : zz / 2;
+    Q[k] = r + (k === 0 ? 0 : j === 0 ? Q[k - 1] : i === 0 ? Q[k - NC] : Q[k - 1] + Q[k - NC] - Q[k - NC - 1]);
+    HT[k] = Q[k] / 10 - 100; SURF[k] = V[k * 4 + 2]; FOREST[k] = Fo[k * 4];
+  }
+  if(Q[0] !== vj.check.z_at_0_0 || Q[(NR >> 1) * NC + (NC >> 1)] !== vj.check.z_mid) console.warn('valley.png did not decode exactly');
+}
+function cellAt(x, z){ const gx = clamp((x - X0) / CELL, 0, NC - 1.0001), gz = clamp((z - Z0) / CELL, 0, NR - 1.0001), i = Math.floor(gx), j = Math.floor(gz); return [gx - i, gz - j, j * NC + i]; }
+function heightAt(x, z){      // exactly the triangle that is drawn there (up close), so the sled never floats or sinks
+  const [fx, fz, k] = cellAt(x, z), h00 = HT[k], h10 = HT[k + 1], h01 = HT[k + NC], h11 = HT[k + NC + 1];
+  return fx > fz ? h00 + (h10 - h00) * fx + (h11 - h10) * fz : h00 + (h11 - h01) * fx + (h01 - h00) * fz;
+}
+function normalAt(x, z){
+  const [fx, fz, k] = cellAt(x, z), h00 = HT[k], h10 = HT[k + 1], h01 = HT[k + NC], h11 = HT[k + NC + 1];
+  return fx > fz ? norm([-(h10 - h00), CELL, -(h11 - h10)]) : norm([-(h11 - h01), CELL, -(h01 - h00)]);
+}
+const surfaceAt = (x, z) => SURF[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)];
+
+// The routes (rideable versions, valley.json): R puts you back on the nearest one, facing along it.
+const TRAILPTS = [];
+function loadRoutes(){
+  for(const [name, r] of Object.entries(VJ.routes)){ const p = r.points;
+    for(let i = 0; i < p.length; i++){ const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], dx = b[0] - a[0], dz = -(b[1] - a[1]), l = Math.hypot(dx, dz) || 1;
+      TRAILPTS.push({x:p[i][0], z:-p[i][1], dx:dx / l, dz:dz / l, name}); } }
+}
+function nearTrail(x, z){ let best = 1e18, bi = 0; TRAILPTS.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if(d < best){ best = d; bi = i; } }); return {i:bi, d:Math.sqrt(best)}; }
+
+// ---- Ground: chunks of 32 x 32 cells (240 m), each made at up to four levels of detail; far ones use every 2nd, 4th or 8th point.
+// Skirts hang down from every chunk's edges to hide the cracks where two levels meet.
+const CH = 32, LODS = [1, 2, 4, 8], LOD_FAR = [300, 750, 1700, 1e9], SNOWC = [.94, .96, 1], PACKEDC = [.86, .86, .89], ICEC = [.6, .72, .83], ROCKC = [.43, .43, .46];
+let CHUNKS = [], NCH = 0; const IDX = {};
+function lodIndex(s){
+  if(IDX[s]) return IDX[s]; const m = CH / s, n = m + 1, idx = [];
+  for(let b = 0; b < m; b++) for(let a = 0; a < m; a++){ const v = b * n + a; idx.push(v, v + n + 1, v + 1, v, v + n, v + n + 1); }      // same diagonal as heightAt
+  const base = n * n, edge = [a => a, a => m * n + a, b => b * n, b => b * n + m];
+  edge.forEach((e, ei) => { for(let t = 0; t < m; t++){ const P = base + ei * n + t; idx.push(e(t), e(t + 1), P + 1, e(t), P + 1, P); } });
+  const buf = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  return IDX[s] = {buf, n:idx.length};
+}
+function groundColour(k, ny, x, z){
+  const s = SURF[k], v = vnoise(x / 11, z / 11) - .5, rock = smooth(.74, .56, ny) * (s === POWDER ? 1 : 0);
+  const c = s === ICE ? ICEC : s === TRAIL ? PACKEDC : SNOWC;
+  return [mix(c[0], ROCKC[0], rock) + .03 * v, mix(c[1], ROCKC[1], rock) + .03 * v, mix(c[2], ROCKC[2], rock) + .02 * v];
+}
+function buildChunk(ch, s){
+  const m = CH / s, n = m + 1, d = new Float32Array((n * n + 4 * n) * 10); let o = 0;
+  const vert = (i, j, drop) => { i = Math.min(i, NC - 1); j = Math.min(j, NR - 1); const k = j * NC + i, x = X0 + i * CELL, z = Z0 + j * CELL;
+    const hl = HT[j * NC + Math.max(0, i - s)], hr = HT[j * NC + Math.min(NC - 1, i + s)], hu = HT[Math.max(0, j - s) * NC + i], hd = HT[Math.min(NR - 1, j + s) * NC + i];
+    const nn = norm([hl - hr, 2 * s * CELL, hu - hd]), c = groundColour(k, nn[1], x, z);
+    d[o++] = x; d[o++] = HT[k] - drop; d[o++] = z; d[o++] = nn[0]; d[o++] = nn[1]; d[o++] = nn[2]; d[o++] = c[0]; d[o++] = c[1]; d[o++] = c[2]; d[o++] = FOREST[k] / 255; };
+  for(let b = 0; b < n; b++) for(let a = 0; a < n; a++) vert(ch.i0 + a * s, ch.j0 + b * s, 0);
+  const skirt = 3 + s * 5;
+  for(let a = 0; a < n; a++) vert(ch.i0 + a * s, ch.j0, skirt);
+  for(let a = 0; a < n; a++) vert(ch.i0 + a * s, ch.j0 + m * s, skirt);
+  for(let b = 0; b < n; b++) vert(ch.i0, ch.j0 + b * s, skirt);
+  for(let b = 0; b < n; b++) vert(ch.i0 + m * s, ch.j0 + b * s, skirt);
+  const I = lodIndex(s), vao = gl.createVertexArray(), vb = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+  for(const [loc, size, off] of [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 1, 36]]){ gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 40, off); }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, I.buf); gl.bindVertexArray(null);
+  return ch.lods[s] = {vao, vb, n:I.n};
+}
+function dropLod(ch, s){ const L = ch.lods[s]; if(!L) return; gl.deleteVertexArray(L.vao); gl.deleteBuffer(L.vb); delete ch.lods[s]; }
+function makeChunks(){
+  NCH = Math.ceil((NC - 1) / CH);
+  for(let cj = 0; cj < NCH; cj++) for(let ci = 0; ci < NCH; ci++){
+    const i0 = ci * CH, j0 = cj * CH; let lo = 1e9, hi = -1e9;
+    for(let j = j0; j <= Math.min(j0 + CH, NR - 1); j++) for(let i = i0; i <= Math.min(i0 + CH, NC - 1); i++){ const h = HT[j * NC + i]; lo = Math.min(lo, h); hi = Math.max(hi, h); }
+    const x0 = X0 + i0 * CELL, z0 = Z0 + j0 * CELL, w = CH * CELL;
+    CHUNKS.push({ci, cj, i0, j0, x0, z0, x1:x0 + w, z1:z0 + w, cx:x0 + w / 2, cz:z0 + w / 2, ymid:(lo + hi) / 2, r:Math.hypot(w / 2, w / 2, (hi - lo) / 2), lods:{}, trees:null, obst:null, cards:null, ribbon:null, exact:[]});
+  }
+  for(const ch of CHUNKS) buildChunk(ch, 8);      // the coarsest of every chunk, at once; the finer ones as you come near
+}
+const chunkAt = (x, z) => CHUNKS[clamp(Math.floor((z - Z0) / CELL / CH), 0, NCH - 1) * NCH + clamp(Math.floor((x - X0) / CELL / CH), 0, NCH - 1)];
+
+// ---- Trees: the exact ones from the cabin's pictures near the cabin, then cards wherever the forest map says, made a chunk at a time
+// as you come within reach, the same every visit. Beyond the cards' reach the forest map darkens the ground instead.
+const TREE_R = 430, SPRUCE_CARDS = [0, 1, 2, 3], BIRCH_CARDS = [4, 5];
+function treeFor(x, z, kind, height, h){
+  const pick = kind === 'birch' ? BIRCH_CARDS[h < .5 ? 0 : 1] : SPRUCE_CARDS[Math.floor(h * 4) % 4], c = CARDS[pick], s = height / c[4];
+  return {x, z, card:pick, w:c[3] * s, h:height, tint:.86 + .22 * hash(x * .37, z * .91), r:kind === 'birch' ? .18 : clamp(.03 * height, .2, .45)};
+}
+function chunkTrees(ch){
+  if(ch.trees) return ch.trees; const list = ch.exact.slice(), near = [];
+  for(const t of ch.exact) near.push(t);
+  for(let j = ch.j0; j < Math.min(ch.j0 + CH, NR - 1); j++) for(let i = ch.i0; i < Math.min(ch.i0 + CH, NC - 1); i++){
+    const f = FOREST[j * NC + i] / 255; if(f <= 0) continue;
+    for(let t = 0; t < 2; t++){
+      if(hash(i * 2 + t + .5, j + .25) >= f * (t ? .45 : .95)) continue;
+      const x = X0 + (i + hash(i + 3.1, j * 7 + t)) * CELL, z = Z0 + (j + hash(j + 1.7, i * 5 + t + 11)) * CELL;
+      if(x * x + z * z < 55 * 55 || surfaceAt(x, z) !== POWDER || normalAt(x, z)[1] < .6) continue;
+      if(near.some(e => Math.abs(e.x - x) < 4 && Math.abs(e.z - z) < 4)) continue;
+      const h = hash(x * .13, z * .29), birch = hash(z * .7, x * .3) < .07 && HT[j * NC + i] < 200;
+      list.push(treeFor(x, z, birch ? 'birch' : 'spruce', birch ? 6 + 4 * h : 5 + 11 * h ** .8, h));
+    }
+  }
+  ch.obst = new Map(); for(const t of list){ const k = Math.floor((t.z - Z0) / CELL) * NC + Math.floor((t.x - X0) / CELL); if(!ch.obst.has(k)) ch.obst.set(k, []); ch.obst.get(k).push(t); }
+  return ch.trees = list;
+}
+function buildCards(ch){
+  const list = chunkTrees(ch), d = new Float32Array(list.length * 48); let o = 0;
+  for(const t of list){ const [, u0, u1] = CARDS[t.card], y = heightAt(t.x, t.z) - .3, W = t.w;
+    for(const [cx, cy, u, v] of [[-W / 2, 0, u0, 1], [W / 2, 0, u1, 1], [W / 2, t.h, u1, 0], [-W / 2, 0, u0, 1], [W / 2, t.h, u1, 0], [-W / 2, t.h, u0, 0]]){ d.set([t.x, y, t.z, cx, cy, u, v, t.tint], o); o += 8; } }
+  const vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
+  gl.bindVertexArray(null); return ch.cards = {vao, b, n:list.length * 6};
+}
+function dropCards(ch){ if(!ch.cards) return; gl.deleteVertexArray(ch.cards.vao); gl.deleteBuffer(ch.cards.b); ch.cards = null; }
+function routeGap(x, z){      // how far a point is from the edge of the nearest packed trail (negative: on it)
+  let best = 1e9;
+  for(const r of Object.values(VJ.routes)){ const p = r.points;
+    for(let i = 0; i + 1 < p.length; i++){ const ax = p[i][0], az = -p[i][1], dx = p[i + 1][0] - ax, dz = -p[i + 1][1] - az, l2 = dx * dx + dz * dz || 1, t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1);
+      best = Math.min(best, Math.hypot(ax + dx * t - x, az + dz * t - z) - r.width / 2); } }
+  return best;
+}
+let droppedTrees = 0;
+function placeExactTrees(){      // the cabin's own trees, all but the few standing on a trail's line, which would block it
+  for(const [kind, x, y, z, height] of WJ.trees){ const [gx, , gz] = M2G(x, y); if(Math.hypot(gx, gz) > 6 && routeGap(gx, gz) < 1){ droppedTrees++; continue; } chunkAt(gx, gz).exact.push(treeFor(gx, gz, kind, height, hash(x, y))); }
+}
+// what you can hit: trees (by cell, around you), and the yard's buildings and props (boxes on the ground, in game X/Z)
+const BOXES = [];
+function hitList(x, z){
+  const out = [], i0 = Math.floor((x - X0) / CELL), j0 = Math.floor((z - Z0) / CELL);
+  for(let j = j0 - 1; j <= j0 + 1; j++) for(let i = i0 - 1; i <= i0 + 1; i++){ const ch = chunkAt(X0 + (i + .5) * CELL, Z0 + (j + .5) * CELL); chunkTrees(ch); const a = ch.obst.get(j * NC + i); if(a) out.push(...a); }
+  return out;
+}
+
+// ---- Packed trails drawn on the snow: the road, the spur to the cabin and the trail up to the lookout, a ribbon per chunk
+function buildRibbons(){
+  const per = new Map();
+  for(const r of Object.values(VJ.routes)){
+    const p = r.points.map(q => [q[0], -q[1]]), pts = [];
+    for(let i = 0; i + 1 < p.length; i++){ const a = p[i], b = p[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.5)); for(let k = 0; k < n; k++) pts.push([mix(a[0], b[0], k / n), mix(a[1], b[1], k / n)]); }
+    pts.push(p[p.length - 1]); const hw = r.width / 2;
+    for(let i = 0; i + 1 < pts.length; i++){
+      const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, sx = -dz / l * hw, sz = dx / l * hw;
+      const ch = chunkAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if(!per.has(ch)) per.set(ch, []); const d = per.get(ch);
+      const V = (x, z) => { const n = normalAt(x, z), v = vnoise(x / 3, z / 3) * .04; d.push(x, heightAt(x, z) + .07, z, ...n, PACKEDC[0] - v, PACKEDC[1] - v, PACKEDC[2] - v * .5, 0); };
+      V(a[0] - sx, a[1] - sz); V(b[0] + sx, b[1] + sz); V(b[0] - sx, b[1] - sz); V(a[0] - sx, a[1] - sz); V(a[0] + sx, a[1] + sz); V(b[0] + sx, b[1] + sz);
+    }
+  }
+  for(const [ch, d] of per){ const a = new Float32Array(d), vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+    for(const [loc, size, off] of [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 1, 36]]){ gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 40, off); }
+    gl.bindVertexArray(null); ch.ribbon = {vao, n:a.length / 10}; }
+}
+
+// ---- The yard: simple versions of the cabin and everything around it, from the cabin's own measurements (world.json boxes)
+const LOG = [.45, .3, .19], LOG2 = [.38, .25, .15], SEAM = [.22, .15, .1], BOARD = [.34, .25, .18], SNOWW = [.93, .95, .99], WARM = [.9, .66, .38], WOOD = [.5, .37, .24], IRON = [.2, .2, .21], RUST = [.45, .24, .14];
+function buildYard(){
+  const m = new Mesh(), B = (x0, y0, z0, x1, y1, z1, col) => m.box(x0, z0, -y1, x1, z1, -y0, col);      // a box given on the cabin's map
+  const bx = WJ.boxes, hit = (x0, y0, x1, y1) => BOXES.push([x0, -y1, x1, -y0]);
+  // the cabin: log walls in courses, with the log ends crossing at the corners
+  const wx0 = bx['Desk and stairs log wall'][0][0], wx1 = bx['Lounge and kitchen log wall'][1][0], wy0 = bx['Door log wall'][0][1], wy1 = -wy0, wallTop = 2.6, base = -.5;
+  const [[ox0, oy0], [ox1, oy1]] = WJ.cabin.walls, ridgeX = (wx0 + wx1) / 2;
+  for(let k = 0, z = base; z < wallTop - .01; k++, z += .26){
+    const c = k % 2 ? LOG : LOG2, t = .24;
+    B(wx0, wy0, z, wx1, wy0 + t, z + .26, c); B(wx0, wy1 - t, z, wx1, wy1, z + .26, c); B(wx0, wy0, z, wx0 + t, wy1, z + .26, c); B(wx1 - t, wy0, z, wx1, wy1, z + .26, c);
+    B(wx0 - .015, wy0 - .015, z + .23, wx1 + .015, wy1 + .015, z + .26, SEAM);
+    // the log ends crossing past each corner, alternate courses running the other way
+    for(const [x, y, X, Y] of [[ox0, wy0, wx0, wy0 + .24], [wx1, wy0, ox1, wy0 + .24], [ox0, wy1 - .24, wx0, wy1], [wx1, wy1 - .24, ox1, wy1]]) if(k % 2) B(x, y, z + .02, X, Y, z + .24, LOG2);
+    for(const [x, y, X, Y] of [[wx0, oy0, wx0 + .24, wy0], [wx1 - .24, oy0, wx1, wy0], [wx0, wy1, wx0 + .24, oy1], [wx1 - .24, wy1, wx1, oy1]]) if(!(k % 2)) B(x, y, z + .02, X, Y, z + .24, LOG);
+  }
+  hit(ox0, oy0, ox1, oy1);
+  // gable roof over cabin and porch, ridge running north-south, boards then a thick layer of snow
+  const [[rx0, ry0], [rx1, ry1]] = [WJ.boxes['Roof boards'][0], WJ.boxes['Roof boards'][1]], rTop = WJ.boxes['Roof boards'][1][2], rLow = WJ.boxes['Roof boards'][0][2];
+  const roofY = x => rLow + (1 - Math.abs(x - ridgeX) / ((rx1 - rx0) / 2)) * (rTop - rLow);
+  for(const [xa, xb] of [[rx0, ridgeX], [rx1, ridgeX]]){
+    for(const [lift, thick, col] of [[0, .12, BOARD], [.12, .26, SNOWW]]){
+      const P = (x, y, up) => [x, roofY(x) + lift + up, -y];
+      m.hexa([P(xa, ry0, 0), P(xb, ry0, 0), P(xb, ry1, 0), P(xa, ry1, 0), P(xa, ry0, thick), P(xb, ry0, thick), P(xb, ry1, thick), P(xa, ry1, thick)], col);
+    }
+  }
+  for(const y of [wy0, wy1]) m.tri([wx0, wallTop, -y], [wx1, wallTop, -y], [ridgeX, roofY(ridgeX) - .05, -y], LOG2, [ridgeX, 1, -(wy0 + wy1) / 2]);      // gable ends
+  // windows glowing warm from the fire inside, the door, the porch lantern, the stove pipe
+  const win = (x0, x1, y, side, z0 = .75, z1 = 1.65) => { const o = side * .02; B(x0 - .08, y + o - .015, z0 - .08, x1 + .08, y + o + .015, z1 + .08, SEAM); B(x0, y + side * .045 - .01, z0, x1, y + side * .045 + .01, z1, WARM); };
+  win(-3.6, -2.5, wy0, -1); win(-1.6, -.6, wy0, -1); win(-3.2, -1.9, wy1, 1); win(.2, 1.4, wy1, 1);
+  const winX = (y0, y1, x, side) => { const o = side * .02; B(x + o - .015, y0 - .08, .67, x + o + .015, y1 + .08, 1.73, SEAM); B(x + side * .045 - .01, y0, .75, x + side * .045 + .01, y1, 1.65, WARM); };
+  winX(-1.2, .2, wx0, -1); winX(-.6, .8, wx1, 1);
+  const [dx] = WJ.cabin.door; B(dx - .45, wy0 - .05, -.02, dx + .45, wy0 - .01, 2.0, [.32, .2, .12]); B(dx + .25, wy0 - .08, .95, dx + .33, wy0 - .05, 1.05, IRON);
+  { const [a, b] = bx['Porch lantern body']; B(a[0], a[1], a[2], b[0], b[1], b[2], IRON); const [c, d] = bx['Porch lantern glass']; B(c[0] - .01, c[1] - .01, c[2], d[0] + .01, d[1] + .01, d[2], WARM); }
+  // firewood stacked against the back wall, between the splitting block and the sled
+  { const z0 = heightAt(-1.1, -2.8) - .05; for(let r = 0; r < 9; r++) B(-1.85, 2.56, z0 + r * .125, -.2, 3.05, z0 + (r + 1) * .125, r % 2 ? [.5, .38, .26] : [.42, .3, .2]);
+    B(-2.0, 2.56, z0 + 1.125, -.1, 3.1, z0 + 1.2, SNOWW); hit(-2.0, 2.5, -.1, 3.12); }
+  m.cone(-2.1, roofY(-2.1) - .2, -1.2, .1, .1, 5.5 - roofY(-2.1), 6, IRON); m.cone(-2.1, 5.3, -1.2, .16, .16, .15, 6, IRON, SNOWW);
+  // the porch: deck, posts, a rail, steps down at the door
+  const [[px0, py0], [px1, py1]] = WJ.cabin.porch, deck = .12;
+  B(px0, py0, -.45, px1, wy0, deck, WOOD); hit(px0, py0, px1, wy0);
+  for(let x = px0 + .12; x <= px1; x += (px1 - px0 - .24) / 3){ B(x - .1, py0 + .1, deck, x + .1, py0 + .3, roofY(x), LOG2); }
+  B(px0 + .1, py0 + .15, deck + .85, dx - .7, py0 + .25, deck + .95, LOG2); B(dx + .7, py0 + .15, deck + .85, px1 - .1, py0 + .25, deck + .95, LOG2);
+  B(dx - .6, py0 - .45, -.35, dx + .6, py0, -.12, WOOD); B(dx - .6, py0 - .9, -.55, dx + .6, py0 - .45, -.3, WOOD);
+  // fence: split rails running east from the porch corner, out toward the road
+  { const f = bx.Fence, A = [f[0][0], f[0][1]], Bp = [f[1][0], f[1][1]], at = t => [mix(A[0], Bp[0], t), mix(A[1], Bp[1], t)], gy = p => heightAt(p[0], -p[1]);
+    for(let k = 0; k <= 4; k++){ const p = at(k / 4), g = gy(p); B(p[0] - .07, p[1] - .07, g - .3, p[0] + .07, p[1] + .07, g + .95, LOG2); B(p[0] - .08, p[1] - .08, g + .95, p[0] + .08, p[1] + .08, g + 1.0, SNOWW);
+      if(k < 4){ const q = at((k + .5) / 4); BOXES.push([q[0] - 1.3, -q[1] - .3, q[0] + 1.3, -q[1] + .3]); } }
+    for(const h of [.35, .72]) m.beam([A[0], gy(A) + h, -A[1]], [Bp[0], gy(Bp) + h, -Bp[1]], .1, .1, LOG); }
+  // fire pit: an old crusher cone, rusty steel, wider at the bottom, with char inside
+  { const f = bx['Fire pit'], cx = (f[0][0] + f[1][0]) / 2, cy = (f[0][1] + f[1][1]) / 2, r = (f[1][0] - f[0][0]) / 2;
+    m.cone(cx, f[0][2], -cy, r, r * .66, f[1][2] - f[0][2], 12, RUST, [.1, .09, .08]); hit(cx - r, cy - r, cx + r, cy + r); }
+  for(const [name, [a, b]] of Object.entries(bx)){
+    if(/^Bench \d( leg \d)?$/.test(name)) B(a[0], a[1], a[2], b[0], b[1], b[2], name.includes('leg') ? LOG2 : LOG);
+    else if(/^Bench \d snow$/.test(name)) B(a[0], a[1], a[2], b[0], b[1], b[2], SNOWW);
+    if(/^Bench \d$/.test(name)) hit(a[0], a[1], b[0], b[1]);
+  }
+  { const s = bx['Splitting block'], cx = (s[0][0] + s[1][0]) / 2, cy = (s[0][1] + s[1][1]) / 2; m.cone(cx, s[0][2], -cy, .3, .28, .75, 8, LOG2, [.7, .58, .42]); m.cone(cx, s[0][2] + .75, -cy, .28, .25, .06, 8, SNOWW, SNOWW); hit(cx - .3, cy - .3, cx + .3, cy + .3); }
+  // the outhouse and the mailbox down at the road end of the path
+  { const [a, b] = bx.Outhouse, x0 = a[0] + .35, x1 = b[0] - .35, y0 = a[1] + .35, y1 = b[1] - .35;
+    B(x0, y0, a[2], x1, y1, b[2] - .35, BOARD); B(x1, (y0 + y1) / 2 - .4, a[2] + .3, x1 + .03, (y0 + y1) / 2 + .4, b[2] - .55, [.28, .2, .14]);
+    m.hexa([[x0 - .25, b[2] - .2, -y0 + .25], [x1 + .25, b[2] - .45, -y0 + .25], [x1 + .25, b[2] - .45, -y1 - .25], [x0 - .25, b[2] - .2, -y1 - .25], [x0 - .25, b[2] + .05, -y0 + .25], [x1 + .25, b[2] - .2, -y0 + .25], [x1 + .25, b[2] - .2, -y1 - .25], [x0 - .25, b[2] + .05, -y1 - .25]], SNOWW);
+    hit(x0, y0, x1, y1); }
+  { const [a, b] = bx.Mailbox, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2; B(cx - .05, cy - .05, a[2], cx + .05, cy + .05, b[2] - .25, LOG2); B(a[0], a[1], b[2] - .25, b[0], b[1], b[2] - .02, [.16, .2, .17]); B(a[0], a[1] + .02, b[2] - .04, b[0], b[1] - .02, b[2] + .03, SNOWW); }
+  // orange markers along the trail up to the lookout, about every 70 m, on alternate sides
+  { const p = VJ.routes.trail_to_lookout.points; let run = 0, side = 1;
+    for(let i = 1; i < p.length; i++){ run += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if(run < 70) continue; run = 0; side = -side;
+      const dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], l = Math.hypot(dx, dy) || 1, x = p[i][0] - dy / l * 3.2 * side, y = p[i][1] + dx / l * 3.2 * side, g = heightAt(x, -y);
+      B(x - .05, y - .05, g - .3, x + .05, y + .05, g + 1.4, [.95, .45, .1]); B(x - .07, y - .07, g + 1.15, x + .07, y + .07, g + 1.3, [.95, .9, .8]); } }
+  buildLookout(m, B, bx);
+  return m.upload();
+}
+// the fire lookout on the summit: four braced legs up to a deck, a cab with windows all round, a snowy hip roof, stairs inside
+function buildLookout(m, B, bx){
+  const t = bx['Lookout tower'], c = bx['Lookout cab'], cx = (t[0][0] + t[1][0]) / 2, cy = (t[0][1] + t[1][1]) / 2, top = t[1][2];
+  const hb = (t[1][0] - t[0][0]) / 2 - .2, ht = (c[1][0] - c[0][0]) / 2 - .5, P = (x, y, z) => [cx + x, z, -(cy + y)], g = (x, y) => heightAt(cx + x, -(cy + y)) - .5;
+  const legs = [[-1, -1], [1, -1], [1, 1], [-1, 1]], g0 = Math.min(...legs.map(([sx, sy]) => g(sx * hb, sy * hb))), wAt = z => mix(hb, ht, clamp((z - g0) / (top - g0), 0, 1));
+  for(const [sx, sy] of legs) m.beam(P(sx * hb, sy * hb, g(sx * hb, sy * hb)), P(sx * ht, sy * ht, top), .28, .28, LOG2);
+  const lv = [g0 + .8, mix(g0, top, .5), top - .2];
+  for(let e = 0; e < 4; e++){ const [ax, ay] = legs[e], [bx2, by2] = legs[(e + 1) % 4];
+    for(const z of lv) m.beam(P(ax * wAt(z), ay * wAt(z), z), P(bx2 * wAt(z), by2 * wAt(z), z), .14, .14, LOG);
+    for(let k = 0; k < 2; k++){ const z0 = lv[k], z1 = lv[k + 1]; m.beam(P(ax * wAt(z0), ay * wAt(z0), z0), P(bx2 * wAt(z1), by2 * wAt(z1), z1), .1, .1, LOG); m.beam(P(bx2 * wAt(z0), by2 * wAt(z0), z0), P(ax * wAt(z1), ay * wAt(z1), z1), .1, .1, LOG); } }
+  // stairs: two flights up the inside to a landing, then on to the deck
+  const L = bx['Lookout landing'], lz = L[0][2]; m.beam(P(-2.6, -.6, g0 + .3), P(1.6, -.6, lz), .8, .1, WOOD); B(L[0][0] - .2, L[0][1] - .2, lz - .08, L[1][0] + .2, L[1][1] + .2, lz + .02, WOOD);
+  m.beam(P(1.6, .3, lz), P(-1.6, .3, top), .8, .1, WOOD);
+  // the deck, its railing, the cab and the roof
+  const dk = (c[1][0] - c[0][0]) / 2, z0 = top; B(cx - dk, cy - dk, z0 - .2, cx + dk, cy + dk, z0, WOOD); B(cx - dk, cy - dk, z0, cx + dk, cy + dk, z0 + .07, SNOWW);
+  for(const [sx, sy] of legs) B(cx + sx * dk - .07 * (1 + sx), cy + sy * dk - .07 * (1 + sy), z0, cx + sx * dk + .07 * (1 - sx), cy + sy * dk + .07 * (1 - sy), z0 + 1.05, LOG2);
+  for(const [x0, y0, x1, y1] of [[-dk, -dk, dk, -dk + .08], [-dk, dk - .08, dk, dk], [-dk, -dk, -dk + .08, dk], [dk - .08, -dk, dk, dk]]) B(cx + x0, cy + y0, z0 + .95, cx + x1, cy + y1, z0 + 1.05, LOG);
+  const cw = dk - .75, wz = z0 + 2.4; B(cx - cw, cy - cw, z0, cx + cw, cy + cw, z0 + 1.0, BOARD); B(cx - cw + .05, cy - cw + .05, z0 + 1.0, cx + cw - .05, cy + cw - .05, wz, [.27, .33, .4]);
+  for(const s1 of [-1, 0, 1]) for(const s2 of [-1, 1]){ B(cx + s1 * cw - .06, cy + s2 * cw - .06, z0 + 1, cx + s1 * cw + .06, cy + s2 * cw + .06, wz, BOARD); B(cx + s2 * cw - .06, cy + s1 * cw - .06, z0 + 1, cx + s2 * cw + .06, cy + s1 * cw + .06, wz, BOARD); }
+  const ro = dk - .1, apex = P(0, 0, c[1][2]);
+  for(let e = 0; e < 4; e++){ const [ax, ay] = legs[e], [bx2, by2] = legs[(e + 1) % 4];
+    m.tri(P(ax * ro, ay * ro, wz), P(bx2 * ro, by2 * ro, wz), apex, SNOWW, P(0, 0, wz - 9)); m.tri(P(ax * ro, ay * ro, wz - .02), apex, P(bx2 * ro, by2 * ro, wz - .02), BOARD, P(0, 0, wz + 9)); }
+  // a radio mast beside it
+  { const M = bx['Lookout mast'], mx = (M[0][0] + M[1][0]) / 2, my = (M[0][1] + M[1][1]) / 2; m.beam([mx, heightAt(mx, -my) - .3, -my], [mx, M[1][2], -my], .12, .12, [.55, .55, .57]); }
+  for(const [sx, sy] of legs){ const x = cx + sx * hb, y = cy + sy * hb; BOXES.push([x - .5, -y - .5, x + .5, -y + .5]); }
+}
+
+// ---- Drawing the valley: which chunks, at what detail, and the trees near you. A few new pieces are made each frame at most.
+function frustum(VP){ const r = i => [VP[i], VP[4 + i], VP[8 + i], VP[12 + i]], a = r(0), b = r(1), w = r(3);
+  return [[w[0] + a[0], w[1] + a[1], w[2] + a[2], w[3] + a[3]], [w[0] - a[0], w[1] - a[1], w[2] - a[2], w[3] - a[3]], [w[0] + b[0], w[1] + b[1], w[2] + b[2], w[3] + b[3]], [w[0] - b[0], w[1] - b[1], w[2] - b[2], w[3] - b[3]]].map(p => { const l = Math.hypot(p[0], p[1], p[2]); return p.map(v => v / l); }); }
+let budget = 0;
+function planChunks(VP, eye){
+  const planes = frustum(VP), drawn = [];
+  for(const ch of CHUNKS){
+    const dx = Math.max(ch.x0 - eye[0], 0, eye[0] - ch.x1), dz = Math.max(ch.z0 - eye[2], 0, eye[2] - ch.z1), d = Math.hypot(dx, dz);
+    let want = 0; while(d > LOD_FAR[want]) want++;
+    for(const s of [0, 1, 2]) if(s < want && ch.lods[LODS[s]] && d > LOD_FAR[s] * 1.4) dropLod(ch, LODS[s]);
+    if(d < TREE_R + 60 && !ch.cards && budget > 0){ buildCards(ch); budget--; } else if(d > TREE_R + 400 && ch.cards) dropCards(ch);
+    if(!planes.every(p => p[0] * ch.cx + p[1] * ch.ymid + p[2] * ch.cz + p[3] > -ch.r)) continue;
+    let L = ch.lods[LODS[want]]; if(!L && budget > 0){ L = buildChunk(ch, LODS[want]); budget--; }
+    if(!L) for(let s = want; s < 4 && !L; s++) L = ch.lods[LODS[s]];
+    drawn.push({ch, L, near:want <= 1, d});
+  }
+  return drawn;
+}
+
+// ---- The snowmobile: an old red sled like the one under the tarp out back, and you on it in your green jacket and black toque
+const RED = [.72, .15, .1], RED2 = [.55, .1, .07], BLACK = [.06, .06, .07], TRACKC = [.09, .09, .1], CHROME = [.62, .63, .66], SMOKE = [.22, .2, .18];
+function buildSled(){
+  const body = new Mesh(), skiL = new Mesh(), skiR = new Mesh(), bars = new Mesh();
+  body.hexa([[-.46, -.12, -.05], [.46, -.12, -.05], [.3, -.02, 1.22], [-.3, -.02, 1.22], [-.48, .2, .3], [.48, .2, .3], [.3, .2, 1.25], [-.3, .2, 1.25]], RED2);      // belly pan
+  body.hexa([[-.48, .2, .28], [.48, .2, .28], [.3, .2, 1.25], [-.3, .2, 1.25], [-.42, .56, .34], [.42, .56, .34], [.22, .26, 1.22], [-.22, .26, 1.22]], RED);      // hood
+  body.hexa([[-.18, .26, 1.2], [.18, .26, 1.2], [.18, .26, 1.27], [-.18, .26, 1.27], [-.15, .33, 1.18], [.15, .33, 1.18], [.15, .32, 1.24], [-.15, .32, 1.24]], [.95, .9, .7]);      // headlight
+  body.hexa([[-.36, .55, .32], [.36, .55, .32], [.36, .58, .36], [-.36, .58, .36], [-.3, .95, .1], [.3, .95, .1], [.3, .97, .14], [-.3, .97, .14]], SMOKE);      // windshield
+  body.box(-.42, -.18, -1.4, .42, .2, .3, RED);      // tunnel
+  body.box(-.3, .2, -1.25, .3, .44, .05, BLACK);      // seat
+  body.box(-.27, .44, -1.2, .27, .47, -.0, [.12, .11, .11]);
+  body.box(-.3, -.05, -1.62, .3, .26, -1.4, BLACK, null, p => [p[0], p[1], p[2] + (p[1] - .2) * -.25]);      // snow flap
+  body.box(-.25, -.46, -1.38, .25, -.16, .2, TRACKC);      // track
+  for(let z = -1.3; z < .2; z += .2) body.box(-.26, -.48, z, .26, -.44, z + .08, [.16, .16, .17]);      // lugs
+  for(const s of [-1, 1]){ body.box(s * .42 - .04, .02, -.5, s * .42 + .04 * s * 0 + .04, .06, .3, CHROME); body.box(s * .5 - .1, .0, -.2, s * .5 + .1, .03, .2, BLACK); }      // footrests
+  return finishSled(body, skiL, skiR, bars);
+}
+// you: jeans, the dark green puffy jacket, black gloves and toque. dy, dz move you to fit the sled you're on
+function buildRider(dy = 0, dz = 0, feet = null){
+  const body = new Mesh();
+  const JEANS = [.16, .2, .3], JACKET = [.12, .26, .15], SKIN = [.85, .66, .52];
+  for(const s of [-1, 1]){
+    body.beam([s * .2, .52, -.72], [s * .26, .58, -.15], .19, .2, JEANS);
+    if(feet){ body.beam([s * .26, .58, -.15], [s * .3, feet[0] + .1, feet[1]], .16, .17, JEANS); body.box(s * .3 - .08, feet[0], feet[1] - .14, s * .3 + .08, feet[0] + .12, feet[1] + .1, BLACK); }
+    else { body.beam([s * .26, .58, -.15], [s * .3, .14, .02], .16, .17, JEANS); body.box(s * .3 - .08, .02, -.06, s * .3 + .08, .14, .18, BLACK); }
+    body.beam([s * .26, 1.12, -.62], [s * .34, .92, -.28], .14, .15, JACKET); body.beam([s * .34, .92, -.28], [s * .38, .86, .04], .12, .12, JACKET);
+  }
+  body.hexa([[-.25, .5, -.84], [.25, .5, -.84], [.25, .5, -.5], [-.25, .5, -.5], [-.24, 1.18, -.72], [.24, 1.18, -.72], [.24, 1.18, -.42], [-.24, 1.18, -.42]], JACKET);      // torso, leaning forward
+  body.box(-.13, 1.13, -.68, .13, 1.24, -.44, JACKET);      // collar
+  body.box(-.11, 1.22, -.68, .11, 1.44, -.46, SKIN);
+  body.hexa([[-.13, 1.36, -.7], [.13, 1.36, -.7], [.13, 1.36, -.44], [-.13, 1.36, -.44], [-.1, 1.54, -.66], [.1, 1.54, -.66], [.1, 1.54, -.48], [-.1, 1.54, -.48]], [.05, .05, .055]);      // toque
+  for(let i = 0; i < body.d.length; i += 9){ body.d[i + 1] += dy; body.d[i + 2] += dz; }
+  return body.upload();
+}
+function finishSled(body, skiL, skiR, bars){
+  // skis, each on its own spindle so they can steer and ride the bumps
+  for(const [m, s] of [[skiL, -1], [skiR, 1]]){
+    m.box(-.07, -.06, -.55, .07, -.02, .5, BLACK); m.box(-.07, -.06, .5, .07, -.02, .72, BLACK, null, p => [p[0], p[1] + (p[2] - .5) * .9, p[2]]);
+    m.box(-.03, -.02, -.12, .03, .06, .12, CHROME); m.beam([0, .05, 0], [-s * .16, .36, -.1], .06, .06, CHROME);
+  }
+  bars.box(-.42, -.02, -.02, .42, .02, .02, CHROME); bars.box(-.07, -.12, -.05, .07, .0, .05, BLACK);
+  for(const s of [-1, 1]) bars.box(s * .42 - .06, -.03, -.03, s * .42 + .06, .03, .03, BLACK);
+  return {body:body.upload(), skiL:skiL.upload(), skiR:skiR.upload(), bars:bars.upload()};
+}
+
+// ---- The ride: a rigid body on six springs (two skis, four along the track), with snow friction ---------------------
+// Axes on the sled: y up, z forward, so +x is the rider's LEFT. Steering right turns the skis toward -x.
+const G = 9.81, MASS = 260, INERTIA = [210, 220, 95], REST = .42, WHEELBASE = 1.3;
+const CONTACTS = [{o:[-.36, -.12, .975], ski:-1, k:3400, c:300}, {o:[.36, -.12, .975], ski:1, k:3400, c:300},
+  {o:[-.2, -.12, .1], k:3800, c:330}, {o:[.2, -.12, .1], k:3800, c:330}, {o:[-.2, -.12, -.85], k:3800, c:330}, {o:[.2, -.12, -.85], k:3800, c:330}];
+// The solid shape of the sled and rider: these points can't go into the snow. They take over when you land badly or roll,
+// pushing straight out of the snow with strong damping, so a crash slides and settles instead of bouncing.
+const HULL = [[-.4, -.3, 1.45], [.4, -.3, 1.45], [-.3, -.3, -1.05], [.3, -.3, -1.05], [-.58, .05, .55], [.58, .05, .55],
+  [-.5, .45, .55], [.5, .45, .55], [-.3, .35, -1.05], [.3, .35, -1.05], [0, .83, .45], [-.42, .94, -.37], [.42, .94, -.37], [0, 1.35, -.33]]
+const GRIP = {[POWDER]:[.75, .07], [TRAIL]:[.95, .028], [ICE]:[.16, .012]};      // friction, and how hard the snow drags
+const sled = {p:[0, 0, 0], v:[0, 0, 0], q:[0, 0, 0, 1], w:[0, 0, 0], steer:0, rpm:1600, comp:CONTACTS.map(() => 0), ground:0, hull:0, air:0, rev:false, upsideDown:0, speed:0, fwd:0, last:null};
+function placeAt(x, z, dx, dz){
+  sled.p = [x, heightAt(x, z) + .55, z]; sled.v = [0, 0, 0]; sled.w = [0, 0, 0];
+  sled.q = qaxis([0, 1, 0], Math.atan2(dx, dz)); sled.rev = false; sled.air = 0; sled.upsideDown = 0; sled.last = null;
+}
+function placeOnTrail(i){ const p = TRAILPTS[i], f = dot([p.dx, 0, p.dz], qrot(sled.q, [0, 0, 1])) < 0 ? -1 : 1; placeAt(p.x, p.z, p.dx * f, p.dz * f); }      // facing the way you were going
+function placeAtStart(){ const [x, y] = WJ.sled.at, [fx, fy] = WJ.sled.facing; placeAt(x, -y, fx, -fy); }      // where it's parked behind the cabin
+const input = {throttle:0, brake:0, steer:0};
+let landed = 0;      // how hard the last landing was, for the thump
+function step(dt){
+  const s = sled, R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]);
+  let force = [0, -G * MASS, 0], torque = [0, 0, 0], ground = 0, skiGrip = 0, fwdSpeed = 0, hull = 0;
+  const vf0 = dot(s.v, F), speed = Math.hypot(s.v[0], s.v[2]);
+  // steering: the skis turn less the faster you go
+  const target = -input.steer * .5 / (1 + speed / 9);
+  s.steer += (target - s.steer) * Math.min(1, dt * 12);
+  // forward or reverse: holding brake when stopped puts it in reverse, throttle takes it out again
+  if(input.brake > .5 && Math.abs(vf0) < .6 && input.throttle < .1) s.revTimer = (s.revTimer || 0) + dt; else s.revTimer = 0;
+  // throttle always takes it out of reverse, even while still rolling back: the track then pulls against the roll, stops you and drives you forward
+  if(s.revTimer > .4) s.rev = true; if(input.throttle > .1) s.rev = false;
+  // full pull while going backwards or slowly; above that the engine's power runs out as speed builds
+  const drive = s.rev ? -input.brake * 700 : input.throttle * Math.min(1650, 19000 / Math.max(1, vf0));
+  // rolling back without reverse picked: the brake holds; in reverse, letting go of the key lets the track drag you to a stop
+  const braking = s.rev ? (input.brake ? 0 : .35) : input.brake;
+  for(let n = 0; n < CONTACTS.length; n++){
+    const c = CONTACTS[n], a = add(add(add(s.p, mul(R, c.o[0])), mul(U, c.o[1])), mul(F, c.o[2])), h = heightAt(a[0], a[2]);
+    const ng = normalAt(a[0], a[2]), up = dot(U, ng);      // springs only work when the sled is roughly on its bottom
+    if(up < .35){ s.comp[n] = 0; continue; }
+    const dist = (a[1] - h) / U[1]; s.comp[n] = Math.max(0, REST - dist); if(dist >= REST) continue;
+    ground++; const x = Math.min(REST - dist, REST), r = sub(a, s.p), vc = add(s.v, cross(s.w, r)), vn = dot(vc, U);
+    const fs = Math.max(0, c.k * x - c.c * vn) * smooth(.35, .7, up);
+    const [mu, drag] = GRIP[surfaceAt(a[0], a[2])];
+    const dirF = c.ski ? add(mul(F, Math.cos(s.steer)), mul(R, Math.sin(s.steer))) : F;
+    const fwd = norm(sub(dirF, mul(ng, dot(dirF, ng)))), side = cross(ng, fwd), vf = dot(vc, fwd), vs = dot(vc, side);
+    let lat = -vs * (c.ski ? 2600 : 1700), lim = mu * fs * (c.ski ? 1.1 : 1); lat = clamp(lat, -lim, lim);
+    let lon = -fs * drag * vf / (Math.abs(vf) + .4) - vf * 6;
+    if(c.ski) skiGrip += mu * .5;
+    else { lon += drive / 4; if(braking) lon -= clamp(vf * 900, -mu * fs * braking, mu * fs * braking); lon = clamp(lon, -mu * fs * 1.3, mu * fs * 1.3); fwdSpeed += vf / 4; }
+    const f = add(add(mul(U, fs), mul(side, lat)), mul(fwd, lon));
+    force = add(force, f); torque = add(torque, cross(r, f));
+  }
+  for(const o of HULL){      // the solid body against the snow
+    const a = add(add(add(s.p, mul(R, o[0])), mul(U, o[1])), mul(F, o[2])), h = heightAt(a[0], a[2]); if(a[1] >= h) continue;
+    hull++; const ng = normalAt(a[0], a[2]), depth = (h - a[1]) * ng[1], r = sub(a, s.p), vc = add(s.v, cross(s.w, r)), vn = dot(vc, ng);
+    const fn = Math.max(0, 26000 * depth - 2600 * vn), vt = sub(vc, mul(ng, vn)), vtl = len(vt), ft = vtl > 1e-4 ? mul(vt, -Math.min(1400 * vtl, .55 * fn) / vtl) : [0, 0, 0];
+    const f = add(mul(ng, fn), ft); force = add(force, f); torque = add(torque, cross(r, f));
+    if(vn < -4) landed = Math.max(landed, -vn * .7);
+  }
+  // the skis' grip turns the sled about as much as their angle says it should, but never more than the snow can hold
+  const wU = dot(s.w, U);
+  if(skiGrip > 0 && ground >= 3){
+    const vf = fwdSpeed || vf0, cap = skiGrip * G * 1.9 / Math.max(Math.abs(vf), 1), want = clamp(vf * Math.tan(s.steer) / WHEELBASE, -cap, cap);
+    torque = madd(torque, U, clamp((want - wU) * INERTIA[1] * 10, -2600, 2600) * Math.min(1, skiGrip / .5));
+  }
+  force = madd(force, s.v, -.5 * len(s.v));      // air
+  if(!ground && !hull){      // in the air: throttle lifts the nose (the track's spin), brake drops it; steering leans you a little
+    torque = add(torque, mul(R, (input.brake - input.throttle) * 260)); torque = add(torque, mul(F, input.steer * 90)); s.air += dt;
+  } else {
+    if(s.air > .35){ landed = Math.max(landed, -s.lastVy || 0); } s.air = 0;
+  }
+  s.lastVy = s.v[1]; s.ground = ground; s.hull = hull; s.speed = speed; s.fwd = fwdSpeed || vf0;
+  s.v = madd(s.v, force, dt / MASS); s.p = madd(s.p, s.v, dt);
+  const tb = [dot(torque, R) / INERTIA[0], dot(torque, U) / INERTIA[1], dot(torque, F) / INERTIA[2]];
+  s.w = madd(s.w, add(add(mul(R, tb[0]), mul(U, tb[1])), mul(F, tb[2])), dt); s.w = mul(s.w, 1 - dt * (hull ? 2.5 : ground ? .6 : .25));
+  s.q = qnorm(add4(s.q, qmul([...mul(s.w, .5 * dt), 0], s.q)));
+  // trees: you bounce off them
+  for(const o of hitList(s.p[0], s.p[2])){
+    const dx = s.p[0] - o.x, dz = s.p[2] - o.z; if(Math.abs(dx) > 3 || Math.abs(dz) > 3) continue; const d = Math.hypot(dx, dz), m = o.r + .85;
+    if(d < m && d > 1e-3){ const nx = dx / d, nz = dz / d; s.p[0] = o.x + nx * m; s.p[2] = o.z + nz * m; const vn = s.v[0] * nx + s.v[2] * nz;
+      if(vn < 0){ s.v[0] -= nx * vn * 1.4; s.v[2] -= nz * vn * 1.4; s.w = mul(s.w, .6); if(vn < -3) landed = Math.max(landed, -vn * .8); } }
+  }
+  for(const b of BOXES){      // the cabin, porch, woodpile, fence and the rest: boxes on the ground
+    const qx = clamp(s.p[0], b[0], b[2]), qz = clamp(s.p[2], b[1], b[3]), dx = s.p[0] - qx, dz = s.p[2] - qz, d = Math.hypot(dx, dz), m = .85; if(d >= m) continue;
+    let nx, nz; if(d > 1e-3){ nx = dx / d; nz = dz / d; } else { const e = [s.p[0] - b[0], b[2] - s.p[0], s.p[2] - b[1], b[3] - s.p[2]], k = e.indexOf(Math.min(...e)); nx = [-1, 1, 0, 0][k]; nz = [0, 0, -1, 1][k]; }
+    const px = d > 1e-3 ? qx : nx ? (nx < 0 ? b[0] : b[2]) : s.p[0], pz = d > 1e-3 ? qz : nz ? (nz < 0 ? b[1] : b[3]) : s.p[2]; s.p[0] = px + nx * m; s.p[2] = pz + nz * m;
+    const vn = s.v[0] * nx + s.v[2] * nz; if(vn < 0){ s.v[0] -= nx * vn * 1.4; s.v[2] -= nz * vn * 1.4; s.w = mul(s.w, .6); if(vn < -3) landed = Math.max(landed, -vn * .8); }
+  }
+  s.p[0] = clamp(s.p[0], X0 + 20, X0 + (NC - 1) * CELL - 20); s.p[2] = clamp(s.p[2], Z0 + 20, Z0 + (NR - 1) * CELL - 20);
+  const floor = heightAt(s.p[0], s.p[2]) - .3; if(s.p[1] < floor){ s.p[1] = floor; if(s.v[1] < 0) s.v[1] = 0; }      // a last safety net only
+  // rolled over and stuck: set it back on its skis after a moment
+  if(U[1] < .3 && speed < 2.5) s.upsideDown += dt; else s.upsideDown = 0;
+  if(s.upsideDown > 1.2){ const yaw = Math.atan2(F[0], F[2]); s.q = qaxis([0, 1, 0], yaw); s.p[1] = heightAt(s.p[0], s.p[2]) + .6; s.v = [0, 0, 0]; s.w = [0, 0, 0]; s.upsideDown = 0; }
+  // engine: a snowmobile's clutch holds the revs high while the speed builds
+  const want = s.rev ? 1600 + input.brake * 3000 : 1600 + input.throttle * ((ground ? 4300 : 6400) + 2000 * clamp(Math.abs(vf0) / 30, 0, 1));
+  s.rpm += (want - s.rpm) * Math.min(1, dt * (want > s.rpm ? 5 : 2.2));
+}
+const add4 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3]];
+
+// ---- Track marks: a 256 m square of texture around you that the skis and track press into. When you near its edge it moves
+// along by 64 m, keeping what's still inside, so the marks behind you stay for a while.
+const MK = 2048, MS = 256, marks = new Uint8Array(MK * MK), MARKS = texture(MK, MK, marks, gl.LINEAR, gl.RED, gl.R8), markO = [0, 0];
+let dirty = null;
+function followMarks(x, z){
+  const tx = Math.round((x - MS / 2) / (MS / 4)) * (MS / 4), tz = Math.round((z - MS / 2) / (MS / 4)) * (MS / 4); if(tx === markO[0] && tz === markO[1]) return;
+  const sx = Math.round((tx - markO[0]) / MS * MK), sz = Math.round((tz - markO[1]) / MS * MK); markO[0] = tx; markO[1] = tz;
+  const old = marks.slice(); marks.fill(0);
+  if(Math.abs(sx) < MK && Math.abs(sz) < MK) for(let j = Math.max(0, -sz); j < Math.min(MK, MK - sz); j++){ const r = (j + sz) * MK; marks.set(old.subarray(r + Math.max(0, sx), r + Math.min(MK, MK + sx)), j * MK + Math.max(0, -sx)); }
+  dirty = [0, 0, MK - 1, MK - 1];
+}
+function press(x, z, r, v){
+  const cx = (x - markO[0]) / MS * MK, cz = (z - markO[1]) / MS * MK, rr = r / MS * MK;
+  for(let j = Math.floor(cz - rr); j <= Math.ceil(cz + rr); j++) for(let i = Math.floor(cx - rr); i <= Math.ceil(cx + rr); i++){
+    if(i < 0 || j < 0 || i >= MK || j >= MK || (i - cx) ** 2 + (j - cz) ** 2 > rr * rr) continue; const k = j * MK + i; marks[k] = Math.max(marks[k], v);
+    if(!dirty) dirty = [i, j, i, j]; else { dirty[0] = Math.min(dirty[0], i); dirty[1] = Math.min(dirty[1], j); dirty[2] = Math.max(dirty[2], i); dirty[3] = Math.max(dirty[3], j); }
+  }
+}
+function flushMarks(){
+  if(!dirty) return; const [x0, y0, x1, y1] = dirty; dirty = null; gl.bindTexture(gl.TEXTURE_2D, MARKS);
+  gl.pixelStorei(gl.UNPACK_ROW_LENGTH, MK); gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x0); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y0);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1, gl.RED, gl.UNSIGNED_BYTE, marks);
+  gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0); gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+}
+function leaveTracks(){
+  const s = sled; followMarks(s.p[0], s.p[2]); if(!s.ground) return; const R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]);
+  if(s.last && Math.hypot(s.p[0] - s.last[0], s.p[2] - s.last[2]) < .15) return; s.last = s.p.slice();
+  const at = (x, z) => add(add(s.p, mul(R, x)), mul(F, z));
+  for(const z of [-1.1, -.6]){ const p = at(0, z); if(s.comp[4] > 0 || s.comp[5] > 0) press(p[0], p[2], .3, 200); }
+  for(const [n, x] of [[0, -.5], [1, .5]]) if(s.comp[n] > 0){ const p = at(x, 1.0); press(p[0], p[2], .1, 230); }
+}
+
+// ---- Snow in the air: falling flakes, and the spray thrown off the track ------------------------------------------
+const FLAKES = 900; let flakeVao; {
+  const d = new Float32Array(FLAKES * 4); for(let i = 0; i < FLAKES; i++) d.set([hash(i, 1), hash(i, 2), hash(i, 3), 1 + hash(i, 4) * 1.6], i * 4);
+  flakeVao = gl.createVertexArray(); gl.bindVertexArray(flakeVao); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 16, 12); gl.bindVertexArray(null);
+}
+const SPRAY = 400, spray = []; const sprayData = new Float32Array(SPRAY * 4), sprayVao = gl.createVertexArray(), sprayBuf = gl.createBuffer();
+gl.bindVertexArray(sprayVao); gl.bindBuffer(gl.ARRAY_BUFFER, sprayBuf); gl.bufferData(gl.ARRAY_BUFFER, sprayData.byteLength, gl.DYNAMIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 16, 12); gl.bindVertexArray(null);
+function throwSnow(dt){
+  const s = sled, R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]);
+  const rear = s.comp[4] > 0 || s.comp[5] > 0, deep = surfaceAt(s.p[0], s.p[2]) === POWDER ? 1.8 : surfaceAt(s.p[0], s.p[2]) === ICE ? .2 : 1;
+  const sideways = Math.abs(dot(s.v, R)), rate = rear ? (input.throttle * 70 + sideways * 14 + (input.brake && s.speed > 3 ? 40 : 0)) * deep : 0;
+  for(let k = rate * dt + Math.random(); k >= 1 && spray.length < SPRAY; k--){
+    const p = add(add(s.p, mul(F, -1.45)), mul(R, (Math.random() - .5) * .5));
+    spray.push({p, v:add(add(mul(F, -(2 + Math.abs(s.fwd) * .35) * Math.random()), mul(U, 1.5 + Math.random() * 2.5)), mul(R, (Math.random() - .5) * 2 + dot(s.v, R) * -.3)), life:.5 + Math.random() * .6, size:1 + Math.random() * 1.5});
+  }
+  for(let i = spray.length - 1; i >= 0; i--){ const o = spray[i]; o.life -= dt; if(o.life <= 0){ spray.splice(i, 1); continue; } o.v[1] -= 6 * dt; o.v = mul(o.v, 1 - 1.8 * dt); o.p = madd(o.p, o.v, dt); }
+}
+
+// ---- Sound: real recordings only (sounds/README.md). The engine is three loops crossfaded and pitched by the revs ------
+let ears, master, SND = {}, engine = [], windLoop;
+const SOUND_FILES = ['idle', 'mid', 'high', 'land-1', 'land-2', 'wind'];
+async function startSound(){
+  if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
+  const info = await (await fetch('sounds/sounds.json')).json();
+  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
+  const loop = n => { const src = ears.createBufferSource(), g = ears.createGain(); src.buffer = SND[n].buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * SND[n].buf.duration); return {src, g, n}; };
+  engine = ['idle', 'mid', 'high'].map(loop); windLoop = loop('wind');
+}
+function playOnce(n, v){ if(!SND[n]) return; const s = ears.createBufferSource(), g = ears.createGain(); s.buffer = SND[n].buf; g.gain.value = v * SND[n].vol; s.connect(g); g.connect(master); s.start(); }
+function sound(){
+  if(!engine.length) return; const t = ears.currentTime, r = sled.rpm;
+  const w = [clamp(1 - (r - 1700) / 1900, 0, 1), clamp(Math.min((r - 2200) / 2400, (7900 - r) / 2200), 0, 1), clamp((r - 5000) / 2300, 0, 1)], sum = w[0] + w[1] + w[2] || 1;
+  engine.forEach((e, i) => { e.src.playbackRate.setTargetAtTime(clamp(r / SND[e.n].rpm, .6, 1.5), t, .04); e.g.gain.setTargetAtTime(Math.sqrt(w[i] / sum) * SND[e.n].vol * (.75 + .25 * input.throttle), t, .05); });
+  const v = len(sled.v); windLoop.g.gain.setTargetAtTime(clamp(v / 30, 0, 1) ** 1.5 * SND.wind.vol * .9, t, .2); windLoop.src.playbackRate.setTargetAtTime(.85 + clamp(v / 40, 0, .4), t, .3);
+  if(landed > 2.5){ playOnce(Math.random() < .5 ? 'land-1' : 'land-2', clamp(landed / 9, .25, 1)); } landed = 0;
+}
+let muted = false; try { muted = localStorage.snowMuted === '1'; } catch {}
+function toggleMute(){ muted = !muted; try { localStorage.snowMuted = muted ? '1' : '0'; } catch {} if(master) master.gain.setTargetAtTime(muted ? 0 : .9, ears.currentTime, .05); }
+
+// ---- Controls: keyboard, a gamepad, or the touch buttons ------------------------------------------------------------
+const keys = new Set();
+addEventListener('keydown', e => { if(e.repeat) return; keys.add(e.code); if(e.code === 'KeyR') placeOnTrail(nearTrail(sled.p[0], sled.p[2]).i); if(e.code === 'KeyC') camMode = (camMode + 1) % 2; if(e.code === 'KeyM') toggleMute(); if(e.code === 'KeyP') dither = !dither; if(['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); });
+addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+const touch = {left:0, right:0, gas:0, brake:0};
+for(const b of document.querySelectorAll('[data-touch]')){
+  const k = b.dataset.touch, on = e => { e.preventDefault(); touch[k] = 1; b.classList.add('on'); }, off = e => { e.preventDefault(); touch[k] = 0; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
+}
+function readInput(){
+  const k = c => keys.has(c) ? 1 : 0; let thr = Math.max(k('KeyW'), k('ArrowUp'), touch.gas), brk = Math.max(k('KeyS'), k('ArrowDown'), k('Space'), touch.brake), st = Math.max(k('KeyD'), k('ArrowRight'), touch.right) - Math.max(k('KeyA'), k('ArrowLeft'), touch.left);
+  const pad = navigator.getGamepads?.()[0];
+  if(pad){ const ax = pad.axes[0] || 0; if(Math.abs(ax) > .15) st = ax; thr = Math.max(thr, pad.buttons[7]?.value || 0, pad.buttons[0]?.pressed ? 1 : 0); brk = Math.max(brk, pad.buttons[6]?.value || 0, pad.buttons[1]?.pressed ? 1 : 0);
+    if(pad.buttons[3]?.pressed && !readInput.y) placeOnTrail(nearTrail(sled.p[0], sled.p[2]).i); readInput.y = pad.buttons[3]?.pressed; }
+  input.throttle = thr; input.brake = brk; input.steer = clamp(st, -1, 1);
+}
+
+// ---- Drawing ------------------------------------------------------------------------------------------------------
+const SUN = norm([-.47, .58, .67]), FOG = [.84, .88, .93], TOP = [.5, .66, .86], FOGR = [70, 3200];      // the sun where it is in the cabin's pictures
+let W = 320, H = 240, scale = 1, offX = 0, offY = 0, fbo, sceneTex, depthRb, hud = document.createElement('canvas').getContext('2d'), hudTex = texture(1, 1, new Uint8Array(4), gl.NEAREST), camMode = 0, dither = true;
+function resize(){
+  const dpr = devicePixelRatio || 1, cw = Math.round(innerWidth * dpr), ch = Math.round(innerHeight * dpr); canvas.width = cw; canvas.height = ch;
+  scale = Math.max(1, Math.floor(Math.sqrt(cw * ch / 80000))); W = Math.ceil(cw / scale); H = Math.ceil(ch / scale); offX = Math.floor((cw - W * scale) / 2); offY = Math.floor((ch - H * scale) / 2);
+  if(fbo){ gl.deleteFramebuffer(fbo); gl.deleteTexture(sceneTex); gl.deleteRenderbuffer(depthRb); }
+  sceneTex = texture(W, H, null, gl.NEAREST); depthRb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, depthRb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H);
+  fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneTex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthRb);
+  hud.canvas.width = W; hud.canvas.height = H; hudAt = -1;
+}
+addEventListener('resize', resize);
+// a soft snow texture for the ground, blurry like the N64's
+const SNOWTEX = (() => { const n = 32, d = new Uint8Array(n * n * 4); for(let j = 0; j < n; j++) for(let i = 0; i < n; i++){ const v = 228 + 27 * (fbm(i / 5, j / 5, 3) * .7 + hash(i, j) * .3); d.set([v, v, v, 255], (j * n + i) * 4); } const t = texture(n, n, d, gl.LINEAR, gl.RGBA, gl.RGBA8, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return t; })();
+// name, left and right edge in trees.png, width and height in metres (tools/pack_cards.py prints these)
+const CARDS = [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med', 0.10156, 0.19922, 2.47, 6.36], ['spruce_small', 0.20312, 0.30859, 1.58, 3.75], ['spruce_large', 0.3125, 0.41602, 4.41, 10.69], ['birch_a', 0.41992, 0.50586, 2.89, 8.47], ['birch_b', 0.50977, 0.60938, 2.24, 5.58]];
+const mip = {bias:-.8, keep:.5};      // tree mipmaps: picked by eye with sliders, sharp enough without flicker, solid far off
+let treeTex = null; { const im = new Image(); im.onload = () => { treeTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
+  gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png'; }
+// ---- The snowmobile model (models/snowmobile.glb): an orange vintage sled. Read straight from the file, then split into its parts
+// so the skis can steer and ride the bumps and the bars can turn. It is scaled up a little and set so its skis sit on the physics' ski springs.
+const SM = {scale:1.25, at:[0, -.42, .25], skiPivot:[.29, 0, .58], barPivot:[0, .76, .07]};
+let MODEL = null;
+async function loadSledModel(url){
+  const buf = await (await fetch(url)).arrayBuffer(), dv = new DataView(buf), jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 20 + jl + 8;
+  const acc = i => { const a = J.accessors[i], v = J.bufferViews[a.bufferView], o = bin + (v.byteOffset || 0) + (a.byteOffset || 0), n = a.count * {SCALAR:1, VEC2:2, VEC3:3}[a.type];
+    return a.componentType === 5126 ? new Float32Array(buf.slice(o, o + n * 4)) : a.componentType === 5123 ? new Uint16Array(buf.slice(o, o + n * 2)) : new Uint32Array(buf.slice(o, o + n * 4)); };
+  const prims = J.meshes.map(m => m.primitives[0]), [main, glass] = prims;
+  const P = acc(main.attributes.POSITION), N = acc(main.attributes.NORMAL), T = acc(main.attributes.TEXCOORD_0), I = acc(main.indices), nv = P.length / 3;
+  // which loose part each triangle belongs to (parts touch at shared corners)
+  const par = Int32Array.from({length:nv}, (_, i) => i), find = a => { while(par[a] !== a) a = par[a] = par[par[a]]; return a; }, join = (a, b) => { par[find(a)] = find(b); };
+  const seen = new Map(); for(let i = 0; i < nv; i++){ const k = `${P[i * 3].toFixed(4)},${P[i * 3 + 1].toFixed(4)},${P[i * 3 + 2].toFixed(4)}`; if(seen.has(k)) join(i, seen.get(k)); else seen.set(k, i); }
+  for(let t = 0; t < I.length; t += 3){ join(I[t], I[t + 1]); join(I[t], I[t + 2]); }
+  const box = new Map(); for(let i = 0; i < nv; i++){ const r = find(i), b = box.get(r) || [9, 9, 9, -9, -9, -9]; for(let k = 0; k < 3; k++){ b[k] = Math.min(b[k], P[i * 3 + k]); b[k + 3] = Math.max(b[k + 3], P[i * 3 + k]); } box.set(r, b); }
+  const partOf = r => { const b = box.get(r); if(b[2] > .2 && b[4] < .3 && Math.min(Math.abs(b[0]), Math.abs(b[3])) > .2) return b[0] < 0 ? 'skiL' : 'skiR';
+    if(b[1] > .65 && b[2] > -.05 && b[5] < .15) return 'bars'; return 'body'; };
+  const groups = {body:[], skiL:[], skiR:[], bars:[]}, S = SM.scale;
+  const place = (g, x, y, z) => g === 'body' ? [x * S + SM.at[0], y * S + SM.at[1], z * S + SM.at[2]] : g === 'bars' ? [(x - SM.barPivot[0]) * S, (y - SM.barPivot[1]) * S, (z - SM.barPivot[2]) * S]
+    : [(x - Math.sign(x) * SM.skiPivot[0]) * S, (y - SM.skiPivot[1]) * S, (z - SM.skiPivot[2]) * S];
+  for(let t = 0; t < I.length; t += 3){ const g = groups[partOf(find(I[t]))]; for(let k = 0; k < 3; k++){ const i = I[t + k], x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    g.push(...place(g === groups.body ? 'body' : g === groups.bars ? 'bars' : 'ski', x, y, z), N[i * 3], N[i * 3 + 1], N[i * 3 + 2], T[i * 2], T[i * 2 + 1]); } }
+  const vao = d => { const a = new Float32Array(d), v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 32, 24);
+    gl.bindVertexArray(null); return {vao:v, n:a.length / 8}; };
+  const out = {}; for(const k in groups) out[k] = vao(groups[k]);
+  // the windshield: see-through, its own tint
+  const GP = acc(glass.attributes.POSITION), GN = acc(glass.attributes.NORMAL), GI = acc(glass.indices), gd = [];
+  for(const i of GI) gd.push(...place('body', GP[i * 3], GP[i * 3 + 1], GP[i * 3 + 2]), GN[i * 3], GN[i * 3 + 1], GN[i * 3 + 2], 0, 0);
+  out.glass = vao(gd); out.glassCol = J.materials[glass.material].pbrMetallicRoughness.baseColorFactor;
+  // its painted texture
+  const im = J.images[J.textures[J.materials[main.material].pbrMetallicRoughness.baseColorTexture.index].source], v = J.bufferViews[im.bufferView];
+  const bmp = await createImageBitmap(new Blob([new Uint8Array(buf, bin + (v.byteOffset || 0), v.byteLength)], {type:im.mimeType}));
+  out.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, out.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  out.rider = buildRider(-.21, .23, [.02, -.28]);      // boots on the running boards
+  MODEL = out;
+}
+loadSledModel('models/snowmobile.glb').catch(e => console.warn('sled model', e));
+let YARD = null; const SLED = buildSled(), RIDER = buildRider();
+const shadowMesh = (() => { const m = new Mesh(); for(let k = 0; k < 12; k++){ const a = k / 12 * 6.283, b = (k + 1) / 12 * 6.283; m.tri([0, 0, 0], [Math.cos(b) * .75, 0, Math.sin(b) * 1.45], [Math.cos(a) * .75, 0, Math.sin(a) * 1.45], [0, 0, 0], {dir:[0, 1, 0]}); } return m.upload(); })();
+const cam = {p:[0, 5, 0], look:[0, 0, 0]};
+function drawMesh(m, M, opts = {}){
+  const u = SOLID.u; gl.uniformMatrix4fv(u.uM, false, M); gl.uniform1f(u.uTex, opts.tex || 0); gl.uniform1f(u.uMap, opts.map ? 1 : 0); if(opts.col) gl.vertexAttrib3f(2, ...opts.col); gl.uniform1f(u.uFogScale, opts.fog ?? 1); gl.uniform1f(u.uAlpha, opts.alpha ?? 1);
+  gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n);
+}
+let hudAt = -1; const TOUCH = matchMedia('(pointer: coarse)').matches;
+function drawHud(t){
+  if(t - hudAt < .1) return; hudAt = t; const g = hud; g.clearRect(0, 0, W, H); g.font = 'bold 10px monospace'; g.textBaseline = 'top';
+  const kmh = Math.round(Math.abs(sled.fwd || 0) * 3.6), txt = (sled.rev ? 'R ' : '') + kmh + ' km/h';
+  const sh = (s, x, y, c = '#ffe6a0') => { g.fillStyle = '#000'; g.fillText(s, x + 1, y + 1); g.fillStyle = c; g.fillText(s, x, y); };
+  g.textAlign = 'right'; sh(txt, W - 6, TOUCH ? 6 : H - 16); g.textAlign = 'left';
+  const y0 = window.parent === window ? 6 : 6 + Math.ceil(48 * (devicePixelRatio || 1) / scale);      // below the Back to the cabin button
+  if(t < 14 && !TOUCH){ sh('W/S: go, brake, reverse   A/D: steer', 6, y0, '#fff'); sh('R: back on a trail   C: camera   M: sound', 6, y0 + 12, '#fff'); if(window.parent !== window) sh('Esc: back to the cabin', 6, y0 + 24, '#fff'); }
+  if(muted) sh('sound off (M)', 6, H - 16, '#fff');
+  gl.bindTexture(gl.TEXTURE_2D, hudTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, g.canvas);
+}
+function render(t, dt){
+  const s = sled, R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]);
+  // camera: follows behind, ignores the sled's pitch so jumps don't throw it about, and stays above the snow
+  const flat = norm([F[0], 0, F[2]]);
+  if(camMode === 0){
+    const want = add(add(s.p, mul(flat, -6.2)), [0, 2.5, 0]); cam.p = add(cam.p, mul(sub(want, cam.p), 1 - Math.exp(-dt * 4.5)));
+    const gy = heightAt(cam.p[0], cam.p[2]) + 1.1; if(cam.p[1] < gy) cam.p[1] = gy;
+    cam.look = add(cam.look, mul(sub(add(add(s.p, mul(flat, 2.5)), [0, .9, 0]), cam.look), 1 - Math.exp(-dt * 9)));
+  } else { cam.p = add(add(s.p, mul(U, 1.45)), mul(F, -.55)); cam.look = add(cam.p, add(mul(F, 10), mul(U, -.8))); }
+  if(window.__camAt){ const o = window.__camAt; cam.p = add(add(add(s.p, mul(R, o[0])), mul(U, o[1])), mul(F, o[2])); cam.look = add(s.p, mul(U, .3)); }      // debug: look at the sled from a set spot
+  const P = perspective(62 * Math.PI / 180, W / H, .25, 7000), Vw = lookAt(cam.p, cam.look, camMode ? U : [0, 1, 0]), VP = mmul(P, Vw);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+  gl.useProgram(SKY.p); gl.uniformMatrix4fv(SKY.u.uInv, false, invert(VP)); gl.uniform3fv(SKY.u.uCam, cam.p); gl.uniform3fv(SKY.u.uFogCol, FOG); gl.uniform3fv(SKY.u.uTop, TOP);
+  gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
+  gl.useProgram(SOLID.p); const u = SOLID.u;
+  gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uSun, SUN); gl.uniform3fv(u.uSunCol, [.42, .4, .34]); gl.uniform3fv(u.uAmb, [.74, .77, .84]); gl.uniform3fv(u.uCam, cam.p);
+  gl.uniform2f(u.uFog, ...FOGR); gl.uniform3fv(u.uFogCol, FOG); gl.uniform3f(u.uMarkW, markO[0], markO[1], MS); gl.uniform1f(u.uTreeFar, TREE_R);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SNOWTEX); gl.uniform1i(u.uSnow, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, MARKS); gl.uniform1i(u.uMarks, 1);
+  const I = basis([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0]);
+  // the valley: ground chunks near to far, the packed trails on the near ones, then the yard and the lookout
+  const drawn = planChunks(VP, cam.p); drawn.sort((a, b) => a.d - b.d); gl.disable(gl.CULL_FACE);
+  gl.uniformMatrix4fv(u.uM, false, I); gl.uniform1f(u.uTex, 1); gl.uniform1f(u.uMap, 0); gl.uniform1f(u.uFogScale, .92); gl.uniform1f(u.uAlpha, 1);
+  for(const {L} of drawn){ gl.bindVertexArray(L.vao); gl.drawElements(gl.TRIANGLES, L.n, gl.UNSIGNED_SHORT, 0); }
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); gl.vertexAttrib2f(3, 0, 0);
+  for(const {ch, near} of drawn) if(near && ch.ribbon){ gl.bindVertexArray(ch.ribbon.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.ribbon.n); }
+  gl.disable(gl.POLYGON_OFFSET_FILL); gl.vertexAttrib2f(3, 0, 0);
+  gl.enable(gl.CULL_FACE); if(YARD) drawMesh(YARD, I);
+  // the sled: body, then skis on their springs and steering, then the handlebars
+  const body = basis(R, U, F, s.p);
+  if(MODEL){
+    const K = SM.scale, X = SM.skiPivot[0] * K, Z = SM.skiPivot[2] * K + SM.at[2], BY = SM.barPivot[1] * K + SM.at[1], BZ = SM.barPivot[2] * K + SM.at[2];
+    drawMesh(MODEL.rider, body); gl.disable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, MODEL.tex); gl.uniform1i(u.uPaint, 2);
+    drawMesh(MODEL.body, body, {map:1, col:[1, 1, 1]});
+    for(const [m, n, x] of [[MODEL.skiL, 0, -X], [MODEL.skiR, 1, X]]){
+      const ys = clamp(-.12 - REST + s.comp[n], -.6, -.3), sr = Math.cos(s.steer), si = Math.sin(s.steer), Fs = add(mul(F, sr), mul(R, si)), Rs = sub(mul(R, sr), mul(F, si));
+      drawMesh(m, basis(mul(Rs, K), mul(U, K), mul(Fs, K), add(add(add(s.p, mul(R, x)), mul(U, ys)), mul(F, Z))), {map:1, col:[1, 1, 1]});
+    }
+    { const sr = Math.cos(s.steer * .7), si = Math.sin(s.steer * .7), Fb = add(mul(F, sr), mul(R, si)), Rb = sub(mul(R, sr), mul(F, si)); drawMesh(MODEL.bars, basis(mul(Rb, K), mul(U, K), mul(Fb, K), add(add(s.p, mul(U, BY)), mul(F, BZ))), {map:1, col:[1, 1, 1]}); }
+    gl.enable(gl.CULL_FACE);
+  } else {
+  drawMesh(SLED.body, body); drawMesh(RIDER, body);
+  for(const [m, n, x] of [[SLED.skiL, 0, -.5], [SLED.skiR, 1, .5]]){
+    const ys = -.12 - REST + s.comp[n] + .06, sr = Math.cos(s.steer), si = Math.sin(s.steer), Fs = add(mul(F, sr), mul(R, si)), Rs = sub(mul(R, sr), mul(F, si));
+    drawMesh(m, basis(Rs, U, Fs, add(add(add(s.p, mul(R, x)), mul(U, Math.min(ys, -.1))), mul(F, 1.0))));
+  }
+  { const sr = Math.cos(s.steer * .7), si = Math.sin(s.steer * .7), Fb = add(mul(F, sr), mul(R, si)), Rb = sub(mul(R, sr), mul(F, si)); drawMesh(SLED.bars, basis(Rb, U, Fb, add(add(s.p, mul(U, .86)), mul(F, .06)))); }
+  }
+  // the trees: cards turned to face the camera
+  if(treeTex){ gl.disable(gl.CULL_FACE); gl.useProgram(CARD.p); const c = CARD.u, fwd = sub(cam.look, cam.p), rt = norm([fwd[2], 0, -fwd[0]]);
+    gl.uniformMatrix4fv(c.uVP, false, VP); gl.uniform3fv(c.uCam, cam.p); gl.uniform3fv(c.uRight, mul(rt, -1)); gl.uniform2f(c.uFog, ...FOGR); gl.uniform3fv(c.uFogCol, FOG); gl.uniform1f(c.uBias, mip.bias); gl.uniform1f(c.uKeep, mip.keep); gl.uniform1f(c.uFar, TREE_R);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.uniform1i(c.uTrees, 0);
+    for(const {ch, d} of drawn) if(ch.cards && d < TREE_R){ gl.bindVertexArray(ch.cards.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.cards.n); }
+    gl.useProgram(SOLID.p); gl.enable(gl.CULL_FACE); }
+  // a soft shadow on the snow under you
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4);
+  const gh = heightAt(s.p[0], s.p[2]), ng = normalAt(s.p[0], s.p[2]), fs = norm(sub(flat, mul(ng, dot(flat, ng)))), k = clamp(1 - (s.p[1] - gh) / 8, 0, 1);
+  drawMesh(shadowMesh, basis(mul(cross(ng, fs), k), ng, mul(fs, k), [s.p[0], gh + .03, s.p[2]]), {alpha:.32 * k});
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  if(MODEL){ const g = MODEL.glassCol; gl.disable(gl.CULL_FACE); drawMesh(MODEL.glass, body, {col:g.slice(0, 3), alpha:g[3]}); }
+  gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.CULL_FACE);
+  // snow in the air
+  gl.useProgram(POINTS.p); const pu = POINTS.u; gl.uniformMatrix4fv(pu.uVP, false, VP); gl.uniform3fv(pu.uCam, cam.p); gl.uniform1f(pu.uTime, t); gl.uniform1f(pu.uH, H / 22); gl.uniform2f(pu.uFog, 10, 60); gl.uniform3fv(pu.uFogCol, FOG);
+  gl.uniform3fv(pu.uCol, [.97, .98, 1]); gl.uniform1f(pu.uFall, 2.2); gl.bindVertexArray(flakeVao); gl.drawArrays(gl.POINTS, 0, FLAKES);
+  if(spray.length){ spray.forEach((o, i) => sprayData.set([...o.p, o.size * Math.min(1, o.life * 2) * 2.2], i * 4)); gl.bindBuffer(gl.ARRAY_BUFFER, sprayBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sprayData, 0, spray.length * 4);
+    gl.uniform1f(pu.uFall, 0); gl.uniform1f(pu.uH, H / 14); gl.uniform2f(pu.uFog, ...FOGR); gl.uniform3fv(pu.uCol, [.93, .95, 1]); gl.bindVertexArray(sprayVao); gl.drawArrays(gl.POINTS, 0, spray.length); }
+  // to the screen, dithered
+  drawHud(t);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.DEPTH_TEST); gl.useProgram(POST.p); const q = POST.u;
+  [[sceneTex, 'uScene'], [hudTex, 'uHud'], [ONE, 'uOne'], [TWO, 'uTwo']].forEach(([tx, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tx); gl.uniform1i(q[n], i); });
+  gl.uniform2i(q.uLow, W, H); gl.uniform2i(q.uOff, offX, canvas.height - offY - H * scale); gl.uniform1i(q.uScale, scale); gl.uniform1i(q.uDither, dither ? 1 : 0);
+  gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+// ---- Run ------------------------------------------------------------------------------------------------------------
+let lastT = performance.now() / 1000, acc = 0, running = false, ready = false, away = false, clock = 0;
+let fpsNow = 0, fpsN = 0, fpsT = 0;
+function frame(){
+  const now = performance.now() / 1000, dt = Math.min(.1, now - lastT); lastT = now; fpsN++; if(now - fpsT > 1){ fpsNow = fpsN / (now - fpsT); fpsN = 0; fpsT = now; }
+  if(running){ readInput(); acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ step(1 / 240); if(n % 2) leaveTracks(); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; }
+  budget = 3; if(!away) render(clock, dt); requestAnimationFrame(frame);      // nothing drawn while the cabin has it put away
+}
+const startBox = document.getElementById('start'), startGo = startBox.querySelector('.go');
+function begin(e){ if(running || !ready) return; e?.preventDefault?.(); running = true; away = false; startBox.hidden = true; if(ears) ears.resume(); startSound().catch(err => console.warn('sound', err)); }
+startBox.addEventListener('pointerdown', begin); addEventListener('keydown', e => { if(!running && !['KeyM', 'KeyP', 'Escape'].includes(e.code)) begin(); });
+// Back to the cabin: the site that opened this in a frame closes it. On its own page the game just carries on.
+function leave(){
+  if(window.parent === window) return; running = false; away = true; startBox.hidden = false; keys.clear(); for(const k in touch) touch[k] = 0; if(ears) ears.suspend();      // the start box waits for you to come back
+  window.parent.postMessage({snowmobile:'exit'}, location.origin);
+}
+addEventListener('keydown', e => { if(e.code === 'Escape'){ e.preventDefault(); leave(); } });
+for(const b of document.querySelectorAll('[data-exit]')) b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); leave(); });
+for(const b of document.querySelectorAll('[data-exit]')) b.addEventListener('pointerdown', e => e.stopPropagation());
+if(window.parent === window) document.body.classList.add('alone');
+// when the site shows it again after you've left, wait for a click so the sound can start again
+addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'resume'){ away = false; startBox.hidden = false; if(ears) ears.resume(); } });
+startBox.addEventListener('pointerdown', () => { if(ears && ears.state === 'suspended') ears.resume(); });
+(async () => {
+  try {
+    startGo.textContent = 'Loading the valley...';
+    await loadWorld(); loadRoutes(); makeChunks(); placeExactTrees(); buildRibbons(); YARD = buildYard();
+    resize(); placeAtStart(); const F = qrot(sled.q, [0, 0, 1]); cam.p = add(sled.p, add(mul(F, -6.2), [0, 2.5, 0])); cam.look = add(sled.p, mul(F, 2.5)); followMarks(sled.p[0], sled.p[2]);
+    budget = 400; render(0, 0); ready = true; startGo.textContent = 'Click, tap or press a key to start';
+    requestAnimationFrame(frame);
+  } catch(err){ console.error(err); startGo.textContent = 'The valley did not load. Try again in a moment.'; }
+})();
+window.__game = {sled, input, place:placeOnTrail, start:placeAtStart, at:placeAt, sim:(sec, inp) => { for(let i = 0; i < sec * 240; i++){ Object.assign(input, inp); step(1 / 240); if(i % 2) leaveTracks(); } flushMarks(); },
+  fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, dropped:() => droppedTrees, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};
