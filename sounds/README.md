@@ -17,6 +17,10 @@ All Freesound recordings are CC0 (public domain). Thank you to the recordists:
 | `log.wav` | fire small in antique iron stove in log cabin, open metal door, get log off pile and put in oven | [kyles](https://freesound.org/people/kyles/sounds/635540/) |
 | `book-open.wav`, `book-close.wav` | Opening and Closing a Book | [Ultra-Edward](https://freesound.org/people/Ultra-Edward/sounds/793604/) |
 | `page.wav` | Turning page (heavy paper) | [xkeril](https://freesound.org/people/xkeril/sounds/856497/) |
+| `lid-open.wav` | Opening Antique Trunk - Latches and Opening | [OverlookHotelRecords](https://freesound.org/people/OverlookHotelRecords/sounds/271378/) |
+| `lid-close.wav` | Wooden Chest Lid Close | [The_Frisbee_of_Peace](https://freesound.org/people/The_Frisbee_of_Peace/sounds/573648/) |
+| `tarp.wav` | Quickly pulling a plastic tarp off something | [DrDufus](https://freesound.org/people/DrDufus/sounds/495400/) |
+| `keys.wav` | Picking Up Keys | [WeeJee_vdH](https://freesound.org/people/WeeJee_vdH/sounds/267711/) |
 | `click.wav` | UI Audio pack (CC0) | [Kenney](https://kenney.nl/assets/ui-audio) |
 
 The loops are cut so their ends crossfade. Each file is as loud as 8 bits allow, to keep the hiss down; `SOUNDS` in `index.html` gives each one's length in samples and the volume that brings it back down to its place in the mix.

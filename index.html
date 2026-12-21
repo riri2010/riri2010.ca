@@ -46,6 +46,8 @@ footer{background:#3a2213 url(ui/footer.png) top/calc(480*var(--icon)) calc(40*v
 #bag{margin:0;padding:0;display:flex;gap:6px;list-style:none}
 #bag li{width:48px;height:48px;display:flex}
 #bag button{flex:1;padding:0;border:0;background:none}
+#bag button[aria-pressed=true]{outline:2px solid var(--glow);outline-offset:-2px;background:rgb(255 200 120/.15)}
+body.aiming #view{cursor:crosshair}
 #bag button{display:flex;align-items:center;justify-content:center}#bag img{width:calc(20*var(--icon));max-width:100%;height:auto;display:block;image-rendering:pixelated}
 #player{position:absolute;z-index:5;right:10px;bottom:calc(100% + 10px);width:clamp(280px,30vw,420px);border:2px solid rgb(244 236 216/.4);border-radius:8px;overflow:hidden;background:var(--ink)}
 #player.left{right:auto;left:10px}
@@ -72,6 +74,15 @@ footer{background:#3a2213 url(ui/footer.png) top/calc(480*var(--icon)) calc(40*v
 #book.small #leaves{position:static;overflow:visible;padding:14px 18px 64px}#book.small #words{height:auto;columns:auto!important;transform:none!important}#book.small .nav{display:none}
 #window{position:absolute;inset:6px;z-index:4;display:flex;flex-direction:column;background:#0d0705;border:2px solid;border-color:#9a6740 #2a170b #1a0d06 #855733;border-radius:6px;box-shadow:0 6px 30px rgb(0 0 0/.75);overflow:hidden}
 #window[hidden]{display:none}
+#mapview{position:absolute;inset:6px;z-index:4;display:flex;flex-direction:column;background:#0d0705;border:2px solid;border-color:#9a6740 #2a170b #1a0d06 #855733;border-radius:6px;box-shadow:0 6px 30px rgb(0 0 0/.75);overflow:hidden}
+#mapview[hidden]{display:none}
+#mapbar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#3a2414,#24150b);color:#f4ecd8}
+#mapbar h2{flex:1;margin:0;font-size:1rem}
+#mapbar button{font:inherit;color:#f4ecd8;background:rgb(244 236 216/.12);border:1px solid rgb(244 236 216/.35);border-radius:4px;padding:2px 10px;cursor:pointer;min-width:2.2em}
+#mapsheet{flex:1;position:relative;overflow:hidden;cursor:grab;touch-action:none;background:#2a1b10}
+#mapsheet.held{cursor:grabbing}
+#mapimg{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;max-width:none;box-shadow:0 4px 18px rgb(0 0 0/.6)}
+#tvfeed{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
 #bar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;background:#3a2213 url(ui/footer.png) top/calc(480*var(--icon)) calc(40*var(--icon));border-bottom:2px solid #1a0d06}
 #bar img{width:24px;height:24px;image-rendering:pixelated;flex:none}
 #bar h2{flex:1;margin:0;font-size:16px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
@@ -103,6 +114,10 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
       <button class="nav" id="prev" type="button" aria-label="Turn back a page" data-quiet hidden><img src="ui/left.png" alt=""></button>
       <button class="nav" id="next" type="button" aria-label="Turn the page" data-quiet hidden><img src="ui/right.png" alt=""></button></div>
   </div>
+  <section id="mapview" aria-label="Trail map" hidden>
+  <div id="mapbar"><h2>Trail map</h2><button id="mapout" type="button" aria-label="Zoom out">&minus;</button><button id="mapin" type="button" aria-label="Zoom in">+</button><button id="mapclose" type="button">Fold it up</button></div>
+  <div id="mapsheet"><img id="mapimg" alt="A trail map of the area around the cabin: the cabin by Whiskeyjack Lake in a wide valley, the Whiskeyjack forest service road passing south of it, creeks running down from the hills, and a dashed red trail climbing north to the fire lookout on Lookout Hill, with named peaks all around." draggable="false"></div>
+</section>
   <section id="window" aria-labelledby="title" hidden>
   <div id="bar"><img id="badge" src="" alt=""><h2 id="title"></h2><a id="tab" target="_blank" rel="noopener">Open in new tab</a><button id="close" type="button">Close</button></div>
   <iframe id="program" title="" allow="autoplay; fullscreen; gamepad"></iframe>
@@ -125,10 +140,22 @@ const GAME = 'https://riri2010.github.io/corlanes-hunts/', GITHUB = 'https://git
 const SCENES = {
   outside: {alt:'A log cabin in a snowy forest below a ring of mountains, with a mailbox out front, an outhouse in the trees and a frozen lake to the right.',
     line:'Click the door to go inside. There are games on the laptop in there.',
-    spots:{door:['Go inside','#hearth'], mailbox:['Look at the mailbox','#mailbox']}},
+    spots:{door:['Go inside','#hearth'], mailbox:['Look at the mailbox','#mailbox'], yard:['Go around back','#yard']}},
+  yard: {alt:'A small clearing in the trees behind the cabin: a steel fire pit with three split-log benches, a splitting block, firewood stacked against the back wall under hanging tools, and a snowmobile under a blue tarp.',
+    line:'The clearing out back. Footprints lead to the fire pit, the woodpile and the snowmobile.',
+    spots:{front:['Go back around front','#outside'], tarp:['Pull the tarp off',tarp], pit:['Fire pit',null,'An old crusher cone from a rock crusher, turned into a fire pit. Cold ashes and a couple of charred logs inside.'], benches:['Benches',null,'Split logs on round legs. One has been brushed off.'],
+      block:['Splitting block',null,'The splitting block, with the maul resting on it and split wood all around.'], woodpile:['Woodpile',null,'Firewood stacked against the back wall to dry.'],
+      tools:['Tools',null,'A bow saw, an axe, an ice auger and a coil of rope hang on the wall, with a snow shovel leaning beside them.']}},
+  yardopen: {alt:'The clearing behind the cabin, with the tarp pulled off an old red snowmobile parked against the back wall.',
+    line:'The tarp is off the snowmobile.',
+    spots:{front:['Go back around front','#outside'], sled:['Snowmobile',sled], tarp:['Put the tarp back on',tarp], pit:['Fire pit',null,'An old crusher cone from a rock crusher, turned into a fire pit. Cold ashes and a couple of charred logs inside.'], benches:['Benches',null,'Split logs on round legs. One has been brushed off.'],
+      block:['Splitting block',null,'The splitting block, with the maul resting on it and split wood all around.'], woodpile:['Woodpile',null,'Firewood stacked against the back wall to dry.'],
+      tools:['Tools',null,'A bow saw, an axe, an ice auger and a coil of rope hang on the wall, with a snow shovel leaning beside them.']}},
+  lookout: {alt:'Seen through binoculars: an old fire lookout, a timber tower with a glassed-in cab and a catwalk, on a snowy summit among a few spruce.', back:['outside','Lower the binoculars'],
+    line:'An old fire lookout on the summit. Shutters down for the winter.', spots:{}},
   hearth: {alt:'A cast iron stove with a fire burning and a cookpot on top.', left:'desk', right:'lounge', back:['outside','Go outside'],
     line:'The stove is lit. Turn left to find the laptop.',
-    spots:{stairs:['Go to the stairs','#desk'], stove:['Sit by the fire','#fireside'], pot:['Cookpot',null,'Something is simmering.'], wood:['Take a piece of firewood',wood], binoculars:['Take the binoculars',binoculars],
+    spots:{stairs:['Go to the stairs','#desk'], stove:['Sit by the fire','#fireside'], pot:['Cookpot',null,'Something is simmering.'], wood:['Take a piece of firewood',wood], binoculars:['Take the binoculars',binoculars], trunk:['Look in the trunk','#trunk'],
       windowleft:['Look out the window','#backleft'], windowright:['Look out the window','#backright']}},
   fireside: {alt:'A wood fire burning behind the open stove door, with glowing logs and coals.', back:['hearth','Step back'], line:'Stay as long as you like.',
     spots:{fire:[() => has('log') ? 'Put the log on the fire' : 'The fire',stoke]}},
@@ -151,9 +178,15 @@ const SCENES = {
   games: {alt:'A bulletin board with a Corlanes Hunts poster pinned to it.', back:['desk','Step back'], line:'Corlanes Hunts is ready to play.',
     spots:{main:['Play Corlanes Hunts',() => run('corlanes')]}},
   laptop: {alt:'The laptop up close. Its desktop has two programs on it: Corlanes Hunts and Align Five.', back:['desk','Step back'], line:'Click a program to start it.',
-    spots:{corlanes:['Play Corlanes Hunts',() => run('corlanes')], alignfive:['Play Align Five (opens in its own tab)','games/align-five/']}},
+    spots:{corlanes:['Play Corlanes Hunts',() => run('corlanes')], alignfive:['Play Align Five',() => run('alignfive')]}},
   cards: {alt:'A cork board with business cards for GitHub, YouTube and Discord.', back:['door','Step back'], line:'Pick a card.',
-    spots:{github:['Visit my GitHub',GITHUB], youtube:['Visit my YouTube channel',YOUTUBE], discord:['Find me on Discord',DISCORD]}},
+    spots:{github:['Visit my GitHub',GITHUB], youtube:['Visit my YouTube channel',YOUTUBE], discord:['Find me on Discord',DISCORD], keys:['Take the keys',keys]}},
+  trunk: {alt:'A brown trunk with iron bands beside the firewood rack, its lid shut.', back:['hearth','Step back'], line:'An old trunk. Click the lid to open it.',
+    spots:{lid:['Open the lid',lid]}},
+  trunkopen: {alt:'The trunk with its lid up: folded snow pants, a pair of leather mitts and a green thermos, with a folded trail map on top.', back:['hearth','Step back'],
+    get line(){ return has('map') ? 'Snow pants, mitts and a thermos.' : 'Winter gear, with a folded map on top.'; },
+    spots:{lid:['Close the lid',lid], map:['Take the map',takeMap], pants:['Snow pants',null,'Charcoal snow pants, folded.'], mitts:['Mitts',null,'Leather work mitts, good for splitting wood.'],
+      thermos:['Thermos',null,'A green thermos. Empty, but it keeps coffee hot all day.'], trunk:['Close the lid',lid]}},
   loft: {alt:'A loft bedroom with a quilted bed, an end table, and a small TV on a dresser.', left:'landing', right:'landing', back:['desk','Go downstairs'], line:'Up in the loft.',
     spots:{window:['Look out the window','#lakeview'], bed:['Get in bed','#bed'], tv:['TV',null,'The screen faces the bed.'], table:['Look at the end table','#photo'], photo:['Look at the photo','#photo']}},
   guestbook: {alt:'An open guestbook that shows the number of visits to this site.', back:['door','Step back'], line:'Thanks for visiting.', spots:{}},
@@ -216,7 +249,7 @@ function watch(){
   tv.on = !tv.on; tv.since = performance.now() / 1000;
   if(tv.on){
     if(!$('player').hidden) stop();
-    if(!video){ video = document.createElement('video'); Object.assign(video, {src:'tv.mp4', loop:true, playsInline:true, muted:quiet}); picture('bed').then(async room => { room.shine ??= await load('bed-tv'); }).catch(() => {}); }
+    if(!video){ video = document.createElement('video'); Object.assign(video, {src:'tv.mp4', loop:true, playsInline:true, muted:true, preload:'auto'}); for(const a of ['muted', 'playsinline']) video.setAttribute(a, ''); video.id = 'tvfeed'; document.body.append(video); picture('bed').then(async room => { room.shine ??= await load('bed-tv'); }).catch(() => {}); }
     video.play().catch(e => { if(e.name === 'AbortError' || !tv.on) return; watch(); say("The TV won't turn on right now. Try again later."); });
   } else video.pause();
   if(here === 'bed'){ say(idle()); paint('bed'); }
@@ -232,7 +265,64 @@ function pocket(room){
 }
 function binoculars(){
   give('binoculars'); delete SCENES.hearth.spots.binoculars; sound('binoculars', .8); show();
-  say('You take the binoculars. They might come in handy somewhere high up.');
+  say('You take the binoculars. Click them down in your inventory to use them.');
+}
+
+// Taken things leave their place empty: the patch covers where they were.
+const PATCHES = {door:['nk', 'keys', [331,169,9,11]], cards:['nk', 'keys', [373,240,39,42]], trunkopen:['nm', 'map', [223,180,67,61]]};   // part, item, x, y, width, height
+function mend(room, name){
+  const p = PATCHES[name]; if(!p || room.mended || !room[p[0]] || !has(p[1])) return;
+  room.mended = true; room.img.getContext('2d').drawImage(room[p[0]], p[2][0], p[2][1]);
+}
+const OUTSIDE = ['outside', 'mailbox', 'yard', 'yardopen', 'lookout'];
+
+// The trunk: the lid opens and closes in place, and the map can be taken.
+function lid(){
+  const up = here === 'trunk'; if(up) MOVED.trunk = 'trunkopen'; else delete MOVED.trunk;
+  came = 'quiet'; sound(up ? 'lid-open' : 'lid-close', .8);
+  if(location.hash === '#trunk') show(); else location.replace('#trunk');
+}
+function takeMap(){
+  give('map'); delete SCENES.trunkopen.spots.map; sound('page', .8); show();
+  say('You take the trail map. It folds out to show the hills around here.');
+}
+// The keys on the card board.
+function keys(){
+  give('keys'); delete SCENES.cards.spots.keys; sound('keys', .8); show();
+  say('You take the keys. One on the orange float looks like it belongs to a snowmobile.');
+}
+// Out back: the tarp comes off the snowmobile and stays off, even after you leave.
+let tarpOff = false;
+try { tarpOff = !!localStorage.tarp; } catch {}
+if(tarpOff) MOVED.yard = 'yardopen';
+function tarp(){
+  tarpOff = !tarpOff; try { if(tarpOff) localStorage.tarp = 1; else localStorage.removeItem('tarp'); } catch {}
+  if(tarpOff) MOVED.yard = 'yardopen'; else delete MOVED.yard;
+  came = 'quiet'; sound('tarp', .8);
+  if(location.hash === '#yard'){ show(); say(tarpOff ? 'You pull the tarp off. Underneath is an old red snowmobile.' : 'You pull the tarp back over the snowmobile.'); } else location.replace('#yard');
+}
+function sled(){
+  say(has('keys') ? "You turn the key. The engine coughs a few times but won't catch in this cold. Maybe another day." : 'An old snowmobile. The key is missing.');
+}
+
+// The binoculars: click them in the inventory, then click what to look at. The mountains get a closer look; the shelf takes them back.
+let aiming = false;
+const AIMS = {'outside.mountains':'Look at the mountains through the binoculars', 'hearth.binoculars':'Put the binoculars back on the shelf'};
+function lookWith(on, words){
+  aiming = on && has('binoculars'); document.body.classList.toggle('aiming', aiming);
+  if(aiming){ SCENES.outside.spots.mountains = ['The mountains', null, '']; SCENES.hearth.spots.binoculars = ['The shelf', null, '']; }
+  else { delete SCENES.outside.spots.mountains; if(has('binoculars')) delete SCENES.hearth.spots.binoculars; }
+  for(const b of document.querySelectorAll('#bag button')) if(b.querySelector('img').src.includes('/binoculars.')) b.setAttribute('aria-pressed', aiming);
+  show(); say(words ?? idle());
+}
+function lookAt(key){
+  if(here === 'outside' && key === 'mountains'){ lookWith(false); came = 'quiet'; sound('binoculars', .6); location.hash = '#lookout'; return; }
+  if(here === 'hearth' && key === 'binoculars') return putBack();
+  lookWith(false, "Everything's too close for the binoculars here. They're for things far away.");
+}
+function putBack(){
+  take('binoculars'); delete rooms.hearth; SCENES.hearth.spots.binoculars = ['Take the binoculars', binoculars]; sound('binoculars', .6);
+  lookWith(false, 'You put the binoculars back on the shelf.');
 }
 
 // Firewood: take a piece from the rack, then put it on the fire.
@@ -249,8 +339,8 @@ function stop(){ $('player').hidden = true; $('screen').replaceChildren(); say('
 
 // ---- Sound: real recordings from Freesound and Kenney (listed in the Credits book), made mono, 11 kHz and 8-bit like an old adventure game, mixed with Web Audio so the loops have no gaps.
 // Nothing plays until the first click or key press, and the speaker button turns it all off.
-const SOUNDS = {"wind":[421269,0.37987],"wind-in":[551250,0.3856],"stove":[429975,0.3033],"fire":[551250,0.719],"door-open":[9702,0.31338],"door-close":[11136,0.22168],"step-wood-1":[5844,0.73674],"step-wood-2":[5844,0.79728],"step-wood-3":[5844,0.91156],"step-snow-1":[5844,0.74155],"step-snow-2":[5844,0.50741],"step-snow-3":[5844,0.52636],"binoculars":[14333,0.46804],"log":[25358,0.89424],"page":[7277,0.90769],"book-open":[5292,0.71777],"book-close":[6174,0.67156],"click":[950,0.41431]};   // name: [length in samples at 11025 Hz, volume]. The files are 8-bit and as loud as they go; the volume brings each back down
-const AIR = {outside:{wind:.5}, mailbox:{wind:.55}, hearth:{'wind-in':.25, stove:.55}, fireside:{fire:.75, 'wind-in':.12},
+const SOUNDS = {"wind":[421269,0.37987],"wind-in":[551250,0.3856],"stove":[429975,0.3033],"fire":[551250,0.719],"door-open":[9702,0.31338],"door-close":[11136,0.22168],"step-wood-1":[5844,0.73674],"step-wood-2":[5844,0.79728],"step-wood-3":[5844,0.91156],"step-snow-1":[5844,0.74155],"step-snow-2":[5844,0.50741],"step-snow-3":[5844,0.52636],"binoculars":[14333,0.46804],"log":[25358,0.89424],"page":[7277,0.90769],"book-open":[5292,0.71777],"book-close":[6174,0.67156],"click":[950,0.41431],"lid-open":[16538,0.34734],"lid-close":[10474,0.36648],"tarp":[18412,0.58131],"keys":[13451,0.38399]};   // name: [length in samples at 11025 Hz, volume]. The files are 8-bit and as loud as they go; the volume brings each back down
+const AIR = {outside:{wind:.5}, mailbox:{wind:.55}, yard:{wind:.5}, yardopen:{wind:.5}, lookout:{wind:.45}, hearth:{'wind-in':.25, stove:.55}, fireside:{fire:.75, 'wind-in':.12},
   lounge:{'wind-in':.35, stove:.3}, door:{'wind-in':.4, stove:.22}, desk:{'wind-in':.35, stove:.3}, games:{'wind-in':.35, stove:.28}, cards:{'wind-in':.42, stove:.2}, guestbook:{'wind-in':.42, stove:.2},
   loft:{'wind-in':.5, stove:.1}, bed:{'wind-in':.5, stove:.08}, landing:{'wind-in':.5, stove:.12}, photo:{'wind-in':.45, stove:.1}, photoback:{'wind-in':.45, stove:.1},
   backleft:{'wind-in':.6, stove:.35}, backright:{'wind-in':.6, stove:.35}, frontleft:{'wind-in':.6, stove:.2}, frontright:{'wind-in':.6, stove:.2}, lakeview:{'wind-in':.65, stove:.08}};
@@ -265,7 +355,7 @@ function sound(n, vol = 1, delay = 0){
 }
 function air(){      // the loops for this place fade in, the others fade out; quieter while music or the TV plays, louder while the fire flares
   if(!ears) return;
-  const want = quiet || playing ? {} : AIR[here] ?? {}, duck = !$('player').hidden || (here === 'bed' && tv.on) ? .35 : 1, hot = performance.now() / 1000 - fed < FLARE ? 1.5 : 1;
+  const want = quiet || playing ? {} : AIR[here] ?? {}, duck = !$('player').hidden ? .35 : 1, hot = performance.now() / 1000 - fed < FLARE ? 1.5 : 1;
   for(const n of new Set([...Object.keys(loops), ...Object.keys(want)])){
     const v = (want[n] ?? 0) * duck * (n === 'fire' || n === 'stove' ? hot : 1) * SOUNDS[n][1];
     if(!loops[n]){
@@ -287,7 +377,6 @@ function wake(){
 function hush(){
   quiet = !quiet; try { localStorage.quiet = quiet ? '1' : ''; } catch {}
   $('sound').setAttribute('aria-pressed', !quiet); $('sound').firstChild.src = quiet ? 'ui/quiet.png' : 'ui/sound.png';
-  if(video) video.muted = quiet;
   if(!quiet) wake(); if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .06); air(); say(quiet ? 'Sound off.' : 'Sound on.');
 }
 function openDoor(to){
@@ -299,7 +388,7 @@ function openDoor(to){
 }
 addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
 document.addEventListener('visibilitychange', () => { if(ears) document.hidden ? ears.suspend() : quiet || ears.resume(); });
-addEventListener('click', e => { const b = e.target.closest('button'); if(b && b.id !== 'sound' && !('quiet' in b.dataset) && !['binoculars', 'fire'].includes(b.dataset.spot)) sound('click', .5); }, true);
+addEventListener('click', e => { const b = e.target.closest('button'); if(b && b.id !== 'sound' && !('quiet' in b.dataset) && !['binoculars', 'fire', 'lid', 'trunk', 'map', 'keys', 'tarp'].includes(b.dataset.spot)) sound('click', .5); }, true);
 // ---- Picture ----------------------------------------------------------------------------------
 // Each room is a full-colour 640x350 picture. One picture pixel is always a whole number of screen dots, so every
 // pixel is the same size in any window. Bigger windows show more of the picture; at least LEAST always shows.
@@ -310,7 +399,7 @@ const EFFECTS = {}, FPS = 15, still = matchMedia('(prefers-reduced-motion: reduc
 const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
 const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = '746a3466';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
+const PICS = '425d9f20';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
 // The server is sometimes too busy to answer, so ask up to four times before giving up.
 async function again(ask){ for(let wait = 400; ; wait *= 2) try { return await ask(); } catch(e){ if(wait > 2000) throw e; await new Promise(r => setTimeout(r, wait)); } }
 const [palettes, shapes] = ['palettes', 'spots'].map(f => again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())));   // shapes: what can be clicked, pixel by pixel
@@ -390,7 +479,7 @@ function table(base64){
 // A room with a fire has its lighting baked three ways: burning low, leaning left and leaning right. The mask says what stands in front of the flames.
 const FIRES = {hearth: {box: [170, 174, 60, 50], sheets: [[200, 208.9, 88], [200, 211.4, 90], [200, 216.2, 94]], sparks: [178, 180, 44, 36], count: 7, fps: 15}, fireside: {box: [48, 20, 304, 206], sheets: [[200, 180.7, 341], [200, 187.7, 366], [200, 203.4, 422]], sparks: [51, 22, 298, 198], count: 26, fps: 20}};
 const WINDOWS = ['backleft', 'backright', 'frontleft', 'frontright', 'lakeview'];
-const PARTS = {outside:['door'], door:['door'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
+const PARTS = {cards:['nk'], trunkopen:['nm'], outside:['door', 'sway'], door:['door', 'nk'], mailbox:['sway'], yard:['sway'], yardopen:['sway'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
 // Footprints: every few trips between the cabin and the snow, the path gets more worn. -2 and -3 are the same view with more prints.
 const TRACKS = ['outside', 'frontleft', 'frontright']; let trips = 0;
 try { trips = +sessionStorage.trips || 0; } catch {}
@@ -429,11 +518,11 @@ function draw(room, name, t){
   const marks = lit(room), chosen = marks.filter(([k]) => k === pointed || k === focused);
   if(!readable){
     screen2d.drawImage(mix.canvas, 0, 0); screen2d.fillStyle = `rgb(${GLOW})`;
-    for(const [, s] of marks) within(s.edge, (i, x, y) => screen2d.fillRect(x, y, 1, 1));
+    screen2d.globalAlpha = .22; for(const [, s] of marks) within(s.fill, (i, x, y) => screen2d.fillRect(x, y, 1, 1)); screen2d.globalAlpha = 1;
     return;
   }
   const {one, two, amount} = room.table ??= table(room.pal), src = new Uint32Array(mix.getImageData(0, 0, PW, PH).data.buffer), fresh = lastRoom !== name;
-  for(const [, s] of chosen) within(s.fill, i => { const c = src[i], f = (v, k) => v + (GLOW[k] - v) * .16 | 0; src[i] = (255 << 24 | f(c >> 16 & 255, 2) << 16 | f(c >> 8 & 255, 1) << 8 | f(c & 255, 0)) >>> 0; });
+  for(const [key, s] of marks){ const a = chosen.some(([c]) => c === key) ? .26 : .2; within(s.fill, i => { const c = src[i], f = (v, k) => v + (GLOW[k] - v) * a | 0; src[i] = (255 << 24 | f(c >> 16 & 255, 2) << 16 | f(c >> 8 & 255, 1) << 8 | f(c & 255, 0)) >>> 0; }); }
   let top = PH, end = 0;   // rows that changed
   lastRoom = name;
   for(let y = 0, i = 0; y < PH; y++){
@@ -447,7 +536,6 @@ function draw(room, name, t){
     }
     if(changed){ if(y < top) top = y; end = y + 1; }
   }
-  for(const [, s] of marks) within(s.edge, (i, x, y) => { dots[i] = GLOWING; last[i] = 0; if(y < top) top = y; if(y >= end) end = y + 1; });
   if(top < end) screen2d.putImageData(done, 0, 0, 0, top, PW, end - top);
 }
 
@@ -578,6 +666,28 @@ function dropLog(g, t){
   const u = Math.min(1, a / .6), w = 150 - 26 * u, h = w * logPic.height / logPic.width, x = 204, y = 262 - 136 * Math.sin(u * 1.9) / Math.sin(1.9);
   g.globalAlpha = 1 - smooth((a - 5) / 8); g.imageSmoothingEnabled = false; g.drawImage(logPic, Math.round(x - w / 2), Math.round(y - h / 2), Math.round(w), Math.round(h)); g.globalAlpha = 1;
 }
+const BANDS = 7, SWAY = 1.4;      // bands of height, and how far the treetops move at most (pixels)
+function bands(room){
+  const {img, sway} = room, w = img.width, hgt = img.height, src = img.getContext('2d').getImageData(0, 0, w, hgt).data, m = sway.getContext('2d').getImageData(0, 0, w, hgt).data;
+  return room.bands = [0, 1, 2].flatMap(third => Array.from({length:BANDS}, (_, b) => {
+    const g = layer(w, hgt), d = g.createImageData(w, hgt), x0 = third * w / 3, x1 = (third + 1) * w / 3; let any = false;
+    for(let y = 0; y < hgt; y++) for(let x = Math.floor(x0); x < x1; x++){
+      const i = (y * w + x) * 4, k = Math.min(BANDS - 1, Math.round(m[i] / 255 * (BANDS - 1)));
+      if(k !== b || m[i + 1] < 30 || k === 0) continue;
+      d.data[i] = src[i]; d.data[i + 1] = src[i + 1]; d.data[i + 2] = src[i + 2]; d.data[i + 3] = m[i + 1]; any = true;
+    }
+    g.putImageData(d, 0, 0); return any && {canvas:g.canvas, k:b / (BANDS - 1), third};
+  })).filter(Boolean);
+}
+function sway(g, t, room){
+  if(!room.sway || still.matches) return;
+  const list = room.bands ?? bands(room), was = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true;
+  for(const {canvas, k, third} of list){
+    const p = t * .9 - third * .7, gust = .35 + .65 * wob(t * .23 + third * .3, 30), dx = SWAY * k * k * gust * (.65 * Math.sin(p) + .35 * Math.sin(p * 2.3 + 1.7));
+    g.drawImage(canvas, (CORE[0] - FULL[0]) / 2 + dx, (CORE[1] - FULL[1]) / 2);
+  }
+  g.imageSmoothingEnabled = was;
+}
 // Snow: [how many, size, speed down, drift, strength]. Far flakes stay out of the way of whatever is close (the path).
 function snow(g, t, kinds, path){
   let i = 0; g.fillStyle = '#fbfdff';
@@ -602,14 +712,21 @@ function smoke(g, t, x, y){
 }
 const CABIN = new Path2D('M-140 -60H540V310H-140ZM79 124L117 80H256L264 124L249 128V184H96V128Z'), BOX = new Path2D('M-140 -60H540V310H-140ZM53 26H98L105 16H323L340 78V212H214V225L286 300H272L214 240V300H169V240L112 300H98L169 225V212H49V78Z');
 const flicker = (t, seed) => .5 * wob(t * 5, seed) + .3 * wob(t * 11, seed + 20) + .2 * wob(t * 1.5, seed + 40);
-EFFECTS.outside = (g, t) => {
-  smoke(g, t, 187.5, 66);
+EFFECTS.outside = (g, t, room) => {
+  sway(g, t, room); smoke(g, t, 187.5, 66);
   g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgb(255 110 20)'; g.globalAlpha = .16 * blaze(t);   // the fire shows in the windows
   g.fillRect(127, 133, 14, 15); g.fillRect(163, 133, 14, 15); g.fillRect(198, 133, 9, 10);
   glow(g, 220.3, 134, 17, .1 + .3 * flicker(t, 9));
   snow(g, t, [[200, 1, 9, 1.5, .55, 1], [150, 1, 15, 3, .85], [60, 1.5, 24, 5, .85], [16, 2, 34, 8, .8]], CABIN);
 };
-EFFECTS.mailbox = (g, t) => snow(g, t, [[150, 1, 10, 2, .7, 1], [95, 1.5, 18, 4, .85, 1], [34, 2.4, 32, 7, .9], [12, 4, 50, 11, .8]], BOX);
+EFFECTS.mailbox = (g, t, room) => (sway(g, t, room), snow)(g, t, [[150, 1, 10, 2, .7, 1], [95, 1.5, 18, 4, .85, 1], [34, 2.4, 32, 7, .9], [12, 4, 50, 11, .8]], BOX);
+const BACK = new Path2D('M-140 -60H540V310H-140ZM93 72L118 0H388L412 72H372V155H125V72Z');
+EFFECTS.yard = EFFECTS.yardopen = (g, t, room) => {
+  sway(g, t, room);
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgb(255 110 20)'; g.globalAlpha = .16 * blaze(t);
+  g.fillRect(190, 82, 21, 25); g.fillRect(287, 82, 19, 25); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  snow(g, t, [[200, 1, 9, 1.5, .55, 1], [150, 1, 15, 3, .85], [60, 1.5, 24, 5, .85], [16, 2, 34, 8, .8]], BACK);
+};
 EFFECTS.hearth = (g, t, room) => {
   g.save(); fire(g, t, room, 'hearth'); g.restore();
   glow(g, 141, 101.4, 15, .08 + .26 * flicker(t, 11));   // lantern
@@ -664,7 +781,7 @@ async function paint(name){
   try { room = await picture(name); } catch { if(now === s) say("This picture didn't load. Try refreshing the page."); return; }
   if(now !== s) return;
   if(shown && shown !== name && !still.matches){ was.canvas.width = PW; was.canvas.height = PH; was.drawImage(mix.canvas, 0, 0); faded = performance.now() / 1000; }
-  shown = name; pocket(room);
+  shown = name; pocket(room); mend(room, name);
   clearTimeout(timer); rooms.now = room; fit(); leaf(); lastRoom = null; const clock = () => still.matches && name !== 'bed' ? 100 : performance.now() / 1000;   // with reduced motion, time stands still
   draw(room, name, clock()); $('pic').dataset.room = name;
   repaint = () => { fit(); leaf(); draw(room, name, clock()); };
@@ -686,7 +803,7 @@ async function paint(name){
 
 // ---- The laptop's programs ------------------------------------------------------------------------
 // Each one runs in a window over the cabin. Closing it unloads the program, so it stops making noise and frees its memory.
-const PROGRAMS = {corlanes:['Corlanes Hunts', GAME, 'ui/icon-corlanes.png']};      // Align Five is its own experience: its icon opens it in a new tab instead
+const PROGRAMS = {corlanes:['Corlanes Hunts', GAME, 'ui/icon-corlanes.png'], alignfive:['Align Five', 'games/align-five/', 'ui/icon-alignfive.png']};
 let playing = null;
 function run(key){
   const [name, url, badge] = PROGRAMS[key]; playing = key;
@@ -702,6 +819,32 @@ function quit(){
   $('map').querySelector('[data-spot]')?.focus({preventScroll:true});
 }
 $('close').onclick = quit;
+const sheet = {k:1, x:0, y:0, min:.1};
+function placeMap(){ const s = $('mapsheet').getBoundingClientRect(), i = $('mapimg'), w = i.naturalWidth * sheet.k, hh = i.naturalHeight * sheet.k;
+  sheet.x = w < s.width ? (s.width - w) / 2 : Math.min(0, Math.max(s.width - w, sheet.x)); sheet.y = hh < s.height ? (s.height - hh) / 2 : Math.min(0, Math.max(s.height - hh, sheet.y));
+  i.style.transform = `translate(${sheet.x}px, ${sheet.y}px) scale(${sheet.k})`; }
+function zoomMap(f, cx, cy){ const s = $('mapsheet').getBoundingClientRect(); cx ??= s.width / 2; cy ??= s.height / 2;
+  const k = Math.min(1.5, Math.max(sheet.min, sheet.k * f)); sheet.x = cx - (cx - sheet.x) * k / sheet.k; sheet.y = cy - (cy - sheet.y) * k / sheet.k; sheet.k = k; placeMap(); }
+async function openMap(){
+  if(aiming) lookWith(false); const i = $('mapimg'); if(!i.src) i.src = `map.webp?${PICS}`;
+  $('mapview').hidden = false; sound('page', .8); say('You unfold the trail map.');
+  try { await i.decode(); } catch { say("The map won't unfold right now. Try again later."); return; }
+  const s = $('mapsheet').getBoundingClientRect(); sheet.min = Math.min(s.width / i.naturalWidth, s.height / i.naturalHeight); sheet.k = sheet.min; placeMap(); $('mapclose').focus();
+}
+function closeMap(){ if($('mapview').hidden) return; $('mapview').hidden = true; sound('page', .6); say('You fold the map back up.'); }
+$('mapclose').onclick = closeMap; $('mapin').onclick = () => zoomMap(1.4); $('mapout').onclick = () => zoomMap(1 / 1.4);
+{ const sh = $('mapsheet'), held = new Map(); let pinch = 0;
+  sh.addEventListener('wheel', e => { e.preventDefault(); const r = sh.getBoundingClientRect(); zoomMap(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top); }, {passive:false});
+  sh.addEventListener('pointerdown', e => { sh.setPointerCapture(e.pointerId); held.set(e.pointerId, [e.clientX, e.clientY]); sh.classList.add('held'); });
+  sh.addEventListener('pointermove', e => {
+    if(!held.has(e.pointerId)) return; const [px, py] = held.get(e.pointerId); held.set(e.pointerId, [e.clientX, e.clientY]);
+    if(held.size === 2){ const [a, b] = [...held.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = sh.getBoundingClientRect(); if(pinch) zoomMap(d / pinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); pinch = d; return; }
+    sheet.x += e.clientX - px; sheet.y += e.clientY - py; placeMap(); });
+  const up = e => { held.delete(e.pointerId); pinch = 0; if(!held.size) sh.classList.remove('held'); };
+  sh.addEventListener('pointerup', up); sh.addEventListener('pointercancel', up);
+  addEventListener('resize', () => { if(!$('mapview').hidden){ const s = sh.getBoundingClientRect(), i = $('mapimg'); sheet.min = Math.min(s.width / i.naturalWidth, s.height / i.naturalHeight); zoomMap(1); } });
+  addEventListener('keydown', e => { if($('mapview').hidden) return; if(e.key === 'Escape'){ e.stopImmediatePropagation(); e.preventDefault(); closeMap(); } else if(e.key === '+' || e.key === '='){ zoomMap(1.4); } else if(e.key === '-'){ zoomMap(1 / 1.4); } }, true);
+}
 $('tab').onclick = () => setTimeout(quit, 100);      // it carries on in its own tab
 
 // ---- Books ----------------------------------------------------------------------------------
@@ -748,7 +891,9 @@ $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
 //   key:['Brass key', 'It might open something.']
 // A function after the words runs when the thing is clicked; if it returns true, the words are skipped.
 const ITEMS = {log:['Firewood', 'It would burn well. The stove is downstairs.', () => here === 'fireside' && (stoke(), true)],
-  binoculars:['Binoculars', 'An old pair, still sharp. Somewhere high up would be a good place to use them.']}, SLOTS = 8;
+  binoculars:['Binoculars', 'An old pair, still sharp.', () => (lookWith(!aiming), true)],
+  map:['Trail map', 'A folded trail map of the hills around here. Click it to unfold it.', () => (openMap(), true)],
+  keys:['Snowmobile keys', 'A ring of keys on an orange float.', () => here === 'yardopen' && (sled(), true)]}, SLOTS = 8;
 let bag = [];
 try { bag = JSON.parse(localStorage.bag).filter(k => Object.hasOwn(ITEMS, k)); } catch {}
 const has = key => bag.includes(key);
@@ -761,8 +906,8 @@ function showBag(){
     const li = document.createElement('li'), key = bag[i];
     if(!key){ li.setAttribute('aria-label', 'Empty'); li.onpointerenter = e => { if(e.pointerType === 'mouse') say(bag.length ? 'An empty slot in your inventory.' : 'Your inventory is empty.'); }; li.onpointerleave = e => { if(e.pointerType === 'mouse') say(idle()); }; return li; }
     const [name, words, use] = ITEMS[key], b = document.createElement('button'), img = new Image();
-    img.src = `items/${key}.webp`; img.alt = name; b.type = 'button'; b.append(img); b.onclick = () => use?.() || say(words);
-    b.onpointerenter = e => { if(e.pointerType === 'mouse') say(name); }; b.onpointerleave = li.onpointerleave; li.append(b); return li;
+    img.src = `items/${key}.webp`; img.alt = name; b.type = 'button'; if(key === 'binoculars') b.setAttribute('aria-pressed', aiming); b.append(img); b.onclick = () => use?.() || say(words);
+    b.onpointerenter = e => { if(e.pointerType === 'mouse') say(aiming && key === 'binoculars' ? idle() : name); }; b.onpointerleave = li.onpointerleave; li.append(b); return li;
   }));
 }
 
@@ -772,24 +917,26 @@ function link(el, to, label){
   el.href = '#'+to; el.setAttribute('aria-label', label);
   el.onpointerenter = e => { if(e.pointerType === 'mouse') say(label); }; el.onpointerleave = e => { if(e.pointerType === 'mouse') say(idle()); };
 }
-const idle = () => playing ? `${PROGRAMS[playing][0]} is running. Close its window to come back to the cabin.` : here === 'bed' && tv.on ? 'The TV is on.' : now.line;   // what the text box says when nothing is pointed at
-const labelOf = k => { const l = now.spots[k][0]; return typeof l === 'function' ? l() : l; };
+const idle = () => aiming ? 'Use the binoculars on what?' : playing ? `${PROGRAMS[playing][0]} is running. Close its window to come back to the cabin.` : here === 'bed' && tv.on ? 'The TV is on.' : now.line;   // what the text box says when nothing is pointed at
+const labelOf = k => { if(aiming) return AIMS[here + '.' + k] ?? 'Use the binoculars on this'; const l = now.spots[k][0]; return typeof l === 'function' ? l() : l; };
 const relabel = () => { for(const el of $('map').children) el.setAttribute('aria-label', labelOf(el.dataset.spot)); };
 function show(){
   const hash = location.hash.slice(1), id = MOVED[hash] ?? hash, name = Object.hasOwn(SCENES, id) ? id : 'outside', s = SCENES[name], from = here;
   if(from && from !== name){
     if(WINDOWS.includes(name) && Object.values(now.spots).some(x => x[1] === '#'+name)) s.back[0] = from;   // step back to where you were
-    if(['outside', 'mailbox'].includes(from) !== ['outside', 'mailbox'].includes(name)) try { sessionStorage.trips = ++trips; } catch {}
+    if(OUTSIDE.includes(from) !== OUTSIDE.includes(name)) try { sessionStorage.trips = ++trips; } catch {}
   }
   if(from && from !== name){
-    const door = came === 'door', OUT = ['outside', 'mailbox'];
-    if(door){ if(DOORS[name]){ swing = {room:name, at:performance.now() / 1000 + .15, dir:-1}; sound('door-close', .7, .15 + OPEN); } else sound('door-close', .7, .3); }
+    const door = came === 'door', OUT = OUTSIDE; swing = {room:null, at:-9, dir:1};
+    if(came === 'quiet'){}
+    else if(name === 'lookout' || from === 'lookout') sound('binoculars', .6);
+    else if(door){ if(DOORS[name]){ swing = {room:name, at:performance.now() / 1000 + .15, dir:-1}; sound('door-close', .7, .15 + OPEN); } else sound('door-close', .7, .3); }
     else if(s.book) sound('book-open', .8);
     else if(SCENES[from].book) sound('book-close', .8);
     else sound(OUT.includes(name) ? pick('step-snow-1', 'step-snow-2', 'step-snow-3') : pick('step-wood-1', 'step-wood-2', 'step-wood-3'), .45);
     if(hint && !OUT.includes(name)){ hint = null; try { localStorage.inside = 1; } catch {} }
   }
-  came = null;
+  came = null; if(!$('mapview').hidden) $('mapview').hidden = true;
   now = s; here = name; pointed = focused = null; air();
   if(s.book) openBook(s.book); else $('book').hidden = true;
   if(video) name === 'bed' && tv.on ? video.play().catch(() => {}) : video.pause();
@@ -800,7 +947,7 @@ function show(){
   $('map').replaceChildren(...Object.entries(s.spots).map(([key, [, to, words]]) => {
     const go = typeof to === 'string', el = document.createElement(go ? 'a' : 'button');
     el.dataset.spot = key; el.draggable = false; el.setAttribute('aria-label', labelOf(key));
-    if(go){ el.href = to; if(to.startsWith('games/')){ el.target = '_blank'; el.rel = 'noopener'; } if(key === 'door' && DOORS[name]) el.onclick = e => { if(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); openDoor(to.slice(1)); }; } else { el.type = 'button'; el.onclick = typeof to === 'function' ? to : () => say(words); }
+    if(go){ el.href = to; if(key === 'door' && DOORS[name]) el.onclick = e => { if(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); openDoor(to.slice(1)); }; } else { el.type = 'button'; el.onclick = typeof to === 'function' ? to : () => say(words); }
     el.onfocus = () => { if(el.matches(':focus-visible')){ focused = key; say(labelOf(key)); repaint?.(); } };
     el.onblur = () => { if(focused === key){ focused = null; repaint?.(); } };
     return el;
@@ -821,9 +968,15 @@ $('view').onpointerleave = e => point(null, e.pointerType === 'mouse');
 $('view').onclick = e => { if(e.target === $('pic') || e.target === $('map') || e.target === $('view')){ const k = hit(e); if(k) $('map').querySelector(`[data-spot=${k}]`).click(); } };   // a tap that landed before its link was in place
 $('stop').onclick = stop;
 if(has('binoculars')) delete SCENES.hearth.spots.binoculars;
+if(has('map')) delete SCENES.trunkopen.spots.map;
+if(has('keys')) delete SCENES.cards.spots.keys;
+// while aiming the binoculars, a click on a spot is a choice of what to look at, not the spot's usual action
+$('map').addEventListener('click', e => { const el = e.target.closest('[data-spot]'); if(!aiming || !el) return; e.preventDefault(); e.stopImmediatePropagation(); lookAt(el.dataset.spot); }, true);
+$('view').addEventListener('click', e => { if(aiming && !e.target.closest('[data-spot], .nav') && !hit(e)) lookWith(false, 'You lower the binoculars.'); });
 $('sound').onclick = hush; if(quiet){ $('sound').setAttribute('aria-pressed', false); $('sound').firstChild.src = 'ui/quiet.png'; }
 $('move').onclick = () => $('player').classList.toggle('left');
 addEventListener('hashchange', () => { quit(); show(); });
+addEventListener('keydown', e => { if(aiming && e.key === 'Escape' && !playing) return lookWith(false, 'You lower the binoculars.'); });
 addEventListener('keydown', e => {
   if(e.altKey || e.ctrlKey || e.metaKey) return;
   if(playing){ if(e.key === 'Escape') quit(); return; }
