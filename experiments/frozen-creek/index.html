@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Frozen creek climb</title>
+<meta name="robots" content="noindex">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+  #start { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; font: bold 15px/1.5 monospace; text-align: center; background: rgb(0 0 0 / .45); cursor: pointer; text-shadow: 2px 2px 0 #000; }
+  #start[hidden] { display: none; }
+  #start h1 { margin: 0 0 .5em; font-size: 26px; color: #ffc56a; }
+  #start p { margin: .3em; }
+  #start .go { margin-top: 1.2em; color: #ffe6a0; animation: blink 1.2s steps(2) infinite; }
+  #start a { color: #9cc4ff; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .pad { position: fixed; bottom: 18px; display: none; gap: 14px; }
+  .pad button { width: 76px; height: 76px; border-radius: 50%; border: 3px solid rgb(255 255 255 / .6); background: rgb(0 0 0 / .3); color: #fff; font: bold 16px monospace; touch-action: none; }
+  .pad button.on { background: rgb(255 197 106 / .5); }
+  #steer { left: 18px; } #pedals { right: 18px; }
+  #bar { position: fixed; top: 10px; left: 10px; z-index: 5; display: flex; gap: 8px; }
+  .btn { padding: 7px 12px; border: 2px solid rgb(255 255 255 / .6); border-radius: 6px; background: rgb(0 0 0 / .45); color: #fff; font: bold 13px monospace; cursor: pointer; touch-action: manipulation; }
+  .btn:hover, .btn:focus-visible, .btn.sel { background: rgb(255 197 106 / .45); outline: none; }
+  .alone #exit { display: none; }
+  /* Head back to the cabin? */
+  #ask { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; background: rgb(0 0 0 / .35); color: #fff; font: bold 16px/1.5 monospace; text-align: center; text-shadow: 2px 2px 0 #000; }
+  #ask[hidden], #map[hidden] { display: none; }
+  #ask .box { padding: 18px 26px; border: 2px solid rgb(255 255 255 / .6); border-radius: 8px; background: rgb(10 14 20 / .8); }
+  #ask p { margin: 0 0 14px; color: #ffc56a; font-size: 19px; }
+  #ask .btn { min-width: 92px; margin: 0 8px; padding: 10px 16px; font-size: 16px; }
+  #ask small { display: block; margin-top: 12px; color: #cbd5e1; font-size: 12px; }
+  /* the trail map */
+  #map { position: fixed; inset: 0; z-index: 7; overflow: hidden; background: rgb(8 10 14 / .88); touch-action: none; cursor: grab; }
+  #map.drag { cursor: grabbing; }
+  #sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #sheet img { display: block; width: 2134px; height: 2196px; max-width: none; pointer-events: none; -webkit-user-drag: none; }
+  #you { position: absolute; width: 0; height: 0; pointer-events: none; }
+  #you svg { position: absolute; left: -22px; top: -22px; filter: drop-shadow(1px 1px 0 #000); }
+  #map .help { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); margin: 0; padding: 4px 10px; border-radius: 6px; background: rgb(0 0 0 / .6); color: #fff; font: bold 12px monospace; width: max-content; max-width: 88vw; text-align: center; }
+  #mapclose { position: absolute; top: 10px; right: 10px; }
+  /* DEBUG: the teleport menu, only with ?debug=1 (remove with #tp below and the DEBUG block in game.js) */
+  #tp { width: 9em; appearance: auto; }
+  #tp option { background: #222; color: #fff; }
+  /* TEMPORARY, only with ?debug=1: the coordinate readout for finding spots (remove with #coords below and the block marked TEMPORARY in game.js) */
+  #coords { position: fixed; left: 10px; bottom: 10px; z-index: 4; padding: 3px 8px; border-radius: 4px; background: rgb(0 0 0 / .55); color: #ffe6a0; font: bold 12px monospace; white-space: pre; pointer-events: none; }
+  @media (pointer: coarse) { #coords { left: auto; bottom: auto; right: 10px; top: 46px; } }
+  @media (pointer: coarse) { .pad { display: flex; } #keys { display: none; } }
+  #coords { display: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="bar"><button class="btn" id="exit" data-exit>&#9664; Back to the cabin</button><a class="btn" href="/#desk" style="text-decoration:none">&#9664; Cabin</a><button class="btn" id="mapbtn">Map</button><select class="btn" id="tp" title="Debug: teleport"><option value="">Teleport</option></select></div>
+<div id="coords"></div>
+<div id="ask" hidden><div class="box"><p>Head back to the cabin?</p><button class="btn" id="askyes">Yes</button><button class="btn" id="askno">No</button><small id="askhint">Y / N, or arrows and Enter</small></div></div>
+<div id="map" hidden><div id="sheet"><img id="mapimg" alt="Trail map of the valley around the cabin"></div>
+  <div id="you"><svg width="44" height="44" viewBox="-22 -22 44 44"><circle r="15" fill="rgb(255 255 255 / .35)" stroke="#ff3d1f" stroke-width="3"/><path id="youarrow" d="M0,-20 L9,9 L0,3 L-9,9 Z" fill="#ff3d1f" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+  <button class="btn" id="mapclose">Close</button><p class="help">Drag to move, wheel or pinch to zoom &middot; M or Esc to close</p></div>
+<div id="start">
+  <div>
+    <h1>Frozen creek climb</h1>
+    <p>An experiment. Follow the creek up to the left, then hit the steep part with plenty of speed. The Teleport menu has other places and gear.</p>
+    <p id="keys">W / up arrow: throttle &nbsp; S / down / space: brake, hold to reverse<br>A D / arrows: steer &nbsp; R: back on a trail &nbsp; C: camera &nbsp; M: map &nbsp; N: sound</p>
+    <p>Gamepad: stick to steer, right trigger to go, left trigger to brake, Back for the map</p>
+    <p class="go">Click, tap or press a key to start</p>
+    <p><a href="sounds/README.md" target="_blank" rel="noopener">Sound credits</a></p>
+  </div>
+</div>
+<div class="pad" id="steer"><button data-touch="left" aria-label="Steer left">&#9664;</button><button data-touch="right" aria-label="Steer right">&#9654;</button></div>
+<div class="pad" id="pedals"><button data-touch="brake" aria-label="Brake">STOP</button><button data-touch="gas" aria-label="Throttle">GO</button></div>
+<script src="game.js?v=25db5476"></script>
+</body>
+</html>
