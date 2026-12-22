@@ -57,6 +57,11 @@ body.aiming #view{cursor:crosshair}body.xmaspoint #view{cursor:url(ui/cursor-han
 #player button{min-height:40px;padding:4px 12px;font-size:15px}
 #screen{aspect-ratio:16/9;min-height:200px;width:100%;background:#000}
 #screen iframe{width:100%;height:100%;border:0;display:block}
+#note{position:absolute;display:flex;flex-direction:column;transform:rotate(1.6deg);color:#1f2238;pointer-events:none}#note[hidden]{display:none}
+#note h2,#note ul{margin:0;padding:0;list-style:none;font:inherit}#note h2{flex:none;display:flex;align-items:center}#notes{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#8a7a5c transparent;pointer-events:auto}
+#note svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#notes a{display:flex;align-items:center;height:100%;padding:0 .4em;color:inherit;text-decoration:none;border-radius:4px;-webkit-tap-highlight-color:transparent}
+#notes a:hover,#notes a:focus-visible,#notes a:active{color:#8a2412;background:rgb(255 197 106/.5)}#notes a:focus-visible{outline:2px solid #8a2412;outline-offset:-2px}#notes .plain{font:italic 1em Georgia,"Times New Roman",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #book{position:absolute;inset:0;pointer-events:none;color:#2b1a0e;font:calc(6.2*var(--dot,2px))/1.3 Georgia,"Times New Roman",serif}
 #book[hidden]{display:none}
 #leaves{position:absolute;overflow:hidden;pointer-events:auto}
@@ -111,6 +116,7 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
     <a class="nav turn" id="left" hidden><img src="ui/left.png" alt=""></a>
     <a class="nav turn" id="right" hidden><img src="ui/right.png" alt=""></a>
     <a class="nav" id="back" hidden><img src="ui/back.png" alt=""></a>
+    <nav id="note" aria-labelledby="notename" hidden><h2 id="notename"></h2><ul id="notes"></ul></nav>
     <div id="book" hidden><div id="leaves"><div id="words"></div></div>
       <button class="nav" id="prev" type="button" aria-label="Turn back a page" data-quiet hidden><img src="ui/left.png" alt=""></button>
       <button class="nav" id="next" type="button" aria-label="Turn the page" data-quiet hidden><img src="ui/right.png" alt=""></button></div>
@@ -132,7 +138,7 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
   <button id="sound" type="button" aria-pressed="true" aria-label="Sound"><img src="ui/sound.png" alt=""></button>
   <section id="player" aria-label="Record player" hidden><div><span>Now playing</span><button id="move" type="button">Move</button><button id="stop" type="button">Stop</button></div><div id="screen"></div></section>
 </footer>
-<noscript><p>This cabin needs JavaScript. You can still play <a href="https://riri2010.github.io/corlanes-hunts/">Corlanes Hunts</a> or <a href="games/align-five/">Align Five</a>, or <a href="https://github.com/riri2010">visit my GitHub</a>.</p></noscript>
+<noscript><p>This cabin needs JavaScript. You can still play <a href="https://riri2010.github.io/corlanes-hunts/">Corlanes Hunts</a> or <a href="games/align-five/">Align Five</a>, look at <a href="experiments/">my experiments</a>, or <a href="https://github.com/riri2010">visit my GitHub</a>.</p></noscript>
 <script>
 const GAME = 'https://riri2010.github.io/corlanes-hunts/', GITHUB = 'https://github.com/riri2010', YOUTUBE = 'https://www.youtube.com/@Riri2010', DISCORD = 'https://discord.com/users/512713839327051819';
 
@@ -168,17 +174,19 @@ const SCENES = {
     line:'My guestbook and business cards are here by the door.',
     spots:{door:['Go outside','#outside'], cards:['Look at the business cards','#cards'], book:['Open the guestbook','#guestbook'],
       frontleft:['Look out the window','#frontleft'], frontright:['Look out the window','#frontright']}},
-  desk: {alt:'A desk under the stairs, with a laptop, a bookshelf and a bulletin board.', left:'door', right:'hearth',
+  desk: {alt:'A desk under the stairs, with a laptop, a bookshelf and a bulletin board with a handwritten note on it.', left:'door', right:'hearth',
     line:'Click the laptop to play a game, or take the stairs up to the loft.',
-    spots:{shelf:['Look at the books','#books'], stairs:['Go up to the loft','#loft'], board:['Look at the bulletin board','#games'], computer:['Use the laptop','#laptop'],
+    spots:{shelf:['Look at the books','#books'], stairs:['Go up to the loft','#loft'], note:['Read my list of experiments','#experiments'], board:['Look at the bulletin board','#games'], computer:['Use the laptop','#laptop'],
       windowleft:['Look out the window','#backleft'], frontleft:['Look out the window','#frontleft']}},
   books: {alt:'A close-up of the bookshelf. One red book has CREDITS on its spine in gold.', back:['desk','Step back'], line:'Some of these books are pages of my site. Pick one to read.',
     spots:{credits:['Read the Credits book','#credits']}},
   // A book: its words are in books/<book>.html, and they're laid out over the open pages of scenes/book.webp.
   credits: {alt:'The Credits book, open on a desk.', book:'credits', back:['books','Put the book back'], line:'Use the arrows to turn the pages.', spots:{}},
   mailbox: {alt:'The side of the mailbox, with my email address painted on it. Behind it, a frozen lake and mountains.', back:['outside','Step back'], line:'Write to me any time.', spots:{}},
-  games: {alt:'A bulletin board with a Corlanes Hunts poster pinned to it.', back:['desk','Step back'], line:'Corlanes Hunts is ready to play.',
-    spots:{main:['Play Corlanes Hunts',() => run('corlanes')]}},
+  // The note on the board: what's on it comes from experiments/list.json when it's opened, so a new experiment only needs a line there.
+  experiments: {alt:'A sheet of paper pinned to the bulletin board: a handwritten list of my experiments.', list:true, back:['desk','Step back'], line:"Things I'm trying out. Pick one to open it.", spots:{}},
+  games: {alt:'A bulletin board with a Corlanes Hunts poster and a handwritten note pinned to it.', back:['desk','Step back'], line:'Corlanes Hunts is ready to play.',
+    spots:{main:['Play Corlanes Hunts',() => run('corlanes')], note:['Read my list of experiments','#experiments']}},
   laptop: {alt:'The laptop up close. Its desktop has two programs on it: Corlanes Hunts and Align Five.', back:['desk','Step back'], line:'Click a program to start it.',
     spots:{corlanes:['Play Corlanes Hunts',() => run('corlanes')], alignfive:['Play Align Five',() => run('alignfive')]}},
   cards: {alt:'A cork board with business cards for GitHub, YouTube and Discord.', back:['door','Step back'], line:'Pick a card.',
@@ -452,7 +460,7 @@ function stop(){ $('player').hidden = true; $('screen').replaceChildren(); say('
 // Nothing plays until the first click or key press, and the speaker button turns it all off.
 const SOUNDS = {"wind":[421269,0.37987],"wind-in":[551250,0.3856],"stove":[429975,0.3033],"fire":[551250,0.719],"door-open":[9702,0.31338],"door-close":[11136,0.22168],"step-wood-1":[5844,0.73674],"step-wood-2":[5844,0.79728],"step-wood-3":[5844,0.91156],"step-snow-1":[5844,0.74155],"step-snow-2":[5844,0.50741],"step-snow-3":[5844,0.52636],"binoculars":[14333,0.46804],"log":[25358,0.89424],"page":[7277,0.90769],"book-open":[5292,0.71777],"book-close":[6174,0.67156],"click":[950,0.41431],"lid-open":[16538,0.34734],"lid-close":[10474,0.36648],"tarp":[18412,0.58131],"keys":[13451,0.38399]};   // name: [length in samples at 11025 Hz, volume]. The files are 8-bit and as loud as they go; the volume brings each back down
 const AIR = {outside:{wind:.5}, mailbox:{wind:.55}, yard:{wind:.5}, yardopen:{wind:.5}, lookout:{wind:.45}, hearth:{'wind-in':.25, stove:.55}, fireside:{fire:.75, 'wind-in':.12},
-  lounge:{'wind-in':.35, stove:.3}, door:{'wind-in':.4, stove:.22}, desk:{'wind-in':.35, stove:.3}, games:{'wind-in':.35, stove:.28}, cards:{'wind-in':.42, stove:.2}, guestbook:{'wind-in':.42, stove:.2},
+  lounge:{'wind-in':.35, stove:.3}, door:{'wind-in':.4, stove:.22}, desk:{'wind-in':.35, stove:.3}, games:{'wind-in':.35, stove:.28}, experiments:{'wind-in':.35, stove:.28}, cards:{'wind-in':.42, stove:.2}, guestbook:{'wind-in':.42, stove:.2},
   loft:{'wind-in':.5, stove:.1}, bed:{'wind-in':.5, stove:.08}, landing:{'wind-in':.5, stove:.12}, photo:{'wind-in':.45, stove:.1}, photoback:{'wind-in':.45, stove:.1},
   backleft:{'wind-in':.6, stove:.35}, backright:{'wind-in':.6, stove:.35}, frontleft:{'wind-in':.6, stove:.2}, frontright:{'wind-in':.6, stove:.2}, lakeview:{'wind-in':.65, stove:.08},
   shack:{wind:.45}, shackin:{'wind-in':.4},
@@ -521,8 +529,8 @@ const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
 // picture back means waiting for the chip, every frame. Phones feel that most.
 const layer = (w, h, o = {willReadFrequently:true}) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = 'bf868653';
-const PAGE = 'fae442c4';
+const PICS = '6a158db1';
+const PAGE = 'b797e0d0';
 fetch('version.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : null).then(v => {
   v = v?.trim(); if(!v || v === PAGE) return;
   try { if(sessionStorage.reloadedFor === v) return; sessionStorage.reloadedFor = v; } catch { return; }
@@ -568,7 +576,7 @@ const settled = skyNow().then(w => {
   FALL = w.snow ? .8 + .8 * Math.min(1, w.snow) : w.clouds >= 80 ? .55 : .3;
 });
 const TODFILES = new Set(["backleft","backright","door-door","frontleft","frontleft-2","frontleft-3","frontright","frontright-2","frontright-3","lakeview","lookout","mailbox","outside","outside-2","outside-3","outside-door","outside-yt","yard","yardopen"]);   // a picture of their own for each time: scenes/tod/<time>/<name>
-const LIGHT = new Set(["bed","books","cards","desk","door","fireside","games","guestbook","hearth","laptop","loft","lounge","photo","photoback"]), KEEP = {"noon":[1,1,1],"sunrise":[0.75,0.52,0.36],"sunset":[0.75,0.5,0.32],"dusk":[0.12,0.14,0.22],"night":[0,0,0],"ocday":[0.8,0.84,0.88],"ocdusk":[0.1,0.12,0.17],"ocnight":[0,0,0]};   // rooms inside: how much of their daylight stays
+const LIGHT = new Set(["bed","experiments","books","cards","desk","door","fireside","games","guestbook","hearth","laptop","loft","lounge","photo","photoback"]), KEEP = {"noon":[1,1,1],"sunrise":[0.75,0.52,0.36],"sunset":[0.75,0.5,0.32],"dusk":[0.12,0.14,0.22],"night":[0,0,0],"ocday":[0.8,0.84,0.88],"ocdusk":[0.1,0.12,0.17],"ocnight":[0,0,0]};   // rooms inside: how much of their daylight stays
 // take a room's daylight away, as much as the time calls for: c's (sx, sy, w, h) lines up with the layer at (x, y)
 function dimAt(c, L, x, y, sx = 0, sy = 0, w = c.width, ht = c.height){
   const g = c.getContext('2d'), d = g.getImageData(sx, sy, w, ht), l = L.getContext('2d').getImageData(x, y, w, ht).data, k = KEEP[TOD].map(v => 1 - v), p = d.data;
@@ -1186,7 +1194,7 @@ async function paint(name){
   if(now === s && nightfall && gloom() < 1) await new Promise(r => setTimeout(r, (1 - gloom()) * OUT * 1000));
   if(now !== s) return;
   const arrived = shown !== name; if(arrived && swing.room === name && swing.dir < 0 && secs() - from > OUT + .1) swing.at = secs();      // it was slow to load: the door still closes behind you
-  shown = name; pocket(room); mend(room, name); lampLight(room, name); if(XMAS && name !== 'xmastree') window.XT?.trim(room, name); rooms.now = room; onStage = {room, name}; lastRoom = null; costs = []; fit(); leaf(); if(XMAS && arrived) window.XT?.[name === 'xmastree' ? 'enter' : 'leave'](); $('book').style.visibility = ''; if(nightfall) darken(false);
+  shown = name; pocket(room); mend(room, name); lampLight(room, name); if(XMAS && name !== 'xmastree') window.XT?.trim(room, name); rooms.now = room; onStage = {room, name}; lastRoom = null; costs = []; fit(); leaf(); if(XMAS && arrived) window.XT?.[name === 'xmastree' ? 'enter' : 'leave'](); $('book').style.visibility = $('note').style.visibility = ''; if(nightfall) darken(false);
   repaint = () => { stale = true; ask(); };
   frame(); $('pic').dataset.room = name; hurry(); $('view').style.touchAction = GLASS[name] ? 'pinch-zoom' : ''; glaze(name);      // a finger on the glass draws, it doesn't scroll
   if(arrived && document.readyState === 'complete') setTimeout(ready, 450);
@@ -1601,6 +1609,7 @@ $('tab').onclick = () => setTimeout(quit, 100);      // it carries on in its own
 const BOOK = {"left":[179,77,122,195],"right":[338,77,122,195]};   // the text area of each page in the picture: x, y, width, height
 let leafAt = 0, spreads = 1;
 function leaf(){
+  jot();
   const b = $('book'), w = $('words'); if(b.hidden || X0 === undefined) return;
   const [lx, ly, lw, lh] = BOOK.left, gap = BOOK.right[0] - lx - lw, small = DOT * 6.2 < 11;
   b.classList.toggle('small', small); b.style.setProperty('--dot', DOT + 'px');
@@ -1619,6 +1628,54 @@ function turn(d){
   const n = Math.min(spreads - 1, Math.max(0, leafAt + d)); if(n === leafAt) return;
   leafAt = n; sound('page', .8); leaf(); say(`Pages ${n * 2 + 1} and ${n * 2 + 2} of ${spreads * 2}`);
 }
+// ---- The note on the board ---------------------------------------------------------------------
+// The handwriting is pen strokes, not a font: for each letter its width, then its strokes (1 for a straight one, 0 for a curve, then x, y, x, y...). A capital is 1 high.
+const PAPER = [316,174.9,235.6,312.7], TITLE = 'Experiments'; let hand = null, listed = null;      // PAPER: the sheet in the picture: its middle, width and height
+function ink(text, salt){      // every letter comes out a little different, the same way each time
+  let n = salt * 7919 + 1, x = .06, d = ''; const some = k => ((n = n * 48271 % 2147483647) / 2147483647 * 2 - 1) * k, f = v => +v.toFixed(3);
+  for(const c of text){
+    const [w, ...strokes] = hand[c], tilt = .05 + some(.04), size = 1 + some(.04), drop = some(.02), at = (a, b) => { const y = (b - 1) * size; return f(x + a * size - y * tilt) + ' ' + f(1 + y + drop); };
+    for(const [straight, ...p] of strokes){
+      const P = []; for(let i = 0; i < p.length; i += 2) P.push([p[i], p[i + 1]]); d += 'M' + at(...P[0]);
+      const m = P.length, Q = i => i < 0 ? [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]] : i >= m ? [2 * P[m - 1][0] - P[m - 2][0], 2 * P[m - 1][1] - P[m - 2][1]] : P[i];
+      for(let i = 0; i < m - 1; i++){ const [a, b, c, e] = [Q(i - 1), P[i], P[i + 1], Q(i + 2)]; d += straight ? 'L' + at(...c) : 'C' + at(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6) + ' ' + at(c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6) + ' ' + at(...c); }
+    }
+    x += w * size + .17;
+  }
+  return {d, wide:f(x)};
+}
+function written(text, salt){
+  const t = text.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if(![...t].every(c => hand[c])) return Object.assign(document.createElement('span'), {className:'plain', textContent:text});
+  const {d, wide} = ink(t, salt), box = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  box.setAttribute('viewBox', `0 -.1 ${wide} 1.5`); box.setAttribute('aria-hidden', true); box.dataset.wide = wide; line.setAttribute('d', d); box.append(line); return box;
+}
+function jot(){      // fits the writing to the part of the sheet that shows, whatever the window
+  const n = $('note'), b = $('back').style; if(n.hidden || X0 === undefined || shown !== here){ if(shown !== 'experiments') b.left = ''; return; }
+  const [mx, my, w, ht] = PAPER, x = mx - w / 2, top = Math.max(my - ht / 2 + 24, Y0 + 7), low = Math.min(my + ht / 2 - 9, Y0 + PH - 6), W = (w - 28) * DOT, H = (low - top) * DOT, rows = [...$('notes').children], many = Math.max(1, rows.length);
+  Object.assign(n.style, {left:(x + 14 - X0) * DOT + 'px', top:(top - Y0) * DOT + 'px', width:W + 'px', height:H + 'px', transformOrigin:`50% ${(my - top) * DOT}px`});
+  const pen = (box, cap, room) => { if(!box) return; if(!box.dataset.wide){ box.style.fontSize = cap * 1.25 + 'px'; return; } const c = Math.min(cap, room / box.dataset.wide); box.style.width = box.dataset.wide * c + 'px'; box.style.height = 1.5 * c + 'px'; box.firstChild.style.strokeWidth = Math.max(.1, 1.3 / c); };
+  // a long list on a phone needs the title's room
+  const head = many > 7 && H < 400 ? 38 : Math.max(38, Math.min(H * .16, 40 * DOT)); $('notename').style.height = head + 'px'; pen($('notename').firstElementChild, head * .52, W - 8);
+  const row = Math.max(26, Math.min((H - head) / many, Math.max(48, 30 * DOT))), cap = Math.min(row * .44, 15 * DOT);
+  $('notename').style.paddingLeft = cap * .4 + 'px';
+  for(const r of rows){ r.style.height = row + 'px'; r.firstChild.style.fontSize = cap + 'px'; pen(r.firstChild.lastElementChild, cap, W - cap); }
+  b.left = Math.max(-3 * DOT, (x - X0) * DOT - $('back').offsetWidth + 2 * DOT) + 'px';      // the arrow stands beside the sheet, not on the last line
+}
+async function openNote(){
+  $('note').hidden = false;
+  try {
+    const get = (f, o) => again(() => fetch('experiments/' + f, o).then(r => { if(!r.ok) throw Error(r.status); return r.json(); })), [letters, all] = await Promise.all([hand ?? get('hand.json?bf95eb49'), get('list.json', {cache:'no-cache'})]); hand = letters;
+    if(!now.list) return; const key = JSON.stringify(all); if(key !== listed){
+      $('notename').replaceChildren(written(TITLE, 5)); $('notename').setAttribute('aria-label', TITLE);
+      $('notes').replaceChildren(...all.filter(x => /^[a-z0-9-]+$/.test(x.slug) && x.name).map(({slug, name}, i) => {
+        const li = document.createElement('li'), a = document.createElement('a'); a.href = `experiments/${slug}/`; a.setAttribute('aria-label', name); a.draggable = false; a.append(written(name, i + 11)); li.append(a);
+        a.onpointermove = e => { if(e.pointerType === 'mouse' && $('line').textContent !== name) say(name); }; a.onpointerleave = e => { if(e.pointerType === 'mouse') say(idle()); }; a.onfocus = () => { if(a.matches(':focus-visible')) say(name); }; return li;
+      })); listed = key;
+    }
+  } catch { if(now.list) say("The list won't open right now. Try again later."); return; }
+  jot();
+}
+
 async function openBook(key){
   $('book').hidden = false; leafAt = 0; const w = $('words');
   if(w.dataset.book !== key){
@@ -1690,9 +1747,10 @@ function show(){
     if(hint && !OUT.includes(name) && !away(name)){ hint = null; try { localStorage.inside = 1; } catch {} }
   }
   came = null; if(!$('mapview').hidden){ $('mapview').hidden = true; stir(); } if(from !== name) park(true);      // the ride ends only if you go somewhere else
-  if(from && from !== name && !inPlace(from, name)){ $('spots').setAttribute('aria-pressed', false); if(s.book) $('book').style.visibility = 'hidden'; }      // a book's words wait for its picture
+  if(from && from !== name && !inPlace(from, name)){ $('spots').setAttribute('aria-pressed', false); if(s.book) $('book').style.visibility = 'hidden'; if(s.list) $('note').style.visibility = 'hidden'; }      // a book's words wait for its picture
   now = s; here = name; pointed = focused = null; air();
   if(s.book) openBook(s.book); else $('book').hidden = true;
+  if(s.list) openNote(); else $('note').hidden = true;
   if(video) name === 'bed' && tv.on ? video.play().catch(() => {}) : video.pause();
   paint(name); $('pic').setAttribute('aria-label', s.alt);
   link($('left'), s.left, 'Turn left'); link($('right'), s.right, 'Turn right'); link($('back'), s.left || s.right ? null : s.back?.[0], s.back?.[1]);   // where you can turn around, there's no need for it
@@ -1720,7 +1778,7 @@ const aim = e => { const arrow = e.target.closest('.nav'); point(arrow ? null : 
 $('view').onpointermove = aim; let pressed = null;      // the scene on screen when the button or finger went down, and where a click there leads if that scene is already on its way out
 $('view').onpointerdown = e => { const old = SCENES[shown]; pressed = {on:shown, to:shown !== here && old && gloom() < .8 ? old.spots[hit(e, old.spots)]?.[1] : null}; aim(e); };
 $('view').addEventListener('click', e => {      // a click that began on the scene you're leaving belongs to that scene, never to the one that comes up under it
-  const p = pressed; pressed = null; if(!p || !e.detail || p.on === here || e.target.closest('.nav, #book')) return;
+  const p = pressed; pressed = null; if(!p || !e.detail || p.on === here || e.target.closest('.nav, #book, #note')) return;
   e.preventDefault(); e.stopImmediatePropagation(); if(typeof p.to === 'string' && p.to[0] === '#') location.hash = p.to;
 }, true);
 $('view').onpointerleave = e => point(null, e.pointerType === 'mouse');
