@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Waterfall walk</title>
+<meta name="theme-color" content="#2c190d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--ink:#140c08;--cream:#f4ecd8;--glow:#ffc56a;--icon:2px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{height:100vh;height:100svh;background:var(--ink);color:var(--cream);font:17px/1.35 Arimo,Arial,"Liberation Sans",sans-serif;display:flex;flex-direction:column;overflow:hidden;cursor:url(ui/cursor-arrow.png) 0 0,auto}
+a{cursor:url(ui/cursor-hand.png) 10 1,pointer}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#pic{position:absolute;display:block;image-rendering:pixelated}
+footer{flex:none;background:#3a2213 url(ui/footer.png) top/calc(480*var(--icon)) calc(40*var(--icon));image-rendering:pixelated;box-shadow:0 0 14px rgb(0 0 0/.7);position:relative;padding:8px 12px;display:flex;align-items:center;gap:12px}
+#line{margin:0;flex:1;min-height:40px;display:flex;align-items:center;padding:4px 12px;background:rgb(14 7 3/.66);border:2px solid;border-color:#1a0d06 #855733 #9a6740 #2a170b;border-radius:4px}
+#home{min-height:40px;padding:4px 14px;display:flex;align-items:center;color:var(--cream);text-decoration:none;background:rgb(14 7 3/.8);border:2px solid;border-color:#855733 #1a0d06 #2a170b #9a6740;border-radius:4px}
+#home:hover{border-color:var(--glow);color:var(--glow)}#home:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+noscript p{margin:0;padding:14px}
+@media(max-width:600px){body{font-size:16px}}
+@media(max-height:480px){footer{padding:3px 10px}#line,#home{min-height:34px;padding-top:2px;padding-bottom:2px;font-size:15px}}
+</style>
+</head>
+<body>
+<main id="stage"><canvas id="pic" width="640" height="350" role="img" aria-label="A frozen waterfall in a bowl of dark rock, and you, in a green jacket and a black toque, standing in the snow in front of it."></canvas></main>
+<footer><a id="home" href="../../#desk">Cabin</a><p id="line" aria-live="polite">The frozen waterfall. Tap or click where you want to walk.</p></footer>
+<noscript><p>This one needs JavaScript.</p></noscript>
+<script src="walk.js"></script>
+</body>
+</html>
