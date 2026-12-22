@@ -34,16 +34,16 @@ button:hover{border-color:var(--glow);color:var(--glow)}
 button:focus-visible,.nav:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .nav{position:absolute;display:flex;align-items:center;justify-content:center;padding:calc(6*var(--px));-webkit-tap-highlight-color:transparent}
 .nav[hidden]{display:none}
-.nav img,#spots img{display:block;image-rendering:pixelated}
-.turn img{width:calc(22*var(--px));height:calc(16*var(--px))}#back img{width:calc(23*var(--px));height:calc(20*var(--px))}#spots img,#sound img{width:calc(16*var(--icon));height:auto}
+.nav img{display:block;image-rendering:pixelated}
+.turn img{width:calc(22*var(--px));height:calc(16*var(--px))}#back img{width:calc(23*var(--px));height:calc(20*var(--px))}#sound img{width:calc(16*var(--icon));height:auto}
 .turn{top:calc(var(--mid) - 14*var(--px))}
 #left{left:calc(var(--side) - 2*var(--px))}#right{right:calc(var(--side) - 2*var(--px))}
 #left:hover img{transform:translateX(calc(-2*var(--px)))}#right:hover img{transform:translateX(calc(2*var(--px)))}#back:hover img{transform:translateX(calc(-2*var(--px)))}
 #back{left:calc(50% - 17*var(--px));bottom:calc(var(--low) - 2*var(--px))}
 footer{background:#3a2213 url(ui/footer.png) top/calc(480*var(--icon)) calc(40*var(--icon));padding:10px 16px;display:flex;align-items:center;gap:12px 16px}
 #line{margin:0;flex:1;min-height:48px;display:flex;align-items:center;padding:6px 14px}
-#line,#bag li{background:rgb(14 7 3/.66);border:2px solid;border-color:#1a0d06 #855733 #9a6740 #2a170b;border-radius:4px}
-#bag{margin:0;padding:0;display:flex;gap:6px;list-style:none}
+#line,#bag li,#spots{background:rgb(14 7 3/.66);border:2px solid;border-color:#1a0d06 #855733 #9a6740 #2a170b;border-radius:4px}
+#tray{flex:none;display:flex;gap:6px}#bag{margin:0;padding:0;display:flex;gap:6px;list-style:none}
 #bag li{width:48px;height:48px;display:flex}
 #bag button{flex:1;padding:0;border:0;background:none}
 #bag button[aria-pressed=true]{outline:2px solid var(--glow);outline-offset:-2px;background:rgb(255 200 120/.15)}
@@ -93,12 +93,12 @@ body.aiming #view{cursor:crosshair}
 #program{flex:1;width:100%;border:0;background:#000;display:block}
 @media(max-width:600px){#bar a{display:none}}
 #sound{flex:none;min-height:48px;min-width:48px;display:flex;align-items:center;justify-content:center;padding:6px}
-#spots{flex:none;min-height:48px;display:flex;align-items:center;gap:10px;padding:6px 14px;font-size:15px}
-#spots[aria-pressed=true]{color:var(--glow);border-color:var(--glow)}
+#spots{flex:none;width:48px;height:48px;padding:0;display:flex;align-items:center;justify-content:center}#spots img{width:calc(16*var(--icon));max-width:80%;height:auto;display:block;image-rendering:pixelated}
+#spots:hover{border-color:var(--glow)}#spots[aria-pressed=true]{background:#a8641c;border-color:var(--glow);outline:2px solid var(--glow);outline-offset:1px}
 noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
-@media(max-width:860px){footer{flex-wrap:wrap;padding:8px 10px}#line{flex-basis:60%}#bag{order:3;width:100%;justify-content:center}#bag li{width:auto;max-width:48px;flex:1;aspect-ratio:1;height:auto}}
+@media(max-width:860px){footer{flex-wrap:wrap;padding:8px 10px}#line{flex-basis:60%}#tray{order:3;width:100%;justify-content:center}#bag{flex:0 1 426px}#bag li{width:auto;max-width:48px;flex:1;aspect-ratio:1;height:auto}#spots{width:calc((100% - 48px)/9);max-width:48px;height:auto;aspect-ratio:1}}
 @media(max-width:600px){body{font-size:16px}}
-@media(max-height:480px){footer{padding:5px 10px;flex-wrap:nowrap}#line{flex-basis:0;min-height:40px}#bag{order:0;width:auto}#bag li{width:34px;height:34px;flex:none}#spots{min-height:40px}}
+@media(max-height:480px){footer{padding:5px 10px;flex-wrap:nowrap}#line{flex-basis:0;min-height:40px}#tray{order:0;width:auto}#bag{flex:none}#bag li,#spots{width:34px;height:34px;flex:none}}
 </style>
 </head>
 <body>
@@ -127,9 +127,9 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
 </main>
 <footer>
   <p id="line" aria-live="polite"></p>
-  <ul id="bag" aria-label="Inventory"></ul>
+  <div id="tray"><ul id="bag" aria-label="Inventory"></ul>
+  <button id="spots" type="button" aria-pressed="false" aria-label="Show clickable spots"><img src="ui/look.png" alt=""></button></div>
   <button id="sound" type="button" aria-pressed="true" aria-label="Sound"><img src="ui/sound.png" alt=""></button>
-  <button id="spots" type="button" aria-pressed="false"><img src="ui/look.png" alt=""><span>Show clickable spots</span></button>
   <section id="player" aria-label="Record player" hidden><div><span>Now playing</span><button id="move" type="button">Move</button><button id="stop" type="button">Stop</button></div><div id="screen"></div></section>
 </footer>
 <noscript><p>This cabin needs JavaScript. You can still play <a href="https://riri2010.github.io/corlanes-hunts/">Corlanes Hunts</a> or <a href="games/align-five/">Align Five</a>, or <a href="https://github.com/riri2010">visit my GitHub</a>.</p></noscript>
@@ -274,7 +274,7 @@ function binoculars(){
 const PATCHES = {landing:['nh', 'helmet', [478,211,62,59]], door:['nk', 'keys', [331,169,9,11]], cards:['nk', 'keys', [373,240,39,42]], trunkopen:['nm', 'map', [223,180,67,61]]};   // part, item, x, y, width, height
 function mend(room, name){
   const p = PATCHES[name]; if(!p || room.mended || !room[p[0]] || !has(p[1])) return;
-  room.mended = true; room.img.getContext('2d').drawImage(room[p[0]], p[2][0], p[2][1]);
+  room.mended = true; if(room.light) dimAt(room[p[0]], room.light, p[2][0], p[2][1]); room.img.getContext('2d').drawImage(room[p[0]], p[2][0], p[2][1]);
 }
 const OUTSIDE = ['outside', 'mailbox', 'yard', 'yardopen', 'lookout'];
 
@@ -320,7 +320,7 @@ function ride(){
   f.addEventListener('load', () => f.focus(), {once:true});
 }
 function park(silent){
-  if(!riding) return; riding = false; $('ride').hidden = true; $('rideframe').src = 'about:blank';
+  if(!riding) return; riding = false; stir(); $('ride').hidden = true; $('rideframe').src = 'about:blank';
   if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .1);
   if(silent) return;      // the ride starts and ends out front, so that's where you come back to
   const words = 'You ride back up to the cabin and switch off the engine.';
@@ -421,19 +421,72 @@ addEventListener('click', e => { const b = e.target.closest('button'); if(b && b
 //   EFFECTS.outside = (g, t) => { g.fillStyle = '#fff'; g.fillRect(50, t * 20 % 250, 1, 1); };
 const EFFECTS = {}, FPS = 15, still = matchMedia('(prefers-reduced-motion: reduce)');
 const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
-const layer = (w, h, o) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
+// Every canvas here is dueSoon to stay in ordinary memory: once one that lives on the graphics chip is drawn into the picture, reading the
+// picture back means waiting for the chip, every frame. Phones feel that most.
+const layer = (w, h, o = {willReadFrequently:true}) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = '38376226';   // changes whenever the pictures do, so browsers never mix old pictures with a new page
+const PICS = '586813ba';
+const PAGE = '78af6cf0';
+fetch('version.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : null).then(v => {
+  v = v?.trim(); if(!v || v === PAGE) return;
+  try { if(sessionStorage.reloadedFor === v) return; sessionStorage.reloadedFor = v; } catch { return; }
+  location.reload();
+}, () => {});   // changes whenever the pictures do, so browsers never mix old pictures with a new page
 // The server is sometimes too busy to answer, so ask up to four times before giving up.
 async function again(ask){ for(let wait = 400; ; wait *= 2) try { return await ask(); } catch(e){ if(wait > 2000) throw e; await new Promise(r => setTimeout(r, wait)); } }
-const [palettes, shapes] = ['palettes', 'spots'].map(f => again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())));   // shapes: what can be clicked, pixel by pixel
+// ---- The time of day and the weather: what the sky is doing over the cabin's own corner of the world, the same for every visitor.
+// ?tod=night picks any look, ?weather=clear, overcast or snow picks the weather. The oc looks are the ones under cloud, where you can't tell where the sun is.
+const TIMES = ['sunrise', 'noon', 'sunset', 'dusk', 'night', 'ocday', 'ocdusk', 'ocnight'], PLACE = [55.76, -120.24];
+// The sun over PLACE, by the usual short formula (good to about a minute, and it needs no time zone): how high it is in degrees, and whether it's still morning.
+function sunAt(ms){
+  const R = Math.PI / 180, d = ms / 864e5 - 10957.5, a = (357.529 + .98560028 * d) * R, l = (280.459 + .98564736 * d + 1.915 * Math.sin(a) + .02 * Math.sin(2 * a)) * R, tilt = 23.439 * R;
+  const ra = Math.atan2(Math.cos(tilt) * Math.sin(l), Math.cos(l)), dec = Math.asin(Math.sin(tilt) * Math.sin(l)), h = ((280.4606 + 360.9856474 * d + PLACE[1]) * R) - ra, lat = PLACE[0] * R;
+  return {high:Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(h)) / R, morning:Math.sin(h) < 0};
+}
+// Low sun from when it comes up until it is 6 degrees high (it never gets past 11 at midwinter), dusk down to 8 below the horizon (it never gets past 11 below at midsummer).
+function lookUnder(ms, w){
+  const {high, morning} = sunAt(ms), cloudy = w.clouds >= 80;
+  return high < -8 ? (cloudy ? 'ocnight' : 'night') : high < -1 ? (cloudy ? 'ocdusk' : 'dusk') : high < 6 ? (cloudy ? 'ocdusk' : morning ? 'sunrise' : 'sunset') : cloudy ? 'ocday' : 'noon';
+}
+// The weather comes from Open-Meteo (free, no key, credited in the Credits book). To use another source, change this address and weather(),
+// which answers {clouds: 0 to 100, snow: 0 to 1 (how hard it's snowing), at: when, in ms}.
+const WEATHER = `https://api.open-meteo.com/v1/forecast?latitude=${PLACE[0]}&longitude=${PLACE[1]}&current=cloud_cover,weather_code`;
+async function weather(){
+  const r = await fetch(WEATHER, {credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(15000)}); if(!r.ok) throw Error(r.status);
+  const {cloud_cover:c, weather_code:k} = (await r.json()).current; if(!Number.isFinite(c) || !Number.isFinite(k)) throw Error('no weather');
+  // codes: 3 overcast, 45 and up fog, rain or snow, so no sun either; the snowy ones say how hard. Rain counts as cloud: it's always winter here
+  return {clouds:k === 3 || k >= 45 ? Math.max(c, 90) : c, snow:{71:.4, 73:.7, 75:1, 77:.3, 85:.5, 86:1}[k] ?? 0, at:Date.now()};
+}
+// The last answer is kept for half an hour. When a new one takes more than a second (or never comes), the old one does, or else a clear sky.
+async function skyNow(){
+  const q = new URLSearchParams(location.search), CLEAR = {clouds:0, snow:0, at:0}, pick = {clear:CLEAR, overcast:{clouds:100, snow:0, at:0}, snow:{clouds:100, snow:1, at:0}}[q.get('weather')];
+  if(pick) return pick; if(TIMES.includes(q.get('tod'))) return q.get('tod').startsWith('oc') ? {clouds:100, snow:0, at:0} : CLEAR;
+  let old = null; try { old = JSON.parse(localStorage.weather); if(![old.clouds, old.snow, old.at].every(Number.isFinite)) old = null; } catch { old = null; }
+  const age = Date.now() - old?.at; if(age >= 0 && age < 18e5) return old;
+  const fresh = Promise.resolve().then(weather).then(w => { try { localStorage.weather = JSON.stringify(w); } catch {} return w; }).catch(() => null);
+  return await Promise.race([fresh, new Promise(r => setTimeout(r, 1000, null))]) ?? old ?? CLEAR;
+}
+let TOD, FALL = 1;   // the look, settled once before the first picture and then kept for the whole visit; and how much snow is falling
+const settled = skyNow().then(w => {
+  const q = new URLSearchParams(location.search).get('tod'); TOD = TIMES.includes(q) ? q : lookUnder(Date.now(), w);
+  FALL = w.snow ? .8 + .8 * Math.min(1, w.snow) : w.clouds >= 80 ? .55 : .3;
+});
+const TODFILES = new Set(["backleft","backright","door-door","frontleft","frontleft-2","frontleft-3","frontright","frontright-2","frontright-3","lakeview","lookout","mailbox","outside","outside-2","outside-3","outside-door","outside-yt","yard","yardopen"]);   // a picture of their own for each time: scenes/tod/<time>/<name>
+const LIGHT = new Set(["bed","books","cards","desk","door","fireside","games","guestbook","hearth","laptop","loft","lounge","photo","photoback"]), KEEP = {"noon":[1,1,1],"sunrise":[0.75,0.52,0.36],"sunset":[0.75,0.5,0.32],"dusk":[0.12,0.14,0.22],"night":[0,0,0],"ocday":[0.8,0.84,0.88],"ocdusk":[0.1,0.12,0.17],"ocnight":[0,0,0]};   // rooms inside: how much of their daylight stays
+// take a room's daylight away, as much as the time calls for: c's (sx, sy, w, h) lines up with the layer at (x, y)
+function dimAt(c, L, x, y, sx = 0, sy = 0, w = c.width, ht = c.height){
+  const g = c.getContext('2d'), d = g.getImageData(sx, sy, w, ht), l = L.getContext('2d').getImageData(x, y, w, ht).data, k = KEEP[TOD].map(v => 1 - v), p = d.data;
+  for(let i = 0; i < p.length; i += 4){ p[i] -= l[i] * k[0]; p[i + 1] -= l[i + 1] * k[1]; p[i + 2] -= l[i + 2] * k[2]; }
+  g.putImageData(d, sx, sy);
+}
+const [palettes, shapes] = [settled.then(() => TOD === 'noon' ? 'palettes' : 'palettes-' + TOD), 'spots'].map(async f => { f = await f; return again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())); });   // shapes: what can be clicked, pixel by pixel
 // Some private browsers scramble what a page reads back from a canvas. There, show the plain picture.
 const readable = (() => { mix.fillStyle = '#4080c0'; mix.fillRect(0, 0, 8, 8); const d = mix.getImageData(0, 0, 8, 8).data; for(let i = 0; i < 256; i += 4) if(Math.abs(d[i]-64) + Math.abs(d[i+1]-128) + Math.abs(d[i+2]-192) > 9) return false; return true; })();
 // 8x8 ordered pattern: it stays still from frame to frame, so moving things don't make the whole picture crawl.
 const BAYER = Array.from({length:64}, (_, i) => { let x = i & 7, y = i >> 3, v = 0; for(let b = 0; b < 3; b++){ v = v * 4 + (((x ^ y) & 1) * 2 + (y & 1)); x >>= 1; y >>= 1; } return v; });
 const STEP = new Uint8Array(64 << 8);   // 256 -> 32 colour steps, nudged to hide the steps between table entries
 for(let q = 0; q < 64; q++) for(let v = 0; v < 256; v++) STEP[q << 8 | v] = (v * 31 + q * 4) / 255;
-let PW, PH, LEFT, TOP, X0, Y0, DOT = 1, SPOT, NUDGE, done, dots, last, lastRoom;
+let PW, PH, LEFT, TOP, X0, Y0, DOT = 1, SPOT, NUDGE, done, dots, last, lastRoom, src, plain, srcImage, views = 0;   // src: the frame being made; plain: the room with nothing moving; views goes up when the size changes
 
 // The wooden bars and icons keep whole pixels too.
 function trim(){
@@ -453,7 +506,8 @@ function fit(){
   DOT = px;
   if(w === PW && h === PH) return;
   PW = w; PH = h; X0 = FULL[0] - w >> 1; Y0 = FULL[1] - h >> 1; LEFT = 120 - X0; TOP = 50 - Y0; lastRoom = null;
-  for(const g of [mix, screen2d]){ g.canvas.width = w; g.canvas.height = h; }
+  for(const g of [mix, screen2d, ...chip ? [chip] : []]){ g.canvas.width = w; g.canvas.height = h; }
+  views++; src = new Uint32Array(w * h); plain = new Uint32Array(w * h); srcImage = new ImageData(new Uint8ClampedArray(src.buffer), w, h);
   SPOT = new Uint8Array(w * h); NUDGE = new Uint16Array(w * h); last = new Uint32Array(w * h);
   for(let y = 0, i = 0; y < h; y++) for(let x = 0; x < w; x++, i++){ const X = x + X0, Y = y + Y0; SPOT[i] = BAYER[(Y & 7) << 3 | X & 7]; NUDGE[i] = BAYER[(Y + 3 & 7) << 3 | (X + 5 & 7)] << 8; }
   done = screen2d.createImageData(w, h); dots = new Uint32Array(done.data.buffer);
@@ -464,11 +518,10 @@ function fit(){
 // Some shapes carry a second, convex one that is only for clicking.
 const GLOW = [255, 197, 106], GLOWING = (255 << 24 | GLOW[2] << 16 | GLOW[1] << 8 | GLOW[0]) >>> 0;
 function outline([x0, y0, w, h, runs, clicks]){
-  const on = new Uint8Array(FULL[0] * FULL[1]), fill = [], edge = []; let i = 0, bit = 0;
-  for(const r of runs.split(' ')){ if(bit) for(let k = i; k < i + +r; k++){ const p = (y0 + (k / w | 0)) * FULL[0] + x0 + k % w; on[p] = 1; fill.push(p); } i += +r; bit ^= 1; }
-  const seen = new Uint8Array(on);
-  for(const p of fill) for(const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const x = p % FULL[0] + dx, y = (p / FULL[0] | 0) + dy, q = y * FULL[0] + x; if(x >= 0 && x < FULL[0] && y >= 0 && y < FULL[1] && !seen[q]){ seen[q] = 1; edge.push(q); } }
-  return {on, hit:clicks ? outline(clicks).on : on, fill, edge, size:fill.length, box:[x0, y0, w, h]};
+  const on = new Uint8Array(FULL[0] * FULL[1]), fill = []; let i = 0, bit = 0;
+  for(const r of runs.split(' ')){ if(bit) for(let k = i, n = i + +r; k < n; k++){ const p = (y0 + (k / w | 0)) * FULL[0] + x0 + k % w; on[p] = 1; fill.push(p); } i += +r; bit ^= 1; }
+  return {on, hit:clicks ? outline(clicks).on : on, fill:Uint32Array.from(fill), size:fill.length, box:[x0, y0, w, h],
+    get edge(){ const seen = new Uint8Array(on), edge = []; for(const p of fill) for(const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const x = p % FULL[0] + dx, y = (p / FULL[0] | 0) + dy, q = y * FULL[0] + x; if(x >= 0 && x < FULL[0] && y >= 0 && y < FULL[1] && !seen[q]){ seen[q] = 1; edge.push(q); } } return edge; }};
 }
 let pointed = null, focused = null;   // the spot under the pointer, and the one chosen with the keyboard
 let hint = 'door';   // until someone has been inside once
@@ -476,10 +529,10 @@ try { if(localStorage.inside) hint = null; } catch {}
 const lit = room => Object.entries(room.spots).filter(([k]) => Object.hasOwn(now.spots, k) && (k === pointed || k === focused || (k === hint && here === 'outside') || $('spots').getAttribute('aria-pressed') === 'true'));
 const within = (list, f) => { for(const p of list){ const x = p % FULL[0] - X0, y = (p / FULL[0] | 0) - Y0; if(x >= 0 && x < PW && y >= 0 && y < PH) f(y * PW + x, x, y); } };
 // Which spot is at this point of the screen? Fingers may miss by a little.
-function hit(e){
-  const room = rooms.now, q = $('view').getBoundingClientRect(); if(!room) return null;
+function hit(e, spots){
+  const room = rooms.now, q = $('view').getBoundingClientRect(); if(!room || (!spots && shown !== here)) return null; spots ??= now.spots;
   const x = Math.floor((e.clientX - q.left) / DOT) + X0, y = Math.floor((e.clientY - q.top) / DOT) + Y0, reach = e.pointerType === 'touch' ? Math.ceil(12 / DOT) : 1;
-  const all = Object.entries(room.spots).filter(([k]) => Object.hasOwn(now.spots, k)).sort((a, b) => a[1].size - b[1].size);
+  const all = Object.entries(room.spots).filter(([k]) => Object.hasOwn(spots, k)).sort((a, b) => a[1].size - b[1].size);
   for(let r = 0; r <= reach; r++) for(const [k, s] of all) for(let dy = -r; dy <= r; dy++) for(let dx = -r; dx <= r; dx++){
     if(Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
     const X = x + dx, Y = y + dy; if(X >= 0 && X < FULL[0] && Y >= 0 && Y < FULL[1] && s.hit[Y * FULL[0] + X]) return k;
@@ -487,19 +540,34 @@ function hit(e){
   return null;
 }
 
-// For every colour (32 steps per channel), the two palette colours to mix and how much of the second one.
+// For every colour (32 steps per channel), the two palette colours to mix and how much of the second one. A picture only uses a few
+// thousand of the 32768, so each is worked out the first time it turns up (255 = not yet).
 function table(base64){
   const pal = Uint8Array.from(atob(base64), c => c.charCodeAt(0)), n = pal.length / 3, rgba = new Uint32Array(n);
   for(let i = 0; i < n; i++) rgba[i] = (255 << 24 | pal[i*3+2] << 16 | pal[i*3+1] << 8 | pal[i*3]) >>> 0;
   const near = (r, g, b) => { let best = 1e9, k = 0; for(let i = 0, j = 0; i < n; i++, j += 3){ const x = r-pal[j], y = g-pal[j+1], z = b-pal[j+2], d = 3*x*x + 4*y*y + 2*z*z; if(d < best){ best = d; k = i; } } return k; };
-  const one = new Uint32Array(32768), two = new Uint32Array(32768), amount = new Uint8Array(32768);
-  for(let i = 0; i < 32768; i++){
+  const one = new Uint32Array(32768), two = new Uint32Array(32768), amount = new Uint8Array(32768).fill(255);
+  const find = i => {
     const r = (i >> 10) * 255 / 31, g = (i >> 5 & 31) * 255 / 31, b = (i & 31) * 255 / 31, a = near(r, g, b), A = a * 3;
     const c = near(2*r - pal[A], 2*g - pal[A+1], 2*b - pal[A+2]), C = c * 3, x = pal[C]-pal[A], y = pal[C+1]-pal[A+1], z = pal[C+2]-pal[A+2], l = x*x + y*y + z*z;
     one[i] = rgba[a]; two[i] = rgba[c];
     amount[i] = l ? Math.max(0, Math.min(64, Math.round(64 * ((r-pal[A])*x + (g-pal[A+1])*y + (b-pal[A+2])*z) / l))) : 0;
-  }
-  return {one, two, amount};
+    return amount[i];
+  };
+  return {one, two, amount, find, all(){      // the whole table, for the graphics chip, worked out a stretch at a time: the palette is sorted by green, so each search can stop early
+    const by = Array.from({length:n}, (_, i) => i).sort((a, b) => pal[a * 3 + 1] - pal[b * 3 + 1] || a - b), P = new Float64Array(n * 3), start = new Uint8Array(768), out = new Uint8Array(32768 * 4);
+    by.forEach((i, j) => { P[j * 3] = pal[i * 3]; P[j * 3 + 1] = pal[i * 3 + 1]; P[j * 3 + 2] = pal[i * 3 + 2]; }); for(let g = 0, j = 0; g < 768; g++){ while(j < n - 1 && P[j * 3 + 1] < g - 256) j++; start[g] = j; }
+    const seek = (r, g, b, guess) => { let k = guess, x = r - P[k * 3], y = g - P[k * 3 + 1], z = b - P[k * 3 + 2], best = 3*x*x + 4*y*y + 2*z*z; const s = start[Math.max(0, Math.min(767, g + 256 | 0))];
+      for(let j = s; j < n; j++){ y = P[j * 3 + 1] - g; if(y > 0 && 4*y*y > best) break; x = r - P[j * 3]; z = b - P[j * 3 + 2]; const d = 3*x*x + 4*y*y + 2*z*z; if(d < best || (d === best && by[j] < by[k])){ best = d; k = j; } }
+      for(let j = s - 1; j >= 0; j--){ y = g - P[j * 3 + 1]; if(y > 0 && 4*y*y > best) break; x = r - P[j * 3]; z = b - P[j * 3 + 2]; const d = 3*x*x + 4*y*y + 2*z*z; if(d < best || (d === best && by[j] < by[k])){ best = d; k = j; } }
+      return k; };
+    let i = 0, a = 0, c = 0; const go = until => { for(; i < until; i++){
+      const r = (i >> 10) * 255 / 31, g = (i >> 5 & 31) * 255 / 31, b = (i & 31) * 255 / 31; a = seek(r, g, b, a); const A = a * 3; c = seek(2*r - P[A], 2*g - P[A+1], 2*b - P[A+2], c);
+      const C = c * 3, x = P[C]-P[A], y = P[C+1]-P[A+1], z = P[C+2]-P[A+2], l = x*x + y*y + z*z;
+      out[i * 4] = by[a]; out[i * 4 + 1] = by[c]; out[i * 4 + 2] = l ? Math.max(0, Math.min(64, Math.round(64 * ((r-P[A])*x + (g-P[A+1])*y + (b-P[A+2])*z) / l))) : 0; out[i * 4 + 3] = 255;
+    } };
+    return {out, rgba:new Uint8Array(rgba.buffer), n, more(k = 32768){ go(Math.min(32768, i + k)); return i < 32768; }};
+  }};
 }
 // A room with a fire has its lighting baked three ways: burning low, leaning left and leaning right. The mask says what stands in front of the flames.
 const FIRES = {hearth: {box: [170, 174, 60, 50], sheets: [[200, 208.9, 88], [200, 211.4, 90], [200, 216.2, 94]], sparks: [178, 180, 44, 36], count: 7, fps: 15}, fireside: {box: [48, 20, 304, 206], sheets: [[200, 180.7, 341], [200, 187.7, 366], [200, 203.4, 422]], sparks: [51, 22, 298, 198], count: 26, fps: 20}};
@@ -514,7 +582,7 @@ const worn = () => trips >= 8 ? 3 : trips >= 3 ? 2 : 1;
 const YTRAIL = {"outside":[323,221,77,25]}; let yardTrips = 0;
 try { yardTrips = +sessionStorage.yardTrips || 0; } catch {}
 const trodden = () => yardTrips >= 8 ? 3 : yardTrips >= 3 ? 2 : yardTrips >= 1 ? 1 : 0;
-const load = file => again(async () => { const img = new Image(); img.src = file.includes('/') ? file : `scenes/${file}.webp?${PICS}`; await img.decode(); return img; });
+const load = (file, warm) => again(async () => { const img = new Image(); await settled; img.src = file.includes('/') ? file : TOD !== 'noon' && TODFILES.has(file) ? `scenes/tod/${TOD}/${file}.webp?${PICS}` : `scenes/${file}.webp?${PICS}`; if(warm){ await new Promise((ok, no) => { img.onload = ok; img.onerror = no; }); return; } await img.decode(); return img; });   // warm: only get it into the browser's cache
 const flat = img => { const g = layer(img.width, img.height, {willReadFrequently:true}); g.drawImage(img, 0, 0); return g.canvas; };   // decoded once, so every drawing of it is identical
 function picture(name){
   name = SCENES[name]?.book ? 'book' : name;   // every book opens on the same desk
@@ -524,36 +592,55 @@ function picture(name){
     const room = {file, img:flat(img), pal:pals[name], spots:Object.fromEntries(Object.entries(all[name] ?? {}).map(([k, v]) => [k, outline(v)]))};
     parts.forEach((p, i) => { room[p] = flat(more[i]); });
     if(lvl){ const [x, y, w, ht] = YTRAIL[name]; room.img.getContext('2d').drawImage(yt, 0, (lvl - 1) * ht, w, ht, x, y, w, ht); }
+    if(TOD !== 'noon' && LIGHT.has(name)){      // inside: the daylight goes from every lighting of the room, and from what gets laid over it
+      const L = room.light = flat(await load(`${name}-light`));
+      for(const k of ['img', 'left', 'right']) if(room[k]) dimAt(room[k], L, 0, 0);
+      if(room.nb) for(let i = 0; i < 3; i++) dimAt(room.nb, L, NB[0], NB[1], 0, i * NB[3], NB[2], NB[3]);
+    }
     return room;
   })().catch(e => { delete rooms[key]; throw e; });
 }
 const whole = (g, img) => g.drawImage(img, (CORE[0] - FULL[0]) / 2, (CORE[1] - FULL[1]) / 2);
-// Going from one scene to the next, the last picture fades out over the new one.
-const FADE = .4, was = layer(1, 1); let shown, faded = -9;
+// Going from one scene to the next: quickly down to black, the pictures change places, and back up. If the next one is still loading it stays black.
+const OUT = .15, IN = .2; let shown, night = 0, nightAt = 0, nightfall = false;      // night: how dark it was at nightAt, on the way down (nightfall) or back up
+const secs = () => performance.now() / 1000;
+const gloom = () => Math.min(1, Math.max(0, night + (secs() - nightAt) / (nightfall ? OUT : -IN)));
+function darken(on){ night = gloom(); nightAt = secs(); nightfall = on; }
+const fading = () => nightfall ? gloom() < 1 : gloom() > 0;
+const inPlace = (a, b) => a + 'open' === b || b + 'open' === a;      // a lid or a tarp: you haven't gone anywhere, so it just changes
 // The front door opens before you go through it: frames rendered at 15, 35, 55 and 75 degrees.
 const DOORS = {"outside":[310,178,26,42,4],"door":[229,111,72,171,4]}, OPEN = .55;   // x, y, width, height, frames
 let swing = {room:null, at:-9, dir:1};
 const swinging = name => swing.room === name && performance.now() / 1000 - swing.at < OPEN + .1;
-const busy = name => performance.now() / 1000 - faded < FADE || swinging(name);
+const busy = name => shown !== name || fading() || swinging(name);
 function doorway(g, name, room){
   const d = DOORS[name]; if(!d || !room.door || swing.room !== name) return;
   let p = Math.min(1, Math.max(0, (performance.now() / 1000 - swing.at) / OPEN)); if(swing.dir < 0) p = 1 - p;
   const f = Math.round(p * d[4]); if(f > 0) g.drawImage(room.door, 0, (f - 1) * d[3], d[2], d[3], d[0] - 120, d[1] - 50, d[2], d[3]);
 }
-function draw(room, name, t){
-  mix.setTransform(1, 0, 0, 1, LEFT, TOP); mix.globalCompositeOperation = 'source-over'; mix.globalAlpha = 1; whole(mix, room.img); doorway(mix, name, room);
-  STILL[name]?.(mix);
-  if(EFFECTS[name]){ mix.save(); EFFECTS[name](mix, t, room); mix.restore(); }
-  const k = 1 - (performance.now() / 1000 - faded) / FADE;
-  if(k > 0){ mix.save(); mix.setTransform(1, 0, 0, 1, 0, 0); mix.globalAlpha = smooth(k); mix.drawImage(was.canvas, 0, 0, PW, PH); mix.restore(); }
-  const marks = lit(room), chosen = marks.filter(([k]) => k === pointed || k === focused);
-  if(!readable){
-    screen2d.drawImage(mix.canvas, 0, 0); screen2d.fillStyle = `rgb(${GLOW})`;
-    screen2d.globalAlpha = .22; for(const [, s] of marks) within(s.fill, (i, x, y) => screen2d.fillRect(x, y, 1, 1)); screen2d.globalAlpha = 1;
-    return;
+// Effects that stay in one corner of the picture say so here (x, y, width, height), and only that corner is drawn again. null: only snow and sway,
+// which need no drawing. A room that isn't listed is drawn whole.
+const WHOLE = [0, 0, ...FULL], CORNERS = {outside:[245, 36, 145, 168], yard:[308, 130, 120, 29], yardopen:[308, 130, 120, 29], loft:[324, 183, 50, 50], mailbox:null, ...Object.fromEntries(WINDOWS.map(n => [n, null]))};
+const cornerOf = name => swinging(name) || !(name in CORNERS) || (typeof SKIES !== 'undefined' && SKIES[name]) ? WHOLE : CORNERS[name];
+let snowing = null;      // what snow() dueSoon for this time
+function draw(room, name, t, again){
+  const fresh = lastRoom !== name, L = 1 - smooth(gloom()), moves = EFFECTS[name]; if(!readable) return plainDraw(room, name, t, L); if(chip) return chip.draw(room, name, t, L);
+  if(fresh && !again) bare(room, 0); snowing = null;
+  if(L){
+    src.set(plain); if(room.sway && !still.matches) sway(room, t);
+    const corner = moves || STILL[name] || swinging(name) ? cornerOf(name) : null;
+    if(corner){
+      const x = Math.max(0, corner[0] - X0), y = Math.max(0, corner[1] - Y0), w = Math.min(PW, corner[0] + corner[2] - X0) - x, ht = Math.min(PH, corner[1] + corner[3] - Y0) - y, seen = w > 0 && ht > 0;
+      mix.setTransform(1, 0, 0, 1, 0, 0); mix.globalCompositeOperation = 'source-over'; mix.globalAlpha = 1; if(seen) mix.putImageData(srcImage, 0, 0, x, y, w, ht);
+      mix.save(); mix.beginPath(); mix.rect(x, y, Math.max(0, w), Math.max(0, ht)); mix.clip(); mix.setTransform(1, 0, 0, 1, LEFT, TOP); doorway(mix, name, room); STILL[name]?.(mix);
+      if(moves){ mix.save(); moves(mix, t, room); mix.restore(); } mix.restore();
+      if(seen){ const d = new Uint32Array(mix.getImageData(x, y, w, ht).data.buffer); if(d.length === src.length) src.set(d); else for(let r = 0; r < ht; r++) src.set(d.subarray(r * w, r * w + w), (y + r) * PW + x); }
+    } else moves?.(mix, t, room);
+    if(snowing){ const haze = hazeOf(snowing); if(room.haze !== haze){ bare(room, haze); return draw(room, name, t, true); } flakes(t); }
   }
-  const {one, two, amount} = room.table ??= table(room.pal), src = new Uint32Array(mix.getImageData(0, 0, PW, PH).data.buffer), fresh = lastRoom !== name;
-  for(const [key, s] of marks){ const a = chosen.some(([c]) => c === key) ? .26 : .2; within(s.fill, i => { const c = src[i], f = (v, k) => v + (GLOW[k] - v) * a | 0; src[i] = (255 << 24 | f(c >> 16 & 255, 2) << 16 | f(c >> 8 & 255, 1) << 8 | f(c & 255, 0)) >>> 0; }); }
+  if(L < 1){ const k = Math.round(L * 256); for(let i = 0; i < src.length; i++){ const c = src[i]; src[i] = 0xff000000 | (c & 0xff00ff) * k >>> 8 & 0xff00ff | (c >>> 8 & 255) * k & 0xff00; } }
+  for(const [key, s] of L ? lit(room) : []){ const a = (key === pointed || key === focused ? .26 : .2) * L; within(s.fill, i => { const c = src[i], f = (v, k) => v + (GLOW[k] - v) * a | 0; src[i] = (255 << 24 | f(c >> 16 & 255, 2) << 16 | f(c >> 8 & 255, 1) << 8 | f(c & 255, 0)) >>> 0; }); }
+  const {one, two, amount, find} = room.table ??= table(room.pal);
   let top = PH, end = 0;   // rows that changed
   lastRoom = name;
   for(let y = 0, i = 0; y < PH; y++){
@@ -562,12 +649,28 @@ function draw(room, name, t){
       const c = src[i];
       if(c === last[i] && !fresh) continue;   // most of a snowy scene stands still, so skip it
       last[i] = c; changed = true;
-      const q = NUDGE[i], k = STEP[q | c & 255] << 10 | STEP[q | c >> 8 & 255] << 5 | STEP[q | c >> 16 & 255];
-      dots[i] = SPOT[i] < amount[k] ? two[k] : one[k];
+      const q = NUDGE[i], k = STEP[q | c & 255] << 10 | STEP[q | c >> 8 & 255] << 5 | STEP[q | c >> 16 & 255]; let a = amount[k]; if(a === 255) a = find(k);
+      dots[i] = SPOT[i] < a ? two[k] : one[k];
     }
     if(changed){ if(y < top) top = y; end = y + 1; }
   }
   if(top < end) screen2d.putImageData(done, 0, 0, 0, top, PW, end - top);
+}
+// The room with nothing moving, for this size of view. Heavy snow greys out what's far away, more towards the top.
+function bare(room, haze){
+  plain.set(new Uint32Array(room.img.getContext('2d').getImageData(X0, Y0, PW, PH).data.buffer)); room.haze = haze; if(!haze) return;
+  const {see} = snowing, [r, g, b] = FLAKE;
+  for(let y = 0, i = 0; y < PH; y++){ const a = haze * (1 - .75 * smooth((y + Y0 - 90) / 230)); for(let x = 0; x < PW; x++, i++){ const c = plain[i], k = a * see[i] / 255, f = (v, to) => v + (to * .8 - v) * k | 0; plain[i] = (255 << 24 | f(c >> 16 & 255, b) << 16 | f(c >> 8 & 255, g) << 8 | f(c & 255, r)) >>> 0; } }
+}
+// Where a browser scrambles what is read back from a canvas, the picture is shown without the 256 colours (and the trees keep still).
+function plainDraw(room, name, t, L){
+  mix.setTransform(1, 0, 0, 1, LEFT, TOP); mix.globalCompositeOperation = 'source-over'; mix.globalAlpha = 1; whole(mix, room.img); doorway(mix, name, room); STILL[name]?.(mix); snowing = null;
+  if(EFFECTS[name]){ mix.save(); EFFECTS[name](mix, t, room); mix.restore(); }
+  mix.save(); mix.setTransform(1, 0, 0, 1, 0, 0);
+  if(snowing){ mix.fillStyle = `rgb(${FLAKE})`; const {see} = snowing; eachFlake(t, (x, y, w, ht, a, far) => { if(far && see[Math.max(0, y | 0) * PW + Math.max(0, x | 0)] < 128) return; mix.globalAlpha = a; mix.fillRect(x, y, w, ht); }); }
+  if(L < 1){ mix.globalAlpha = 1 - L; mix.fillStyle = '#000'; mix.fillRect(0, 0, PW, PH); } mix.restore(); lastRoom = name;
+  screen2d.drawImage(mix.canvas, 0, 0); screen2d.fillStyle = `rgb(${GLOW})`;
+  screen2d.globalAlpha = .22 * L; for(const [, s] of lit(room)) within(s.fill, (i, x, y) => screen2d.fillRect(x, y, 1, 1)); screen2d.globalAlpha = 1;
 }
 
 // ---- Effects ----------------------------------------------------------------------------------
@@ -632,7 +735,7 @@ function noiseTexture(){
   return d;
 }
 // Computers without a real graphics chip, or too slow for the shader, play a short recording of the same fire instead.
-let gl, recorded = false;
+let gl, recorded = false, lick, lickImage, lickRows;
 const LOOP = {frames:48, across:8, fps:12, start:100};
 const looped = (f, t) => { const u = t % 4, w = Math.max(0, u - 3); return f(LOOP.start + u) * (1 - w) + f(LOOP.start + u - 4) * w; };   // its last second fades into its first
 function flames(room, name){
@@ -666,7 +769,12 @@ function shade(room, name, t, power, side){   // draws the flames on black and r
   gl.viewport(0, 0, w, h); gl.bindTexture(gl.TEXTURE_2D, room.flames);
   gl.uniform2f(gl.u.S, w, h); gl.uniform3fv(gl.u.L, f.sheets.flatMap(([x, y, z]) => [x - f.box[0], y - f.box[1], z]));
   gl.uniform1f(gl.u.T, t % 2000); gl.uniform1f(gl.u.P, .86 + .5 * power); gl.uniform1f(gl.u.K, side * 2 - 1);
-  gl.drawArrays(gl.TRIANGLES, 0, 3); return c;
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  // out of the graphics chip once, and only this corner: drawing the shader's canvas into the picture would move the whole picture onto the chip
+  if(!lick || lick.canvas.width !== w || lick.canvas.height !== h){ lick = layer(w, h); lickImage = lick.createImageData(w, h); lickRows = new Uint32Array(w * h); }
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(lickRows.buffer)); const out = new Uint32Array(lickImage.data.buffer);
+  for(let y = 0; y < h; y++) out.set(lickRows.subarray((h - 1 - y) * w, (h - y) * w), y * w);
+  lick.putImageData(lickImage, 0, 0); return lick.canvas;
 }
 function fire(g, t, room, name){
   const f = FIRES[name], [x, y, w, h] = f.box, live = !recorded, base = live ? blaze(t) : looped(blaze, t), up = flare(t), power = Math.min(1, base + up * .45), side = live ? lean(t) : looped(lean, t), right = power * side, left = power * (1 - side);
@@ -698,38 +806,70 @@ function dropLog(g, t){
   g.globalAlpha = 1 - smooth((a - 5) / 8); g.imageSmoothingEnabled = false; g.drawImage(logPic, Math.round(x - w / 2), Math.round(y - h / 2), Math.round(w), Math.round(h)); g.globalAlpha = 1;
 }
 const BANDS = 7, SWAY = 1.4;      // bands of height, and how far the treetops move at most (pixels)
-function bands(room){
-  const {img, sway} = room, w = img.width, hgt = img.height, src = img.getContext('2d').getImageData(0, 0, w, hgt).data, m = sway.getContext('2d').getImageData(0, 0, w, hgt).data;
-  return room.bands = [0, 1, 2].flatMap(third => Array.from({length:BANDS}, (_, b) => {
-    const g = layer(w, hgt), d = g.createImageData(w, hgt), x0 = third * w / 3, x1 = (third + 1) * w / 3; let any = false;
-    for(let y = 0; y < hgt; y++) for(let x = Math.floor(x0); x < x1; x++){
-      const i = (y * w + x) * 4, k = Math.min(BANDS - 1, Math.round(m[i] / 255 * (BANDS - 1)));
-      if(k !== b || m[i + 1] < 30 || k === 0) continue;
-      d.data[i] = src[i]; d.data[i + 1] = src[i + 1]; d.data[i + 2] = src[i + 2]; d.data[i + 3] = m[i + 1]; any = true;
-    }
-    g.putImageData(d, 0, 0); return any && {canvas:g.canvas, k:b / (BANDS - 1), third};
-  })).filter(Boolean);
-}
-function sway(g, t, room){
-  if(!room.sway || still.matches) return;
-  const list = room.bands ?? bands(room), was = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true;
-  for(const {canvas, k, third} of list){
-    const p = t * .9 - third * .7, gust = .35 + .65 * wob(t * .23 + third * .3, 30), dx = SWAY * k * k * gust * (.65 * Math.sin(p) + .35 * Math.sin(p * 2.3 + 1.7));
-    g.drawImage(canvas, (CORE[0] - FULL[0]) / 2 + dx, (CORE[1] - FULL[1]) / 2);
+// The sway map says how high up a tree each pixel is (red) and how much of it is tree (green). Pixels that move together make one list, and
+// each frame every list is taken from a little to the side, blending the two pixels it falls between.
+function trees(room){
+  const m = new Uint32Array(room.sway.getContext('2d').getImageData(X0, Y0, PW, PH).data.buffer), tree = new Uint8Array(PW * PH), band = new Uint8Array(PW * PH), lists = Array.from({length:BANDS * 3}, () => []);
+  for(let i = 0; i < m.length; i++){ const k = Math.min(BANDS - 1, Math.round((m[i] & 255) / 255 * (BANDS - 1))), a = m[i] >> 8 & 255; if(k && a >= 30){ tree[i] = a; band[i] = k; } }
+  for(let y = 0, i = 0; y < PH; y++) for(let x = 0; x < PW; x++, i++){
+    if(x < 3 || x > PW - 4) continue; const k = band[i] || band[i - 1] || band[i + 1] || band[i - 2] || band[i + 2]; if(k) lists[Math.floor((x + X0) * 3 / FULL[0]) * BANDS + k].push(i);      // the edges reach two pixels past the tree
   }
-  g.imageSmoothingEnabled = was;
+  return room.trees = {view:views, tree, lists:lists.map((l, n) => ({at:Int32Array.from(l), third:n / BANDS | 0, k:n % BANDS / (BANDS - 1)})).filter(l => l.at.length)};
 }
-// Snow: [how many, size, speed down, drift, strength]. Far flakes stay out of the way of whatever is close (the path).
-function snow(g, t, kinds, path){
-  let i = 0; g.fillStyle = '#fbfdff';
-  for(const [count, size, speed, drift, a, far] of kinds){
-    g.save(); if(far) g.clip(path, 'evenodd'); g.globalAlpha = a;
-    for(const stop = i + count; i < stop; i++){
-      const v = speed * (.75 + .5 * rnd(i + .5)), x = rnd(i) * 680 + drift * t + Math.sin(t * (.5 + rnd(i + .2)) + i) * size * 2.2, y = rnd(i + .7) * 366 + v * t;
-      g.fillRect((x % 680 + 680) % 680 - 140, y % 366 - 58, size, size);
+function sway(room, t){
+  const {tree, lists} = room.trees?.view === views ? room.trees : trees(room), part = 1 / 32640;
+  for(const {at, third, k} of lists){
+    const dx = -k * k * leanOf(t, third), o = Math.floor(dx), f = Math.round((dx - o) * 128), e = 128 - f;
+    if(!o && !f) continue;
+    for(let n = 0; n < at.length; n++){
+      const i = at[n], j = i + o, a = tree[j] * e, b = tree[j + 1] * f, r = 32640 - a - b, c = plain[j], d = plain[j + 1], s = plain[i];
+      src[i] = 0xff000000 | ((c >> 16 & 255) * a + (d >> 16 & 255) * b + (s >> 16 & 255) * r) * part + .5 << 16 | ((c >> 8 & 255) * a + (d >> 8 & 255) * b + (s >> 8 & 255) * r) * part + .5 << 8 | ((c & 255) * a + (d & 255) * b + (s & 255) * r) * part + .5;
     }
-    g.restore();
   }
+}
+// Snow: [how many, size, speed down, drift, strength]. Far flakes only show where "clear" lets them (the path, or a window's mask).
+// HOW MUCH: 1 is a calm snowfall, 3 is heavy, 10 is a blizzard; ?snow=5 tries one out. It costs little either way: a flake is about four pixels.
+const TRY = parseFloat(new URLSearchParams(location.search).get('snow')), howMuch = () => TRY >= 0 ? Math.min(12, TRY) : FALL;
+let FLAKE = [251, 253, 255]; const flakeSets = new Map(), covers = new Map();
+function snow(g, t, kinds, clear){ const much = howMuch(), key = kinds.join('|') + '*' + much; snowing = {set:flakeSets.get(key) ?? scatter(key, kinds, much), see:coverOf(clear), much}; }
+function scatter(key, kinds, much){      // where each flake starts, how fast it falls and how it swings
+  const f = []; let from = 0;
+  kinds.forEach(([count, size, speed, drift, a, far], k) => {
+    for(let j = 0; j < Math.round(count * much); j++){
+      const i = j < count ? from + j : 5000 * (k + 1) + j, thick = j >= count * 1.6;      // in thick snow the extra flakes come in squalls, finer and more blurred by their fall
+      f.push(rnd(i) * 680, rnd(i + .7) * 366, speed * (.75 + .5 * rnd(i + .5)) * (thick ? 1.25 : 1), drift * (thick ? 1.8 : 1), .5 + rnd(i + .2), i % 6283, size * 2.2, size * (thick ? .75 + .5 * rnd(i + .9) : 1), size * (thick ? 1 + speed / 34 : 1), Math.min(1, a * (thick ? 1.1 : 1)), far || 0, thick ? 1 : 0);
+    }
+    from += count;
+  });
+  if(flakeSets.size > 8) flakeSets.clear(); const set = Float32Array.from(f); flakeSets.set(key, set); return set;
+}
+function coverOf(clear){      // which pixels of the view far flakes may cover, 0 to 255
+  const had = covers.get(clear); if(had?.view === views) return had.see; const g = layer(PW, PH);
+  if(clear instanceof Path2D){ g.setTransform(1, 0, 0, 1, LEFT, TOP); g.fill(clear, 'evenodd'); } else g.drawImage(clear, -X0, -Y0);
+  const d = g.getImageData(0, 0, PW, PH).data, see = new Uint8Array(PW * PH); for(let i = 0; i < see.length; i++) see[i] = d[i * 4 + 3];
+  if(covers.size > 8) covers.clear(); covers.set(clear, {see, view:views}); return see;
+}
+const hazeOf = s => Math.round(Math.min(.34, Math.max(0, s.much - 1.6) * .042) * 100) / 100;
+function eachFlake(t, f){
+  const s = snowing.set;
+  for(let n = 0; n < s.length; n += 12){
+    let x = (s[n] + s[n + 3] * t + Math.sin(t * s[n + 4] + s[n + 5]) * s[n + 6]) % 680; if(x < 0) x += 680; x += LEFT - 140; const y = (s[n + 1] + s[n + 2] * t) % 366 + TOP - 58;
+    if(x <= -4 || y <= -6 || x >= PW || y >= PH) continue;
+    f(x, y, s[n + 7], s[n + 8], s[n + 11] ? s[n + 9] * (.45 + .55 * smooth(.5 + .5 * Math.sin(x * .011 + y * .016 - t * .8 + Math.sin(x * .023 - t * .35) * 1.3))) : s[n + 9], s[n + 10]);
+  }
+}
+function flakes(t){
+  const {see} = snowing, RB = FLAKE[2] << 16 | FLAKE[0], GG = FLAKE[1] << 8;
+  eachFlake(t, (x, y, w, ht, a, far) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), x1 = x + w, y1 = y + ht;
+    for(let v = y0 < 0 ? 0 : y0; v < y1 && v < PH; v++){
+      const up = (v + 1 < y1 ? v + 1 : y1) - (v > y ? v : y);
+      for(let u = x0 < 0 ? 0 : x0; u < x1 && u < PW; u++){
+        const i = v * PW + u; let k = up * ((u + 1 < x1 ? u + 1 : x1) - (u > x ? u : x)) * a; if(far) k *= see[i] / 255; const q = k * 256 + .5 | 0; if(!q) continue;
+        const c = src[i], p = 256 - q; src[i] = 0xff000000 | (c & 0xff00ff) * p + RB * q >>> 8 & 0xff00ff | (c & 0xff00) * p + GG * q >>> 8 & 0xff00;
+      }
+    }
+  });
 }
 const puff = sprite(48, 48, g => {   // one soft, uneven ball of smoke
   for(let i = 0; i < 26; i++){ const a = rnd(i) * 6.3, d = rnd(i + 30) * 13, r = 6 + rnd(i + 60) * 8, x = 24 + Math.cos(a) * d, y = 24 + Math.sin(a) * d, s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, 'rgb(236 240 246/.2)'); s.addColorStop(1, 'rgb(236 240 246/0)'); g.fillStyle = s; g.fillRect(0, 0, 48, 48); }
@@ -744,20 +884,106 @@ function smoke(g, t, x, y){
 const CABIN = new Path2D('M-140 -60H540V310H-140ZM79 124L117 80H256L264 124L249 128V184H96V128Z'), BOX = new Path2D('M-140 -60H540V310H-140ZM53 26H98L105 16H323L340 78V212H214V225L286 300H272L214 240V300H169V240L112 300H98L169 225V212H49V78Z');
 const flicker = (t, seed) => .5 * wob(t * 5, seed) + .3 * wob(t * 11, seed + 20) + .2 * wob(t * 1.5, seed + 40);
 EFFECTS.outside = (g, t, room) => {
-  sway(g, t, room); smoke(g, t, 187.5, 66);
+  smoke(g, t, 187.5, 66);
   g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgb(255 110 20)'; g.globalAlpha = .16 * blaze(t);   // the fire shows in the windows
   g.fillRect(127, 133, 14, 15); g.fillRect(163, 133, 14, 15); g.fillRect(198, 133, 9, 10);
   glow(g, 220.3, 134, 17, .1 + .3 * flicker(t, 9));
   snow(g, t, [[200, 1, 9, 1.5, .55, 1], [150, 1, 15, 3, .85], [60, 1.5, 24, 5, .85], [16, 2, 34, 8, .8]], CABIN);
 };
-EFFECTS.mailbox = (g, t, room) => (sway(g, t, room), snow)(g, t, [[150, 1, 10, 2, .7, 1], [95, 1.5, 18, 4, .85, 1], [34, 2.4, 32, 7, .9], [12, 4, 50, 11, .8]], BOX);
+EFFECTS.mailbox = (g, t, room) => snow(g, t, [[150, 1, 10, 2, .7, 1], [95, 1.5, 18, 4, .85, 1], [34, 2.4, 32, 7, .9], [12, 4, 50, 11, .8]], BOX);
 const BACK = new Path2D('M-140 -60H540V310H-140ZM93 72L118 0H388L412 72H372V155H125V72Z');
 EFFECTS.yard = EFFECTS.yardopen = (g, t, room) => {
-  sway(g, t, room);
   g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgb(255 110 20)'; g.globalAlpha = .16 * blaze(t);
   g.fillRect(190, 82, 21, 25); g.fillRect(287, 82, 19, 25); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   snow(g, t, [[200, 1, 9, 1.5, .55, 1], [150, 1, 15, 3, .85], [60, 1.5, 24, 5, .85], [16, 2, 34, 8, .8]], BACK);
 };
+// ---- The sky after dark, in every outside view: a fixed field of stars with the Milky Way across it, and on a rare night
+// the northern lights. Under cloud there are none of these. Each view draws only where its render left the sky see-through (scenes/NAME-sky), so it stays behind
+// the ridges and the trees, and it goes into the picture before the dither, like everything else.
+let SKIES = {}; const skies = () => {
+  const q = new URLSearchParams(location.search), MODE = q.get('sky') ?? TOD;
+  if(MODE !== 'night' && MODE !== 'dusk') return {};
+  // the northern lights: about one night in eight, decided once a visit (?aurora=1 or 0 forces it)
+  let aurora = '0'; try { aurora = sessionStorage.aurora ??= Math.random() < .125 ? '1' : '0'; } catch {}
+  if(q.has('aurora')) aurora = q.get('aurora') === '0' ? '0' : '1';
+  const AUR = MODE === 'night' && aurora === '1', DIM = MODE === 'night' ? 1 : .42;
+  const W = FULL[0], H = FULL[1], OX = (CORE[0] - FULL[0]) / 2, OY = (CORE[1] - FULL[1]) / 2;
+  const seeded = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const hash = n => { n = Math.sin(n * 127.1) * 43758.5453; return n - Math.floor(n); }, vn = x => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return hash(i) * (1 - s) + hash(i + 1) * s; };
+  const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  // one view's sky. tilt: how the Milky Way runs across this view; seed: its own scatter of stars
+  function sky(name, seed, tilt){
+    let mask = null, stars = null, twinkle = [], glow = null, curt = null, curtFull = null, ROWS = 0;
+    const img = new Image(); img.src = `scenes/${name}-sky.webp?${PICS}`;
+    img.decode().then(() => {
+      const m = layer(W, H, {willReadFrequently:true}); m.drawImage(img, 0, 0); mask = m.canvas;
+      const a = m.getImageData(0, 0, W, H).data, sk = i => a[i * 4 + 3] / 255;
+      for(let y = 0; y < H; y++) for(let x = 0; x < W; x += 4) if(sk(y * W + x) > .5) ROWS = y + 1;
+      ROWS = Math.max(40, ROWS);
+      const g = layer(W, H), d = g.createImageData(W, H), r = seeded(seed), band = (x, y) => { const dd = (y - (tilt[0] - x * tilt[1])) / 26; return Math.exp(-dd * dd); };
+      // stars: most faint, a few bright; thicker along the Milky Way
+      for(let n = 0; n < 2600 * ROWS / 132; n++){
+        const x = r() * W | 0, y = r() * ROWS | 0, i = y * W + x, s = sk(i), b0 = band(x, y);
+        if(s < .5 || r() > .28 + .72 * b0) continue;
+        const v = Math.pow(r(), 3.2), lum = (34 + 220 * v) * DIM; if(DIM < 1 && lum < 40) continue;
+        const tint = r(), c = tint < .2 ? [.82, .88, 1] : tint > .9 ? [1, .9, .78] : [1, 1, 1];
+        if(v > .55){ twinkle.push([x, y, lum, c, r() * 6.3, .6 + r() * 1.4]); continue; }
+        for(let k = 0; k < 3; k++) d.data[i * 4 + k] = Math.max(d.data[i * 4 + k], lum * c[k]);
+        d.data[i * 4 + 3] = 255;
+      }
+      // the Milky Way's own soft glow: a faint, clumpy band
+      if(MODE === 'night') for(let y = 0; y < ROWS; y++) for(let x = 0; x < W; x++){
+        const i = y * W + x, s = sk(i); if(s < .02) continue;
+        const clump = .55 + .25 * Math.sin(x * .061 + Math.sin(y * .09) * 2) + .2 * Math.sin(x * .023 - y * .07 + 1.3), v = 15 * band(x, y) * clump * s;
+        for(let k = 0; k < 3; k++) d.data[i * 4 + k] = Math.min(255, d.data[i * 4 + k] + v * [.85, .9, 1][k]);
+        d.data[i * 4 + 3] = 255;
+      }
+      g.putImageData(d, 0, 0); stars = g.canvas;
+      if(AUR){ curt = layer(214, 44); curtFull = layer(W, ROWS); glow = curt.createImageData(214, 44); }
+    });
+    // The northern lights as curtains: each has a wavy lower edge that drifts and folds, bright rays up from it,
+    // green near the edge going violet-red higher up, slowly brightening and fading as a whole.
+    function lights(t){
+      const w = 214, h = 44, px = glow.data, swell = .55 + .45 * Math.sin(t * .11) * Math.sin(t * .037 + 1), col = [];
+      for(let x = 0; x < w; x++) for(let k = 0; k < 3; k++){      // each column's edge, brightness and how fast it fades upwards; the rows below only follow from those
+        const u = x / w, r = .35 * vn(u * 38 + t * .25 + k * 17) + .45 * vn(u * 96 - t * .4 + k * 31 + 1.7 * Math.sin(u * 6 + t * .1)) + .2 * vn(u * 210 + t * .7 + k * 7), ray = Math.min(1.6, r * r * 2.4);
+        col.push(.66 + .1 * k + .11 * Math.sin(u * 4.7 + t * .06 + k * 2.1) + .05 * Math.sin(u * 12.3 - t * .09 + k), (2.4 + k) / (.35 + ray * .75), .5 * ray * (.25 + .75 * sm(.25, .85, .5 + .5 * Math.sin(u * 3.3 + t * .045 + k * 1.9))) * [1, .6, .38][k] * swell);
+      }
+      for(let y = 0, i = 0; y < h; y++){ const v = y / h * 132 / 110; for(let x = 0, c = 0; x < w; x++, i += 4){
+        let R = 0, G = 0, B = 0;
+        for(let k = 0; k < 3; k++, c += 3){ const dd = col[c] - v; if(dd < -.25) continue; const I = col[c + 2] * Math.exp(dd < 0 ? dd * 30 : -dd * col[c + 1]), top = sm(.08, .42, dd); R += I * (50 + 150 * top); G += I * (255 - 175 * top); B += I * (140 + 60 * top); }
+        px[i] = Math.min(255, R * .9); px[i + 1] = Math.min(255, G * .9); px[i + 2] = Math.min(255, B * .9); px[i + 3] = 255;
+      } }
+      curt.putImageData(glow, 0, 0);
+      const f = curtFull; f.globalCompositeOperation = 'copy'; f.imageSmoothingEnabled = true; f.drawImage(curt.canvas, 0, 0, W, ROWS);
+      f.globalCompositeOperation = 'destination-in'; f.drawImage(mask, 0, 0, W, ROWS, 0, 0, W, ROWS);
+      return swell;
+    }
+    return (g, t) => {
+      if(!stars) return;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      g.drawImage(stars, OX, OY);
+      for(const [x, y, lum, c, ph, sp] of twinkle){
+        const k = lum * (.72 + .28 * Math.sin(t * sp * 2.2 + ph) * Math.sin(t * sp * .7 + ph * 2));
+        g.fillStyle = `rgb(${k * c[0]} ${k * c[1]} ${k * c[2]})`; g.fillRect(OX + x, OY + y, 1, 1);
+        if(lum > 200 * DIM){ g.globalAlpha = .3; g.fillRect(OX + x - 1, OY + y, 3, 1); g.fillRect(OX + x, OY + y - 1, 1, 3); g.globalAlpha = 1; }
+      }
+      if(AUR){
+        const s = lights(t); g.drawImage(curtFull.canvas, OX, OY);
+        g.globalAlpha = .022 * s; g.fillStyle = 'rgb(60 255 150)'; g.fillRect(OX, OY + ROWS - 30, W, H);   // a faint green cast on the snow
+      }
+      g.restore();
+    };
+  }
+  return {outside:sky('outside', 20101, [95, .2]), mailbox:sky('mailbox', 777, [70, .12]), yard:sky('yard', 4242, [60, -.15]), yardopen:sky('yardopen', 4242, [60, -.15]), lookout:sky('lookout', 909, [80, .1])};
+};
+// after dark the chimney smoke is lit only by the moon; under cloud it is greyer, and a low sun warms it
+const SMOKE = {sunrise:'rgb(255 214 200 / .3)', sunset:'rgb(255 208 184 / .3)', dusk:'rgb(80 88 112 / .7)', night:'rgb(52 60 80 / .85)', ocday:'rgb(205 209 215 / .35)', ocdusk:'rgb(92 98 112 / .7)', ocnight:'rgb(38 42 52 / .88)'};
+settled.then(() => {
+  FLAKE = {sunrise:[255, 230, 220], noon:[251, 253, 255], sunset:[255, 230, 214], dusk:[180, 190, 220], night:[133, 144, 174], ocday:[255, 255, 255], ocdusk:[176, 183, 200], ocnight:[106, 112, 130]}[TOD];
+  SKIES = skies(); for(const [n, draw] of Object.entries(SKIES)){ const before = EFFECTS[n]; EFFECTS[n] = (g, t, room) => { draw(g, t); before?.(g, t, room); }; }
+  if(SMOKE[TOD]){ const c = puff.getContext ? puff : puff.canvas, g = c.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = SMOKE[TOD]; g.fillRect(0, 0, c.width, c.height); }
+});
 EFFECTS.hearth = (g, t, room) => {
   g.save(); fire(g, t, room, 'hearth'); g.restore();
   glow(g, 141, 101.4, 15, .08 + .26 * flicker(t, 11));   // lantern
@@ -766,12 +992,7 @@ EFFECTS.hearth = (g, t, room) => {
 };
 EFFECTS.fireside = (g, t, room) => fire(g, t, room, 'fireside');
 // Every window: the same snow, kept behind the frame and the frost.
-const pane = layer(...FULL);
-for(const n of WINDOWS) EFFECTS[n] = (g, t, room) => {
-  pane.globalCompositeOperation = 'copy'; pane.fillStyle = 'transparent'; pane.fillRect(0, 0, ...FULL); pane.globalCompositeOperation = 'source-over';
-  pane.save(); pane.translate(120, 50); snow(pane, t, [[420, 1, 8, 2, .6], [260, 1, 15, 4, .85], [60, 2, 27, 7, .8]]); pane.restore();
-  pane.globalCompositeOperation = 'destination-in'; pane.drawImage(room.mask, 0, 0); g.drawImage(pane.canvas, -120, -50);
-};
+for(const n of WINDOWS) EFFECTS[n] = (g, t, room) => snow(g, t, [[420, 1, 8, 2, .6, 1], [260, 1, 15, 4, .85, 1], [60, 2, 27, 7, .8, 1]], room.mask);
 // The TV: the video is squeezed onto the little screen before dithering, and its colours light up the bed.
 const tv = {on:false, since:-9}; let video;
 const peek = layer(4, 3, {willReadFrequently:true}), tube = layer(8, 8), shine = layer(...FULL), tint = [0, 0, 0];
@@ -805,32 +1026,153 @@ const STILL = {guestbook(g){
 EFFECTS.loft = (g, t) => glow(g, 228.6, 157.8, 22, .05 + .24 * flicker(t, 14));
 
 // Runs a room's animation. It never takes more than about a third of the computer's time: slower machines get fewer frames.
-let timer, repaint;
-new ResizeObserver(() => repaint?.()).observe($('stage')); addEventListener('resize', () => repaint?.());
+let timer = 0, repaint, costs = [], cost = 0, due = 0;   // costs: ms for recent drawings; the odd hiccup doesn't count
+let onStage = null;      // the room on screen: {room, name}
+const clock = () => still.matches && shown !== 'bed' ? 100 : secs();   // with reduced motion, time stands still
+const resting = () => document.hidden || riding || playing || !$('mapview').hidden;      // nobody can see the picture, so it stands still
+const moving = () => onStage && !(nightfall && gloom() === 1) && (fading() || swinging(shown) || (shown === 'bed' ? tv.on || secs() - tv.since < 1 : EFFECTS[shown] && !still.matches));
+function frame(){ const t0 = performance.now(); draw(onStage.room, onStage.name, clock()); const ms = performance.now() - t0; meter?.(ms); return ms; }
+function beat(){
+  timer = 0; if(resting() || !onStage) return;
+  const t0 = performance.now(); meter?.late(t0 - due); costs = [frame(), ...costs.slice(0, 6)]; cost = [...costs].sort((a, b) => a - b)[costs.length >> 1];
+  if(costs.length > 6 && cost > 22 && FIRES[shown] && !recorded){ recorded = true; costs = []; }   // struggling: play the recorded fire
+  stir(t0);
+}
+function stir(t0){      // set the next frame going, if there is anything to show
+  if(timer || resting() || !moving()) return; const at = performance.now();
+  const wait = Math.max(1000 / (busy(shown) ? 30 : shown === 'bed' ? 20 : FIRES[shown]?.fps ?? FPS) - (at - (t0 ?? 0)), Math.min(cost * 2, 400), 4); due = at + wait; timer = setTimeout(beat, wait);
+}
+function hurry(){ clearTimeout(timer); timer = 0; stir(); }
+document.addEventListener('visibilitychange', () => { if(!document.hidden) hurry(); });
+let dueSoon = 0, resized = false, stale = false;      // however many things ask for a new drawing, it's made once
+const ask = () => { dueSoon ||= requestAnimationFrame(() => { dueSoon = 0; if(!onStage) return; if(resized){ resized = false; fit(); leaf(); } if(stale || lastRoom === null){ stale = false; frame(); } }); };
+new ResizeObserver(() => { resized = true; ask(); }).observe($('stage')); addEventListener('resize', () => { resized = true; ask(); });
 async function paint(name){
-  const s = SCENES[name]; let room;
-  try { room = await picture(name); } catch { if(now === s) say("This picture didn't load. Try refreshing the page."); return; }
+  const s = SCENES[name], from = secs(); let room;
+  if(shown && shown !== name && !inPlace(shown, name) && !still.matches){ if(!nightfall) darken(true); hurry(); }
+  try { room = await picture(name); } catch { if(now === s){ darken(false); hurry(); say("This picture didn't load. Try refreshing the page."); } return; }
+  if(now === s && nightfall && gloom() < 1) await new Promise(r => setTimeout(r, (1 - gloom()) * OUT * 1000));
   if(now !== s) return;
-  if(shown && shown !== name && !still.matches){ was.canvas.width = PW; was.canvas.height = PH; was.drawImage(mix.canvas, 0, 0); faded = performance.now() / 1000; }
-  shown = name; pocket(room); mend(room, name);
-  clearTimeout(timer); rooms.now = room; fit(); leaf(); lastRoom = null; const clock = () => still.matches && name !== 'bed' ? 100 : performance.now() / 1000;   // with reduced motion, time stands still
-  draw(room, name, clock()); $('pic').dataset.room = name;
-  repaint = () => { fit(); leaf(); draw(room, name, clock()); };
-  const moving = () => busy(name) || (name === 'bed' ? tv.on || performance.now() / 1000 - tv.since < 1 : EFFECTS[name] && !still.matches);
-  if(!moving()) return;
-  let costs = [], cost = 0;   // ms for a typical recent drawing; the odd hiccup doesn't count
-  const tick = () => {
-    const t0 = performance.now();
-    if(!document.hidden && !riding){      // the cabin rests while you're out on the snowmobile
-      draw(room, name, t0 / 1000);
-      costs = [performance.now() - t0, ...costs.slice(0, 6)]; cost = [...costs].sort((a, b) => a - b)[costs.length >> 1];
-      if(costs.length > 6 && cost > 22 && FIRES[name] && !recorded){ recorded = true; costs = []; }   // struggling: play the recorded fire
-    }
-    if(moving()) timer = setTimeout(tick, Math.max(1000 / (busy(name) ? 30 : name === 'bed' ? 20 : FIRES[name]?.fps ?? FPS) - (performance.now() - t0), Math.min(cost * 2, 400), 4));
-  };
-  timer = setTimeout(tick, 1000 / FPS);
+  const arrived = shown !== name; if(arrived && swing.room === name && swing.dir < 0 && secs() - from > OUT + .1) swing.at = secs();      // it was slow to load: the door still closes behind you
+  shown = name; pocket(room); mend(room, name); rooms.now = room; onStage = {room, name}; lastRoom = null; costs = []; fit(); leaf(); $('book').style.visibility = ''; if(nightfall) darken(false);
+  repaint = () => { stale = true; ask(); };
+  frame(); $('pic').dataset.room = name; hurry();
+  if(arrived && document.readyState === 'complete') setTimeout(ready, 450);
+}
+// ?perf=1 : a small readout, for trying the page on a real phone
+let meter = null;
+if(new URLSearchParams(location.search).has('perf')){
+  const box = document.createElement('pre'); box.id = 'perf'; box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99;margin:0;padding:5px 8px;background:#000c;color:#9f9;font:12px/1.35 monospace;pointer-events:none'; document.body.append(box);
+  let n = 0, all = [], late = 0, worst = 0, since = performance.now();
+  meter = ms => { n++; all.push(ms); }; meter.late = ms => { late = Math.max(late, ms); };
+  setInterval(() => { const at = performance.now(), a = all.sort((x, y) => x - y); worst = Math.max(worst, late);
+    box.textContent = `${(n * 1000 / (at - since)).toFixed(1)} frames a second\n${(a[a.length >> 1] ?? 0).toFixed(1)} ms a frame, slowest ${(a.at(-1) ?? 0).toFixed(1)}\nlongest hitch ${Math.round(late)} ms, ever ${Math.round(worst)}\npath: ${chip ? 'graphics chip' : readable ? 'processor' + (why && ' (' + why + ')') : 'plain (canvas scrambled here)'}\nsnow x${howMuch()}, picture ${PW}x${PH}, screen x${devicePixelRatio.toFixed(2)}`; n = 0; all = []; late = 0; since = at; }, 1000);
 }
 
+// ---- The graphics chip's way ----
+// The room is handed over once, when you arrive. After that each frame is: any corner that changed, the picture with its trees leaning, one point per snowflake,
+// and the 256 colours last, pixel for pixel the same as draw() does it. Nothing is read back. Without a good chip, or if it's lost or slow, draw() carries on by itself.
+// ?draw=cpu or ?draw=gl chooses.
+const HOW = new URLSearchParams(location.search).get('draw'); let chip = null, chipTries = 0, why = '';
+function makeChip(){
+  if(HOW === 'cpu' || !readable || chipTries++ > 3) return null;
+  const c = document.createElement('canvas'), q = c.getContext('webgl', {alpha:false, antialias:false, depth:false, stencil:false, failIfMajorPerformanceCaveat:HOW !== 'gl', powerPreference:'low-power'}); if(!q){ why = 'no WebGL'; return null; }
+  if(!(q.getShaderPrecisionFormat(q.FRAGMENT_SHADER, q.HIGH_FLOAT)?.precision >= 23) || q.getParameter(q.MAX_TEXTURE_IMAGE_UNITS) < 6){ why = 'chip too simple'; return null; }
+  const HEAD = 'precision highp float; uniform vec2 V, O; ', FLAT = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }';
+  const program = (v, f, names) => {
+    const p = q.createProgram(); for(const [type, code] of [[q.VERTEX_SHADER, v], [q.FRAGMENT_SHADER, f]]){ const s = q.createShader(type); q.shaderSource(s, code); q.compileShader(s); if(!q.getShaderParameter(s, q.COMPILE_STATUS)) throw Error(q.getShaderInfoLog(s)); q.attachShader(p, s); }
+    ['a', 'b', 'c'].forEach((n, i) => q.bindAttribLocation(p, i, n)); q.linkProgram(p); if(!q.getProgramParameter(p, q.LINK_STATUS)) throw Error(q.getProgramInfoLog(p)); q.useProgram(p);
+    const u = {p}; for(const n of names) u[n] = q.getUniformLocation(p, n); return u;
+  };
+  // V: size of the view, O: where it starts in the picture. Row 0 is the top until the last step turns it over.
+  const lean = program(FLAT, HEAD + `uniform sampler2D P, I; uniform vec3 D, F; uniform float H;
+    vec4 at(sampler2D s, vec2 p){ return texture2D(s, (p + .5) / vec2(640., 350.)); }
+    void main(){
+      vec2 p = floor(gl_FragCoord.xy) + O; vec3 c = at(P, p).rgb; vec4 i = at(I, p);
+      if(i.r > 0.){
+        float n = floor(p.x * 3. / 640.), d = -i.r * i.r * (n < .5 ? D.x : n < 1.5 ? D.y : D.z), o = floor(d), f = d - o; vec2 l = p + vec2(o, 0.), r = l + vec2(1., 0.);
+        float a = at(I, l).g * (1. - f), b = at(I, r).g * f; c = at(P, l).rgb * a + at(P, r).rgb * b + c * (1. - a - b);
+      }
+      if(H > 0.) c = mix(c, F * .8, H * (1. - .75 * smoothstep(0., 1., (p.y - 90.) / 230.)) * i.b);
+      gl_FragColor = vec4(c, 1.);
+    }`, ['V', 'O', 'P', 'I', 'D', 'F', 'H']);
+  const fall = program(HEAD + `uniform vec2 E; uniform float T; attribute vec4 a, b, c; varying vec4 R; varying vec2 A;
+    void main(){
+      float x = mod(a.x + a.w * T + sin(T * b.x + b.y) * b.z, 680.) + E.x - 140., y = mod(a.y + a.z * T, 366.) + E.y - 58.;
+      float s = c.w > 0. ? .45 + .55 * smoothstep(0., 1., .5 + .5 * sin(x * .011 + y * .016 - T * .8 + sin(x * .023 - T * .35) * 1.3)) : 1.;
+      R = vec4(x, y, x + b.w, y + c.x); A = vec2(c.y * s, c.z);
+      gl_Position = vec4((x + b.w * .5) / V.x * 2. - 1., (y + c.x * .5) / V.y * 2. - 1., 0., 1.); gl_PointSize = ceil(max(b.w, c.x)) + 2.;
+    }`, HEAD + `uniform sampler2D I; uniform vec3 F; varying vec4 R; varying vec2 A;
+    void main(){
+      vec2 p = floor(gl_FragCoord.xy), k = clamp(min(p + 1., R.zw) - max(p, R.xy), 0., 1.); float far = A.y > .5 ? texture2D(I, (p + O + .5) / vec2(640., 350.)).b : 1.;
+      gl_FragColor = vec4(F, k.x * k.y * A.x * far);
+    }`, ['V', 'O', 'E', 'T', 'I', 'F']);
+  const dither = program(FLAT, HEAD + `uniform sampler2D W, M, K, C, B; uniform float L;
+    void main(){
+      vec2 p = vec2(floor(gl_FragCoord.x), V.y - 1. - floor(gl_FragCoord.y)), g = p + O; vec3 c = texture2D(W, (p + .5) / V).rgb * L;
+      c = mix(c, vec3(255., 197., 106.) / 255., texture2D(M, (g + .5) / vec2(640., 350.)).r * L); c = floor(c * 255. + .5);
+      vec4 b = floor(texture2D(B, (mod(g, 8.) + .5) / 8.) * 255. + .5); vec3 s = floor((c * 31. + b.g * 4.) / 255. + .0005);
+      float k = s.r * 1024. + s.g * 32. + s.b; vec4 t = floor(texture2D(K, vec2(mod(k, 256.) + .5, floor(k / 256.) + .5) / vec2(256., 128.)) * 255. + .5);
+      gl_FragColor = vec4(texture2D(C, vec2((b.r < t.b ? t.g : t.r) + .5, .5) / vec2(256., 1.)).rgb, 1.);
+    }`, ['V', 'O', 'W', 'M', 'K', 'C', 'B', 'L']);
+  // textures, one to a slot: 0 picture, 1 trees and snow, 2 frame, 3 lit spots, 4 colour table, 5 palette and pattern share the last two
+  const tex = Array.from({length:7}, (_, i) => { q.activeTexture(q.TEXTURE0 + i); q.bindTexture(q.TEXTURE_2D, q.createTexture()); for(const [k, v] of [[q.TEXTURE_WRAP_S, q.CLAMP_TO_EDGE], [q.TEXTURE_WRAP_T, q.CLAMP_TO_EDGE], [q.TEXTURE_MIN_FILTER, q.NEAREST], [q.TEXTURE_MAG_FILTER, q.NEAREST]]) q.texParameteri(q.TEXTURE_2D, k, v); return i; });
+  const fill = (slot, w, ht, data, kind = q.RGBA) => { q.activeTexture(q.TEXTURE0 + slot); q.pixelStorei(q.UNPACK_ALIGNMENT, 1); q.texImage2D(q.TEXTURE_2D, 0, kind, w, ht, 0, kind, q.UNSIGNED_BYTE, data); };
+  const pattern = new Uint8Array(256); for(let y = 0, i = 0; y < 8; y++) for(let x = 0; x < 8; x++, i += 4){ pattern[i] = BAYER[y << 3 | x]; pattern[i + 1] = BAYER[(y + 3 & 7) << 3 | (x + 5 & 7)]; } fill(6, 8, 8, pattern);
+  for(const [u, list] of [[lean, {P:0, I:1}], [fall, {I:1}], [dither, {W:2, M:3, K:4, C:5, B:6}]]){ q.useProgram(u.p); for(const [k, v] of Object.entries(list)) q.uniform1i(u[k], v); }
+  const full = q.createBuffer(); q.bindBuffer(q.ARRAY_BUFFER, full); q.bufferData(q.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), q.STATIC_DRAW);
+  const flakesAt = q.createBuffer(), pass = q.createFramebuffer(); q.blendFunc(q.SRC_ALPHA, q.ONE_MINUS_SRC_ALPHA); q.disable(q.DITHER);
+  let size = -1, set = null, marked = '', laid = null, info = null, seen = null, count = 0; const slow = [];
+  function arrive(room){      // hand the room over
+    const w = FULL[0], n = w * FULL[1]; fill(0, ...FULL, new Uint8Array(room.img.getContext('2d').getImageData(0, 0, ...FULL).data.buffer)); laid = null; info ??= new Uint8Array(n * 4); info.fill(0); seen = null;
+    if(room.sway){
+      const m = room.sway.getContext('2d').getImageData(0, 0, ...FULL).data, band = new Uint8Array(n);
+      for(let i = 0; i < n; i++){ const k = Math.min(BANDS - 1, Math.round(m[i * 4] / 255 * (BANDS - 1))), a = m[i * 4 + 1]; if(k && a >= 30){ info[i * 4 + 1] = a; band[i] = k; } }
+      for(let i = 2; i < n - 2; i++){ const x = i % w; if(x < 3 || x > w - 4) continue; const k = band[i] || band[i - 1] || band[i + 1] || band[i - 2] || band[i + 2]; if(k) info[i * 4] = Math.round(k / (BANDS - 1) * 255); }
+    }
+    fill(1, ...FULL, info); const {out, rgba, n:colours, more} = room.colours ??= table(room.pal).all(); more(); const pal = new Uint8Array(1024); pal.set(rgba); fill(4, 256, 128, out); fill(5, 256, 1, pal);
+  }
+  function cover(see){      // where far snow may fall, in with the trees
+    for(let y = 0, i = 0; y < PH; y++) for(let x = 0; x < PW; x++, i++) info[((y + Y0) * FULL[0] + x + X0) * 4 + 2] = see[i]; fill(1, ...FULL, info); seen = see;
+  }
+  const triangle = () => { q.bindBuffer(q.ARRAY_BUFFER, full); q.enableVertexAttribArray(0); q.disableVertexAttribArray(1); q.disableVertexAttribArray(2); q.vertexAttribPointer(0, 2, q.FLOAT, false, 0, 0); q.drawArrays(q.TRIANGLES, 0, 3); };
+  const place = u => { q.useProgram(u.p); q.uniform2f(u.V, PW, PH); q.uniform2f(u.O, X0, Y0); };
+  function draw(room, name, t, L){
+    const fresh = lastRoom !== name, moves = EFFECTS[name]; lastRoom = name;
+    if(size !== views){ size = views; fill(2, PW, PH, null); q.bindFramebuffer(q.FRAMEBUFFER, pass); q.framebufferTexture2D(q.FRAMEBUFFER, q.COLOR_ATTACHMENT0, q.TEXTURE_2D, q.getParameter(q.TEXTURE_BINDING_2D), 0); }
+    if(fresh) arrive(room); snowing = null;
+    let corner = moves || STILL[name] || swinging(name) ? cornerOf(name) : null; if(!corner && laid) corner = WHOLE;
+    if(L && corner){      // the part that is drawn by hand, over the bare room
+      if(laid && (corner[0] > laid[0] || corner[1] > laid[1] || corner[0] + corner[2] < laid[0] + laid[2] || corner[1] + corner[3] < laid[1] + laid[3])) corner = WHOLE;      // cover what the last one left
+      const x = Math.max(0, corner[0] - X0), y = Math.max(0, corner[1] - Y0), w = Math.min(PW, corner[0] + corner[2] - X0) - x, ht = Math.min(PH, corner[1] + corner[3] - Y0) - y; laid = cornerOf(name) === WHOLE ? WHOLE : cornerOf(name);
+      mix.setTransform(1, 0, 0, 1, 0, 0); mix.globalCompositeOperation = 'source-over'; mix.globalAlpha = 1;
+      mix.save(); mix.beginPath(); mix.rect(x, y, Math.max(0, w), Math.max(0, ht)); mix.clip(); mix.setTransform(1, 0, 0, 1, LEFT, TOP); whole(mix, room.img); doorway(mix, name, room); STILL[name]?.(mix);
+      if(moves){ mix.save(); moves(mix, t, room); mix.restore(); } mix.restore();
+      if(w > 0 && ht > 0){ q.activeTexture(q.TEXTURE0); q.texSubImage2D(q.TEXTURE_2D, 0, x + X0, y + Y0, w, ht, q.RGBA, q.UNSIGNED_BYTE, new Uint8Array(mix.getImageData(x, y, w, ht).data.buffer)); }
+    } else if(L) moves?.(mix, t, room);
+    if(snowing && seen !== snowing.see) cover(snowing.see);
+    q.viewport(0, 0, PW, PH);
+    if(L){
+      q.bindFramebuffer(q.FRAMEBUFFER, pass); place(lean); q.uniform3fv(lean.D, room.sway && !still.matches ? [0, 1, 2].map(n => leanOf(t, n)) : [0, 0, 0]); q.uniform1f(lean.H, snowing ? hazeOf(snowing) : 0); q.uniform3fv(lean.F, FLAKE.map(v => v / 255)); triangle();
+      if(snowing?.set.length){
+        q.bindBuffer(q.ARRAY_BUFFER, flakesAt); if(set !== snowing.set){ set = snowing.set; q.bufferData(q.ARRAY_BUFFER, set, q.STATIC_DRAW); }
+        for(let i = 0; i < 3; i++){ q.enableVertexAttribArray(i); q.vertexAttribPointer(i, 4, q.FLOAT, false, 48, i * 16); }
+        place(fall); q.uniform2f(fall.E, LEFT, TOP); q.uniform1f(fall.T, t % 4096); q.uniform3fv(fall.F, FLAKE.map(v => v / 255)); q.enable(q.BLEND); q.drawArrays(q.POINTS, 0, set.length / 12); q.disable(q.BLEND);
+      }
+    }
+    const marks = L ? lit(room) : [], key = name + marks.map(([k]) => k + (k === pointed || k === focused ? '!' : '')).join();
+    if(key !== marked){ marked = key; const m = new Uint8Array(FULL[0] * FULL[1]); for(const [k, s] of marks){ const a = k === pointed || k === focused ? .26 : .2; for(const p of s.fill) m[p] = Math.round(255 - (255 - m[p]) * (1 - a)); } fill(3, ...FULL, m, q.LUMINANCE); }
+    q.bindFramebuffer(q.FRAMEBUFFER, null); place(dither); q.uniform1f(dither.L, L); triangle();
+    if(slow && ++count > 4 && count < 10){ const t0 = performance.now(); q.readPixels(0, 0, 1, 1, q.RGBA, q.UNSIGNED_BYTE, new Uint8Array(4)); slow.push(performance.now() - t0); if(count === 9 && HOW !== 'gl' && slow.sort((a, b) => a - b)[2] > 20){ chipTries = 9; why = 'chip too slow: ' + Math.round(slow[2]) + ' ms'; setTimeout(noChip); } }      // is the chip really quick? five frames tell
+  }
+  c.addEventListener('webglcontextlost', e => { e.preventDefault(); why = 'chip lost'; noChip(); }); c.addEventListener('webglcontextrestored', useChip);
+  return {canvas:c, draw, gl:q};
+}
+const leanOf = (t, third) => { const p = t * .9 - third * .7; return SWAY * (.35 + .65 * wob(t * .23 + third * .3, 30)) * (.65 * Math.sin(p) + .35 * Math.sin(p * 2.3 + 1.7)); };
+function swapCanvas(c){ const old = $('pic'); if(old === c) return; c.width = PW || 640; c.height = PH || 350; c.id = 'pic'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', old.getAttribute('aria-label') ?? ''); if(old.dataset.room) c.dataset.room = old.dataset.room; old.replaceWith(c); lastRoom = null; }
+function useChip(){ try { chip = makeChip(); } catch(e){ console.warn('Picture shader:', e); why = 'shader failed'; chip = null; } if(chip){ why = ''; swapCanvas(chip.canvas); if(onStage) frame(); } }
+function noChip(){ if(!chip) return; chip = null; swapCanvas(screen2d.canvas); if(onStage) frame(); hurry(); }
+useChip();
 
 // ---- The laptop's programs ------------------------------------------------------------------------
 // Each one runs in a window over the cabin. Closing it unloads the program, so it stops making noise and frees its memory.
@@ -846,7 +1188,7 @@ function run(key){
 function quit(){
   if(!playing) return;
   const name = PROGRAMS[playing][0]; playing = null;
-  $('window').hidden = true; $('program').src = 'about:blank'; air(); say(`You close ${name}.`);
+  $('window').hidden = true; $('program').src = 'about:blank'; stir(); air(); say(`You close ${name}.`);
   $('map').querySelector('[data-spot]')?.focus({preventScroll:true});
 }
 $('close').onclick = quit;
@@ -862,7 +1204,7 @@ async function openMap(){
   try { await i.decode(); } catch { say("The map won't unfold right now. Try again later."); return; }
   const s = $('mapsheet').getBoundingClientRect(); sheet.min = Math.min(s.width / i.naturalWidth, s.height / i.naturalHeight); sheet.k = sheet.min; placeMap(); $('mapclose').focus();
 }
-function closeMap(){ if($('mapview').hidden) return; $('mapview').hidden = true; sound('page', .6); say('You fold the map back up.'); }
+function closeMap(){ if($('mapview').hidden) return; $('mapview').hidden = true; stir(); sound('page', .6); say('You fold the map back up.'); }
 $('mapclose').onclick = closeMap; $('mapin').onclick = () => zoomMap(1.4); $('mapout').onclick = () => zoomMap(1 / 1.4);
 { const sh = $('mapsheet'), held = new Map(); let pinch = 0;
   sh.addEventListener('wheel', e => { e.preventDefault(); const r = sh.getBoundingClientRect(); zoomMap(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top); }, {passive:false});
@@ -970,7 +1312,8 @@ function show(){
     else sound(OUT.includes(name) ? pick('step-snow-1', 'step-snow-2', 'step-snow-3') : pick('step-wood-1', 'step-wood-2', 'step-wood-3'), .45);
     if(hint && !OUT.includes(name)){ hint = null; try { localStorage.inside = 1; } catch {} }
   }
-  came = null; if(!$('mapview').hidden) $('mapview').hidden = true; if(from !== name) park(true);      // the ride ends only if you go somewhere else
+  came = null; if(!$('mapview').hidden){ $('mapview').hidden = true; stir(); } if(from !== name) park(true);      // the ride ends only if you go somewhere else
+  if(from && from !== name && !inPlace(from, name)){ $('spots').setAttribute('aria-pressed', false); if(s.book) $('book').style.visibility = 'hidden'; }      // a book's words wait for its picture
   now = s; here = name; pointed = focused = null; air();
   if(s.book) openBook(s.book); else $('book').hidden = true;
   if(video) name === 'bed' && tv.on ? video.play().catch(() => {}) : video.pause();
@@ -997,7 +1340,12 @@ function point(key, mouse){
   repaint?.();
 }
 const aim = e => { const arrow = e.target.closest('.nav'); point(arrow ? null : hit(e), !arrow && e.pointerType === 'mouse'); };
-$('view').onpointermove = $('view').onpointerdown = aim;
+$('view').onpointermove = aim; let pressed = null;      // the scene on screen when the button or finger went down, and where a click there leads if that scene is already on its way out
+$('view').onpointerdown = e => { const old = SCENES[shown]; pressed = {on:shown, to:shown !== here && old && gloom() < .8 ? old.spots[hit(e, old.spots)]?.[1] : null}; aim(e); };
+$('view').addEventListener('click', e => {      // a click that began on the scene you're leaving belongs to that scene, never to the one that comes up under it
+  const p = pressed; pressed = null; if(!p || !e.detail || p.on === here || e.target.closest('.nav, #book')) return;
+  e.preventDefault(); e.stopImmediatePropagation(); if(typeof p.to === 'string' && p.to[0] === '#') location.hash = p.to;
+}, true);
 $('view').onpointerleave = e => point(null, e.pointerType === 'mouse');
 $('view').onclick = e => { if(e.target === $('pic') || e.target === $('map') || e.target === $('view')){ const k = hit(e); if(k) $('map').querySelector(`[data-spot=${k}]`).click(); } };   // a tap that landed before its link was in place
 $('stop').onclick = stop;
@@ -1019,12 +1367,29 @@ addEventListener('keydown', e => {
   const to = {ArrowLeft: now.left, ArrowRight: now.right, ArrowDown: now.back?.[0], Escape: now.back?.[0]}[e.key];
   if(to) location.hash = to;
 });
-$('spots').onclick = () => { $('spots').setAttribute('aria-pressed', $('spots').getAttribute('aria-pressed') !== 'true'); repaint?.(); };
-if(matchMedia('(hover: none)').matches) $('spots').click();   // touch screens can't hover, so start with outlines on
+// The magnifying glass lights up everything that can be clicked. Off to begin with, and off again as soon as you go somewhere else.
+const spotsOn = () => $('spots').getAttribute('aria-pressed') === 'true';
+$('spots').onclick = () => { $('spots').setAttribute('aria-pressed', !spotsOn()); repaint?.(); say(spotsOn() ? 'Everything you can click is lit up. Click the glass again to stop.' : idle()); };
+$('spots').onpointerenter = e => { if(e.pointerType === 'mouse') say(spotsOn() ? 'Stop showing clickable spots' : 'Show clickable spots'); };
+$('spots').onpointerleave = e => { if(e.pointerType === 'mouse') say(idle()); };
 show(); showBag(); if(has('log')) fetchLog();
-addEventListener('load', async () => {   // fetch the other rooms one at a time, nearest first, so there is no waiting between them
-  const near = [...document.querySelectorAll('#view a[href^="#"]')].map(a => a.hash.slice(1));
-  for(const n of new Set([...near, ...Object.keys(SCENES)])) await picture(n).catch(() => {});
+// Fetch the other rooms' pictures one at a time, so there is no waiting between them. Only the rooms next door are made ready to show.
+const next = name => { const s = SCENES[name]; return [s.left, s.right, s.back?.[0], ...Object.values(s.spots).map(x => typeof x[1] === 'string' && x[1][0] === '#' && x[1].slice(1)), name + 'open', name.replace(/open$/, ''), name === 'outside' && has('binoculars') && 'lookout']
+  .filter(Boolean).map(n => MOVED[n] ?? n).filter(n => n !== name && Object.hasOwn(SCENES, n)); };
+const rest = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, {timeout:500}) : setTimeout(r, 60));
+let readying = 0;
+async function ready(){      // after each move: next door in, far away out
+  const mine = ++readying, name = here, near = [...new Set(next(name))];
+  for(const n of near){ if(mine !== readying) return; const room = await picture(n).catch(() => {}); await rest(); if(!room) continue;
+    if(chip){ room.colours ??= table(room.pal).all(); while(mine === readying && room.colours.more(3000)) await rest(); }
+    if(FIRES[n] && !room.flames && !recorded && mine === readying){ flames(room, n); await rest(); }      // a fire's shader too
+  }
+  if(mine !== readying) return; const keep = new Set([name, 'bed', ...near].map(n => SCENES[n].book ? 'book' : n));      // bed: the TV may be on
+  for(const k of Object.keys(rooms)) if(k !== 'now' && !keep.has(k.replace(/(-\d)?(\+yt\d)?$/, ''))) delete rooms[k];
+}
+addEventListener('load', async () => {
+  await ready(); if(navigator.connection?.saveData) return;
+  for(const n of Object.keys(SCENES)) for(const f of [SCENES[n].book ? 'book' : n, ...(PARTS[n] ?? []).map(p => `${n}-${p}`)]){ await load(f, true).catch(() => {}); await rest(); }
 });
 </script>
 </body>
