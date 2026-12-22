@@ -183,7 +183,7 @@ async function pixels(url){
   return g.getImageData(0, 0, c.width, c.height).data;
 }
 async function loadWorld(){
-  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=38d9b2ed').then(r => r.json()), fetch('world/world.json?v=38d9b2ed').then(r => r.json()), pixels('world/valley.png?v=38d9b2ed'), pixels('world/forest.png?v=38d9b2ed')]);
+  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=4f100857').then(r => r.json()), fetch('world/world.json?v=4f100857').then(r => r.json()), pixels('world/valley.png?v=4f100857'), pixels('world/forest.png?v=4f100857')]);
   VJ = vj; WJ = wj; CELL = vj.cell; NC = vj.columns; NR = vj.rows; X0 = vj.x0; Z0 = -vj.y1;
   const n = NC * NR, Q = new Int32Array(n); HT = new Float32Array(n); SURF = new Uint8Array(n); FOREST = new Uint8Array(n);
   for(let j = 0, k = 0; j < NR; j++) for(let i = 0; i < NC; i++, k++){      // each height is stored as its change from what its neighbours predict
@@ -1391,8 +1391,8 @@ let ears, master, SND = {}, engine = [], windLoop;
 const SOUND_FILES = ['idle', 'mid', 'high', 'land-1', 'land-2', 'wind', 'scream', 'thud'];
 async function startSound(){
   if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
-  const info = await (await fetch('sounds/sounds.json?v=38d9b2ed')).json();
-  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=38d9b2ed`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
+  const info = await (await fetch('sounds/sounds.json?v=4f100857')).json();
+  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=4f100857`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
   const loop = n => { const src = ears.createBufferSource(), g = ears.createGain(); src.buffer = SND[n].buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * SND[n].buf.duration); return {src, g, n}; };
   engine = ['idle', 'mid', 'high'].map(loop); windLoop = loop('wind');
 }
@@ -1462,7 +1462,7 @@ const CARDS = [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med', 0.10156
 const mip = {bias:-.8, keep:.5};      // tree mipmaps: picked by eye with sliders, sharp enough without flicker, solid far off
 let treeTex = null; { const im = new Image(); im.onload = () => { treeTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png?v=38d9b2ed'; }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png?v=4f100857'; }
 // ---- The snowmobile model (models/snowmobile.glb): an orange vintage sled. Read straight from the file, then split into its parts
 // so the skis can steer and ride the bumps and the bars can turn. It is scaled up a little and set so its skis sit on the physics' ski springs.
 const SM = {scale:1.25, at:[0, -.42, .25], skiPivot:[.29, 0, .58], barPivot:[0, .76, .07]};
@@ -1501,7 +1501,7 @@ async function loadSledModel(url){
   out.rider = buildRider(-.21, .23, [.02, -.28]);      // boots on the running boards
   MODEL = out;
 }
-loadSledModel('models/snowmobile.glb?v=38d9b2ed').catch(e => console.warn('sled model', e));
+loadSledModel('models/snowmobile.glb?v=4f100857').catch(e => console.warn('sled model', e));
 // ---- You (models/rider.glb): the player's own model, already seated in the sled's space, boots on the footboards and gloves on the grips.
 // Until it loads, or if it can't, the box-built rider above stands in.
 async function loadPart(url){
@@ -1543,7 +1543,7 @@ async function loadRig(url){
   const m = {tex, n};
   if(ex.rig){      // the body: bind-pose mesh, skinned on the CPU into a buffer of positions + normals per drawn vertex
     const rg = ex.rig, nb = rg.bones.length, clips = {}, uv = new Float32Array(n * 2);
-    for(const [k, c] of Object.entries(ex.clips)) clips[k] = {n:c.n, grid:c.grid, nb, q:acc(c.rot), p:acc(c.pos)};
+    for(const [k, c] of Object.entries(ex.clips)) clips[k] = {n:c.n, grid:c.grid, nb, q:acc(c.rot), p:acc(c.pos), lw:c.lw, hp:c.hp};
     I.forEach((i, k) => { uv[k * 2] = T[i * 2]; uv[k * 2 + 1] = T[i * 2 + 1]; });
     m.vao = gl.createVertexArray(); m.pb = gl.createBuffer(); m.out = new Float32Array(n * 6); const ub = gl.createBuffer(); gl.bindVertexArray(m.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, m.pb); gl.bufferData(gl.ARRAY_BUFFER, m.out, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
@@ -1551,7 +1551,8 @@ async function loadRig(url){
     let lie = 9; for(let f = 0; f < clips.faceplant.n; f++) lie = Math.min(lie, clips.faceplant.p[f * 3 + 1]);
     Object.assign(m, {rig:{bones:rg.bones, parent:rg.parent, head:Float32Array.from(rg.head), blade:Object.entries(rg.blade).map(([bn, pts]) => [rg.bones.indexOf(bn) * 12, pts]), snow:rg.snow, lie, stand:clips.rest.p[1]}, clips, P, N, I, J:acc(pr.attributes.JOINTS_0), W:acc(pr.attributes.WEIGHTS_0),
       vp:new Float32Array(P.length), vn:new Float32Array(N.length), R:new Float32Array(nb * 9), H:new Float32Array(nb * 3), S:new Float32Array(nb * 12), key:new Float32Array(nb * 4 + 3).fill(9)});
-  } else {      // a rigid prop: one draw per part, each with its bone's matrix
+  } else {      // a rigid prop: one draw per part, each with its bone's matrix (skis_rig.glb also brings the skier's poses)
+    if(ex.clips){ m.clips = {}; for(const [k, c] of Object.entries(ex.clips)) m.clips[k] = {n:c.n, grid:c.grid, q:acc(c.rot), p:acc(c.pos)}; m.ik = ex.ik; }
     const d = new Float32Array(n * 8), b = gl.createBuffer(); I.forEach((i, k) => d.set([P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], T[i * 2], T[i * 2 + 1]], k * 8));
     gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
     m.parts = (ex.parts || [{bone:'pelvis', first:0, count:n}]).map(pt => { const vao = gl.createVertexArray(), o = pt.first * 32; gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -1611,7 +1612,8 @@ function boneMat(m, b, M, o){      // o = M * (bone b's skinning transform), col
 // which leg went through, and the walk's amplitude eased rather than snapping when the speed jumps
 const FOOTANIM = {fl0:0, flPrev:0, side:'stumbleL', dn0:0, dnPrev:0, mv:0, A:null, B:null, C:null, D:null, M4:new Float32Array(16)};
 function drawFootRig(u, dt){
-  const k = skier, m = FOOT, A0 = FOOTANIM, nb = m.rig.bones.length, onIce = surfaceAt(k.p[0], k.p[2]) === ICE, skating = k.mode === 'skate' && onIce, lift = skating ? FOOT_LIFT.skate : k.mode === 'shoe' ? FOOT_LIFT.shoe : 0;
+  const k = skier, m = FOOT, A0 = FOOTANIM, nb = m.rig.bones.length, onIce = surfaceAt(k.p[0], k.p[2]) === ICE, skating = k.mode === 'skate' && onIce;
+  let lift = skating ? FOOT_LIFT.skate : k.mode === 'shoe' ? FOOT_LIFT.shoe : 0;
   if(!A0.A){ A0.A = rigPose(nb); A0.B = rigPose(nb); A0.C = rigPose(nb); A0.D = rigPose(nb); if(DEBUG) window.__foot = A0; }
   const {A, B, C, D} = A0;
   A0.mv += (k.moving - A0.mv) * (1 - Math.exp(-dt * 6));
@@ -1631,22 +1633,92 @@ function drawFootRig(u, dt){
   A0.dnPrev = k.down;
   if(k.down > 0 && A0.dn0 > 0){ const s = clamp(1 - k.down / A0.dn0, 0, 1), c = smooth(0, .05, s) * (1 - smooth(.95, 1, s)); clipAt(m.clips.faceplant, s, B); poseMix(A, B, c, A);
     drop = Math.max(0, m.rig.snow - k.sink) * clamp((m.rig.stand - A.p[1]) / (m.rig.stand - m.rig.lie), 0, 1); }
+  // over a fallen tree (skier.climb = {t, dur, a, b, yaw}, set by the creek): the climb clip at s = t / dur, blended in from whatever
+  // was showing over the first 0.15 s and out into the stand / walk over the last. The clip's root motion carries the body 0.9 m on,
+  // over the trunk, while skier.p stays at a, so in its second half the walk pose it blends out into is moved on by the same amount
+  // (p goes to b as it ends). It is made with the soles on the ground and the trunk 0.85 m up: no sinking into the snow while
+  // climbing; the skates' and snowshoes' lift is kept while a foot is on the ground and let go once both are off (clip.lw), and
+  // while the gloves are on the bark with the lift still on (clip.hp) the arms reach down that much further, so they stay on it
+  const cl = k.climb && m.clips.climb ? k.climb : null; let wc = 0;
+  if(cl){ const c = m.clips.climb, s = clamp(cl.t / cl.dur, 0, 1), f = s * (c.n - 1), i = Math.min(c.n - 2, Math.floor(f)), at = a => a[i] + (a[i + 1] - a[i]) * (f - i);
+    wc = smooth(0, .15, cl.t) * (1 - smooth(cl.dur - .15, cl.dur, cl.t)); if(s > .5) A.p[2] += c.p[(c.n - 1) * 3 + 2] - c.p[2];
+    clipAt(c, s, B); poseMix(A, B, wc, A); lift *= 1 - wc * (1 - at(c.lw));
+    const down = lift * at(c.hp) * wc;
+    if(down > .001){ const rg = m.rig, O = A0.O || (A0.O = {tq:new Float32Array(8), tp:new Float32Array(6), ch:['L', 'R'].map(n => ['uarm', 'farm', 'hand'].map(b => rg.bones.indexOf(b + n)))});
+      O.ch.forEach((ch, ci) => { const [W, H] = boneWorld(rg, A.q, A.p, ch[2]); O.tq.set(W, ci * 4); O.tp.set([H[0], H[1] - down, H[2]], ci * 3); limbIK(rg, A, O, ci, ch, [0, 0, 0]); }); } }
   skinRig(m, A);
   // on the ice, stand the lower blade on it (blends with the plain stance can leave it a little under or over)
   let snap = 0;
-  if(skating){ let lo = 9; for(const [s, pts] of m.rig.blade){ const S = m.S; for(let i = 0; i < pts.length; i += 3) lo = Math.min(lo, S[s + 4] * pts[i] + S[s + 5] * pts[i + 1] + S[s + 6] * pts[i + 2] + S[s + 7]); }
+  if(skating && !cl){ let lo = 9; for(const [s, pts] of m.rig.blade){ const S = m.S; for(let i = 0; i < pts.length; i += 3) lo = Math.min(lo, S[s + 4] * pts[i] + S[s + 5] * pts[i + 1] + S[s + 6] * pts[i + 2] + S[s + 7]); }
     snap = clamp(-FOOT_LIFT.skate - lo, -.05, .05); }
   const d0 = k.down; k.down = 0; const {R:kr, U:ku, F:kf} = footBasis(); k.down = d0;      // the fall is in the animation now, not a tipped body
-  const tilt = k.mode === 'shoe' ? .32 * Math.tan(Math.acos(normalAt(k.p[0], k.p[2])[1]) / 2) : 0, M = basis(kr, ku, kf, madd(add(k.p, [0, lift + tilt - k.sink - drop, 0]), ku, snap));
+  const tilt = k.mode === 'shoe' ? .32 * Math.tan(Math.acos(normalAt(k.p[0], k.p[2])[1]) / 2) : 0, M = basis(kr, ku, kf, madd(add(k.p, [0, lift + tilt - k.sink * (1 - wc) - drop, 0]), ku, snap));
   gl.activeTexture(gl.TEXTURE2); gl.uniform1i(u.uPaint, 2); gl.bindTexture(gl.TEXTURE_2D, m.tex); drawMesh(m, M, {map:1, col:[1, 1, 1]});
   for(const p of [k.mode === 'shoe' ? SHOES : k.mode === 'skate' ? SKATES : null, wearingHelmet() ? FOOTHELM : null]) if(p){ gl.bindTexture(gl.TEXTURE_2D, p.tex);
     for(const pt of p.parts){ if(pt.bi < 0) pt.bi = Math.max(0, m.rig.bones.indexOf(pt.bone)); boneMat(m, pt.bi, M, A0.M4); drawMesh(pt, A0.M4, {map:1, col:[1, 1, 1]}); } }
   gl.activeTexture(gl.TEXTURE0);
 }
+// ---- The skier is the on-foot rider's own skinned body (rider_foot.glb, helmet_foot.glb: the same 15 bones), not a morphed copy:
+// the tuck used to slide every vertex in a straight line to the crouch and folded the body up on the way. models/skis_rig.glb holds
+// the skis (rigid on footL/R), the poles (on handL/R) and the poses: rig/ski2 mixes the five ski poses (stance, carving either way,
+// tuck, snowplough) with the game's own weights on a grid of edge x tuck x brake and solves each sample by IK. Here the bones are
+// slerped between the 8 samples round the blend, then each leg and arm is put back on its interpolated contact point (the binding,
+// the pole grip) by two-bone IK, so the skis stay flat on the snow and the fists on the grips in every blend.
+let SKIRIG = null, SKIFAIL = false, SKILOAD = false, FOOTP = null;
+const SKIANIM = {A:null, O:null, key:'', M4:new Float32Array(16), T:new Float32Array(24)};
+function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=4f100857').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=4f100857').then(m => { FOOTHELM = m; })])); }
+function boneWorld(rg, q, root, b){      // bone b's world rotation and head, from local rotations q and the root position
+  const path = []; for(let i = b; i >= 0; i = rg.parent[i]) path.push(i); const hb = rg.head; let W = [0, 0, 0, 1], H = [root[0], root[1], root[2]], prev = -1;
+  for(let k = path.length - 1; k >= 0; k--){ const i = path[k]; if(prev >= 0) H = add(H, qrot(W, [hb[i * 3] - hb[prev * 3], hb[i * 3 + 1] - hb[prev * 3 + 1], hb[i * 3 + 2] - hb[prev * 3 + 2]])); W = qmul(W, [q[i * 4], q[i * 4 + 1], q[i * 4 + 2], q[i * 4 + 3]]); prev = i; }
+  return [W, H];
+}
+function qfromto(a, b){ a = norm(a); b = norm(b); const c = cross(a, b), d = dot(a, b); return d < -.999999 ? [1, 0, 0, 0] : qnorm([c[0], c[1], c[2], 1 + d]); }
+function skiSetup(c, rg){      // once: chains as bone indices, and each grid sample's contact points (end bone's rotation, foot / fist position)
+  const nb = rg.bones.length, ik = SKIRIG.ik; c.nb = nb; c.ch = ik.chains.map(ch => ch.slice(1).map(b => rg.bones.indexOf(b))); c.off = ik.chains.map(ch => ik.ends[ch[3]]);
+  c.tq = new Float32Array(c.n * 16); c.tp = new Float32Array(c.n * 12);
+  for(let f = 0; f < c.n; f++){ const q = c.q.subarray(f * nb * 4, (f + 1) * nb * 4), p = c.p.subarray(f * 3, f * 3 + 3);
+    c.ch.forEach((ch, i) => { const [W, H] = boneWorld(rg, q, p, ch[2]); c.tq.set(W, (f * 4 + i) * 4); c.tp.set(add(H, qrot(W, c.off[i])), (f * 4 + i) * 3); }); }
+}
+function skiGridAt(c, e, tw, b, O, T){      // trilinear over (edge -1..1, tuck weight 0..1, brake 0..1): slerp for rotations, lerp for positions
+  const [ne, nt, nk] = c.grid, x = (clamp(e, -1, 1) + 1) / 2 * (ne - 1), y = clamp(tw, 0, 1) * (nt - 1), z = clamp(b, 0, 1) * (nk - 1);
+  const i = Math.min(ne - 2, Math.floor(x)), k = Math.min(nt - 2, Math.floor(y)), l = Math.min(nk - 2, Math.floor(z)), fx = x - i, fy = y - k, fz = z - l;
+  const f = [0, 1, 2, 3, 4, 5, 6, 7].map(n => ((l + (n >> 2)) * nt + k + (n >> 1 & 1)) * ne + i + (n & 1));
+  for(const [Q, P, OQ, OP, nq] of [[c.q, c.p, O.q, O.p, c.nb], [c.tq, c.tp, O.tq, O.tp, 4]]){
+    for(let j = 0; j < nq; j++){ const o = n => (f[n] * nq + j) * 4;
+      qslerp(Q, o(0), Q, o(1), fx, T, 0); qslerp(Q, o(2), Q, o(3), fx, T, 4); qslerp(T, 0, T, 4, fy, T, 8);
+      qslerp(Q, o(4), Q, o(5), fx, T, 12); qslerp(Q, o(6), Q, o(7), fx, T, 16); qslerp(T, 12, T, 16, fy, T, 20); qslerp(T, 8, T, 20, fz, OQ, j * 4); }
+    for(let j = 0; j < OP.length; j++){ let s = 0; for(let n = 0; n < 8; n++) s += P[f[n] * OP.length + j] * (n & 1 ? fx : 1 - fx) * (n & 2 ? fy : 1 - fy) * (n & 4 ? fz : 1 - fz); OP[j] = s; }
+  }
+}
+function limbIK(rg, A, O, ci, [i1, i2, i3], off){      // two-bone IK: the limb's end onto its contact point, bending the way the blend bent it
+  const hb = rg.head, q = A.q, hv = (a, b) => [hb[b * 3] - hb[a * 3], hb[b * 3 + 1] - hb[a * 3 + 1], hb[b * 3 + 2] - hb[a * 3 + 2]], Wt = Array.from(O.tq.subarray(ci * 4, ci * 4 + 4));
+  const [Wp] = boneWorld(rg, q, A.p, rg.parent[i1]), [W1, h1] = boneWorld(rg, q, A.p, i1), tp = sub(Array.from(O.tp.subarray(ci * 3, ci * 3 + 3)), qrot(Wt, off));
+  const u = qrot(W1, hv(i1, i2)), l1 = len(hv(i1, i2)), l2 = len(hv(i2, i3)), d = sub(tp, h1), dl = len(d), t = mul(d, 1 / dl), a = Math.min(dl, (l1 + l2) * .999);
+  let pp = sub(u, mul(t, dot(u, t))); if(len(pp) < 1e-6) return; pp = norm(pp);
+  const ca = clamp((l1 * l1 + a * a - l2 * l2) / (2 * l1 * a), -1, 1), sa = Math.sqrt(1 - ca * ca), knee = add(h1, add(mul(t, l1 * ca), mul(pp, l1 * sa))), end = madd(h1, t, a);
+  const W1n = qmul(qfromto(u, sub(knee, h1)), W1), W2 = qmul(W1n, [q[i2 * 4], q[i2 * 4 + 1], q[i2 * 4 + 2], q[i2 * 4 + 3]]), W2n = qmul(qfromto(qrot(W2, hv(i2, i3)), sub(end, knee)), W2);
+  const cj = w => [-w[0], -w[1], -w[2], w[3]]; q.set(qmul(cj(Wp), W1n), i1 * 4); q.set(qmul(cj(W1n), W2n), i2 * 4); q.set(qmul(cj(W2n), Wt), i3 * 4);
+}
+function skiPose(e, tk, br){      // the skier's bones from skier.edge / .tuck / .brake, with the game's weights; only worked out again when one moves
+  const m = FOOT, c = SKIRIG.clips.ski, Z = SKIANIM, rg = m.rig, key = `${e},${tk},${br}`;
+  if(!Z.A){ skiSetup(c, rg); Z.A = rigPose(rg.bones.length); Z.O = {q:Z.A.q, p:Z.A.p, tq:new Float32Array(16), tp:new Float32Array(12)}; if(DEBUG) window.__ski = Z; }
+  if(key === Z.key) return Z.A; Z.key = key;
+  skiGridAt(c, e, tk * (1 - br), br, Z.O, Z.T); for(let i = 0; i < 4; i++) limbIK(rg, Z.A, Z.O, i, c.ch[i], c.off[i]);
+  return Z.A;
+}
+function drawSkiRig(u){
+  const m = FOOT, Z = SKIANIM, st = v => Math.round(v * 50) / 50;      // the old morphs' 1/50 steps: between them the body isn't skinned again
+  skinRig(m, skiPose(st(clamp(skier.edge, -1, 1)), st(skier.tuck), st(skier.brake)));
+  const {R:kr, U:ku, F:kf} = skierBasis(), M = basis(kr, ku, kf, madd(skier.p, ku, .035));      // the model's origin is at the boot soles, 3.5 cm above the ski bases
+  gl.activeTexture(gl.TEXTURE2); gl.uniform1i(u.uPaint, 2); gl.bindTexture(gl.TEXTURE_2D, m.tex); drawMesh(m, M, {map:1, col:[1, 1, 1]});
+  for(const p of [SKIRIG, wearingHelmet() ? FOOTHELM : null]) if(p){ gl.bindTexture(gl.TEXTURE_2D, p.tex);
+    for(const pt of p.parts){ if(pt.bi < 0) pt.bi = Math.max(0, m.rig.bones.indexOf(pt.bone)); boneMat(m, pt.bi, M, Z.M4); drawMesh(pt, Z.M4, {map:1, col:[1, 1, 1]}); } }
+  gl.activeTexture(gl.TEXTURE0);
+}
 let YOU = null, HELMET = null;
-loadPart('models/rider.glb?v=38d9b2ed').then(m => { YOU = m; }, e => console.warn('rider model', e));
+loadPart('models/rider.glb?v=4f100857').then(m => { YOU = m; }, e => console.warn('rider model', e));
 // The helmet (models/helmet.glb, fitted to your head): you wear it once it's in your bag in the cabin (?helmet=1 to try it on).
-loadPart('models/helmet.glb?v=38d9b2ed').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
+loadPart('models/helmet.glb?v=4f100857').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
 let helmetAt = -9, helmetOn = false;
 function wearingHelmet(){
   const now = performance.now(); if(now - helmetAt < 1000) return helmetOn; helmetAt = now;
@@ -1729,7 +1801,8 @@ function render(t, dt){
     const body = SKIER, parts = [body, null, wearingHelmet() ? SKIHELM : null];      // the skinned walker isn't in yet: the skier stands in
     if(body){ for(const m of parts) if(m) pose(m, FOOT ? w : {}); gl.activeTexture(gl.TEXTURE2); gl.uniform1i(u.uPaint, 2); for(const m of parts) if(m){ gl.bindTexture(gl.TEXTURE_2D, m.tex); drawMesh(m, M, {map:1, col:[1, 1, 1]}); } gl.activeTexture(gl.TEXTURE0); }
     else { if(!SKIM) SKIM = buildSkierStandIn(); drawMesh(SKIM, M); } }
-  else if(skier.on){ const {R:kr, U:ku, F:kf} = skierBasis(), M = basis(kr, ku, kf, madd(skier.p, ku, .035));      // the model's origin is at the boot soles, 3.5 cm above the ski bases
+  else if(skier.on && SKIRIG && FOOT?.rig && FOOTHELM && !SKIFAIL) drawSkiRig(u);
+  else if(skier.on){ const {R:kr, U:ku, F:kf} = skierBasis(), M = basis(kr, ku, kf, madd(skier.p, ku, .035));      // the old morph skier: only if the bone version didn't load
     if(SKIER){ const e = clamp(skier.edge, -1, 1), w = {carveLeft:Math.max(0, e), carveRight:Math.max(0, -e), tuck:skier.tuck * (1 - skier.brake), brake:skier.brake};
       pose(SKIER, w); if(SKIHELM) pose(SKIHELM, w); if(SKIPOLES) pose(SKIPOLES, w); gl.activeTexture(gl.TEXTURE2); gl.uniform1i(u.uPaint, 2);
       for(const m of [SKIER, SKIPOLES, wearingHelmet() ? SKIHELM : null]) if(m){ gl.bindTexture(gl.TEXTURE_2D, m.tex); drawMesh(m, M, {map:1, col:[1, 1, 1]}); } gl.activeTexture(gl.TEXTURE0); }
@@ -1872,7 +1945,7 @@ function placeSheet(){
 function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
 function openMap(){
   if(mapOpen || asking || !running || fall) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
-  if(!mapImg.src) mapImg.src = 'world/map.webp?v=38d9b2ed';      // loaded the first time it's opened, not at the start
+  if(!mapImg.src) mapImg.src = 'world/map.webp?v=4f100857';      // loaded the first time it's opened, not at the start
   const [px, py] = toMap(sled.p[0], -sled.p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
   mapEl.hidden = false; placeSheet();
 }
@@ -2065,15 +2138,19 @@ const skier = {on:false, mode:'ski', p:[0, 0, 0], v:[0, 0, 0], yaw:0, edge:0, le
 let SKIM = null, SKIER = null, SKIHELM = null, SKIPOLES = null;
 function skiPlace(x, z, yaw){ skier.slip = false; skier.climb = null; skier.p = [x, heightAt(x, z), z]; skier.v = [0, 0, 0]; skier.yaw = yaw; skier.edge = 0; skier.lean = 0; skier.flounder = 0; skier.stop = 0; skier.air = 0; skier.down = 0; skier.last = null; }
 function skisOn(){      // step off to the left of the sled, facing the way it faces (the skier's models load the first time, not before)
-  if(!SKIER){ loadPart('models/rider_ski.glb?v=38d9b2ed').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=38d9b2ed').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=38d9b2ed').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e)); }
+  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=4f100857').then(m => { SKIRIG = m; }, skiFallback); }
   const F = qrot(sled.q, [0, 0, 1]), R = qrot(sled.q, [1, 0, 0]), yaw = Math.atan2(F[0], F[2]); skiPlace(sled.p[0] + R[0] * 1.6, sled.p[2] + R[2] * 1.6, yaw); skier.on = true; introOn = false; sled.v = [0, 0, 0]; sled.w = [0, 0, 0]; cam.p = add(skier.p, [-Math.sin(yaw) * 5.6, 2.6, -Math.cos(yaw) * 5.6]); cam.look = add(skier.p, [0, .7, 0]);
+}
+function skiFallback(e){      // the bone version didn't load: the old morph-target skier instead
+  console.warn('skier rig', e); if(SKIFAIL) return; SKIFAIL = true;
+  loadPart('models/rider_ski.glb?v=4f100857').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=4f100857').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=4f100857').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
 }
 function skisOff(){ skier.on = false; }
 // the debug menu's gear: skis, snowshoes, plain boots or skates. Already off the sled, you change gear where you stand
 function gearOn(mode){
-  if(mode !== 'ski' && !FOOT){ loadRig('models/rider_foot.glb?v=38d9b2ed').then(m => { FOOT = m; }, e => console.warn('walker model', e)); loadRig('models/helmet_foot.glb?v=38d9b2ed').then(m => { FOOTHELM = m; }, e => console.warn('walker helmet', e)); }
-  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=38d9b2ed').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
-  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=38d9b2ed').then(m => { SKATES = m; }, e => console.warn('skates model', e));
+  if(mode !== 'ski' && !FOOT) loadFoot().catch(e => console.warn('walker model', e));
+  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=4f100857').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
+  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=4f100857').then(m => { SKATES = m; }, e => console.warn('skates model', e));
   if(!skier.on){ skisOn(); } skier.mode = mode; skier.v = [0, 0, 0]; skier.down = 0; skier.flounder = 0;
 }
 
@@ -2212,7 +2289,7 @@ function skiTracks(){      // two thin lines pressed into the snow
   const rx = Math.cos(k.yaw), rz = -Math.sin(k.yaw); for(const sd of [-.13, .13]) press(k.p[0] + rx * sd, k.p[2] + rz * sd, .07, 150);
 }
 function footBasis(){      // on foot: straight up, tipped into a skating turn; down, flat on your face
-  const k = skier, side0 = [Math.cos(k.yaw), 0, -Math.sin(k.yaw)], a = clamp(k.lean, -.5, .5);
+  const k = skier, side0 = [Math.cos(k.yaw), 0, -Math.sin(k.yaw)], a = k.climb ? 0 : clamp(k.lean, -.5, .5);
   // on snowshoes you stand halfway between straight up and square to the slope, so the long shoes don't dig into it
   const up = k.mode === 'shoe' ? norm(add(normalAt(k.p[0], k.p[2]), [0, 1, 0])) : [0, 1, 0], f = norm(cross(side0, up)), side = cross(up, f);
   let U = norm(add(mul(up, Math.cos(a)), mul(side, Math.sin(a)))); if(k.down > 0) U = norm(add(mul(U, .25), mul(f, 1)));
@@ -2307,5 +2384,5 @@ startBox.addEventListener('pointerdown', () => { if(ears && ears.state === 'susp
     requestAnimationFrame(frame);
   } catch(err){ console.error(err); startGo.textContent = 'The valley did not load. Try again in a moment.'; }
 })();
-window.__game = {get CREEK(){ return CREEK; }, get toast(){ return toast; }, get fall(){ return fall; }, get cam(){ return cam; }, climbAt, set climbClip(v){ CLIMB_CLIP = v; }, FALLS, creekPush, fenceSD, gearOn, footStep, get FOOT(){ return FOOT; }, get BRIDGES(){ return BRIDGES; }, bridgeAt:(x, z) => BRCELL && bridgeAt(x, z), onClearing, skierDbg:() => ({air:skier.air, down:skier.down, g:heightAt(skier.p[0], skier.p[2]), y:skier.p[1], tilt:Math.acos(skierBasis().U[1]) * 57.3, slope:Math.acos(normalAt(skier.p[0], skier.p[2])[1]) * 57.3}), skier, skisOn, skisOff, skiStep, get STUNT(){ return STUNT; }, get lap(){ return lap; }, LAP, sled, input, place:placeOnTrail, start:placeAtStart, at:placeAt, sim:(sec, inp) => { for(let i = 0; i < sec * 240; i++){ Object.assign(input, inp); step(1 / 240); if(i % 2) leaveTracks(); } flushMarks(); },
+window.__game = {get CREEK(){ return CREEK; }, get toast(){ return toast; }, get fall(){ return fall; }, get cam(){ return cam; }, climbAt, set climbClip(v){ CLIMB_CLIP = v; }, FALLS, creekPush, fenceSD, gearOn, footStep, get FOOT(){ return FOOT; }, get SKIRIG(){ return SKIRIG; }, skiPose, skinRig, get BRIDGES(){ return BRIDGES; }, bridgeAt:(x, z) => BRCELL && bridgeAt(x, z), onClearing, skierDbg:() => ({air:skier.air, down:skier.down, g:heightAt(skier.p[0], skier.p[2]), y:skier.p[1], tilt:Math.acos(skierBasis().U[1]) * 57.3, slope:Math.acos(normalAt(skier.p[0], skier.p[2])[1]) * 57.3}), skier, skisOn, skisOff, skiStep, get STUNT(){ return STUNT; }, get lap(){ return lap; }, LAP, sled, input, place:placeOnTrail, start:placeAtStart, at:placeAt, sim:(sec, inp) => { for(let i = 0; i < sec * 240; i++){ Object.assign(input, inp); step(1 / 240); if(i % 2) leaveTracks(); } flushMarks(); },
   fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, openAsk, openMap, closeMap, get asking(){ return asking; }, get mapOpen(){ return mapOpen; }, intro:t => { if(t !== undefined){ introT = t; introOn = true; } return [introOn, introT]; }, dropped:() => droppedTrees, teleport, debug:DEBUG, run:(sec, inp) => { for(let f = 0; f < sec * 60; f++){ Object.assign(input, fall ? {throttle:0, brake:0, steer:0} : inp); for(let i = 0; i < 4; i++) physStep(i); clock += 1 / 60; if(fall) fallTick(1 / 60); else if(skier.on){} else { checkHome(); checkLookout(1 / 60); checkShack(1 / 60); checkCliff(1 / 60); checkPark(); checkLap(1 / 60); } if(!fall){ checkWater(1 / 60); creekTreeSki(); } if(asking) break; shake = Math.max(0, shake - 1 / 60 * 1.6); } flushMarks(); return {fall:fall && {t:+fall.t.toFixed(2), thud:fall.thud}, p:sled.p.map(v => +v.toFixed(1)), shake:+shake.toFixed(2)}; }, PLACES, get fall(){ return fall; }, climbLookout, lookNear, get lookArmed(){ return lookArmed; }, get startAt(){ return startAt; }, get shake(){ return shake; }, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};
