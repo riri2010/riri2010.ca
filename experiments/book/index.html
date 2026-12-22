@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The reading book</title>
+<meta name="theme-color" content="#2c190d">
+<link rel="icon" href="icon.svg?v=4cbba06b" type="image/svg+xml">
+<style>
+body{cursor:url(ui/cursor-arrow.png?v=4cbba06b) 0 0,auto}a,button{cursor:url(ui/cursor-hand.png?v=4cbba06b) 10 1,pointer}footer{background-image:url(ui/footer.png?v=4cbba06b)}
+:root{color-scheme:dark;--ink:#140c08;--cream:#f4ecd8;--glow:#ffc56a;--icon:2px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{height:100vh;height:100svh;background:var(--ink);color:var(--cream);font:17px/1.35 Arimo,Arial,"Liberation Sans",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden;background:#2a1409}
+#nav{position:absolute;pointer-events:none;--px:2px}#nav button{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;padding:calc(6*var(--px));background:none;border:0;border-radius:4px;-webkit-tap-highlight-color:transparent}#nav button[hidden]{display:none}#nav button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+#nav img{display:block;image-rendering:pixelated;width:calc(22*var(--px));height:calc(16*var(--px))}#back img{width:calc(23*var(--px))!important;height:calc(20*var(--px))!important}#left,#right{top:calc(50% - 14*var(--px))}#left{left:calc(-2*var(--px))}#right{right:calc(-2*var(--px))}#back{left:calc(50% - 17*var(--px));bottom:calc(-2*var(--px))}
+#left:hover img{transform:translateX(calc(-2*var(--px)))}#right:hover img{transform:translateX(calc(2*var(--px)))}#back:hover img{transform:translateY(calc(2*var(--px)))}
+#map{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden}#map button{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+footer{flex:none;background-color:#3a2213;background-position:top;background-size:calc(480*var(--icon)) calc(40*var(--icon));image-rendering:pixelated;box-shadow:0 0 14px rgb(0 0 0/.7);position:relative;padding:8px 12px;display:flex;align-items:center;gap:12px}
+#line{margin:0;flex:1;min-height:40px;display:flex;align-items:center;padding:4px 12px;background:rgb(14 7 3/.66);border:2px solid;border-color:#1a0d06 #855733 #9a6740 #2a170b;border-radius:4px}
+#home{min-height:40px;padding:4px 14px;display:flex;align-items:center;color:var(--cream);text-decoration:none;background:rgb(14 7 3/.8);border:2px solid;border-color:#855733 #1a0d06 #2a170b #9a6740;border-radius:4px}
+#home:hover{border-color:var(--glow);color:var(--glow)}#home:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+#sound,#spots{flex:none;min-height:40px;min-width:48px;display:flex;align-items:center;justify-content:center;padding:4px;background:rgb(14 7 3/.8);border:2px solid;border-color:#855733 #1a0d06 #2a170b #9a6740;border-radius:4px}#sound:hover,#spots:hover{border-color:var(--glow)}#sound:focus-visible,#spots:focus-visible{outline:3px solid var(--glow);outline-offset:2px}#spots[aria-pressed=true]{background:#a8641c;border-color:var(--glow)}#sound img,#spots img{width:calc(16*var(--icon));height:auto;display:block;image-rendering:pixelated}
+noscript p{margin:0;padding:14px}
+@media(max-width:600px){body{font-size:16px}footer{flex-wrap:wrap;gap:8px 12px}#line{order:-1;flex-basis:100%;min-height:54px}#home{margin-right:auto}}      /* two lines of words always fit, so the picture never jumps */
+@media(max-height:480px){footer{padding:3px 10px}#line,#home,#sound,#spots{min-height:34px;padding-top:2px;padding-bottom:2px;font-size:15px}}
+
+.nav{position:absolute;display:flex;align-items:center;justify-content:center;padding:calc(6*var(--px));-webkit-tap-highlight-color:transparent}.nav[hidden]{display:none}.nav img{display:block;image-rendering:pixelated}.nav:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+#book{position:absolute;inset:0;overflow:hidden;background:#2a1409;color:#2b1a0e;font-family:Georgia,"Times New Roman",serif;--px:2px}#book[hidden]{display:none}
+#leafdesk,#sheet{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}#sheet{visibility:hidden;image-rendering:auto}
+#leaves{position:absolute;overflow:hidden;pointer-events:auto;touch-action:pan-y pinch-zoom;mix-blend-mode:multiply}#under{position:absolute;left:0;top:0;visibility:hidden}
+.folio{position:absolute;text-align:center;font-size:.82em;opacity:.7}.folio[hidden]{display:none}
+.words{overflow-wrap:break-word}.words h1{height:auto;font-size:1.9em;line-height:1.2;font-weight:normal;font-variant:small-caps;letter-spacing:.04em;text-align:center;margin:.3em 0 .45em}
+.words h2{font-size:1.12em;font-variant:small-caps;letter-spacing:.03em;margin:.9em 0 .3em;padding-bottom:.1em;border-bottom:1px solid rgb(60 35 15/.35);break-after:avoid;break-inside:avoid}.words h2::after{content:'';display:block;height:5em;margin-bottom:-5em}
+.words .title{display:inline-block;width:100%;height:calc(var(--tall) - 1px);padding-top:min(5em,calc(var(--tall)*.2));vertical-align:top}.words .title h1{font-size:2.4em;margin:0 0 .5em}
+.words p{margin:0 0 .5em;orphans:2;widows:2}.words .lede{text-align:center;font-style:italic}.words .note{font-style:italic;font-size:.9em;opacity:.85}.words .end{text-align:center;margin-top:1.5em;font-variant:small-caps}
+.words ul{margin:0;padding:0;list-style:none}.words li{margin:0 0 .5em;break-inside:avoid}
+.words figure{margin:.5em 0 .8em;break-inside:avoid}.words figcaption{margin-top:.35em;font-size:.86em;line-height:1.3;font-style:italic;text-align:center;opacity:.85}
+.words img{display:block;max-width:100%;max-height:calc(var(--tall)*.72);width:auto;height:auto;margin:0 auto;break-inside:avoid;filter:brightness(1.14)}
+.words a{color:#6a2414;text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:.15em}.words a:hover{color:#a03218}
+.words a:focus-visible{outline:2px solid #a03218;outline-offset:1px}
+#book .nav{pointer-events:auto;border:0;background:none}#book .nav img{width:calc(22*var(--px));height:calc(16*var(--px))}
+#prev:hover img{transform:translateX(calc(-2*var(--px)))}#next:hover img{transform:translateX(calc(2*var(--px)))}#shut:hover img{transform:translateX(calc(-2*var(--px)))}
+#book #shut img{width:calc(23*var(--px));height:calc(20*var(--px))}#book .nav{min-width:44px;min-height:44px}
+#book #shut{display:none}
+</style>
+</head>
+<body>
+<main id="stage">
+  <div id="book" hidden><canvas id="leafdesk"></canvas><div id="leaves"><div id="words" class="words"></div></div><canvas id="sheet"></canvas>
+    <button class="nav" id="prev" type="button" aria-label="Turn back a page" data-quiet hidden><img src="ui/left.png?v=4cbba06b" alt=""></button>
+    <a class="nav" id="shut"><img src="ui/back.png?v=4cbba06b" alt=""></a>
+    <button class="nav" id="next" type="button" aria-label="Turn the page" data-quiet hidden><img src="ui/right.png?v=4cbba06b" alt=""></button></div>
+</main>
+<footer><a id="home" href="../../#desk">Cabin</a><p id="line" aria-live="polite">Use the arrows to turn the pages.</p><button id="sound" type="button" aria-pressed="true" aria-label="Sound"><img alt=""></button></footer>
+<noscript><p>This one needs JavaScript.</p></noscript>
+<script>const V = '4cbba06b';</script>
+<script src="trial.js?v=4cbba06b" defer></script>
+<script src="book.js?v=4cbba06b" defer></script>
+</body>
+</html>
