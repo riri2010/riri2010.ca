@@ -188,7 +188,7 @@ async function pixels(url){
   return g.getImageData(0, 0, c.width, c.height).data;
 }
 async function loadWorld(){
-  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=ebcb99f5').then(r => r.json()), fetch('world/world.json?v=ebcb99f5').then(r => r.json()), pixels('world/valley.png?v=ebcb99f5'), pixels('world/forest.png?v=ebcb99f5')]);
+  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=7323f57d').then(r => r.json()), fetch('world/world.json?v=7323f57d').then(r => r.json()), pixels('world/valley.png?v=7323f57d'), pixels('world/forest.png?v=7323f57d')]);
   VJ = vj; WJ = wj; CELL = vj.cell; NC = vj.columns; NR = vj.rows; X0 = vj.x0; Z0 = -vj.y1;
   const n = NC * NR, Q = new Int32Array(n); HT = new Float32Array(n); SURF = new Uint8Array(n); FOREST = new Uint8Array(n);
   for(let j = 0, k = 0; j < NR; j++) for(let i = 0; i < NC; i++, k++){      // each height is stored as its change from what its neighbours predict
@@ -1470,8 +1470,8 @@ let ears, master, SND = {}, engine = [], windLoop;
 const SOUND_FILES = ['idle', 'mid', 'high', 'land-1', 'land-2', 'wind', 'scream', 'thud'];
 async function startSound(){
   if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
-  const info = await (await fetch('sounds/sounds.json?v=ebcb99f5')).json();
-  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=ebcb99f5`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
+  const info = await (await fetch('sounds/sounds.json?v=7323f57d')).json();
+  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=7323f57d`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
   const loop = n => { const src = ears.createBufferSource(), g = ears.createGain(); src.buffer = SND[n].buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * SND[n].buf.duration); return {src, g, n}; };
   engine = ['idle', 'mid', 'high'].map(loop); windLoop = loop('wind');
 }
@@ -1543,7 +1543,7 @@ const CARDS = SUMMER ? [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med'
 const mip = {bias:-.8, keep:.5};      // tree mipmaps: picked by eye with sliders, sharp enough without flicker, solid far off
 let treeTex = null; { const im = new Image(); im.onload = () => { treeTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = SUMMER ? 'summer_trees.png' : 'trees.png?v=ebcb99f5'; }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = SUMMER ? 'summer_trees.png' : 'trees.png?v=7323f57d'; }
 // ---- The snowmobile model (models/snowmobile.glb): an orange vintage sled. Read straight from the file, then split into its parts
 // so the skis can steer and ride the bumps and the bars can turn. It is scaled up a little and set so its skis sit on the physics' ski springs.
 const SM = {scale:1.25, at:[0, -.42, .25], skiPivot:[.29, 0, .58], barPivot:[0, .76, .07]};
@@ -1582,7 +1582,7 @@ async function loadSledModel(url){
   out.rider = buildRider(-.21, .23, [.02, -.28]);      // boots on the running boards
   MODEL = out;
 }
-loadSledModel('models/snowmobile.glb?v=ebcb99f5').catch(e => console.warn('sled model', e));
+loadSledModel('models/snowmobile.glb?v=7323f57d').catch(e => console.warn('sled model', e));
 // ---- You (models/rider.glb): the player's own model, already seated in the sled's space, boots on the footboards and gloves on the grips.
 // Until it loads, or if it can't, the box-built rider above stands in.
 async function loadPart(url){
@@ -1698,7 +1698,23 @@ function drawFootRig(u, dt){
   if(!A0.A){ A0.A = rigPose(nb); A0.B = rigPose(nb); A0.C = rigPose(nb); A0.D = rigPose(nb); if(DEBUG) window.__foot = A0; }
   const {A, B, C, D} = A0;
   A0.mv += (k.moving - A0.mv) * (1 - Math.exp(-dt * 6));
-  if(skating){      // push strokes, glide and the hockey stop, with the game's weights; standing still mixes in the plain stance
+  if(skating && m.clips.skateloop){
+    // Tripo's skating stroke (skateloop: 2 strokes, stroke 0..1 the left push, on the ice for its first 0.6 like the physics' push,
+    // 1..2 the right), played at the physics' own phase k.stroke, so it keeps SKATE.period's pace. How hard you push sets how much of
+    // it shows: full strokes pushing from slow, narrower ones and quieter arms at speed, and over about 0.2 s into the plain glide
+    // (skatestop at 0) when you stop pushing; the hockey stop is skatestop toward 1. The legs are then put back on where the blend of
+    // the two poses puts the feet (two-bone IK), so a blade that is down in both stays flat on the ice
+    const rg = m.rig, hv = Math.hypot(k.v[0], k.v[2]), on = input.throttle > .1 && !k.slip, K = A0.K || (A0.K = {on:0, eff:0, tq:new Float32Array(8), tp:new Float32Array(6),
+      ch:['L', 'R'].map(n => ['thigh', 'shin', 'foot'].map(b => rg.bones.indexOf(b + n))), arm:rg.bones.map(b => /^(uarm|farm|hand)/.test(b))});
+    K.on += ((on ? 1 : 0) - K.on) * (1 - Math.exp(-dt * 10)); K.eff += ((on ? clamp(input.throttle, 0, 1) * (1 - .7 * smooth(1.5, SKATE.top, hv)) : 0) - K.eff) * (1 - Math.exp(-dt * 3));
+    const w = K.on * (.45 + .55 * K.eff) * (1 - k.stop), wa = w * (.35 + .65 * K.eff);
+    clipAt(m.clips.skateloop, (k.stroke % 2) / 2, B); clipAt(m.clips.skatestop, k.stop, A);
+    K.ch.forEach((ch, ci) => { const [Wl, Hl] = boneWorld(rg, B.q, B.p, ch[2]), [Wc, Hc] = boneWorld(rg, A.q, A.p, ch[2]); qslerp(Wc, 0, Wl, 0, w, K.tq, ci * 4); K.tp.set(mix3(Hc, Hl, w), ci * 3); });
+    for(let b = 0; b < nb; b++) qslerp(A.q, b * 4, B.q, b * 4, K.arm[b] ? wa : w, A.q, b * 4);
+    for(let i = 0; i < 3; i++) A.p[i] += (B.p[i] - A.p[i]) * w;
+    if(w > .001) K.ch.forEach((ch, ci) => limbIK(rg, A, K, ci, ch, [0, 0, 0]));
+    const rest = (1 - w) * (1 - k.moving) * (1 - k.stop); if(rest > .005){ clipAt(m.clips.rest, 0, B); poseMix(A, B, rest, A); }
+  } else if(skating){      // (the old 9 x 3 grid, for a rider_foot.glb without the clips above) push strokes, glide and the hockey stop; standing still mixes in the plain stance
     const st = Math.max(0, Math.sin((k.stroke % 1) * Math.PI)), on = input.throttle > .1, push = on ? ((k.stroke % 2) < 1 ? st : -st) : 0;
     gridAt(m.clips.skate, push, k.stop, A, C, D); const rest = (1 - Math.abs(push)) * (1 - k.moving) * (1 - k.stop);
     if(rest > .005){ clipAt(m.clips.rest, 0, B); poseMix(A, B, rest, A); }
@@ -1747,7 +1763,7 @@ function drawFootRig(u, dt){
 // the pole grip) by two-bone IK, so the skis stay flat on the snow and the fists on the grips in every blend.
 let SKIRIG = null, SKIFAIL = false, SKILOAD = false, FOOTP = null;
 const SKIANIM = {A:null, O:null, key:'', M4:new Float32Array(16), T:new Float32Array(24)};
-function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=ebcb99f5').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=ebcb99f5').then(m => { FOOTHELM = m; })])); }
+function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=7323f57d').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=7323f57d').then(m => { FOOTHELM = m; })])); }
 function boneWorld(rg, q, root, b){      // bone b's world rotation and head, from local rotations q and the root position
   const path = []; for(let i = b; i >= 0; i = rg.parent[i]) path.push(i); const hb = rg.head; let W = [0, 0, 0, 1], H = [root[0], root[1], root[2]], prev = -1;
   for(let k = path.length - 1; k >= 0; k--){ const i = path[k]; if(prev >= 0) H = add(H, qrot(W, [hb[i * 3] - hb[prev * 3], hb[i * 3 + 1] - hb[prev * 3 + 1], hb[i * 3 + 2] - hb[prev * 3 + 2]])); W = qmul(W, [q[i * 4], q[i * 4 + 1], q[i * 4 + 2], q[i * 4 + 3]]); prev = i; }
@@ -1797,9 +1813,9 @@ function drawSkiRig(u){
   gl.activeTexture(gl.TEXTURE0);
 }
 let YOU = null, HELMET = null;
-loadPart('models/rider.glb?v=ebcb99f5').then(m => { YOU = m; }, e => console.warn('rider model', e));
+loadPart('models/rider.glb?v=7323f57d').then(m => { YOU = m; }, e => console.warn('rider model', e));
 // The helmet (models/helmet.glb, fitted to your head): you wear it once it's in your bag in the cabin (?helmet=1 to try it on).
-loadPart('models/helmet.glb?v=ebcb99f5').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
+loadPart('models/helmet.glb?v=7323f57d').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
 let helmetAt = -9, helmetOn = false;
 function wearingHelmet(){
   const now = performance.now(); if(now - helmetAt < 1000) return helmetOn; helmetAt = now;
@@ -2065,7 +2081,7 @@ function placeSheet(){
 function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
 function openMap(){
   if(mapOpen || asking || !running || fall) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
-  if(!mapImg.src) mapImg.src = 'world/map.webp?v=ebcb99f5';      // loaded the first time it's opened, not at the start
+  if(!mapImg.src) mapImg.src = 'world/map.webp?v=7323f57d';      // loaded the first time it's opened, not at the start
   const [px, py] = toMap(sled.p[0], -sled.p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
   mapEl.hidden = false; placeSheet();
 }
@@ -2258,19 +2274,19 @@ const skier = {on:false, mode:'ski', p:[0, 0, 0], v:[0, 0, 0], yaw:0, edge:0, le
 let SKIM = null, SKIER = null, SKIHELM = null, SKIPOLES = null;
 function skiPlace(x, z, yaw){ skier.slip = false; skier.climb = null; skier.p = [x, heightAt(x, z), z]; skier.v = [0, 0, 0]; skier.yaw = yaw; skier.edge = 0; skier.lean = 0; skier.flounder = 0; skier.stop = 0; skier.air = 0; skier.down = 0; skier.last = null; }
 function skisOn(){      // step off to the left of the sled, facing the way it faces (the skier's models load the first time, not before)
-  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=ebcb99f5').then(m => { SKIRIG = m; }, skiFallback); }
+  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=7323f57d').then(m => { SKIRIG = m; }, skiFallback); }
   const F = qrot(sled.q, [0, 0, 1]), R = qrot(sled.q, [1, 0, 0]), yaw = Math.atan2(F[0], F[2]); skiPlace(sled.p[0] + R[0] * 1.6, sled.p[2] + R[2] * 1.6, yaw); skier.on = true; introOn = false; sled.v = [0, 0, 0]; sled.w = [0, 0, 0]; cam.p = add(skier.p, [-Math.sin(yaw) * 5.6, 2.6, -Math.cos(yaw) * 5.6]); cam.look = add(skier.p, [0, .7, 0]);
 }
 function skiFallback(e){      // the bone version didn't load: the old morph-target skier instead
   console.warn('skier rig', e); if(SKIFAIL) return; SKIFAIL = true;
-  loadPart('models/rider_ski.glb?v=ebcb99f5').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=ebcb99f5').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=ebcb99f5').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
+  loadPart('models/rider_ski.glb?v=7323f57d').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=7323f57d').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=7323f57d').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
 }
 function skisOff(){ skier.on = false; }
 // the debug menu's gear: skis, snowshoes, plain boots or skates. Already off the sled, you change gear where you stand
 function gearOn(mode){
   if(mode !== 'ski' && !FOOT) loadFoot().catch(e => console.warn('walker model', e));
-  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=ebcb99f5').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
-  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=ebcb99f5').then(m => { SKATES = m; }, e => console.warn('skates model', e));
+  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=7323f57d').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
+  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=7323f57d').then(m => { SKATES = m; }, e => console.warn('skates model', e));
   if(!skier.on){ skisOn(); } skier.mode = mode; skier.v = [0, 0, 0]; skier.down = 0; skier.flounder = 0;
 }
 
