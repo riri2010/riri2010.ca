@@ -76,18 +76,20 @@ void main(){ vec4 p = uInv * vec4(vP, 1., 1.); vec3 d = normalize(p.xyz / p.w - 
 const POINTS = program(`
 layout(location=0) in vec3 aPos; layout(location=1) in float aSize; uniform mat4 uVP; uniform vec3 uCam; uniform float uTime, uFall, uH; uniform vec2 uFog; out float vFog;
 void main(){ vec3 w = aPos;
-  if(uFall > 0.){ vec3 box = vec3(44., 26., 44.); vec3 s = aPos * box + vec3(sin(uTime * .7 + aPos.x * 30.) * .6 + uTime * 1.2, -uTime * uFall * (.7 + aPos.y * .5), uTime * .5); w = uCam + mod(s - uCam, box) - box * .5; }
+  if(uFall > 0.){ vec3 box = vec3(44., 26., 44.); vec3 s = aPos * box + vec3(sin(uTime * .7 + aPos.x * 30.) * .6 + uTime * 1.2, -uTime * uFall * (.7 + (aSize - 1.) * .31), uTime * .5); w = uCam + mod(s - uCam, box) - box * .5; }      // speed by size, not by height: tied to the height they all lined up every 24 s and fell as one sheet
   float d = distance(w, uCam); vFog = clamp((d - uFog.x) / (uFog.y - uFog.x), 0., 1.);
   gl_Position = uVP * vec4(w, 1.); gl_PointSize = clamp(aSize * uH / max(d, .1), 1., 4.); }`, `
 in float vFog; uniform vec3 uCol, uFogCol; out vec4 o; void main(){ o = vec4(mix(uCol, uFogCol, vFog), 1.); }`);
 // Tree cards: pictures of the cabin's own trees (tools/render_cards.py), each a flat card that turns to face you, cut out sharply like the N64 did.
 const CARD = program(`
 layout(location=0) in vec3 aFoot; layout(location=1) in vec2 aCorner; layout(location=2) in vec3 aUvT;
-uniform mat4 uVP; uniform vec3 uCam, uRight; uniform vec2 uFog; out vec2 vUv; out float vFog, vTint, vDist;
+uniform mat4 uVP; uniform vec3 uCam, uRight; uniform vec2 uFog; out vec2 vUv; out float vFog, vTint, vDist, vNear;
 void main(){ vec3 w = aFoot + uRight * aCorner.x + vec3(0., aCorner.y, 0.); vUv = aUvT.xy; vTint = aUvT.z; vDist = distance(aFoot.xz, uCam.xz);
-  vFog = clamp((distance(w, uCam) - uFog.x) / (uFog.y - uFog.x), 0., 1.); gl_Position = uVP * vec4(w, 1.); }`, `
-in vec2 vUv; in float vFog, vTint, vDist; uniform sampler2D uTrees; uniform vec3 uFogCol; uniform float uBias, uKeep, uFar; out vec4 o;
-void main(){ if(fract(52.983 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) < smoothstep(uFar - 120., uFar, vDist)) discard;      // far trees dissolve into the forest-dark ground
+  vNear = distance(w, uCam); vFog = clamp((vNear - uFog.x) / (uFog.y - uFog.x), 0., 1.); gl_Position = uVP * vec4(w, 1.); }`, `
+in vec2 vUv; in float vFog, vTint, vDist, vNear; uniform sampler2D uTrees; uniform vec3 uFogCol; uniform float uBias, uKeep, uFar; out vec4 o;
+void main(){ float sd = fract(52.983 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584))));
+  if(sd < smoothstep(uFar - 120., uFar, vDist)) discard;      // far trees dissolve into the forest-dark ground
+  if(sd < 1. - smoothstep(2., 6.5, vNear)) discard;      // and a tree right up against the camera dissolves the same way, so you can see past it
   vec2 t = vUv * vec2(textureSize(uTrees, 0)); float lod = log2(max(length(dFdx(t)), length(dFdy(t)))) + uBias;
   vec4 c = texture(uTrees, vUv, uBias); c.a *= 1. + max(lod, 0.) * uKeep;      // smaller mipmaps average the edges away; this puts the thickness back
   if(c.a < .38) discard; o = vec4(mix(c.rgb * vTint, uFogCol, vFog), 1.); }`);
@@ -175,7 +177,7 @@ async function pixels(url){
   return g.getImageData(0, 0, c.width, c.height).data;
 }
 async function loadWorld(){
-  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=6a2ae3d7').then(r => r.json()), fetch('world/world.json?v=6a2ae3d7').then(r => r.json()), pixels('world/valley.png?v=6a2ae3d7'), pixels('world/forest.png?v=6a2ae3d7')]);
+  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=18d0489f').then(r => r.json()), fetch('world/world.json?v=18d0489f').then(r => r.json()), pixels('world/valley.png?v=18d0489f'), pixels('world/forest.png?v=18d0489f')]);
   VJ = vj; WJ = wj; CELL = vj.cell; NC = vj.columns; NR = vj.rows; X0 = vj.x0; Z0 = -vj.y1;
   const n = NC * NR, Q = new Int32Array(n); HT = new Float32Array(n); SURF = new Uint8Array(n); FOREST = new Uint8Array(n);
   for(let j = 0, k = 0; j < NR; j++) for(let i = 0; i < NC; i++, k++){      // each height is stored as its change from what its neighbours predict
@@ -186,15 +188,17 @@ async function loadWorld(){
   if(Q[0] !== vj.check.z_at_0_0 || Q[(NR >> 1) * NC + (NC >> 1)] !== vj.check.z_mid) console.warn('valley.png did not decode exactly');
 }
 function cellAt(x, z){ const gx = clamp((x - X0) / CELL, 0, NC - 1.0001), gz = clamp((z - Z0) / CELL, 0, NR - 1.0001), i = Math.floor(gx), j = Math.floor(gz); return [gx - i, gz - j, j * NC + i]; }
-function heightAt(x, z){      // exactly the triangle that is drawn there (up close), so the sled never floats or sinks
+function heightAt(x, z){ return STUNT && inStunt(x, z) ? stuntHeight(x, z) : baseHeight(x, z); }
+function normalAt(x, z){ return STUNT && inStunt(x, z) ? stuntNormal(x, z) : baseNormal(x, z); }
+function baseHeight(x, z){      // exactly the triangle that is drawn there (up close), so the sled never floats or sinks
   const [fx, fz, k] = cellAt(x, z), h00 = HT[k], h10 = HT[k + 1], h01 = HT[k + NC], h11 = HT[k + NC + 1];
   return fx > fz ? h00 + (h10 - h00) * fx + (h11 - h10) * fz : h00 + (h11 - h01) * fx + (h01 - h00) * fz;
 }
-function normalAt(x, z){
+function baseNormal(x, z){
   const [fx, fz, k] = cellAt(x, z), h00 = HT[k], h10 = HT[k + 1], h01 = HT[k + NC], h11 = HT[k + NC + 1];
   return fx > fz ? norm([-(h10 - h00), CELL, -(h11 - h10)]) : norm([-(h11 - h01), CELL, -(h01 - h00)]);
 }
-const surfaceAt = (x, z) => SURF[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)];
+const surfaceAt = (x, z) => STUNT && inStunt(x, z) ? STUNT.surf[stuntCell(x, z)] : SURF[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)];
 
 // The routes (rideable versions, valley.json): R puts you back on the nearest one, facing along it.
 const TRAILPTS = [];
@@ -203,6 +207,76 @@ function loadRoutes(){
     for(let i = 0; i < p.length; i++){ const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], dx = b[0] - a[0], dz = -(b[1] - a[1]), l = Math.hypot(dx, dz) || 1;
       TRAILPTS.push({x:p[i][0], z:-p[i][1], dx:dx / l, dz:dz / l, name}); } }
 }
+// ---- The stunt park (valley.json 'stunt', laid out by tools/build_world.py): a winding track like a homemade MX track, cut through the
+// forest south-east of the cabin by one person with a dozer, so the trees stand right up to it and in the infield. Tabletops, doubles,
+// a big gap, whoops, rollers, a step-up, a log hop and braking bumps; every tight turn is banked on its outside. It lies over the 7.5 m
+// ground as its own 1 m grid of triangles: the sled rides exactly what is drawn, and the track is packed.
+let STUNT = null;
+function stuntLine(P){      // a closed smooth curve through P, every metre along it: [s, x, y, tangent x, tangent y, curvature (+ turning left)]
+  const n = P.length, raw = [];
+  for(let i = 0; i < n; i++){ const p0 = P[(i + n - 1) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+    for(let k = 0; k < 24; k++){ const t = k / 24, t2 = t * t, t3 = t2 * t; raw.push([0, 1].map(c => .5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t3))); } }
+  const N = raw.length, acc = [0]; for(let i = 0; i < N; i++){ const a = raw[i], b = raw[(i + 1) % N]; acc.push(acc[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+  const len = acc[N], pts = []; let j = 0;
+  for(let s = 0; s < len - .5; s += 1){ while(acc[j + 1] < s) j++; const a = raw[j], b = raw[(j + 1) % N], t = (s - acc[j]) / (acc[j + 1] - acc[j]); pts.push([s, mix(a[0], b[0], t), mix(a[1], b[1], t)]); }
+  const M = pts.length, at = i => pts[(i + M) % M], ang = [];
+  for(let i = 0; i < M; i++){ const a = at(i - 1), b = at(i + 1), l = Math.hypot(b[1] - a[1], b[2] - a[2]); pts[i].push((b[1] - a[1]) / l, (b[2] - a[2]) / l); ang.push(Math.atan2(b[2] - a[2], b[1] - a[1])); }
+  const turn = (i, k) => { let d = ang[(i + k + M) % M] - ang[(i - k + M) % M]; while(d > Math.PI) d -= 2 * Math.PI; while(d < -Math.PI) d += 2 * Math.PI; return d / (2 * k); };
+  for(let i = 0; i < M; i++) pts[i].push(turn(i, 4));
+  return {pts, len};
+}
+function stuntShape(S, s, d, k){      // how high the snow is built up, s metres along the track and d metres right of its middle, on a turn of curvature k
+  const w = S.width / 2, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, side = 1 - sm(w, w + 2.5, Math.abs(d)); let h = 0;
+  for(const F of S.features){ const q = F.s;
+    if(F.type === 'table') h += F.h * sm(q[0], q[1], s) * (1 - sm(q[2], q[3], s)) * side;
+    else if(F.type === 'kicker'){ if(s >= q[0] && s <= q[1]) h += F.h * ((s - q[0]) / (q[1] - q[0])) ** 2 * side; else if(s > q[1] && s < q[1] + 1.2) h += F.h * (1 - (s - q[1]) / 1.2) * side; }      // curved face, steep back
+    else if(F.type === 'landing'){ if(s >= q[0] && s <= q[2]) h += F.h * (s < q[1] ? (s - q[0]) / (q[1] - q[0]) : 1 - sm(q[1], q[2], s)) * side; }
+    else if(F.type === 'whoops' || F.type === 'chop'){ if(s >= q[0] && s <= q[1]) h += F.h * Math.sin(Math.PI * F.n * (s - q[0]) / (q[1] - q[0])) ** 2 * side; }
+    else if(F.type === 'logs') for(const c of q){ const u = (s - c) / .17; if(Math.abs(u) < 1) h += F.h * Math.sqrt(1 - u * u) * (Math.abs(d) < w + .3 ? 1 : 0); }      // round logs laid across
+  }
+  const R = 1 / Math.max(Math.abs(k), 1e-4), hb = 1.7 * clamp((24 - R) / 12, 0, 1), o = k > 0 ? d : -d;      // banked on the outside of the turn
+  if(hb > 0) h += hb * (o <= w ? clamp((o + w) / (2 * w), 0, 1) ** 2 : 1 - sm(w, w + 4, o));
+  return h;
+}
+function buildStunt(){
+  const S = VJ.stunt; if(!S?.points) return; const [bx0, by0, bx1, by1] = S.box, nx = bx1 - bx0 + 1, ny = by1 - by0 + 1, w = S.width / 2;
+  const {pts, len} = stuntLine(S.points), M = pts.length;
+  const H = new Float32Array(nx * ny), surf = new Uint8Array(nx * ny), lift = new Float32Array(nx * ny), clear = new Uint8Array(nx * ny);
+  for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++){
+    const x = bx0 + i, y = by0 + j, e = q => (q[1] - x) ** 2 + (q[2] - y) ** 2; let bi = 0;
+    for(let m = 0; m < M; m += 4) if(e(pts[m]) < e(pts[bi])) bi = m;
+    for(let m = bi - 4; m <= bi + 4; m++){ const c = (m + M) % M; if(e(pts[c]) < e(pts[bi])) bi = c; }
+    const b = pts[bi], ox = x - b[1], oy = y - b[2], s = (b[0] + ox * b[3] + oy * b[4] + len) % len, d = ox * b[4] - oy * b[3], k = j * nx + i;
+    lift[k] = stuntShape(S, s, d, b[5]); H[k] = baseHeight(x, -y) + lift[k] + .03; surf[k] = Math.abs(d) < w + 1 || routeGap(x, -y) < .5 ? TRAIL : POWDER;      // the lane in stays packed clear[k] = Math.abs(d) < w + 2.2 || lift[k] > .05 ? 1 : 0;
+  }
+  STUNT = {x0:bx0, y0:by0, nx, ny, H, surf, clear, len, pts, S};
+  for(let m = 0; m < M; m += 4){ const [, x, y, dx, dy] = pts[m]; TRAILPTS.push({x, z:-y, dx, dz:-dy, name:'stunt'}); }      // one of the places R puts you back on
+  // what's drawn: every metre square that is built up or packed, in the ground's own vertex layout
+  const d = [], nrm = (i, j) => { const h = (a, b) => H[clamp(b, 0, ny - 1) * nx + clamp(a, 0, nx - 1)]; return norm([h(i - 1, j) - h(i + 1, j), 2, h(i, j + 1) - h(i, j - 1)]); };
+  const V = (i, j) => { const k = j * nx + i, x = bx0 + i, y = by0 + j, n = nrm(i, j), v = vnoise(x / 3, y / 3) * .04, c = surf[k] === TRAIL ? [PACKEDC[0] - v, PACKEDC[1] - v, PACKEDC[2] - v * .5] : SNOWC; d.push(x, H[k], -y, ...n, ...c, 0); };
+  for(let j = 0; j + 1 < ny; j++) for(let i = 0; i + 1 < nx; i++){
+    const ks = [j * nx + i, j * nx + i + 1, (j + 1) * nx + i, (j + 1) * nx + i + 1]; if(!ks.some(k => lift[k] > .005 || surf[k] === TRAIL)) continue;
+    V(i, j); V(i + 1, j); V(i + 1, j + 1); V(i, j); V(i + 1, j + 1); V(i, j + 1);      // split along the same diagonal as stuntHeight
+  }
+  const a = new Float32Array(d), vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+  for(const [loc, size, off] of [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 1, 36]]){ gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 40, off); }
+  gl.bindVertexArray(null); STUNT.mesh = {vao, n:a.length / 10};
+  // the cheap homemade bits: old tyres half sunk along the outside of the tight turns, the logs of the log hop, and a plank sign over the start
+  const m = new Mesh(), TYRE = [.07, .07, .08], ROT = [.36, .27, .19], at = (s, o) => { const p = pts[Math.round(s) % M]; return [p[1] + p[4] * o, p[2] - p[3] * o]; };
+  for(let s = 0; s < len; s += 1.7){ const p = pts[Math.round(s) % M]; if(Math.abs(p[5]) < 1 / 11) continue; const [x, y] = at(s, (p[5] > 0 ? 1 : -1) * (w + .35)), g = heightAt(x, -y);
+    m.box(x - .32, g - .1, -y - .32, x + .32, g + .38, -y + .32, TYRE); }
+  for(const F of S.features) if(F.type === 'logs') for(const c of F.s){ const A = at(c, -w - .4), B = at(c, w + .4), g = baseHeight((A[0] + B[0]) / 2, -(A[1] + B[1]) / 2) + .03;
+    m.beam([A[0], g + F.h * .55, -A[1]], [B[0], g + F.h * .55, -B[1]], F.h * 1.25, F.h * 1.25, ROT); }      // a little proud of its snow bump, so it shows whole
+  { const A = at(20, w + 1), B = at(20, -w - 1), g = Math.min(heightAt(A[0], -A[1]), heightAt(B[0], -B[1]));
+    for(const [px, py] of [A, B]) m.box(px - .1, g - .1, -py - .1, px + .1, g + 3.4, -py + .1, ROT);
+    m.beam([A[0], g + 3.05, -A[1]], [B[0], g + 3.05, -B[1]], .08, .45, BOARD); }
+  STUNT.props = m.upload();
+}
+const inStunt = (x, z) => x >= STUNT.x0 && x <= STUNT.x0 + STUNT.nx - 1.001 && -z >= STUNT.y0 && -z <= STUNT.y0 + STUNT.ny - 1.001;
+const stuntCell = (x, z) => clamp(Math.round(-z - STUNT.y0), 0, STUNT.ny - 1) * STUNT.nx + clamp(Math.round(x - STUNT.x0), 0, STUNT.nx - 1);
+function stuntTri(x, z){ const gx = x - STUNT.x0, gy = -z - STUNT.y0, i = Math.floor(gx), j = Math.floor(gy), k = j * STUNT.nx + i, H = STUNT.H; return [gx - i, gy - j, H[k], H[k + 1], H[k + STUNT.nx], H[k + STUNT.nx + 1]]; }
+function stuntHeight(x, z){ const [fx, fy, h00, h10, h01, h11] = stuntTri(x, z); return fx > fy ? h00 + (h10 - h00) * fx + (h11 - h10) * fy : h00 + (h11 - h01) * fx + (h01 - h00) * fy; }
+function stuntNormal(x, z){ const [fx, fy, h00, h10, h01, h11] = stuntTri(x, z); return fx > fy ? norm([-(h10 - h00), 1, h11 - h10]) : norm([-(h11 - h01), 1, h01 - h00]); }      // y here is north, so -z: the slope's sign flips
 function nearTrail(x, z){ let best = 1e18, bi = 0; TRAILPTS.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if(d < best){ best = d; bi = i; } }); return {i:bi, d:Math.sqrt(best)}; }
 
 // ---- Ground: chunks of 32 x 32 cells (240 m), each made at up to four levels of detail; far ones use every 2nd, 4th or 8th point.
@@ -267,7 +341,7 @@ function chunkTrees(ch){
     for(let t = 0; t < 2; t++){
       if(hash(i * 2 + t + .5, j + .25) >= f * (t ? .45 : .95)) continue;
       const x = X0 + (i + hash(i + 3.1, j * 7 + t)) * CELL, z = Z0 + (j + hash(j + 1.7, i * 5 + t + 11)) * CELL;
-      if(x * x + z * z < 55 * 55 || surfaceAt(x, z) !== POWDER || normalAt(x, z)[1] < .6) continue;
+      if(x * x + z * z < 55 * 55 || surfaceAt(x, z) !== POWDER || normalAt(x, z)[1] < .6 || (STUNT && inStunt(x, z) && STUNT.clear[stuntCell(x, z)])) continue;
       if(near.some(e => Math.abs(e.x - x) < 4 && Math.abs(e.z - z) < 4)) continue;
       const h = hash(x * .13, z * .29), birch = hash(z * .7, x * .3) < .07 && HT[j * NC + i] < 200;
       list.push(treeFor(x, z, birch ? 'birch' : 'spruce', birch ? 6 + 4 * h : 5 + 11 * h ** .8, h));
@@ -414,6 +488,12 @@ function buildLookout(m, B, bx){
   for(const [x0, y0, x1, y1] of [[-dk, -dk, dk, -dk + .08], [-dk, dk - .08, dk, dk], [-dk, -dk, -dk + .08, dk], [dk - .08, -dk, dk, dk]]) B(cx + x0, cy + y0, z0 + .95, cx + x1, cy + y1, z0 + 1.05, LOG);
   const cw = dk - .75, wz = z0 + 2.4; B(cx - cw, cy - cw, z0, cx + cw, cy + cw, z0 + 1.0, BOARD); B(cx - cw + .05, cy - cw + .05, z0 + 1.0, cx + cw - .05, cy + cw - .05, wz, [.27, .33, .4]);
   for(const s1 of [-1, 0, 1]) for(const s2 of [-1, 1]){ B(cx + s1 * cw - .06, cy + s2 * cw - .06, z0 + 1, cx + s1 * cw + .06, cy + s2 * cw + .06, wz, BOARD); B(cx + s2 * cw - .06, cy + s1 * cw - .06, z0 + 1, cx + s2 * cw + .06, cy + s1 * cw + .06, wz, BOARD); }
+  // as the rebuilt tower: a green door at the west end of the north wall; on the east side two shutters still down for the winter and
+  // the south one propped up; the south side's are off, so its windows stay clear
+  { const GREEN = [.2, .42, .26], f = cw / 2.15, sh = cw * 2 / 3;
+    B(cx - 1.8 * f, cy + cw - .02, z0 + .02, cx - 1.02 * f, cy + cw + .09, z0 + 2.03, GREEN);
+    for(const i of [0, 1]) B(cx + cw - .02, cy + cw - sh * (i + 1) + .03, z0 + 1.05, cx + cw + .07, cy + cw - sh * i - .03, wz - .04, GREEN);
+    B(cx + cw, cy - cw + .03, wz - .14, cx + cw + 1.3, cy - cw + sh - .03, wz - .06, GREEN); B(cx + cw + .1, cy - cw + .15, wz - .06, cx + cw + 1.2, cy - cw + sh - .15, wz - .01, SNOWW); }
   const ro = dk - .1, apex = P(0, 0, c[1][2]);
   for(let e = 0; e < 4; e++){ const [ax, ay] = legs[e], [bx2, by2] = legs[(e + 1) % 4];
     m.tri(P(ax * ro, ay * ro, wz), P(bx2 * ro, by2 * ro, wz), apex, SNOWW, P(0, 0, wz - 9)); m.tri(P(ax * ro, ay * ro, wz - .02), apex, P(bx2 * ro, by2 * ro, wz - .02), BOARD, P(0, 0, wz + 9)); }
@@ -496,15 +576,15 @@ const CONTACTS = [{o:[-.36, -.12, .975], ski:-1, k:3400, c:300}, {o:[.36, -.12, 
 const HULL = [[-.4, -.3, 1.45], [.4, -.3, 1.45], [-.3, -.3, -1.05], [.3, -.3, -1.05], [-.58, .05, .55], [.58, .05, .55],
   [-.5, .45, .55], [.5, .45, .55], [-.3, .35, -1.05], [.3, .35, -1.05], [0, .83, .45], [-.42, .94, -.37], [.42, .94, -.37], [0, 1.35, -.33]]
 const GRIP = {[POWDER]:[.75, .07], [TRAIL]:[.95, .028], [ICE]:[.16, .012]};      // friction, and how hard the snow drags
-const sled = {p:[0, 0, 0], v:[0, 0, 0], q:[0, 0, 0, 1], w:[0, 0, 0], steer:0, rpm:1600, comp:CONTACTS.map(() => 0), ground:0, hull:0, air:0, rev:false, upsideDown:0, speed:0, fwd:0, last:null};
+const sled = {p:[0, 0, 0], v:[0, 0, 0], q:[0, 0, 0, 1], w:[0, 0, 0], steer:0, lean:0, rpm:1600, comp:CONTACTS.map(() => 0), ground:0, hull:0, air:0, rev:false, upsideDown:0, speed:0, fwd:0, last:null};
 function placeAt(x, z, dx, dz){
   sled.p = [x, heightAt(x, z) + .55, z]; sled.v = [0, 0, 0]; sled.w = [0, 0, 0];
-  sled.q = qaxis([0, 1, 0], Math.atan2(dx, dz)); sled.rev = false; sled.air = 0; sled.upsideDown = 0; sled.last = null; endFall();
+  sled.q = qaxis([0, 1, 0], Math.atan2(dx, dz)); sled.rev = false; sled.air = 0; sled.upsideDown = 0; sled.last = null; sled.lean = 0; endFall();
 }
 function placeOnTrail(i){ const p = TRAILPTS[i], f = dot([p.dx, 0, p.dz], qrot(sled.q, [0, 0, 1])) < 0 ? -1 : 1; placeAt(p.x, p.z, p.dx * f, p.dz * f); }      // facing the way you were going
 // You start out front of the cabin, beside the path down from the porch steps, facing away down toward the road (cabin's map: x east, y north)
 const START = {at:[.6, -14], facing:[0, -1]};
-function placeAtStart(){ placeAt(START.at[0], -START.at[1], START.facing[0], -START.facing[1]); introT = 0; introOn = true; armed = false; }
+function placeAtStart(){ if(startAt === 'lookout'){ placeAtLookout(); snapCam(); return; } placeAt(START.at[0], -START.at[1], START.facing[0], -START.facing[1]); introT = 0; introOn = true; armed = false; lookArmed = true; }
 const input = {throttle:0, brake:0, steer:0};
 let landed = 0;      // how hard the last landing was, for the thump
 function step(dt){
@@ -552,6 +632,11 @@ function step(dt){
     const vf = fwdSpeed || vf0, cap = skiGrip * G * 1.9 / Math.max(Math.abs(vf), 1), want = clamp(vf * Math.tan(s.steer) / WHEELBASE, -cap, cap);
     torque = madd(torque, U, clamp((want - wU) * INERTIA[1] * 10, -2600, 2600) * Math.min(1, skiGrip / .5));
   }
+  // the rider leans into the turn (toward +x, his left, is positive): with the steering as he turns in, then with how hard the turn pulls.
+  // His weight moved to the inside rolls the sled that way, against the turn trying to tip it over the outside
+  if(ground >= 2){ const pull = dot(cross(s.w, s.v), R) / 6; s.leanWant = clamp(Math.abs(pull) > Math.abs(input.steer) * .8 ? pull : -input.steer * .8 * Math.min(1, s.speed / 6), -1, 1); } else s.leanWant = 0;      // standing still he only turns the bars
+  s.lean += ((s.leanWant || 0) - s.lean) * Math.min(1, dt * 5);
+  if(ground >= 2) torque = madd(torque, F, -s.lean * (s.leanK ?? 320));
   force = madd(force, s.v, -.5 * len(s.v));      // air
   if(!ground && !hull){      // in the air: throttle lifts the nose (the track's spin), brake drops it; steering leans you a little
     torque = add(torque, mul(R, (input.brake - input.throttle) * 260)); torque = add(torque, mul(F, input.steer * 90)); s.air += dt;
@@ -643,8 +728,8 @@ let ears, master, SND = {}, engine = [], windLoop;
 const SOUND_FILES = ['idle', 'mid', 'high', 'land-1', 'land-2', 'wind', 'scream', 'thud'];
 async function startSound(){
   if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
-  const info = await (await fetch('sounds/sounds.json?v=6a2ae3d7')).json();
-  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=6a2ae3d7`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
+  const info = await (await fetch('sounds/sounds.json?v=18d0489f')).json();
+  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=18d0489f`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
   const loop = n => { const src = ears.createBufferSource(), g = ears.createGain(); src.buffer = SND[n].buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * SND[n].buf.duration); return {src, g, n}; };
   engine = ['idle', 'mid', 'high'].map(loop); windLoop = loop('wind');
 }
@@ -699,7 +784,7 @@ const CARDS = [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med', 0.10156
 const mip = {bias:-.8, keep:.5};      // tree mipmaps: picked by eye with sliders, sharp enough without flicker, solid far off
 let treeTex = null; { const im = new Image(); im.onload = () => { treeTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png?v=6a2ae3d7'; }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png?v=18d0489f'; }
 // ---- The snowmobile model (models/snowmobile.glb): an orange vintage sled. Read straight from the file, then split into its parts
 // so the skis can steer and ride the bumps and the bars can turn. It is scaled up a little and set so its skis sit on the physics' ski springs.
 const SM = {scale:1.25, at:[0, -.42, .25], skiPivot:[.29, 0, .58], barPivot:[0, .76, .07]};
@@ -738,7 +823,7 @@ async function loadSledModel(url){
   out.rider = buildRider(-.21, .23, [.02, -.28]);      // boots on the running boards
   MODEL = out;
 }
-loadSledModel('models/snowmobile.glb?v=6a2ae3d7').catch(e => console.warn('sled model', e));
+loadSledModel('models/snowmobile.glb?v=18d0489f').catch(e => console.warn('sled model', e));
 // ---- You (models/rider.glb): the player's own model, already seated in the sled's space, boots on the footboards and gloves on the grips.
 // Until it loads, or if it can't, the box-built rider above stands in.
 async function loadPart(url){
@@ -746,19 +831,28 @@ async function loadPart(url){
   const acc = i => { const a = J.accessors[i], v = J.bufferViews[a.bufferView], o = bin + (v.byteOffset || 0) + (a.byteOffset || 0), n = a.count * {SCALAR:1, VEC2:2, VEC3:3}[a.type];
     return a.componentType === 5126 ? new Float32Array(buf.slice(o, o + n * 4)) : a.componentType === 5123 ? new Uint16Array(buf.slice(o, o + n * 2)) : new Uint32Array(buf.slice(o, o + n * 4)); };
   const pr = J.meshes[0].primitives[0], P = acc(pr.attributes.POSITION), N = acc(pr.attributes.NORMAL), T = acc(pr.attributes.TEXCOORD_0), I = acc(pr.indices), d = [];
-  for(const i of I) d.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], T[i * 2], T[i * 2 + 1]);
-  const a = new Float32Array(d), vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 32, 24); gl.bindVertexArray(null);
+  // positions in a buffer of their own, so the baked poses (morph targets, by name) can be blended in each frame without resending the rest
+  const pos = new Float32Array(I.length * 3), rest = new Float32Array(I.length * 5), poses = {};
+  I.forEach((i, k) => { pos.set(P.subarray(i * 3, i * 3 + 3), k * 3); rest.set([N[i * 3], N[i * 3 + 1], N[i * 3 + 2], T[i * 2], T[i * 2 + 1]], k * 5); });
+  (pr.targets || []).forEach((t, j) => { const D = acc(t.POSITION), e = new Float32Array(I.length * 3); I.forEach((i, k) => e.set(D.subarray(i * 3, i * 3 + 3), k * 3)); poses[J.meshes[0].extras?.targetNames?.[j] ?? j] = e; });
+  const vao = gl.createVertexArray(), pb = gl.createBuffer(), rb = gl.createBuffer(); gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, pos, Object.keys(poses).length ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, rb); gl.bufferData(gl.ARRAY_BUFFER, rest, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 20, 12); gl.bindVertexArray(null);
   const im = J.images[J.textures[J.materials[pr.material].pbrMetallicRoughness.baseColorTexture.index].source], v = J.bufferViews[im.bufferView];
   const bmp = await createImageBitmap(new Blob([new Uint8Array(buf, bin + (v.byteOffset || 0), v.byteLength)], {type:im.mimeType}));
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  return {vao, n:a.length / 8, tex};
+  return {vao, n:I.length, tex, pb, base:pos, poses, now:new Float32Array(pos.length), w:''};
+}
+function pose(m, w){      // blend the baked poses, w = {name: weight}; only resent when the weights have moved
+  const key = Object.values(w).map(v => Math.round(v * 50)).join(); if(key === m.w) return; m.w = key; const o = m.now; o.set(m.base);
+  for(const [name, k] of Object.entries(w)){ const e = m.poses[name]; if(!e || Math.abs(k) < .01) continue; for(let i = 0; i < o.length; i++) o[i] += e[i] * k; }
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, o);
 }
 let YOU = null, HELMET = null;
-loadPart('models/rider.glb?v=6a2ae3d7').then(m => { YOU = m; }, e => console.warn('rider model', e));
+loadPart('models/rider.glb?v=18d0489f').then(m => { YOU = m; }, e => console.warn('rider model', e));
 // The helmet (models/helmet.glb, fitted to your head): you wear it once it's in your bag in the cabin (?helmet=1 to try it on).
-loadPart('models/helmet.glb?v=6a2ae3d7').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
+loadPart('models/helmet.glb?v=18d0489f').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
 let helmetAt = -9, helmetOn = false;
 function wearingHelmet(){
   const now = performance.now(); if(now - helmetAt < 1000) return helmetOn; helmetAt = now;
@@ -780,6 +874,7 @@ function drawHud(t){
   g.textAlign = 'right'; sh(txt, W - 6, TOUCH ? 6 : H - 16); g.textAlign = 'left';
   const y0 = 6 + Math.ceil(48 * (devicePixelRatio || 1) / scale);      // below the buttons at the top
   if(t < 14 && !TOUCH){ sh('W/S: go, brake, reverse   A/D: steer', 6, y0, '#fff'); sh('R: back on a trail   C: camera   M: map   N: sound', 6, y0 + 12, '#fff'); if(window.parent !== window) sh('Esc: back to the cabin', 6, y0 + 24, '#fff'); }
+  if(toast && clock < toast.until){ g.textAlign = 'center'; sh(toast.text, W / 2, Math.round(H * .3), '#fff'); g.textAlign = 'left'; }
   if(muted) sh('sound off (N)', W - 6 - g.measureText('sound off (N)').width, TOUCH ? 18 : H - 28, '#fff');
   gl.bindTexture(gl.TEXTURE_2D, hudTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, g.canvas);
 }
@@ -799,6 +894,7 @@ function render(t, dt){
     cam.look = add(cam.look, mul(sub(add(add(s.p, mul(flat, 2.5)), [0, .9, 0]), cam.look), 1 - Math.exp(-dt * 9)));
   } else { cam.p = add(add(s.p, mul(U, 1.45)), mul(F, -.55)); cam.look = add(cam.p, add(mul(F, 10), mul(U, -.8))); }
   if(window.__camAt){ const o = window.__camAt; cam.p = add(add(add(s.p, mul(R, o[0])), mul(U, o[1])), mul(F, o[2])); cam.look = add(s.p, mul(U, .3)); }      // debug: look at the sled from a set spot
+  if(window.__view){ cam.p = window.__view[0]; cam.look = window.__view[1]; }      // debug: a camera at a set place, looking at a set point (game axes)
   const P = perspective(62 * Math.PI / 180, W / H, .25, 7000), jolt = shake > 0 ? [0, 1, 2].map(() => (Math.random() - .5) * shake * .9) : [0, 0, 0], Vw = lookAt(add(cam.p, jolt), add(cam.look, mul(jolt, 2.5)), camMode && !fall ? U : [0, 1, 0]), VP = mmul(P, Vw);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
   gl.useProgram(SKY.p); gl.uniformMatrix4fv(SKY.u.uInv, false, invert(VP)); gl.uniform3fv(SKY.u.uCam, cam.p); gl.uniform3fv(SKY.u.uFogCol, FOG); gl.uniform3fv(SKY.u.uTop, TOP);
@@ -814,13 +910,15 @@ function render(t, dt){
   for(const {L} of drawn){ gl.bindVertexArray(L.vao); gl.drawElements(gl.TRIANGLES, L.n, gl.UNSIGNED_SHORT, 0); }
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); gl.vertexAttrib2f(3, 0, 0);
   for(const {ch, near} of drawn) if(near && ch.ribbon){ gl.bindVertexArray(ch.ribbon.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.ribbon.n); }
+  if(STUNT?.mesh){ gl.polygonOffset(-2, -4); gl.bindVertexArray(STUNT.mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, STUNT.mesh.n); }
   gl.disable(gl.POLYGON_OFFSET_FILL); gl.vertexAttrib2f(3, 0, 0);
-  gl.enable(gl.CULL_FACE); if(YARD) drawMesh(YARD, I);
+  gl.enable(gl.CULL_FACE); if(YARD) drawMesh(YARD, I); if(STUNT?.props) drawMesh(STUNT.props, I);
   // the sled: body, then skis on their springs and steering, then the handlebars
   const body = basis(R, U, F, s.p);
   if(MODEL){
     const K = SM.scale, X = SM.skiPivot[0] * K, Z = SM.skiPivot[2] * K + SM.at[2], BY = SM.barPivot[1] * K + SM.at[1], BZ = SM.barPivot[2] * K + SM.at[2];
-    if(YOU){ gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, YOU.tex); gl.uniform1i(u.uPaint, 2); drawMesh(YOU, body, {map:1, col:[1, 1, 1]});
+    if(YOU){ const b = clamp(s.steer / .5, -1, 1), l = clamp(s.lean, -1, 1), w = {barLeft:Math.max(0, b), barRight:Math.max(0, -b), leanLeft:Math.max(0, l), leanRight:Math.max(0, -l)};
+      pose(YOU, w); if(HELMET) pose(HELMET, w); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, YOU.tex); gl.uniform1i(u.uPaint, 2); drawMesh(YOU, body, {map:1, col:[1, 1, 1]});
       if(HELMET && wearingHelmet()){ gl.bindTexture(gl.TEXTURE_2D, HELMET.tex); drawMesh(HELMET, body, {map:1, col:[1, 1, 1]}); } }
     else drawMesh(MODEL.rider, body);
     gl.disable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, MODEL.tex); gl.uniform1i(u.uPaint, 2);
@@ -873,7 +971,25 @@ let armed = false, asking = false, askYes = true, padReady = false, padStick = 0
 const askBox = document.getElementById('ask'), yesBtn = document.getElementById('askyes'), noBtn = document.getElementById('askno');
 function homeNear(){ const x = sled.p[0], y = -sled.p[2], qx = clamp(x, HOME.x0, HOME.x1), qy = clamp(y, HOME.y0, HOME.y1); return {d:Math.hypot(x - qx, y - qy), ax:x - qx, ay:y - qy}; }
 function checkHome(){ const {d} = homeNear(); if(!armed){ if(d > HOME.arm) armed = true; return; } if(d < HOME.ask){ armed = false; openAsk(); } }
-function openAsk(){
+let askFor = 'home';      // which question is up: going back into the cabin, or climbing the lookout
+// The fire lookout on the summit (the cabin's map, x east, y north): ride up to it and slow right down or stop within LOOK.ask metres
+// of its footprint, and it asks whether to climb it. Driving past at speed doesn't. After Not now, or starting there, it waits until
+// you've been more than LOOK.arm away.
+const LOOK = {x0:-683.49, x1:-674.88, y0:2641.61, y1:2650.02, ask:13, arm:30, slow:2, hold:.5};
+let lookArmed = false, lookSlow = 0;
+function lookNear(){ const x = sled.p[0], y = -sled.p[2]; return Math.hypot(x - clamp(x, LOOK.x0, LOOK.x1), y - clamp(y, LOOK.y0, LOOK.y1)); }
+function checkLookout(dt){ return; 
+  const d = lookNear(); if(!lookArmed){ if(d > LOOK.arm) lookArmed = true; return; }
+  if(d < LOOK.ask && sled.speed < LOOK.slow && sled.ground >= 3){ lookSlow += dt; if(lookSlow > LOOK.hold){ lookSlow = 0; lookArmed = false; openAsk('lookout'); } } else lookSlow = 0;
+}
+// Yes: the site takes over with the lookout scene; opened on its own, the game goes to the site's lookout page instead
+// (the site keeps the ride in /games/snowmobile/, so its home is above /games/; the preview serves it one folder down)
+function climbLookout(){ if(window.parent === window){ const i = location.pathname.indexOf('/games/'); location.href = i >= 0 ? location.origin + location.pathname.slice(0, i + 1) + '#tower' : new URL('../#tower', location.href).href; return; } leave('lookout'); }
+// parked beside the tower at the end of the trail, facing back down it (?at=lookout, or coming back from the lookout)
+function placeAtLookout(){ const pts = TRAILPTS.filter(p => p.name === 'trail_to_lookout'), p = pts[pts.length - 1]; placeAt(p.x, p.z, -p.dx, -p.dz); introOn = false; lookArmed = false; lookSlow = 0; armed = true; }
+let startAt = new URLSearchParams(location.search).get('at') === 'lookout' ? 'lookout' : 'cabin';
+function openAsk(what = 'home'){
+  askFor = what; askBox.querySelector('p').textContent = what === 'lookout' ? 'Climb the lookout?' : 'Head back to the cabin?'; noBtn.textContent = what === 'lookout' ? 'Not now' : 'No';
   asking = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0; document.querySelectorAll('.pad button').forEach(b => b.classList.remove('on'));
   document.getElementById('askhint').textContent = TOUCH ? '' : 'Y / N, or arrows and Enter'; askBox.hidden = false; pickAsk(true);
 }
@@ -881,6 +997,7 @@ function closeAsk(){ asking = false; askBox.hidden = true; }
 function pickAsk(yes){ askYes = yes; yesBtn.classList.toggle('sel', yes); noBtn.classList.toggle('sel', !yes); (yes ? yesBtn : noBtn).focus({preventScroll:true}); }
 function answerAsk(yes){
   closeAsk();
+  if(askFor === 'lookout'){ if(yes) climbLookout(); return; }      // Not now: carry on; it asks again once you've ridden away and come back
   if(yes && window.parent !== window){ leave(); return; }      // on its own page there's no cabin to go to, so Yes does what No does
   // No: turn the sled to face away from the cabin and set it a little further out, so you ride off rather than straight back in
   const {d, ax, ay} = homeNear(), cx = (HOME.x0 + HOME.x1) / 2, cy = (HOME.y0 + HOME.y1) / 2, x = sled.p[0], y = -sled.p[2];
@@ -928,7 +1045,7 @@ function placeSheet(){
 function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
 function openMap(){
   if(mapOpen || asking || !running || fall) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
-  if(!mapImg.src) mapImg.src = 'world/map.webp?v=6a2ae3d7';      // loaded the first time it's opened, not at the start
+  if(!mapImg.src) mapImg.src = 'world/map.webp?v=18d0489f';      // loaded the first time it's opened, not at the start
   const [px, py] = toMap(sled.p[0], -sled.p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
   mapEl.hidden = false; placeSheet();
 }
@@ -1000,6 +1117,17 @@ function respawnTop(t){
 }
 function snapCam(){ const F = qrot(sled.q, [0, 0, 1]), flat = norm([F[0], 0, F[2]]); cam.p = add(add(sled.p, mul(flat, -6.2)), [0, 2.5, 0]); cam.look = add(add(sled.p, mul(flat, 2.5)), [0, .9, 0]); }
 
+// ---- The helmet rule: you won't ride into the stunt park without the helmet from the loft. Ride up to it bare-headed and you stop at
+// its edge, turned back the way you came, and say so.
+let outside = null, toast = null;
+function checkPark(){
+  if(!STUNT) return; const x = sled.p[0], y = -sled.p[2], m = 3, inside = x > STUNT.x0 - m && x < STUNT.x0 + STUNT.nx - 1 + m && y > STUNT.y0 - m && y < STUNT.y0 + STUNT.ny - 1 + m;
+  if(!inside){ outside = [x, sled.p[2]]; return; }
+  if(wearingHelmet() || !outside) return;
+  const F = qrot(sled.q, [0, 0, 1]), f = norm2([F[0], F[2]]); placeAt(outside[0] - f[0] * 2, outside[1] - f[1] * 2, -f[0], -f[1]);
+  toast = {text:"Not without my helmet. It's up in the loft.", until:clock + 3.5};
+}
+
 // ---- DEBUG: a teleport menu in the top bar, to jump between the important places. Remove this block and #tp in index.html.
 // Each spot is just out front, far enough from the cabin that it doesn't ask you to go back in. at/facing: cabin map (x east, y north)
 const PLACES = [
@@ -1007,7 +1135,8 @@ const PLACES = [
   ['Trail to the lookout, behind the cabin', () => along('trail_to_lookout', 2, 1)],
   ['Lookout Hill, below the tower', () => along('trail_to_lookout', -3, 1)],
   ['Whiskeyjack FSR, at the spur', () => { const i = nearTrail(-140, 640).i, p = TRAILPTS[i]; return [[p.x, -p.z], [p.dx, -p.dz]]; }],
-  ['Cliff on the lookout trail', () => [[-466, 2292], [0, -1]]],      // on level ground, 18 m back from where it drops away
+  ['Cliff on the lookout trail', () => [[-466, 2292], [0, -1]]],
+  ['Stunt park, on the lane in', () => [[-6, -168], [1, 0]]],      // on level ground, 18 m back from where it drops away
 ];
 function along(name, k, f){ const pts = TRAILPTS.filter(p => p.name === name), p = pts[k < 0 ? pts.length + k : k]; return [[p.x, -p.z], [p.dx * f, -p.dz * f]]; }
 function teleport(i){
@@ -1024,7 +1153,7 @@ let lastT = performance.now() / 1000, acc = 0, running = false, ready = false, a
 let fpsNow = 0, fpsN = 0, fpsT = 0;
 function frame(){
   const now = performance.now() / 1000, dt = Math.min(.1, now - lastT); lastT = now; fpsN++; if(now - fpsT > 1){ fpsNow = fpsN / (now - fpsT); fpsN = 0; fpsT = now; }
-  if(running && !asking && !mapOpen){ readInput(); if(fall) input.throttle = input.brake = input.steer = 0; acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ step(1 / 240); if(n % 2) leaveTracks(); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; introT += dt; if(fall) fallTick(dt); else { checkHome(); checkCliff(dt); } }
+  if(running && !asking && !mapOpen){ readInput(); if(fall) input.throttle = input.brake = input.steer = 0; acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ step(1 / 240); if(n % 2) leaveTracks(); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; introT += dt; if(fall) fallTick(dt); else { checkHome(); checkLookout(dt); checkCliff(dt); checkPark(); } }
   else if(running){ acc = 0; padWhilePaused(dt); sled.rpm += (1600 - sled.rpm) * Math.min(1, dt * 3); input.throttle = input.brake = 0; sound(); clock += dt; }      // paused for the question or the map: idle
   showCoords(now);      // TEMPORARY
   shake = Math.max(0, shake - dt * 1.6);
@@ -1034,25 +1163,25 @@ const startBox = document.getElementById('start'), startGo = startBox.querySelec
 function begin(e){ if(running || !ready) return; e?.preventDefault?.(); if(fresh){ placeAtStart(); fresh = false; } running = true; away = false; startBox.hidden = true; if(ears) ears.resume(); startSound().catch(err => console.warn('sound', err)); }
 startBox.addEventListener('pointerdown', begin); addEventListener('keydown', e => { if(!running && !['KeyN', 'KeyP', 'Escape'].includes(e.code)) begin(); });
 // Back to the cabin: the site that opened this in a frame closes it. On its own page the game just carries on.
-function leave(){
+function leave(why = 'exit'){
   if(window.parent === window) return; running = false; away = true; fresh = true; startBox.hidden = false; closeMap(); closeAsk(); keys.clear(); for(const k in touch) touch[k] = 0; if(ears) ears.suspend();      // the start box waits for you to come back
-  window.parent.postMessage({snowmobile:'exit'}, location.origin);
+  startAt = why === 'lookout' ? 'lookout' : 'cabin'; window.parent.postMessage({snowmobile:why}, location.origin);
 }
 addEventListener('keydown', e => { if(e.code === 'Escape' && !asking && !mapOpen && !e.handledHere){ e.preventDefault(); leave(); } });
 for(const b of document.querySelectorAll('[data-exit]')) b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); leave(); });
 for(const b of document.querySelectorAll('[data-exit]')) b.addEventListener('pointerdown', e => e.stopPropagation());
 if(window.parent === window) document.body.classList.add('alone');
 // when the site shows it again after you've left, wait for a click so the sound can start again
-addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'resume'){ away = false; startBox.hidden = false; if(fresh){ placeAtStart(); fresh = false; } if(ears) ears.resume(); } });
+addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'resume'){ away = false; startBox.hidden = false; if(e.data.at === 'lookout' || e.data.at === 'cabin'){ startAt = e.data.at; fresh = true; } if(fresh){ placeAtStart(); fresh = false; } if(ears) ears.resume(); } });
 startBox.addEventListener('pointerdown', () => { if(ears && ears.state === 'suspended') ears.resume(); });
 (async () => {
   try {
     startGo.textContent = 'Loading the valley...';
-    await loadWorld(); loadRoutes(); makeChunks(); placeExactTrees(); buildRibbons(); YARD = buildYard();
+    await loadWorld(); loadRoutes(); buildStunt(); makeChunks(); placeExactTrees(); buildRibbons(); YARD = buildYard();
     resize(); placeAtStart(); const F = qrot(sled.q, [0, 0, 1]); cam.p = add(sled.p, add(mul(F, -6.2), [0, 2.5, 0])); cam.look = add(sled.p, mul(F, 2.5)); followMarks(sled.p[0], sled.p[2]);
     budget = 400; render(0, 0); ready = true; startGo.textContent = 'Click, tap or press a key to start';
     requestAnimationFrame(frame);
   } catch(err){ console.error(err); startGo.textContent = 'The valley did not load. Try again in a moment.'; }
 })();
-window.__game = {sled, input, place:placeOnTrail, start:placeAtStart, at:placeAt, sim:(sec, inp) => { for(let i = 0; i < sec * 240; i++){ Object.assign(input, inp); step(1 / 240); if(i % 2) leaveTracks(); } flushMarks(); },
-  fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, openAsk, openMap, closeMap, get asking(){ return asking; }, get mapOpen(){ return mapOpen; }, intro:t => { if(t !== undefined){ introT = t; introOn = true; } return [introOn, introT]; }, dropped:() => droppedTrees, teleport, debug:DEBUG, run:(sec, inp) => { for(let f = 0; f < sec * 60; f++){ Object.assign(input, fall ? {throttle:0, brake:0, steer:0} : inp); for(let i = 0; i < 4; i++){ step(1 / 240); if(i % 2) leaveTracks(); } clock += 1 / 60; if(fall) fallTick(1 / 60); else checkCliff(1 / 60); shake = Math.max(0, shake - 1 / 60 * 1.6); } flushMarks(); return {fall:fall && {t:+fall.t.toFixed(2), thud:fall.thud}, p:sled.p.map(v => +v.toFixed(1)), shake:+shake.toFixed(2)}; }, PLACES, get fall(){ return fall; }, get shake(){ return shake; }, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};
+window.__game = {get STUNT(){ return STUNT; }, sled, input, place:placeOnTrail, start:placeAtStart, at:placeAt, sim:(sec, inp) => { for(let i = 0; i < sec * 240; i++){ Object.assign(input, inp); step(1 / 240); if(i % 2) leaveTracks(); } flushMarks(); },
+  fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, openAsk, openMap, closeMap, get asking(){ return asking; }, get mapOpen(){ return mapOpen; }, intro:t => { if(t !== undefined){ introT = t; introOn = true; } return [introOn, introT]; }, dropped:() => droppedTrees, teleport, debug:DEBUG, run:(sec, inp) => { for(let f = 0; f < sec * 60; f++){ Object.assign(input, fall ? {throttle:0, brake:0, steer:0} : inp); for(let i = 0; i < 4; i++){ step(1 / 240); if(i % 2) leaveTracks(); } clock += 1 / 60; if(fall) fallTick(1 / 60); else { checkHome(); checkLookout(1 / 60); checkCliff(1 / 60); checkPark(); } if(asking) break; shake = Math.max(0, shake - 1 / 60 * 1.6); } flushMarks(); return {fall:fall && {t:+fall.t.toFixed(2), thud:fall.thud}, p:sled.p.map(v => +v.toFixed(1)), shake:+shake.toFixed(2)}; }, PLACES, get fall(){ return fall; }, climbLookout, lookNear, get lookArmed(){ return lookArmed; }, get startAt(){ return startAt; }, get shake(){ return shake; }, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};
