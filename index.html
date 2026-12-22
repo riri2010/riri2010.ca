@@ -118,7 +118,7 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
   <section id="ride" aria-label="Out on the snowmobile" hidden><iframe id="rideframe" title="Out on the snowmobile" allow="autoplay; fullscreen; gamepad"></iframe></section>
   <section id="mapview" aria-label="Trail map" hidden>
   <div id="mapbar"><h2>Trail map</h2><button id="mapout" type="button" aria-label="Zoom out">&minus;</button><button id="mapin" type="button" aria-label="Zoom in">+</button><button id="mapclose" type="button">Fold it up</button></div>
-  <div id="mapsheet"><img id="mapimg" alt="A trail map of the area around the cabin: the cabin by Whiskeyjack Lake in a wide valley, the Whiskeyjack forest service road passing south of it, creeks running down from the hills, and a dashed red trail climbing north to the fire lookout on Lookout Hill, with named peaks all around." draggable="false"></div>
+  <div id="mapsheet"><img id="mapimg" alt="A trail map of the area around the cabin: the cabin by Whiskeyjack Lake in a wide valley, the Whiskeyjack forest service road passing south of it, creeks running down from the hills, and a dashed red trail climbing north to the fire lookout on Lookout Hill, with named peaks all around. A bypass trail goes round the west side of the cabin, and a short lane leads to a stunt park just south of the lake." draggable="false"></div>
 </section>
   <section id="window" aria-labelledby="title" hidden>
   <div id="bar"><img id="badge" src="" alt=""><h2 id="title"></h2><a id="tab" target="_blank" rel="noopener">Open in new tab</a><button id="close" type="button">Close</button></div>
@@ -154,7 +154,7 @@ const SCENES = {
       block:['Splitting block',null,'The splitting block, with the maul resting on it and split wood all around.'], woodpile:['Woodpile',null,'Firewood stacked against the back wall to dry.'],
       tools:['Tools',null,'A bow saw, an axe, an ice auger and a coil of rope hang on the wall, with a snow shovel leaning beside them.']}},
   lookout: {alt:'Seen through binoculars: an old fire lookout, a timber tower with a glassed-in cab and a catwalk, on a snowy summit among a few spruce.', back:['outside','Lower the binoculars'],
-    line:'An old fire lookout on the summit. Shutters down for the winter.', spots:{}},
+    get line(){ return lampOn && FARLAMP?.looks.includes(TOD) ? "You left the lamp on. You can see it from here." : "An old fire lookout on the summit. It is mostly windows."; }, spots:{}},
   hearth: {alt:'A cast iron stove with a fire burning and a cookpot on top.', left:'desk', right:'lounge', back:['outside','Go outside'],
     line:'The stove is lit. Turn left to find the laptop.',
     spots:{stairs:['Go to the stairs','#desk'], stove:['Sit by the fire','#fireside'], pot:['Cookpot',null,'Something is simmering.'], wood:['Take a piece of firewood',wood], binoculars:['Take the binoculars',binoculars], trunk:['Look in the trunk','#trunk'],
@@ -203,7 +203,28 @@ const SCENES = {
   backright: {alt:'Through a frosty window: birches and snowy pines.', back:['hearth','Step back'], line:'Birches and pines behind the cabin.', spots:{}},
   frontleft: {alt:'Through a frosty window: the porch railing and a row of snowy pines.', back:['door','Step back'], line:'Still snowing.', spots:{}},
   frontright: {alt:'Through a frosty window: the porch, and footprints in the snow.', back:['door','Step back'], line:'Still snowing.', spots:{}},
-  lakeview: {alt:'Through the loft window: a frozen lake, pines on the far shore, and mountains.', back:['loft','Step back'], line:'The lake is frozen over.', spots:{}}
+  lakeview: {alt:'Through the loft window: a frozen lake, pines on the far shore, and mountains.', back:['loft','Step back'], line:'The lake is frozen over.', spots:{}},
+  // The fire lookout on Lookout Hill, reached on the snowmobile. Its pictures are in scenes/tower.
+  tower: {alt:'A fire lookout on a snowy summit: a glassed-in cab with a railed deck, high up on braced timber legs, with stairs climbing inside them. An orange snowmobile is parked in front.',
+    get back(){ return has('keys') ? null : ['outside', 'Walk back to the cabin']; }, line:"The old fire lookout. The stairs start around the side.",
+    spots:{stairs:['Go to the stairs','#towerfoot'], sled:['Snowmobile',sled]}},
+  towerfoot: {alt:'The foot of the lookout stairs, a steep wooden flight beside the timber legs. A sign reads Lookout Hill, fire lookout, 1622 m.', back:['tower','Step back'], line:"The stairs are steep. Hold on to the rail.",
+    spots:{stairs:['Climb the stairs','#towerdoor'], sign:['Sign',null,"1,622 metres is the ground. The deck adds nine more."]}},
+  towerdoor: {alt:'The deck at the top of the stairs: a peeling green door with four panes, windows into the cab, and the walkway going around the corner on the right.', back:['tower','Go down the stairs'], line:"The door is unlocked.",
+    spots:{door:['Go inside','#towercab'], walkway:['Walk around the corner','#towercorner']}},
+  towercorner: {alt:'The view south from the corner of the deck: a wide forested valley with a road through it, and a wall of snowy mountains behind.', back:['towerdoor','Go back to the door'], line:"The whole valley, all the way to the mountains on the far side.",
+    spots:{cabin:['The cabin',null,"That speck by the lake is the cabin. The long line behind it is the Whiskeyjack road."]}},
+  towercab: {alt:'Inside the lookout: one room with windows all around, a desk on the left, a brass fire finder on a stand in the middle, a small stove, a bunk, and an oil lamp hanging from the rafters.', left:'towerdesk', line:"One room, and windows all the way around. The desk is on the left.",
+    spots:{door:['Go outside','#towerout'], desk:['Look at the desk','#towerdesk'], stove:['Look at the stove','#towerstove'], lamp:[() => lampOn ? 'Put out the lamp' : 'Light the lamp',lamp],
+      finder:['Fire finder',null,"A fire finder. You line up the smoke in the sights and read its bearing off the ring."], map:['Map',null,"The same map as the one in the cabin trunk, only bigger."], bed:['Bunk',null,"Thin mattress, good blanket."]}},
+  towerstove: {alt:'A small cast iron stove with a blue kettle on it, a box of split wood, a pail of kindling and a hatchet in a chopping block. Newspaper, birch bark and matches lie in front.', back:['towercab','Step back'], get line(){ return !lampOn && ['dusk', 'night', 'ocdusk', 'ocnight'].includes(TOD) ? "Too dark to do much here. There's a lamp by the fire finder." : "The stove is cold."; },
+    spots:{stovedoor:['Stove door',null,"Shut tight, so the wind stays out of the chimney."], kettle:['Kettle',null,"Empty. Up here, water starts out as snow."], wood:['Firewood',null,"Split small, to fit a small stove."], kindling:['Kindling',null,"A whole pail of it. Enough to start a lot of fires."],
+      hatchet:['Hatchet',null,"The right size for kindling, and not much else."], paper:['Newspaper',null,"The stove always gets the news last."], bark:['Birch bark',null,"Birch bark burns even when it is wet."], matches:['Matches',null,"Nearly a full box. Three have got away."]}},
+  towerdesk: {alt:'The desk under the windows, with an open log book, an alarm clock, an enamel mug, binoculars and a green two-way radio.', back:['towercab','Step back'], line:"The desk looks west.",
+    spots:{book:['Log book',null,"The log book. Its pages are empty."], radio:['Two-way radio',null,"It runs off the solar panel on the mast outside."], clock:['Clock',null,"It stopped at ten past ten, like the ones in catalogues."],
+      mug:['Mug',null,"Enamel. The rim is always hotter than the coffee."], binoculars:['Binoculars',null,"These ones stay with the tower."]}},
+  towerout: {alt:'Coming out of the lookout: the top of the stairs, spruce tops below the railing, and a valley running north between snowy mountains.', back:['towerdoor','Turn around'], line:"The north valley. Mind the top step.",
+    spots:{stairs:['Go down the stairs','#tower']}}
 };
 const MOVED = {workshop:'desk', library:'desk', portfolio:'desk', blog:'desk'};   // old addresses still work
 
@@ -276,7 +297,8 @@ function mend(room, name){
   const p = PATCHES[name]; if(!p || room.mended || !room[p[0]] || !has(p[1])) return;
   room.mended = true; if(room.light) dimAt(room[p[0]], room.light, p[2][0], p[2][1]); room.img.getContext('2d').drawImage(room[p[0]], p[2][0], p[2][1]);
 }
-const OUTSIDE = ['outside', 'mailbox', 'yard', 'yardopen', 'lookout'];
+const OUTSIDE = ['outside', 'mailbox', 'yard', 'yardopen', 'lookout', 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towerout'];
+const atTower = name => !!name && name.startsWith('tower');      // its scenes, and the files that go with them
 
 // The trunk: the lid opens and closes in place, and the map can be taken.
 function lid(){
@@ -309,13 +331,15 @@ function tarp(){
   if(location.hash === '#yard'){ show(); say(tarpOff ? 'You pull the tarp off. Underneath is an old orange snowmobile.' : 'You pull the tarp back over the snowmobile.'); } else location.replace('#yard');
 }
 function sled(){
-  if(has('keys')) ride(); else say('An old snowmobile. The key is missing.');
+  if(has('keys')) ride(atTower(here) ? 'lookout' : null); else say(atTower(here) ? "The key isn't in it. It must be back at the cabin." : 'An old snowmobile. The key is missing.');
 }
 // With the keys it starts, and the valley opens up full-window over the cabin. The game says when you head back.
 var riding = false;      // var: the room code can ask before this line has run
-function ride(){
+// at: 'lookout' starts it beside the tower, or else it starts at the cabin.
+function ride(at){
   if(riding) return; riding = true; say('You turn the key and pull the cord. The old engine catches.');
-  const f = $('rideframe'); f.src = `games/snowmobile/index.html?${PICS}`; $('ride').hidden = false;
+  const f = $('rideframe'); f.src = `games/snowmobile/index.html?${PICS}${at ? '&at=' + at : ''}`; $('ride').hidden = false;
+  if(!at) setTimeout(() => { if(riding) load('tower', true).catch(() => {}); }, 2e4);      // it takes longer than that to get to the tower: have the first picture of it ready
   if(master) master.gain.setTargetAtTime(0, ears.currentTime, .1);
   f.addEventListener('load', () => f.focus(), {once:true});
 }
@@ -323,15 +347,51 @@ function park(silent){
   if(!riding) return; riding = false; stir(); $('ride').hidden = true; $('rideframe').src = 'about:blank';
   if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .1);
   if(silent) return;      // the ride starts and ends out front, so that's where you come back to
+  if(atTower(here)) blackout();
   const words = 'You ride back up to the cabin and switch off the engine.';
   if(here === 'outside') return say(words);
   location.hash = 'outside'; let n = 0; const t = setInterval(() => { if(here === 'outside' && !busy('outside')){ clearInterval(t); say(words); } else if(++n > 60) clearInterval(t); }, 50);
 }
-addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'exit') park(); });
+// The player stopped at the lookout and wants to climb it: the ride is put away, and you're standing in front of the tower.
+function climb(){
+  if(!riding) return; blackout(); const words = "You ride up to the lookout and switch off the engine.";
+  if(here === 'tower'){ park(true); paint('tower'); return say(words); }
+  location.hash = 'tower'; let n = 0; const t = setInterval(() => { if(here === 'tower' && !busy('tower')){ clearInterval(t); if($('line').textContent === SCENES.tower.line) say(words); } else if(++n > 200 || (here !== 'tower' && n > 20)) clearInterval(t); }, 50);
+}
+// The picture under the ride is the place you left from. It goes black before the ride comes off it, so it never flashes up.
+function blackout(){ if(!onStage) return; night = 1; nightAt = secs(); nightfall = true; frame(); }
+addEventListener('message', e => { if(e.origin !== location.origin) return; if(e.data?.snowmobile === 'exit') park(); else if(e.data?.snowmobile === 'lookout') climb(); });
+
+// The lamp in the lookout: on or off, and it stays that way. <view>-lamp.webp is what it adds to each view; how much of that shows depends on how dark it is.
+let lampOn = false;
+try { lampOn = !!localStorage.lamp; } catch {}
+function lamp(){
+  lampOn = !lampOn; try { if(lampOn) localStorage.lamp = 1; else localStorage.removeItem('lamp'); } catch {}
+  relabel(); paint(here); say(!lampOn ? "You put out the lamp." : TOD === 'noon' || TOD === 'ocday' ? "You light the lamp. It would do more after dark." : "You light the lamp.");
+}
+// Lights a view, or puts it out again: worked out once per view, and only when it's shown. LAMPAT: the part of each view that flickers (x, y, width, height).
+const LAMPAT = {"tower":[262,42,94,44],"towerdoor":[3,0,165,79],"towercorner":[0,288,83,48],"towercab":[269,31,165,125],"towerstove":[494,0,146,63],"towerdesk":[147,0,165,63],"towerout":[524,142,116,69]}, FARLAMP = {"at":[278,122],"looks":["dusk","night","ocdusk","ocnight"]};      // FARLAMP: the lit window as seen from the cabin through the binoculars, once there is a picture of it
+function lampLight(room, name){
+  if(!room.lamp) return; room.dark ??= room.img; const day = TOD === 'noon' || TOD === 'ocday'; CORNERS[name] = lampOn && !day ? LAMPAT[name] : null;
+  if(!lampOn){ room.img = room.dark; return; }
+  room.lit ??= (() => {
+    if(!readable){ const g = layer(...FULL); g.drawImage(room.dark, 0, 0); g.globalCompositeOperation = 'screen'; g.globalAlpha = Math.min(1, room.curve[128] * 2); g.drawImage(room.lamp, 0, 0); return g.canvas; }      // where pixels can't be read back: near enough, and no flicker
+    const [w, ht] = FULL, g = layer(w, ht), d = room.dark.getContext('2d').getImageData(0, 0, w, ht), l = room.lamp.getContext('2d').getImageData(0, 0, w, ht).data, p = d.data, k = room.curve.map((v, m) => v / Math.max(1, m));
+    for(let i = 0; i < p.length; i += 4){ const a = k[Math.max(l[i], l[i + 1], l[i + 2])]; for(let c = i; c < i + 3; c++) p[c] = 255 - (255 - p[c]) * (1 - l[c] * a) + .5; }
+    g.putImageData(d, 0, 0);
+    if(!day){      // the flicker: a little more of the same light, fading out toward the edges of its corner
+      const [x, y, bw, bh] = LAMPAT[name], q = layer(bw, bh), e = q.createImageData(bw, bh), near = (v, n) => smooth(Math.min(v, n - 1 - v) / 16);
+      for(let v = 0, i = 0; v < bh; v++) for(let u = 0; u < bw; u++, i += 4){ const j = ((v + y) * w + u + x) * 4, a = k[Math.max(l[j], l[j + 1], l[j + 2])] * 255 * near(u, bw) * near(v, bh); for(let c = 0; c < 3; c++) e.data[i + c] = l[j + c] * a; e.data[i + 3] = 255; }
+      q.putImageData(e, 0, 0); room.flicker = q.canvas;
+    }
+    return g.canvas;
+  })();
+  room.img = room.lit;
+}
 
 // The binoculars: click them in the inventory, then click what to look at. The mountains get a closer look; the shelf takes them back.
 let aiming = false;
-const AIMS = {'outside.mountains':'Look at the mountains through the binoculars', 'hearth.binoculars':'Put the binoculars back on the shelf'};
+const AIMS = {'outside.mountains':'Look at the mountains through the binoculars', 'hearth.binoculars':'Put the binoculars back on the shelf', 'towercorner.cabin':'Look at the cabin through the binoculars'};
 function lookWith(on, words){
   aiming = on && has('binoculars'); document.body.classList.toggle('aiming', aiming);
   if(aiming){ SCENES.outside.spots.mountains = ['The mountains', null, '']; SCENES.hearth.spots.binoculars = ['The shelf', null, '']; }
@@ -342,6 +402,7 @@ function lookWith(on, words){
 function lookAt(key){
   if(here === 'outside' && key === 'mountains'){ lookWith(false); came = 'quiet'; sound('binoculars', .6); location.hash = '#lookout'; return; }
   if(here === 'hearth' && key === 'binoculars') return putBack();
+  if(here === 'towercorner' && key === 'cabin') return lookWith(false, "You can make out the chimney. The stove is still going.");
   lookWith(false, "Everything's too close for the binoculars here. They're for things far away.");
 }
 function putBack(){
@@ -367,7 +428,8 @@ const SOUNDS = {"wind":[421269,0.37987],"wind-in":[551250,0.3856],"stove":[42997
 const AIR = {outside:{wind:.5}, mailbox:{wind:.55}, yard:{wind:.5}, yardopen:{wind:.5}, lookout:{wind:.45}, hearth:{'wind-in':.25, stove:.55}, fireside:{fire:.75, 'wind-in':.12},
   lounge:{'wind-in':.35, stove:.3}, door:{'wind-in':.4, stove:.22}, desk:{'wind-in':.35, stove:.3}, games:{'wind-in':.35, stove:.28}, cards:{'wind-in':.42, stove:.2}, guestbook:{'wind-in':.42, stove:.2},
   loft:{'wind-in':.5, stove:.1}, bed:{'wind-in':.5, stove:.08}, landing:{'wind-in':.5, stove:.12}, photo:{'wind-in':.45, stove:.1}, photoback:{'wind-in':.45, stove:.1},
-  backleft:{'wind-in':.6, stove:.35}, backright:{'wind-in':.6, stove:.35}, frontleft:{'wind-in':.6, stove:.2}, frontright:{'wind-in':.6, stove:.2}, lakeview:{'wind-in':.65, stove:.08}};
+  backleft:{'wind-in':.6, stove:.35}, backright:{'wind-in':.6, stove:.35}, frontleft:{'wind-in':.6, stove:.2}, frontright:{'wind-in':.6, stove:.2}, lakeview:{'wind-in':.65, stove:.08},
+  tower:{wind:.55}, towerfoot:{wind:.5}, towerdoor:{wind:.65}, towercorner:{wind:.75}, towerout:{wind:.7}, towercab:{'wind-in':.5}, towerstove:{'wind-in':.42}, towerdesk:{'wind-in':.55}};
 let ears, master, quiet = false, came = null; const tracks = {}, loops = {};
 try { quiet = localStorage.quiet === '1'; } catch {}
 const pick = (...n) => n[Math.random() * n.length | 0];
@@ -403,6 +465,13 @@ function hush(){
   $('sound').setAttribute('aria-pressed', !quiet); $('sound').firstChild.src = quiet ? 'ui/quiet.png' : 'ui/sound.png';
   if(!quiet) wake(); if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .06); air(); say(quiet ? 'Sound off.' : 'Sound on.');
 }
+// At the lookout: the door in and out, snow on the ground, and wood everywhere else, a few steps of it on the stairs.
+function towerSteps(from, to){
+  const ground = n => n === 'tower' || n === 'towerfoot', wood = () => pick('step-wood-1', 'step-wood-2', 'step-wood-3');
+  if(OUTSIDE.includes(from) !== OUTSIDE.includes(to)){ sound('door-open', .7); sound('door-close', .7, .9); }
+  else if(ground(from) !== ground(to)) for(let i = 0; i < 4; i++) sound(wood(), .45, i * .32);
+  else sound(ground(to) ? pick('step-snow-1', 'step-snow-2', 'step-snow-3') : wood(), .45);
+}
 function openDoor(to){
   if(swinging(here)) return;
   sound('door-open', .75);
@@ -425,8 +494,8 @@ const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
 // picture back means waiting for the chip, every frame. Phones feel that most.
 const layer = (w, h, o = {willReadFrequently:true}) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = 'c53d08e2';
-const PAGE = '0b84b1ba';
+const PICS = '28eb7bd5';
+const PAGE = '076f26e7';
 fetch('version.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : null).then(v => {
   v = v?.trim(); if(!v || v === PAGE) return;
   try { if(sessionStorage.reloadedFor === v) return; sessionStorage.reloadedFor = v; } catch { return; }
@@ -479,6 +548,7 @@ function dimAt(c, L, x, y, sx = 0, sy = 0, w = c.width, ht = c.height){
   for(let i = 0; i < p.length; i += 4){ p[i] -= l[i] * k[0]; p[i + 1] -= l[i + 1] * k[1]; p[i + 2] -= l[i + 2] * k[2]; }
   g.putImageData(d, sx, sy);
 }
+settled.then(() => { if((here === 'lookout' && lampOn) || here === 'towerstove') say(idle()); });      // opened by its address, before the hour was known
 const [palettes, shapes] = [settled.then(() => TOD === 'noon' ? 'palettes' : 'palettes-' + TOD), 'spots'].map(async f => { f = await f; return again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())); });   // shapes: what can be clicked, pixel by pixel
 // Some private browsers scramble what a page reads back from a canvas. There, show the plain picture.
 const readable = (() => { mix.fillStyle = '#4080c0'; mix.fillRect(0, 0, 8, 8); const d = mix.getImageData(0, 0, 8, 8).data; for(let i = 0; i < 256; i += 4) if(Math.abs(d[i]-64) + Math.abs(d[i+1]-128) + Math.abs(d[i+2]-192) > 9) return false; return true; })();
@@ -572,7 +642,7 @@ function table(base64){
 // A room with a fire has its lighting baked three ways: burning low, leaning left and leaning right. The mask says what stands in front of the flames.
 const FIRES = {hearth: {box: [170, 174, 60, 50], sheets: [[200, 208.9, 88], [200, 211.4, 90], [200, 216.2, 94]], sparks: [178, 180, 44, 36], count: 7, fps: 15}, fireside: {box: [48, 20, 304, 206], sheets: [[200, 180.7, 341], [200, 187.7, 366], [200, 203.4, 422]], sparks: [51, 22, 298, 198], count: 26, fps: 20}};
 const WINDOWS = ['backleft', 'backright', 'frontleft', 'frontright', 'lakeview'];
-const PARTS = {landing:['nh'], cards:['nk'], trunkopen:['nm'], outside:['door', 'sway'], door:['door', 'nk'], mailbox:['sway'], yard:['sway'], yardopen:['sway'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
+const PARTS = {tower:['mask','lamp'], towerfoot:['mask'], towerdoor:['mask','lamp'], towercorner:['mask','lamp'], towercab:['mask','lamp'], towerstove:['mask','lamp'], towerdesk:['mask','lamp'], towerout:['mask','lamp'], landing:['nh'], cards:['nk'], trunkopen:['nm'], outside:['door', 'sway'], door:['door', 'nk'], mailbox:['sway'], yard:['sway'], yardopen:['sway'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
 // Footprints: every few trips between the cabin and the snow, the path gets more worn. -2 and -3 are the same view with more prints.
 const TRACKS = ['outside', 'frontleft', 'frontright']; let trips = 0;
 try { trips = +sessionStorage.trips || 0; } catch {}
@@ -582,15 +652,21 @@ const worn = () => trips >= 8 ? 3 : trips >= 3 ? 2 : 1;
 const YTRAIL = {"outside":[323,221,77,25]}; let yardTrips = 0;
 try { yardTrips = +sessionStorage.yardTrips || 0; } catch {}
 const trodden = () => yardTrips >= 8 ? 3 : yardTrips >= 3 ? 2 : yardTrips >= 1 ? 1 : 0;
-const load = (file, warm) => again(async () => { const img = new Image(); await settled; img.src = file.includes('/') ? file : TOD !== 'noon' && TODFILES.has(file) ? `scenes/tod/${TOD}/${file}.webp?${PICS}` : `scenes/${file}.webp?${PICS}`; if(warm){ await new Promise((ok, no) => { img.onload = ok; img.onerror = no; }); return; } await img.decode(); return img; });   // warm: only get it into the browser's cache
+const load = (file, warm) => again(async () => { const img = new Image(); await settled; img.src = file.includes('/') ? file : atTower(file) ? `scenes/tower/${file.includes('-') ? '' : TOD + '/'}${file}.webp?${PICS}` : TOD !== 'noon' && TODFILES.has(file) ? `scenes/tod/${TOD}/${file}.webp?${PICS}` : `scenes/${file}.webp?${PICS}`; if(warm){ await new Promise((ok, no) => { img.onload = ok; img.onerror = no; }); return; } await img.decode(); return img; });   // warm: only get it into the browser's cache
 const flat = img => { const g = layer(img.width, img.height, {willReadFrequently:true}); g.drawImage(img, 0, 0); return g.canvas; };   // decoded once, so every drawing of it is identical
+// The lookout's colours, lamp curve and click shapes, asked for the first time one of its scenes is.
+let towerInfo = null;
+const towerData = () => towerInfo ??= settled.then(() => Promise.all([TOD + '/look', 'spots'].map(f => again(() => fetch(`scenes/tower/${f}.json?${PICS}`).then(r => { if(!r.ok) throw Error(r.status); return r.json(); }))))).then(([look, spots]) => ({...look, spots})).catch(e => { towerInfo = null; throw e; });
 function picture(name){
   name = SCENES[name]?.book ? 'book' : name;   // every book opens on the same desk
   const file = TRACKS.includes(name) && worn() > 1 ? `${name}-${worn()}` : name, lvl = YTRAIL[name] ? trodden() : 0, key = lvl ? `${file}+yt${lvl}` : file;
   return rooms[key] ??= (async () => {
-    const parts = PARTS[name] ?? [], [pals, all, img, yt, ...more] = await Promise.all([palettes, shapes, load(file), lvl ? load(`${name}-yt`) : null, ...parts.map(p => load(`${name}-${p}`))]);
+    const parts = PARTS[name] ?? [], [pals, all, img, yt, ...more] = await Promise.all([atTower(name) ? towerData().then(t => t.palettes) : palettes, atTower(name) ? towerData().then(t => t.spots) : shapes, load(file), lvl ? load(`${name}-yt`) : null, ...parts.map(p => load(`${name}-${p}`))]);
     const room = {file, img:flat(img), pal:pals[name], spots:Object.fromEntries(Object.entries(all[name] ?? {}).map(([k, v]) => [k, outline(v)]))};
     parts.forEach((p, i) => { room[p] = flat(more[i]); });
+    if(room.lamp) room.curve = (await towerData()).curve;
+    if(atTower(name) && SKIES[name]) load(name + '-sky', true).catch(() => {});
+    if(name === 'lookout' && lampOn && FARLAMP?.looks.includes(TOD)) room.img.getContext('2d').drawImage(await load('towerfar'), ...FARLAMP.at);
     if(lvl){ const [x, y, w, ht] = YTRAIL[name]; room.img.getContext('2d').drawImage(yt, 0, (lvl - 1) * ht, w, ht, x, y, w, ht); }
     if(TOD !== 'noon' && LIGHT.has(name)){      // inside: the daylight goes from every lighting of the room, and from what gets laid over it
       const L = room.light = flat(await load(`${name}-light`));
@@ -620,8 +696,9 @@ function doorway(g, name, room){
 }
 // Effects that stay in one corner of the picture say so here (x, y, width, height), and only that corner is drawn again. null: only snow and sway,
 // which need no drawing. A room that isn't listed is drawn whole.
-const WHOLE = [0, 0, ...FULL], CORNERS = {outside:[245, 36, 145, 168], yard:[308, 130, 120, 29], yardopen:[308, 130, 120, 29], loft:[324, 183, 50, 50], mailbox:null, ...Object.fromEntries(WINDOWS.map(n => [n, null]))};
-const cornerOf = name => swinging(name) || !(name in CORNERS) || (typeof SKIES !== 'undefined' && SKIES[name]) ? WHOLE : CORNERS[name];
+const WHOLE = [0, 0, ...FULL], CORNERS = {outside:[245, 36, 145, 168], yard:[308, 130, 120, 29], yardopen:[308, 130, 120, 29], loft:[324, 183, 50, 50], mailbox:null, ...Object.fromEntries([...WINDOWS, 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towercab', 'towerstove', 'towerdesk', 'towerout'].map(n => [n, null]))};      // the lookout's get one while its lamp is on
+const skyRows = name => { const rows = SKIES[name](null, 0, true), c = CORNERS[name]; return rows ? [0, 0, FULL[0], c ? Math.max(rows, c[1] + c[3]) : rows] : WHOLE; };
+const cornerOf = name => !swinging(name) && atTower(name) && SKIES[name] ? skyRows(name) : swinging(name) || !(name in CORNERS) || (typeof SKIES !== 'undefined' && SKIES[name]) ? WHOLE : CORNERS[name];
 let snowing = null;      // what snow() dueSoon for this time
 function draw(room, name, t, again){
   const fresh = lastRoom !== name, L = 1 - smooth(gloom()), moves = EFFECTS[name]; if(!readable) return plainDraw(room, name, t, L); if(chip) return chip.draw(room, name, t, L);
@@ -912,9 +989,9 @@ let SKIES = {}; const skies = () => {
   const hash = n => { n = Math.sin(n * 127.1) * 43758.5453; return n - Math.floor(n); }, vn = x => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return hash(i) * (1 - s) + hash(i + 1) * s; };
   const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   // one view's sky. tilt: how the Milky Way runs across this view; seed: its own scatter of stars
-  function sky(name, seed, tilt){
+  function sky(name, seed, tilt, bright = .55){
     let mask = null, stars = null, twinkle = [], glow = null, curt = null, curtFull = null, ROWS = 0;
-    const img = new Image(); img.src = `scenes/${name}-sky.webp?${PICS}`;
+    const img = new Image(); img.src = `scenes/${atTower(name) ? 'tower/' : ''}${name}-sky.webp?${PICS}`;
     img.decode().then(() => {
       const m = layer(W, H, {willReadFrequently:true}); m.drawImage(img, 0, 0); mask = m.canvas;
       const a = m.getImageData(0, 0, W, H).data, sk = i => a[i * 4 + 3] / 255;
@@ -927,7 +1004,7 @@ let SKIES = {}; const skies = () => {
         if(s < .5 || r() > .28 + .72 * b0) continue;
         const v = Math.pow(r(), 3.2), lum = (34 + 220 * v) * DIM; if(DIM < 1 && lum < 40) continue;
         const tint = r(), c = tint < .2 ? [.82, .88, 1] : tint > .9 ? [1, .9, .78] : [1, 1, 1];
-        if(v > .55){ twinkle.push([x, y, lum, c, r() * 6.3, .6 + r() * 1.4]); continue; }
+        if(v > bright){ twinkle.push([x, y, lum, c, r() * 6.3, .6 + r() * 1.4]); continue; }
         for(let k = 0; k < 3; k++) d.data[i * 4 + k] = Math.max(d.data[i * 4 + k], lum * c[k]);
         d.data[i * 4 + 3] = 255;
       }
@@ -959,7 +1036,8 @@ let SKIES = {}; const skies = () => {
       f.globalCompositeOperation = 'destination-in'; f.drawImage(mask, 0, 0, W, ROWS, 0, 0, W, ROWS);
       return swell;
     }
-    return (g, t) => {
+    return (g, t, size) => {
+      if(size) return stars ? ROWS : null;
       if(!stars) return;
       g.save(); g.globalCompositeOperation = 'lighter';
       g.drawImage(stars, OX, OY);
@@ -970,12 +1048,13 @@ let SKIES = {}; const skies = () => {
       }
       if(AUR){
         const s = lights(t); g.drawImage(curtFull.canvas, OX, OY);
-        g.globalAlpha = .022 * s; g.fillStyle = 'rgb(60 255 150)'; g.fillRect(OX, OY + ROWS - 30, W, H);   // a faint green cast on the snow
+        if(bright < .8) g.globalAlpha = .022 * s; else { g.restore(); return; } g.fillStyle = 'rgb(60 255 150)'; g.fillRect(OX, OY + ROWS - 30, W, H);   // a faint green cast on the snow
       }
       g.restore();
     };
   }
-  return {outside:sky('outside', 20101, [95, .2]), mailbox:sky('mailbox', 777, [70, .12]), yard:sky('yard', 4242, [60, -.15]), yardopen:sky('yardopen', 4242, [60, -.15]), lookout:sky('lookout', 909, [80, .1])};
+  return {outside:sky('outside', 20101, [95, .2]), mailbox:sky('mailbox', 777, [70, .12]), yard:sky('yard', 4242, [60, -.15]), yardopen:sky('yardopen', 4242, [60, -.15]), lookout:sky('lookout', 909, [80, .1]),
+    ...Object.fromEntries(Object.entries({tower:[31337,[70,0.1]],towerfoot:[31338,[60,-0.12]],towerdoor:[31339,[55,0.1]],towercorner:[31340,[80,-0.14]],towerout:[31341,[24,0.05]]}).map(([n, [seed, tilt]]) => { let made; return [n, (g, t, size) => (made ??= sky(n, seed, tilt, .8))(g, t, size)]; }))};      // the lookout's: made when you get there
 };
 // after dark the chimney smoke is lit only by the moon; under cloud it is greyer, and a low sun warms it
 const SMOKE = {sunrise:'rgb(255 214 200 / .3)', sunset:'rgb(255 208 184 / .3)', dusk:'rgb(80 88 112 / .7)', night:'rgb(52 60 80 / .85)', ocday:'rgb(205 209 215 / .35)', ocdusk:'rgb(92 98 112 / .7)', ocnight:'rgb(38 42 52 / .88)'};
@@ -993,6 +1072,13 @@ EFFECTS.hearth = (g, t, room) => {
 EFFECTS.fireside = (g, t, room) => fire(g, t, room, 'fireside');
 // Every window: the same snow, kept behind the frame and the frost.
 for(const n of WINDOWS) EFFECTS[n] = (g, t, room) => snow(g, t, [[420, 1, 8, 2, .6, 1], [260, 1, 15, 4, .85, 1], [60, 2, 27, 7, .8, 1]], room.mask);
+// The lookout: snow outside, more sideways up on the deck, and behind the windows inside. Far flakes keep behind whatever is close by (<view>-mask).
+const UPHILL = [[200, 1, 9, 1.5, .55, 1], [150, 1, 15, 3, .85, 1], [60, 1.5, 24, 5, .85], [16, 2, 34, 8, .8]], ALOFT = [[220, 1, 9, 4, .55, 1], [150, 1, 15, 7, .85, 1], [60, 1.5, 24, 11, .85, 1], [10, 2, 34, 16, .8]], PANES = [[420, 1, 8, 2, .6, 1], [260, 1, 15, 4, .85, 1], [60, 2, 27, 7, .8, 1]];
+const ALL = new Path2D('M-140 -60H540V310H-140Z');
+for(const [n, kinds] of Object.entries({tower:UPHILL, towerfoot:UPHILL, towerdoor:ALOFT, towercorner:ALOFT, towerout:ALOFT, towercab:PANES, towerstove:PANES, towerdesk:PANES})) EFFECTS[n] = (g, t, room) => {
+  if(lampOn && room.flicker){ g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 * flicker(t * .8, 21); g.drawImage(room.flicker, LAMPAT[n][0] - 120, LAMPAT[n][1] - 50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  snow(g, t, kinds, room.mask ?? ALL);
+};
 // The TV: the video is squeezed onto the little screen before dithering, and its colours light up the bed.
 const tv = {on:false, since:-9}; let video;
 const peek = layer(4, 3, {willReadFrequently:true}), tube = layer(8, 8), shine = layer(...FULL), tint = [0, 0, 0];
@@ -1054,7 +1140,7 @@ async function paint(name){
   if(now === s && nightfall && gloom() < 1) await new Promise(r => setTimeout(r, (1 - gloom()) * OUT * 1000));
   if(now !== s) return;
   const arrived = shown !== name; if(arrived && swing.room === name && swing.dir < 0 && secs() - from > OUT + .1) swing.at = secs();      // it was slow to load: the door still closes behind you
-  shown = name; pocket(room); mend(room, name); rooms.now = room; onStage = {room, name}; lastRoom = null; costs = []; fit(); leaf(); $('book').style.visibility = ''; if(nightfall) darken(false);
+  shown = name; pocket(room); mend(room, name); lampLight(room, name); rooms.now = room; onStage = {room, name}; lastRoom = null; costs = []; fit(); leaf(); $('book').style.visibility = ''; if(nightfall) darken(false);
   repaint = () => { stale = true; ask(); };
   frame(); $('pic').dataset.room = name; hurry();
   if(arrived && document.readyState === 'complete') setTimeout(ready, 450);
@@ -1263,10 +1349,10 @@ $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
 // To add something, list it here with a picture in items/, then call give('key') from a spot:
 //   key:['Brass key', 'It might open something.']
 // A function after the words runs when the thing is clicked; if it returns true, the words are skipped.
-const ITEMS = {log:['Firewood', 'It would burn well. The stove is downstairs.', () => here === 'fireside' && (stoke(), true)],
+const ITEMS = {log:['Firewood', 'It would burn well. The stove is downstairs.', () => here === 'fireside' ? (stoke(), true) : atTower(here) && (say("It would burn well, but there is plenty of wood here already."), true)],
   binoculars:['Binoculars', 'An old pair, still sharp.', () => (lookWith(!aiming), true)],
   map:['Trail map', 'A folded trail map of the hills around here. Click it to unfold it.', () => (openMap(), true)],
-  keys:['Snowmobile keys', 'A ring of keys on an orange float.', () => here === 'yardopen' && (sled(), true)],
+  keys:['Snowmobile keys', 'A ring of keys on an orange float.', () => (here === 'yardopen' || here === 'tower') && (sled(), true)],
   helmet:['Snowmobile helmet', 'Black with an orange stripe. You put it on for racing or stunts; easy riding is fine without it.']}, SLOTS = 8;
 let bag = [];
 try { bag = JSON.parse(localStorage.bag).filter(k => Object.hasOwn(ITEMS, k)); } catch {}
@@ -1298,7 +1384,7 @@ function show(){
   const hash = location.hash.slice(1), id = MOVED[hash] ?? hash, name = Object.hasOwn(SCENES, id) ? id : 'outside', s = SCENES[name], from = here;
   if(from && from !== name){
     if(WINDOWS.includes(name) && Object.values(now.spots).some(x => x[1] === '#'+name)) s.back[0] = from;   // step back to where you were
-    if(OUTSIDE.includes(from) !== OUTSIDE.includes(name)) try { sessionStorage.trips = ++trips; } catch {}
+    if(OUTSIDE.includes(from) !== OUTSIDE.includes(name) && !atTower(from) && !atTower(name)) try { sessionStorage.trips = ++trips; } catch {}
     const yd = n => n === 'yard' || n === 'yardopen';
     if((from === 'outside' && yd(name)) || (yd(from) && name === 'outside')) try { sessionStorage.yardTrips = ++yardTrips; } catch {}
   }
@@ -1309,8 +1395,9 @@ function show(){
     else if(door){ if(DOORS[name]){ swing = {room:name, at:performance.now() / 1000 + .15, dir:-1}; sound('door-close', .7, .15 + OPEN); } else sound('door-close', .7, .3); }
     else if(s.book) sound('book-open', .8);
     else if(SCENES[from].book) sound('book-close', .8);
+    else if(atTower(name) && atTower(from)) towerSteps(from, name);
     else sound(OUT.includes(name) ? pick('step-snow-1', 'step-snow-2', 'step-snow-3') : pick('step-wood-1', 'step-wood-2', 'step-wood-3'), .45);
-    if(hint && !OUT.includes(name)){ hint = null; try { localStorage.inside = 1; } catch {} }
+    if(hint && !OUT.includes(name) && !atTower(name)){ hint = null; try { localStorage.inside = 1; } catch {} }
   }
   came = null; if(!$('mapview').hidden){ $('mapview').hidden = true; stir(); } if(from !== name) park(true);      // the ride ends only if you go somewhere else
   if(from && from !== name && !inPlace(from, name)){ $('spots').setAttribute('aria-pressed', false); if(s.book) $('book').style.visibility = 'hidden'; }      // a book's words wait for its picture
@@ -1329,7 +1416,7 @@ function show(){
     el.onblur = () => { if(focused === key){ focused = null; repaint?.(); } };
     return el;
   }));
-  shapes.then(all => { for(const el of $('map').children){ const b = all[name]?.[el.dataset.spot]; if(b) for(const [k, i, n] of [['left', 0, 640], ['top', 1, 350], ['width', 2, 640], ['height', 3, 350]]) el.style[k] = b[i] / n * 100 + '%'; } }).catch(() => {});
+  (atTower(name) ? towerData().then(t => t.spots) : shapes).then(all => { for(const el of $('map').children){ const b = all[name]?.[el.dataset.spot]; if(b) for(const [k, i, n] of [['left', 0, 640], ['top', 1, 350], ['width', 2, 640], ['height', 3, 350]]) el.style[k] = b[i] / n * 100 + '%'; } }).catch(() => {});
   say(idle());
   if(name === 'guestbook') writeVisits();
 }
@@ -1388,8 +1475,8 @@ async function ready(){      // after each move: next door in, far away out
   for(const k of Object.keys(rooms)) if(k !== 'now' && !keep.has(k.replace(/(-\d)?(\+yt\d)?$/, ''))) delete rooms[k];
 }
 addEventListener('load', async () => {
-  await ready(); if(navigator.connection?.saveData) return;
-  for(const n of Object.keys(SCENES)) for(const f of [SCENES[n].book ? 'book' : n, ...(PARTS[n] ?? []).map(p => `${n}-${p}`)]){ await load(f, true).catch(() => {}); await rest(); }
+  await ready(); if(navigator.connection?.saveData || atTower(here)) return;
+  for(const n of Object.keys(SCENES)) if(!atTower(n)) for(const f of [SCENES[n].book ? 'book' : n, ...(PARTS[n] ?? []).map(p => `${n}-${p}`)]){ await load(f, true).catch(() => {}); await rest(); }
 });
 </script>
 </body>
