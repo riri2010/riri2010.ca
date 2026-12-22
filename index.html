@@ -47,7 +47,7 @@ footer{background:#3a2213 url(ui/footer.png) top/calc(480*var(--icon)) calc(40*v
 #bag li{width:48px;height:48px;display:flex}
 #bag button{flex:1;padding:0;border:0;background:none}
 #bag button[aria-pressed=true]{outline:2px solid var(--glow);outline-offset:-2px;background:rgb(255 200 120/.15)}
-body.aiming #view{cursor:crosshair}
+body.aiming #view{cursor:crosshair}body.xmaspoint #view{cursor:url(ui/cursor-hand.png) 10 1,pointer}body.xmasslim #back{left:auto;right:calc(var(--side) - 2*var(--px))}body.xmasin #back{clip-path:inset(calc(5*var(--px)) calc(5*var(--px)) 0)}body.xmasin #view{touch-action:none!important}#xmaskeys button{position:absolute;left:50%;top:50%;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none;outline:none}
 #bag button{display:flex;align-items:center;justify-content:center}#bag img{width:calc(20*var(--icon));max-width:100%;height:auto;display:block;image-rendering:pixelated}
 #player{position:absolute;z-index:5;right:10px;bottom:calc(100% + 10px);width:clamp(280px,30vw,420px);border:2px solid rgb(244 236 216/.4);border-radius:8px;overflow:hidden;background:var(--ink)}
 #player.left{right:auto;left:10px}
@@ -204,6 +204,13 @@ const SCENES = {
   frontleft: {alt:'Through a frosty window: the porch railing and a row of snowy pines.', back:['door','Step back'], line:'Still snowing.', spots:{}},
   frontright: {alt:'Through a frosty window: the porch, and footprints in the snow.', back:['door','Step back'], line:'Still snowing.', spots:{}},
   lakeview: {alt:'Through the loft window: a frozen lake, pines on the far shore, and mountains.', back:['loft','Step back'], line:'The lake is frozen over.', spots:{}},
+  // The track club's shack beside the stunt park, reached on the snowmobile. Its pictures are in scenes/shack.
+  shack: {alt:'A small cabin with a gable roof in a snowy clearing: faded siding, a pale blue door, a steel chimney, and firewood stacked on a plank deck. An orange snowmobile is parked in front, beside the track.',
+    get back(){ return has('keys') ? null : ['outside', 'Walk back to the cabin']; }, line:"The track club's cabin. Nobody ever locks it.",
+    spots:{door:['Go inside','#shackin'], sled:['Snowmobile',sled], notice:['Notice',null,"Club rules, faded past reading. One of them was surely about helmets."], wood:['Firewood',null,"Split and stacked. Whoever burns some is supposed to split some."]}},
+  shackin: {alt:'Inside the club cabin, one bare plywood room: a counter under a window that looks out to the track, a stopwatch hanging from a beam above it, a bench, a pegboard with rope and a drive belt, and a small stove.', back:['shack','Go outside'], line:"It smells of plywood and two-stroke oil.",
+    spots:{stopwatch:['Take the stopwatch',stopwatch], laps:['Lap sheet',null,"Lap times, kept in pencil. One has been crossed out by someone else."], window:['Window',null,"You can see the track from here, so nobody cuts a corner unnoticed."], stove:['Stove',null,"Cold. The chimney cost more than the stove."],
+      belt:['Drive belt',null,"A spare drive belt. The day you leave without one is the day you need it."], firstaid:['First aid tin',null,"Bandages and duct tape. Mostly duct tape."]}},
   // The fire lookout on Lookout Hill, reached on the snowmobile. Its pictures are in scenes/tower.
   tower: {alt:'A fire lookout on a snowy summit: a glassed-in cab with a railed deck, high up on braced timber legs, with stairs climbing inside them. An orange snowmobile is parked in front.',
     get back(){ return has('keys') ? null : ['outside', 'Walk back to the cabin']; }, line:"The old fire lookout. The stairs start around the side.",
@@ -227,6 +234,18 @@ const SCENES = {
     spots:{stairs:['Go down the stairs','#tower']}}
 };
 const MOVED = {workshop:'desk', library:'desk', portfolio:'desk', blog:'desk'};   // old addresses still work
+
+// Around Christmas, from December 1 to January 6 at the cabin (UTC-7), a tree stands in front of the window by the bookshelf, and that window can't be looked out of.
+// Its pictures and its game are in scenes/xmas, and out of season none of it is asked for. ?xmas=1 or 0 forces it.
+const XMASDAY = new Date(Date.now() - 252e5), XMASYEAR = XMASDAY.getUTCFullYear() - (XMASDAY.getUTCMonth() < 6 ? 1 : 0);      // January belongs to the Christmas before it
+const XMAS = (q => q === '1' || (q !== '0' && (XMASDAY.getUTCMonth() === 11 || (XMASDAY.getUTCMonth() === 0 && XMASDAY.getUTCDate() < 7))))(new URLSearchParams(location.search).get('xmas'));
+if(XMAS){
+  for(const n of ['door', 'desk']) SCENES[n].spots = Object.fromEntries(Object.entries(SCENES[n].spots).map(([k, v]) => k === 'frontleft' ? ['tree', ['Go to the Christmas tree', '#xmastree']] : [k, v]));
+  SCENES.door.alt += ' A spruce in an old pail stands in front of the window by the bookshelf, with a box marked XMAS beside it.'; SCENES.desk.alt += ' A spruce in an old pail stands in front of the window on the left.'; SCENES.landing.alt = SCENES.landing.alt.replace('a box of Christmas lights, ', '');
+  SCENES.xmastree = {alt:'A small, slightly crooked spruce in an old pail, in front of a frosty window. The box marked XMAS is open beside it.', back:['door', 'Step back'], spots:{},
+    get line(){ return window.XT?.idle() ?? (window.XT?.decorated() ? 'A spruce from out back, a little crooked.' : 'A spruce from out back, a little crooked. The decorations are in the box.'); }};
+  delete SCENES.frontleft; MOVED.frontleft = 'door';
+}
 
 const $ = id => document.getElementById(id);
 let now, here;   // the scene on screen, and its name
@@ -292,12 +311,13 @@ function binoculars(){
 }
 
 // Taken things leave their place empty: the patch covers where they were.
-const PATCHES = {landing:['nh', 'helmet', [478,211,62,59]], door:['nk', 'keys', [331,169,9,11]], cards:['nk', 'keys', [373,240,39,42]], trunkopen:['nm', 'map', [223,180,67,61]]};   // part, item, x, y, width, height
+const PATCHES = {shackin:['ns', 'stopwatch', [386,5,34,152]], landing:['nh', 'helmet', [478,211,62,59]], door:['nk', 'keys', [331,169,9,11]], cards:['nk', 'keys', [373,240,39,42]], trunkopen:['nm', 'map', [223,180,67,61]]};   // part, item, x, y, width, height
 function mend(room, name){
   const p = PATCHES[name]; if(!p || room.mended || !room[p[0]] || !has(p[1])) return;
   room.mended = true; if(room.light) dimAt(room[p[0]], room.light, p[2][0], p[2][1]); room.img.getContext('2d').drawImage(room[p[0]], p[2][0], p[2][1]);
 }
-const OUTSIDE = ['outside', 'mailbox', 'yard', 'yardopen', 'lookout', 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towerout'];
+const OUTSIDE = ['outside', 'mailbox', 'yard', 'yardopen', 'lookout', 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towerout', 'shack'];
+const atShack = name => /^shack(in)?(-|$)/.test(name), away = name => atTower(name) || atShack(name);      // the club's shack; away: anywhere you need the snowmobile for
 const atTower = name => !!name && name.startsWith('tower');      // its scenes, and the files that go with them
 
 // The trunk: the lid opens and closes in place, and the map can be taken.
@@ -315,6 +335,11 @@ function helmet(){
   give('helmet'); delete SCENES.landing.spots.helmet; show();
   say("You take the snowmobile helmet. You wouldn't race or jump without it.");
 }
+// The stopwatch in the club's shack. With it in your bag the snowmobile times your laps.
+function stopwatch(){
+  give('stopwatch'); delete SCENES.shackin.spots.stopwatch; sound('click', .7); show();
+  say("You take the stopwatch. Now you can time a lap of the track.");
+}
 // The keys on the card board.
 function keys(){
   give('keys'); delete SCENES.cards.spots.keys; sound('keys', .8); show();
@@ -331,14 +356,15 @@ function tarp(){
   if(location.hash === '#yard'){ show(); say(tarpOff ? 'You pull the tarp off. Underneath is an old orange snowmobile.' : 'You pull the tarp back over the snowmobile.'); } else location.replace('#yard');
 }
 function sled(){
-  if(has('keys')) ride(atTower(here) ? 'lookout' : null); else say(atTower(here) ? "The key isn't in it. It must be back at the cabin." : 'An old snowmobile. The key is missing.');
+  if(has('keys')) ride(atTower(here) ? 'lookout' : atShack(here) ? 'shack' : null); else say(away(here) ? "The key isn't in it. It must be back at the cabin." : 'An old snowmobile. The key is missing.');
 }
 // With the keys it starts, and the valley opens up full-window over the cabin. The game says when you head back.
 var riding = false;      // var: the room code can ask before this line has run
-// at: 'lookout' starts it beside the tower, or else it starts at the cabin.
+// at: 'lookout' starts it beside the tower, 'shack' beside the club's shack, or else it starts at the cabin.
 function ride(at){
   if(riding) return; riding = true; say('You turn the key and pull the cord. The old engine catches.');
   const f = $('rideframe'); f.src = `games/snowmobile/index.html?${PICS}${at ? '&at=' + at : ''}`; $('ride').hidden = false;
+  if(at !== 'shack') setTimeout(() => { if(riding) load('shack', true).catch(() => {}); }, at ? 3e4 : 6e3);      // the shack is only a short ride from the cabin
   if(!at) setTimeout(() => { if(riding) load('tower', true).catch(() => {}); }, 2e4);      // it takes longer than that to get to the tower: have the first picture of it ready
   if(master) master.gain.setTargetAtTime(0, ears.currentTime, .1);
   f.addEventListener('load', () => f.focus(), {once:true});
@@ -347,20 +373,20 @@ function park(silent){
   if(!riding) return; riding = false; stir(); $('ride').hidden = true; $('rideframe').src = 'about:blank';
   if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .1);
   if(silent) return;      // the ride starts and ends out front, so that's where you come back to
-  if(atTower(here)) blackout();
+  if(away(here)) blackout();
   const words = 'You ride back up to the cabin and switch off the engine.';
   if(here === 'outside') return say(words);
   location.hash = 'outside'; let n = 0; const t = setInterval(() => { if(here === 'outside' && !busy('outside')){ clearInterval(t); say(words); } else if(++n > 60) clearInterval(t); }, 50);
 }
 // The player stopped at the lookout and wants to climb it: the ride is put away, and you're standing in front of the tower.
-function climb(){
-  if(!riding) return; blackout(); const words = "You ride up to the lookout and switch off the engine.";
-  if(here === 'tower'){ park(true); paint('tower'); return say(words); }
-  location.hash = 'tower'; let n = 0; const t = setInterval(() => { if(here === 'tower' && !busy('tower')){ clearInterval(t); if($('line').textContent === SCENES.tower.line) say(words); } else if(++n > 200 || (here !== 'tower' && n > 20)) clearInterval(t); }, 50);
+function climb(to = 'tower'){      // or gone into the club's shack: the same, in front of that
+  if(!riding) return; blackout(); const words = to === 'shack' ? "You pull up at the club cabin and switch off the engine." : "You ride up to the lookout and switch off the engine.";
+  if(here === to){ park(true); paint(to); return say(words); }
+  location.hash = to; let n = 0; const t = setInterval(() => { if(here === to && !busy(to)){ clearInterval(t); if($('line').textContent === SCENES[to].line) say(words); } else if(++n > 200 || (here !== to && n > 20)) clearInterval(t); }, 50);
 }
 // The picture under the ride is the place you left from. It goes black before the ride comes off it, so it never flashes up.
 function blackout(){ if(!onStage) return; night = 1; nightAt = secs(); nightfall = true; frame(); }
-addEventListener('message', e => { if(e.origin !== location.origin) return; if(e.data?.snowmobile === 'exit') park(); else if(e.data?.snowmobile === 'lookout') climb(); });
+addEventListener('message', e => { if(e.origin !== location.origin) return; if(e.data?.snowmobile === 'exit') park(); else if(e.data?.snowmobile === 'lookout') climb(); else if(e.data?.snowmobile === 'shack') climb('shack'); });
 
 // The lamp in the lookout: on or off, and it stays that way. <view>-lamp.webp is what it adds to each view; how much of that shows depends on how dark it is.
 let lampOn = false;
@@ -429,6 +455,7 @@ const AIR = {outside:{wind:.5}, mailbox:{wind:.55}, yard:{wind:.5}, yardopen:{wi
   lounge:{'wind-in':.35, stove:.3}, door:{'wind-in':.4, stove:.22}, desk:{'wind-in':.35, stove:.3}, games:{'wind-in':.35, stove:.28}, cards:{'wind-in':.42, stove:.2}, guestbook:{'wind-in':.42, stove:.2},
   loft:{'wind-in':.5, stove:.1}, bed:{'wind-in':.5, stove:.08}, landing:{'wind-in':.5, stove:.12}, photo:{'wind-in':.45, stove:.1}, photoback:{'wind-in':.45, stove:.1},
   backleft:{'wind-in':.6, stove:.35}, backright:{'wind-in':.6, stove:.35}, frontleft:{'wind-in':.6, stove:.2}, frontright:{'wind-in':.6, stove:.2}, lakeview:{'wind-in':.65, stove:.08},
+  shack:{wind:.45}, shackin:{'wind-in':.4},
   tower:{wind:.55}, towerfoot:{wind:.5}, towerdoor:{wind:.65}, towercorner:{wind:.75}, towerout:{wind:.7}, towercab:{'wind-in':.5}, towerstove:{'wind-in':.42}, towerdesk:{'wind-in':.55}};
 let ears, master, quiet = false, came = null; const tracks = {}, loops = {};
 try { quiet = localStorage.quiet === '1'; } catch {}
@@ -494,8 +521,8 @@ const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
 // picture back means waiting for the chip, every frame. Phones feel that most.
 const layer = (w, h, o = {willReadFrequently:true}) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = '90deecbf';
-const PAGE = '80a67d7e';
+const PICS = 'bf868653';
+const PAGE = 'fae442c4';
 fetch('version.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : null).then(v => {
   v = v?.trim(); if(!v || v === PAGE) return;
   try { if(sessionStorage.reloadedFor === v) return; sessionStorage.reloadedFor = v; } catch { return; }
@@ -548,8 +575,20 @@ function dimAt(c, L, x, y, sx = 0, sy = 0, w = c.width, ht = c.height){
   for(let i = 0; i < p.length; i += 4){ p[i] -= l[i] * k[0]; p[i + 1] -= l[i + 1] * k[1]; p[i + 2] -= l[i + 2] * k[2]; }
   g.putImageData(d, sx, sy);
 }
+// The tree's own colours and shapes, laid over the cabin's: the rooms it stands in, and the close-up.
+let xmasData = null;
+const xmasFile = f => again(() => fetch(`scenes/xmas/${f}.json?${PICS}`).then(r => { if(!r.ok) throw Error(r.status); return r.json(); })), xmasInfo = () => xmasData ??= xmasFile('spots').catch(e => { xmasData = null; throw e; });
+async function withTree(all, f){ try { const more = f === 'spots' ? (await xmasInfo()).spots : await xmasFile(f); for(const [n, v] of Object.entries(more)){ all[n] = f === 'spots' ? {...all[n], ...v} : v; if(v.tree) delete all[n].frontleft; } } catch {} return all; }
+if(XMAS){ LIGHT.add('xmastree'); AIR.xmastree = AIR.door; }
+const xmasGame = () => (window.xmasScript ??= again(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `scenes/xmas/tree.js?${PICS}`; s.onload = ok; s.onerror = () => { s.remove(); no(Error('no tree')); }; document.head.append(s); })).catch(e => { window.xmasScript = null; throw e; })).then(() => XT.ready);
+// The tree in a room, over the room's own picture: only the part that changes, with soft edges. With decorations on it from before, the game's own drawing of them is fetched too.
+async function festive(room, name){
+  if(!room.pal) throw Error('no colours'); if(name === 'xmastree') return xmasGame(); if(!['door', 'desk', 'landing', 'outside'].includes(name)) return;
+  const at = (await xmasInfo()).at[name], p = flat(await load('xmas' + name)); if(TOD !== 'noon' && LIGHT.has(name)) dimAt(p, flat(await load(`xmas${name}-light`)), 0, 0); room.img.getContext('2d').drawImage(p, ...at);
+  let had = false; try { had = !!localStorage.xmastree; } catch {} if(LIGHT.has(name)) room.front = [flat(await load(`xmas${name}-front`)), ...at]; if(had && name !== 'landing') await xmasGame().catch(() => {});
+}
 settled.then(() => { if((here === 'lookout' && lampOn) || here === 'towerstove') say(idle()); });      // opened by its address, before the hour was known
-const [palettes, shapes] = [settled.then(() => TOD === 'noon' ? 'palettes' : 'palettes-' + TOD), 'spots'].map(async f => { f = await f; return again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())); });   // shapes: what can be clicked, pixel by pixel
+const [palettes, shapes] = [settled.then(() => TOD === 'noon' ? 'palettes' : 'palettes-' + TOD), 'spots'].map(async f => { f = await f; const all = await again(() => fetch(`${f}.json?${PICS}`).then(r => r.json())); return XMAS ? withTree(all, f) : all; });   // shapes: what can be clicked, pixel by pixel
 // Some private browsers scramble what a page reads back from a canvas. There, show the plain picture.
 const readable = (() => { mix.fillStyle = '#4080c0'; mix.fillRect(0, 0, 8, 8); const d = mix.getImageData(0, 0, 8, 8).data; for(let i = 0; i < 256; i += 4) if(Math.abs(d[i]-64) + Math.abs(d[i+1]-128) + Math.abs(d[i+2]-192) > 9) return false; return true; })();
 // 8x8 ordered pattern: it stays still from frame to frame, so moving things don't make the whole picture crawl.
@@ -567,15 +606,18 @@ function trim(){
 function fit(){
   trim();
   const d = devicePixelRatio, box = $('stage').getBoundingClientRect(), sx = Math.round(box.left * d), sy = Math.round(box.top * d), W = Math.round(box.right * d) - sx, H = Math.round(box.bottom * d) - sy;
-  const n = Math.max(1, Math.floor(Math.min(W / LEAST[0], H / LEAST[1]))), w = Math.max(1, Math.min(FULL[0], Math.ceil(W / n))), h = Math.max(1, Math.min(FULL[1], Math.ceil(H / n)));
+  const most = Math.max(1, Math.floor(Math.min(W / LEAST[0], H / LEAST[1]))), n = shown === 'xmastree' ? Math.min(most, Math.max(1, Math.ceil(Math.max(W / FULL[0], H / FULL[1]) - .02))) : most, w = Math.max(1, Math.min(FULL[0], Math.ceil(W / n))), h = Math.max(1, Math.min(FULL[1], Math.ceil(H / n)));
   const px = n / d, ox = Math.floor((W - w * n) / 2), oy = Math.floor((H - h * n) / 2), view = $('view').style;
   view.left = (sx + ox) / d - box.left + 'px'; view.top = (sy + oy) / d - box.top + 'px'; view.width = w * px + 'px'; view.height = h * px + 'px';
   // arrows sit on the same grid as the picture; on phones, where those pixels are tiny, they are drawn twice as big
   const a = px < 1.6 ? 2 : 1, at = v => Math.round(v / n) * px, vis = Math.min(h * n, H), top = Math.max(0, -oy), side = Math.max(0, -ox);
   view.setProperty('--px', a * px + 'px'); view.setProperty('--mid', at(top + vis / 2) + 'px'); view.setProperty('--side', Math.ceil(side / n) * px + 'px'); view.setProperty('--low', Math.ceil(Math.max(0, h * n + oy - H) / n) * px + 'px');
   DOT = px;
-  if(w === PW && h === PH) return;
-  PW = w; PH = h; X0 = FULL[0] - w >> 1; Y0 = FULL[1] - h >> 1; LEFT = 120 - X0; TOP = 50 - Y0; lastRoom = null;
+  const rows = shown === 'xmastree' ? Math.min(FULL[1] - h >> 1, 8) : FULL[1] - h >> 1;      // the top of the tree matters more than the floor under it
+  // On a narrow screen at Christmas the two rooms with the tree are seen a little to its side, and their arrows sit down on the floor, so the whole tree is clear.
+  const mid = FULL[0] - w >> 1, cols = !XMAS || w > 400 ? mid : shown === 'door' ? Math.max(mid, Math.min(541 - w, 222)) : shown === 'desk' ? Math.min(mid, 84) : mid; if(cols !== mid) view.setProperty('--mid', (Math.min(shown === 'door' ? 308 : 333, rows + h - 17) - rows) * px + 'px');
+  if(w === PW && h === PH && rows === Y0 && cols === X0) return;
+  PW = w; PH = h; X0 = cols; Y0 = rows; LEFT = 120 - X0; TOP = 50 - Y0; lastRoom = null;
   for(const g of [mix, screen2d, ...chip ? [chip] : []]){ g.canvas.width = w; g.canvas.height = h; }
   views++; src = new Uint32Array(w * h); plain = new Uint32Array(w * h); srcImage = new ImageData(new Uint8ClampedArray(src.buffer), w, h);
   SPOT = new Uint8Array(w * h); NUDGE = new Uint16Array(w * h); last = new Uint32Array(w * h);
@@ -642,7 +684,7 @@ function table(base64){
 // A room with a fire has its lighting baked three ways: burning low, leaning left and leaning right. The mask says what stands in front of the flames.
 const FIRES = {hearth: {box: [170, 174, 60, 50], sheets: [[200, 208.9, 88], [200, 211.4, 90], [200, 216.2, 94]], sparks: [178, 180, 44, 36], count: 7, fps: 15}, fireside: {box: [48, 20, 304, 206], sheets: [[200, 180.7, 341], [200, 187.7, 366], [200, 203.4, 422]], sparks: [51, 22, 298, 198], count: 26, fps: 20}};
 const WINDOWS = ['backleft', 'backright', 'frontleft', 'frontright', 'lakeview'];
-const PARTS = {tower:['mask','lamp'], towerfoot:['mask'], towerdoor:['mask','lamp'], towercorner:['mask','lamp'], towercab:['mask','lamp'], towerstove:['mask','lamp'], towerdesk:['mask','lamp'], towerout:['mask','lamp'], landing:['nh'], cards:['nk'], trunkopen:['nm'], outside:['door', 'sway'], door:['door', 'nk'], mailbox:['sway'], yard:['sway'], yardopen:['sway'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
+const PARTS = {shack:['mask'], shackin:['mask', 'ns'], tower:['mask','lamp'], towerfoot:['mask'], towerdoor:['mask','lamp'], towercorner:['mask','lamp'], towercab:['mask','lamp'], towerstove:['mask','lamp'], towerdesk:['mask','lamp'], towerout:['mask','lamp'], landing:['nh'], cards:['nk'], trunkopen:['nm'], outside:['door', 'sway'], door:['door', 'nk'], mailbox:['sway'], yard:['sway'], yardopen:['sway'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
 // Footprints: every few trips between the cabin and the snow, the path gets more worn. -2 and -3 are the same view with more prints.
 const TRACKS = ['outside', 'frontleft', 'frontright']; let trips = 0;
 try { trips = +sessionStorage.trips || 0; } catch {}
@@ -652,20 +694,23 @@ const worn = () => trips >= 8 ? 3 : trips >= 3 ? 2 : 1;
 const YTRAIL = {"outside":[323,221,77,25]}; let yardTrips = 0;
 try { yardTrips = +sessionStorage.yardTrips || 0; } catch {}
 const trodden = () => yardTrips >= 8 ? 3 : yardTrips >= 3 ? 2 : yardTrips >= 1 ? 1 : 0;
-const load = (file, warm) => again(async () => { const img = new Image(); await settled; img.src = file.includes('/') ? file : atTower(file) ? `scenes/tower/${file.includes('-') ? '' : TOD + '/'}${file}.webp?${PICS}` : TOD !== 'noon' && TODFILES.has(file) ? `scenes/tod/${TOD}/${file}.webp?${PICS}` : `scenes/${file}.webp?${PICS}`; if(warm){ await new Promise((ok, no) => { img.onload = ok; img.onerror = no; }); return; } await img.decode(); return img; });   // warm: only get it into the browser's cache
+const load = (file, warm) => again(async () => { const img = new Image(); await settled; img.src = file.includes('/') ? file : file.startsWith('xmas') ? `scenes/xmas/${file.slice(4)}.webp?${PICS}` : atShack(file) ? `scenes/shack/${/-(mask|sky)$/.test(file) ? '' : TOD + '/'}${file}.webp?${PICS}` : atTower(file) ? `scenes/tower/${file.includes('-') ? '' : TOD + '/'}${file}.webp?${PICS}` : TOD !== 'noon' && TODFILES.has(file) ? `scenes/tod/${TOD}/${file}.webp?${PICS}` : `scenes/${file}.webp?${PICS}`; if(warm){ await new Promise((ok, no) => { img.onload = ok; img.onerror = no; }); return; } await img.decode(); return img; });   // warm: only get it into the browser's cache
 const flat = img => { const g = layer(img.width, img.height, {willReadFrequently:true}); g.drawImage(img, 0, 0); return g.canvas; };   // decoded once, so every drawing of it is identical
 // The lookout's colours, lamp curve and click shapes, asked for the first time one of its scenes is.
 let towerInfo = null;
 const towerData = () => towerInfo ??= settled.then(() => Promise.all([TOD + '/look', 'spots'].map(f => again(() => fetch(`scenes/tower/${f}.json?${PICS}`).then(r => { if(!r.ok) throw Error(r.status); return r.json(); }))))).then(([look, spots]) => ({...look, spots})).catch(e => { towerInfo = null; throw e; });
+// The same for the club's shack.
+let shackInfo = null;
+const shackData = () => shackInfo ??= settled.then(() => Promise.all([TOD + '/look', 'spots'].map(f => again(() => fetch(`scenes/shack/${f}.json?${PICS}`).then(r => { if(!r.ok) throw Error(r.status); return r.json(); }))))).then(([look, spots]) => ({...look, spots})).catch(e => { shackInfo = null; throw e; });
 function picture(name){
   name = SCENES[name]?.book ? 'book' : name;   // every book opens on the same desk
   const file = TRACKS.includes(name) && worn() > 1 ? `${name}-${worn()}` : name, lvl = YTRAIL[name] ? trodden() : 0, key = lvl ? `${file}+yt${lvl}` : file;
   return rooms[key] ??= (async () => {
-    const parts = PARTS[name] ?? [], [pals, all, img, yt, ...more] = await Promise.all([atTower(name) ? towerData().then(t => t.palettes) : palettes, atTower(name) ? towerData().then(t => t.spots) : shapes, load(file), lvl ? load(`${name}-yt`) : null, ...parts.map(p => load(`${name}-${p}`))]);
+    const parts = PARTS[name] ?? [], [pals, all, img, yt, ...more] = await Promise.all([atTower(name) ? towerData().then(t => t.palettes) : atShack(name) ? shackData().then(t => t.palettes) : palettes, atTower(name) ? towerData().then(t => t.spots) : atShack(name) ? shackData().then(t => t.spots) : shapes, load(file), lvl ? load(`${name}-yt`) : null, ...parts.map(p => load(`${name}-${p}`))]);
     const room = {file, img:flat(img), pal:pals[name], spots:Object.fromEntries(Object.entries(all[name] ?? {}).map(([k, v]) => [k, outline(v)]))};
     parts.forEach((p, i) => { room[p] = flat(more[i]); });
     if(room.lamp) room.curve = (await towerData()).curve;
-    if(atTower(name) && SKIES[name]) load(name + '-sky', true).catch(() => {});
+    if(away(name) && SKIES[name]) load(name + '-sky', true).catch(() => {});
     if(name === 'lookout' && lampOn && FARLAMP?.looks.includes(TOD)) room.img.getContext('2d').drawImage(await load('towerfar'), ...FARLAMP.at);
     if(lvl){ const [x, y, w, ht] = YTRAIL[name]; room.img.getContext('2d').drawImage(yt, 0, (lvl - 1) * ht, w, ht, x, y, w, ht); }
     if(TOD !== 'noon' && LIGHT.has(name)){      // inside: the daylight goes from every lighting of the room, and from what gets laid over it
@@ -673,6 +718,7 @@ function picture(name){
       for(const k of ['img', 'left', 'right']) if(room[k]) dimAt(room[k], L, 0, 0);
       if(room.nb) for(let i = 0; i < 3; i++) dimAt(room.nb, L, NB[0], NB[1], 0, i * NB[3], NB[2], NB[3]);
     }
+    if(XMAS) await festive(room, name);
     return room;
   })().catch(e => { delete rooms[key]; throw e; });
 }
@@ -696,13 +742,13 @@ function doorway(g, name, room){
 }
 // Effects that stay in one corner of the picture say so here (x, y, width, height), and only that corner is drawn again. null: only snow and sway,
 // which need no drawing. A room that isn't listed is drawn whole.
-const WHOLE = [0, 0, ...FULL], CORNERS = {outside:[245, 36, 145, 168], yard:[308, 130, 120, 29], yardopen:[308, 130, 120, 29], loft:[324, 183, 50, 50], mailbox:null, ...Object.fromEntries([...WINDOWS, 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towercab', 'towerstove', 'towerdesk', 'towerout'].map(n => [n, null]))};      // the lookout's get one while its lamp is on
+const WHOLE = [0, 0, ...FULL], CORNERS = {outside:[245, 36, 145, 168], yard:[308, 130, 120, 29], yardopen:[308, 130, 120, 29], loft:[324, 183, 50, 50], mailbox:null, ...Object.fromEntries([...WINDOWS, 'shack', 'shackin', 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towercab', 'towerstove', 'towerdesk', 'towerout'].map(n => [n, null]))};      // the lookout's get one while its lamp is on
 const skyRows = name => { const rows = SKIES[name](null, 0, true), c = CORNERS[name]; return rows ? [0, 0, FULL[0], c ? Math.max(rows, c[1] + c[3]) : rows] : WHOLE; };
-const cornerOf = name => !swinging(name) && atTower(name) && SKIES[name] ? skyRows(name) : swinging(name) || !(name in CORNERS) || (typeof SKIES !== 'undefined' && SKIES[name]) ? WHOLE : CORNERS[name];
+const cornerOf = name => !swinging(name) && away(name) && SKIES[name] ? skyRows(name) : swinging(name) || !(name in CORNERS) || (typeof SKIES !== 'undefined' && SKIES[name]) ? WHOLE : CORNERS[name];
 let snowing = null;      // what snow() dueSoon for this time
 function draw(room, name, t, again){
   const fresh = lastRoom !== name, L = 1 - smooth(gloom()), moves = EFFECTS[name]; if(!readable) return plainDraw(room, name, t, L); if(chip) return chip.draw(room, name, t, L);
-  if(fresh && !again) bare(room, 0); snowing = null;
+  if(fresh && !again) bare(room, 0); snowing = null; const glass = frosted(room, name, fresh || again); if(glass) intoPlain(glass, room.haze ?? 0);
   if(L){
     src.set(plain); if(room.sway && !still.matches) sway(room, t);
     const corner = moves || STILL[name] || swinging(name) ? cornerOf(name) : null;
@@ -713,7 +759,7 @@ function draw(room, name, t, again){
       if(moves){ mix.save(); moves(mix, t, room); mix.restore(); } mix.restore();
       if(seen){ const d = new Uint32Array(mix.getImageData(x, y, w, ht).data.buffer); if(d.length === src.length) src.set(d); else for(let r = 0; r < ht; r++) src.set(d.subarray(r * w, r * w + w), (y + r) * PW + x); }
     } else moves?.(mix, t, room);
-    if(snowing){ const haze = hazeOf(snowing); if(room.haze !== haze){ bare(room, haze); return draw(room, name, t, true); } flakes(t); }
+    if(snowing){ if(glass) snowOnGlass(glass); const haze = hazeOf(snowing); if(room.haze !== haze){ bare(room, haze); return draw(room, name, t, true); } flakes(t); }
   }
   if(L < 1){ const k = Math.round(L * 256); for(let i = 0; i < src.length; i++){ const c = src[i]; src[i] = 0xff000000 | (c & 0xff00ff) * k >>> 8 & 0xff00ff | (c >>> 8 & 255) * k & 0xff00; } }
   for(const [key, s] of L ? lit(room) : []){ const a = (key === pointed || key === focused ? .26 : .2) * L; within(s.fill, i => { const c = src[i], f = (v, k) => v + (GLOW[k] - v) * a | 0; src[i] = (255 << 24 | f(c >> 16 & 255, 2) << 16 | f(c >> 8 & 255, 1) << 8 | f(c & 255, 0)) >>> 0; }); }
@@ -741,7 +787,7 @@ function bare(room, haze){
 }
 // Where a browser scrambles what is read back from a canvas, the picture is shown without the 256 colours (and the trees keep still).
 function plainDraw(room, name, t, L){
-  mix.setTransform(1, 0, 0, 1, LEFT, TOP); mix.globalCompositeOperation = 'source-over'; mix.globalAlpha = 1; whole(mix, room.img); doorway(mix, name, room); STILL[name]?.(mix); snowing = null;
+  mix.setTransform(1, 0, 0, 1, LEFT, TOP); mix.globalCompositeOperation = 'source-over'; mix.globalAlpha = 1; whole(mix, room.img); const glass = frosted(room, name, lastRoom !== name); if(panes[name]?.live && glass) glassPlain(mix, glass); doorway(mix, name, room); STILL[name]?.(mix); snowing = null;
   if(EFFECTS[name]){ mix.save(); EFFECTS[name](mix, t, room); mix.restore(); }
   mix.save(); mix.setTransform(1, 0, 0, 1, 0, 0);
   if(snowing){ mix.fillStyle = `rgb(${FLAKE})`; const {see} = snowing; eachFlake(t, (x, y, w, ht, a, far) => { if(far && see[Math.max(0, y | 0) * PW + Math.max(0, x | 0)] < 128) return; mix.globalAlpha = a; mix.fillRect(x, y, w, ht); }); }
@@ -991,7 +1037,7 @@ let SKIES = {}; const skies = () => {
   // one view's sky. tilt: how the Milky Way runs across this view; seed: its own scatter of stars
   function sky(name, seed, tilt, bright = .55){
     let mask = null, stars = null, twinkle = [], glow = null, curt = null, curtFull = null, ROWS = 0;
-    const img = new Image(); img.src = `scenes/${atTower(name) ? 'tower/' : ''}${name}-sky.webp?${PICS}`;
+    const img = new Image(); img.src = `scenes/${atTower(name) ? 'tower/' : atShack(name) ? 'shack/' : ''}${name}-sky.webp?${PICS}`;
     img.decode().then(() => {
       const m = layer(W, H, {willReadFrequently:true}); m.drawImage(img, 0, 0); mask = m.canvas;
       const a = m.getImageData(0, 0, W, H).data, sk = i => a[i * 4 + 3] / 255;
@@ -1054,7 +1100,7 @@ let SKIES = {}; const skies = () => {
     };
   }
   return {outside:sky('outside', 20101, [95, .2]), mailbox:sky('mailbox', 777, [70, .12]), yard:sky('yard', 4242, [60, -.15]), yardopen:sky('yardopen', 4242, [60, -.15]), lookout:sky('lookout', 909, [80, .1]),
-    ...Object.fromEntries(Object.entries({tower:[31337,[70,0.1]],towerfoot:[31338,[60,-0.12]],towerdoor:[31339,[55,0.1]],towercorner:[31340,[80,-0.14]],towerout:[31341,[24,0.05]]}).map(([n, [seed, tilt]]) => { let made; return [n, (g, t, size) => (made ??= sky(n, seed, tilt, .8))(g, t, size)]; }))};      // the lookout's: made when you get there
+    ...Object.fromEntries(Object.entries({shack:[31342,[46,0.12]],tower:[31337,[70,0.1]],towerfoot:[31338,[60,-0.12]],towerdoor:[31339,[55,0.1]],towercorner:[31340,[80,-0.14]],towerout:[31341,[24,0.05]]}).map(([n, [seed, tilt]]) => { let made; return [n, (g, t, size) => (made ??= sky(n, seed, tilt, .8))(g, t, size)]; }))};      // the lookout's: made when you get there
 };
 // after dark the chimney smoke is lit only by the moon; under cloud it is greyer, and a low sun warms it
 const SMOKE = {sunrise:'rgb(255 214 200 / .3)', sunset:'rgb(255 208 184 / .3)', dusk:'rgb(80 88 112 / .7)', night:'rgb(52 60 80 / .85)', ocday:'rgb(205 209 215 / .35)', ocdusk:'rgb(92 98 112 / .7)', ocnight:'rgb(38 42 52 / .88)'};
@@ -1075,7 +1121,7 @@ for(const n of WINDOWS) EFFECTS[n] = (g, t, room) => snow(g, t, [[420, 1, 8, 2, 
 // The lookout: snow outside, more sideways up on the deck, and behind the windows inside. Far flakes keep behind whatever is close by (<view>-mask).
 const UPHILL = [[200, 1, 9, 1.5, .55, 1], [150, 1, 15, 3, .85, 1], [60, 1.5, 24, 5, .85], [16, 2, 34, 8, .8]], ALOFT = [[220, 1, 9, 4, .55, 1], [150, 1, 15, 7, .85, 1], [60, 1.5, 24, 11, .85, 1], [10, 2, 34, 16, .8]], PANES = [[420, 1, 8, 2, .6, 1], [260, 1, 15, 4, .85, 1], [60, 2, 27, 7, .8, 1]];
 const ALL = new Path2D('M-140 -60H540V310H-140Z');
-for(const [n, kinds] of Object.entries({tower:UPHILL, towerfoot:UPHILL, towerdoor:ALOFT, towercorner:ALOFT, towerout:ALOFT, towercab:PANES, towerstove:PANES, towerdesk:PANES})) EFFECTS[n] = (g, t, room) => {
+for(const [n, kinds] of Object.entries({tower:UPHILL, towerfoot:UPHILL, towerdoor:ALOFT, towercorner:ALOFT, towerout:ALOFT, shack:UPHILL, shackin:PANES, towercab:PANES, towerstove:PANES, towerdesk:PANES})) EFFECTS[n] = (g, t, room) => {
   if(lampOn && room.flicker){ g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 * flicker(t * .8, 21); g.drawImage(room.flicker, LAMPAT[n][0] - 120, LAMPAT[n][1] - 50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
   snow(g, t, kinds, room.mask ?? ALL);
 };
@@ -1116,7 +1162,7 @@ let timer = 0, repaint, costs = [], cost = 0, due = 0;   // costs: ms for recent
 let onStage = null;      // the room on screen: {room, name}
 const clock = () => still.matches && shown !== 'bed' ? 100 : secs();   // with reduced motion, time stands still
 const resting = () => document.hidden || riding || playing || !$('mapview').hidden;      // nobody can see the picture, so it stands still
-const moving = () => onStage && !(nightfall && gloom() === 1) && (fading() || swinging(shown) || (shown === 'bed' ? tv.on || secs() - tv.since < 1 : EFFECTS[shown] && !still.matches));
+const moving = () => onStage && !(nightfall && gloom() === 1) && (fading() || swinging(shown) || (shown === 'bed' ? tv.on || secs() - tv.since < 1 : shown === 'xmastree' ? XT.busy() : EFFECTS[shown] && !still.matches));
 function frame(){ const t0 = performance.now(); draw(onStage.room, onStage.name, clock()); const ms = performance.now() - t0; meter?.(ms); return ms; }
 function beat(){
   timer = 0; if(resting() || !onStage) return;
@@ -1126,7 +1172,7 @@ function beat(){
 }
 function stir(t0){      // set the next frame going, if there is anything to show
   if(timer || resting() || !moving()) return; const at = performance.now();
-  const wait = Math.max(1000 / (busy(shown) ? 30 : shown === 'bed' ? 20 : FIRES[shown]?.fps ?? FPS) - (at - (t0 ?? 0)), Math.min(cost * 2, 400), 4); due = at + wait; timer = setTimeout(beat, wait);
+  const wait = Math.max(1000 / (busy(shown) ? 30 : rub?.on ? 60 : shown === 'bed' ? 20 : shown === 'xmastree' ? 30 : FIRES[shown]?.fps ?? FPS) - (at - (t0 ?? 0)), Math.min(cost * 2, 400), 4); due = at + wait; timer = setTimeout(beat, wait);
 }
 function hurry(){ clearTimeout(timer); timer = 0; stir(); }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) hurry(); });
@@ -1140,9 +1186,9 @@ async function paint(name){
   if(now === s && nightfall && gloom() < 1) await new Promise(r => setTimeout(r, (1 - gloom()) * OUT * 1000));
   if(now !== s) return;
   const arrived = shown !== name; if(arrived && swing.room === name && swing.dir < 0 && secs() - from > OUT + .1) swing.at = secs();      // it was slow to load: the door still closes behind you
-  shown = name; pocket(room); mend(room, name); lampLight(room, name); rooms.now = room; onStage = {room, name}; lastRoom = null; costs = []; fit(); leaf(); $('book').style.visibility = ''; if(nightfall) darken(false);
+  shown = name; pocket(room); mend(room, name); lampLight(room, name); if(XMAS && name !== 'xmastree') window.XT?.trim(room, name); rooms.now = room; onStage = {room, name}; lastRoom = null; costs = []; fit(); leaf(); if(XMAS && arrived) window.XT?.[name === 'xmastree' ? 'enter' : 'leave'](); $('book').style.visibility = ''; if(nightfall) darken(false);
   repaint = () => { stale = true; ask(); };
-  frame(); $('pic').dataset.room = name; hurry();
+  frame(); $('pic').dataset.room = name; hurry(); $('view').style.touchAction = GLASS[name] ? 'pinch-zoom' : ''; glaze(name);      // a finger on the glass draws, it doesn't scroll
   if(arrived && document.readyState === 'complete') setTimeout(ready, 450);
 }
 // ?perf=1 : a small readout, for trying the page on a real phone
@@ -1153,6 +1199,243 @@ if(new URLSearchParams(location.search).has('perf')){
   meter = ms => { n++; all.push(ms); }; meter.late = ms => { late = Math.max(late, ms); };
   setInterval(() => { const at = performance.now(), a = all.sort((x, y) => x - y); worst = Math.max(worst, late);
     box.textContent = `${(n * 1000 / (at - since)).toFixed(1)} frames a second\n${(a[a.length >> 1] ?? 0).toFixed(1)} ms a frame, slowest ${(a.at(-1) ?? 0).toFixed(1)}\nlongest hitch ${Math.round(late)} ms, ever ${Math.round(worst)}\npath: ${chip ? 'graphics chip' : readable ? 'processor' + (why && ' (' + why + ')') : 'plain (canvas scrambled here)'}\nsnow x${howMuch()}, picture ${PW}x${PH}, screen x${devicePixelRatio.toFixed(2)}`; n = 0; all = []; late = 0; since = at; }, 1000);
+}
+
+// ---- Frost on the windows ---------------------------------------------------------------------
+// The glass in the five window views can be touched. A finger (or the mouse, held down) melts the frost under it, your breath mists the cold glass around it,
+// and then the frost grows back in feathers. Nothing here runs, and nothing is fetched, until a window is open; nothing is worked out until the glass is touched.
+// GLASS: where each pane is in the picture (x, y, width, height, then its corners). scenes/glass/<time>/<name> is the same view without its frost, with the frost's
+// colour in small underneath; <name>-frost says how thick the frost in the picture is. Everything is mixed into the picture before the snow and the 256 colours.
+const GLASS = {backleft:[185,11,272,336,[185.9,11.8,454.1,11.8,444.6,344,195.4,344]],backright:[185,11,272,336,[185.9,11.8,454.1,11.8,444.6,344,195.4,344]],frontleft:[175,11,296,320,[175.5,11.5,464.5,11.5,451.5,325.3,188.5,325.3]],frontright:[175,11,296,320,[175.5,11.5,464.5,11.5,451.5,325.3,188.5,325.3]],lakeview:[156,56,328,232,[156.6,56.8,483.4,56.8,473.9,281,166.1,281]]}, TILE = 16, panes = {};
+const GROWBACK = 1;      // how fast the frost comes back: 1 takes about two minutes, 2 half that
+let rub = null;      // the finger on the glass
+const rough = (n, cell, seed) => {      // soft random texture, n x n, that repeats without a seam
+  const m = n / cell, a = new Float32Array(n * n), e = v => v * v * (3 - 2 * v);
+  for(let y = 0; y < n; y++) for(let x = 0; x < n; x++){ const i = Math.floor(x / cell), j = Math.floor(y / cell), u = e(x / cell - i), v = e(y / cell - j), r = (p, q) => rnd(p % m + (q % m) * 61 + seed); a[y * n + x] = (r(i, j) * (1 - u) + r(i + 1, j) * u) * (1 - v) + (r(i, j + 1) * (1 - u) + r(i + 1, j + 1) * u) * v; }
+  return a;
+};
+let grain = null, cloud = null;
+// Fetch the bare window once its picture is up.
+async function glaze(name){
+  for(const [n, p] of Object.entries(panes)) if(n !== name && !p.live && !p.asked) delete panes[n];      // nothing left on that one: let it go
+  if(!GLASS[name]) return; const p = panes[name] ??= {name}; if(p.clear || p.asked) return; p.asked = true;
+  try {
+    const [bare, frost] = await Promise.all([`${TOD}/${name}`, `${name}-frost`].map(f => load(`scenes/glass/${f}.webp?${PICS}`))), [, , w, h, q] = GLASS[name], n = w * h;
+    const pic = flat(bare), tint = layer(w, h); tint.imageSmoothingQuality = 'high'; tint.drawImage(pic, 0, h, Math.round(w / 8), pic.height - h, 0, 0, w, h);
+    p.inside = new Uint8Array(n); p.thick = new Float32Array(n); const f = readable ? flat(frost).getContext('2d').getImageData(0, 0, w, h).data : null;
+    for(let y = 0, i = 0; y < h; y++) for(let x = 0; x < w; x++, i++){
+      let d = 99; for(let k = 0; k < 8; k += 2){ const a = q[k] - GLASS[name][0], b = q[k + 1] - GLASS[name][1], c = q[(k + 2) % 8] - GLASS[name][0], e = q[(k + 3) % 8] - GLASS[name][1]; d = Math.min(d, ((c - a) * (y + .5 - b) - (e - b) * (x + .5 - a)) / Math.hypot(c - a, e - b)); }
+      p.inside[i] = d > .5 && x > 1 && y > 1 && x < w - 2 && y < h - 2; p.thick[i] = f ? f[i * 4] / 255 : .85 * (1 - smooth((d - 12) / 30));
+    }
+    if(readable){ p.C = pic.getContext('2d').getImageData(0, 0, w, h).data; p.K = tint.getImageData(0, 0, w, h).data; } else { p.pic = pic; p.tint = tint.canvas; }
+    p.w = w; p.h = h; p.clear = true; CLEAR = DARK.includes(TOD) ? .55 : .06; if(name === 'lakeview') someoneElse(p);
+  } catch {} finally { p.asked = false; }      // no bare window, no melting: the view is what it always was
+}
+function touch(p){      // the first touch: give the pane its fields
+  if(p.melt) return; const n = p.w * p.h; for(const k of ['melt', 'rime', 'ice', 'lum', 'mist', 'ghost']) p[k] = new Float32Array(n);
+  p.cols = Math.ceil(p.w / TILE); p.rows = Math.ceil(p.h / TILE); const m = p.cols * p.rows; p.busy = new Uint8Array(m); p.dirty = new Uint8Array(m); p.wiped = new Float32Array(m).fill(-99); p.aged = new Float32Array(m);
+  p.t = 0; p.last = -99; p.at = secs(); p.tips = []; p.drops = []; p.glints = []; p.area = null; grain ??= rough(128, 2, 3); cloud ??= rough(128, 16, 900);
+}
+const tileOf = (p, x, y) => (y / TILE | 0) * p.cols + (x / TILE | 0);
+function wake2(p, x0, y0, x1, y1, wet){      // something changed in this box
+  x0 = Math.max(0, x0 | 0); y0 = Math.max(0, y0 | 0); x1 = Math.min(p.w - 1, Math.ceil(x1)); y1 = Math.min(p.h - 1, Math.ceil(y1)); if(x0 > x1 || y0 > y1) return null; p.live = true;
+  for(let r = y0 / TILE | 0; r <= y1 / TILE | 0; r++) for(let c = x0 / TILE | 0; c <= x1 / TILE | 0; c++){ const k = r * p.cols + c; if(!p.busy[k]){ p.busy[k] = 1; p.aged[k] = p.t; } p.dirty[k] = 1; if(wet) p.wiped[k] = p.t; }
+  if(wet){ const a = p.area; p.area = a ? [Math.min(a[0], x0), Math.min(a[1], y0), Math.max(a[2], x1), Math.max(a[3], y1)] : [x0, y0, x1, y1]; }
+  return [x0, y0, x1, y1];
+}
+// Melt along a line. wild: how uneven the edge is; much: how far down it melts.
+function melting(p, ax, ay, bx, by, r, wild = .1, much = 1, soft = 2.4){
+  const R = r * (1 + wild) + 4, box = wake2(p, Math.min(ax, bx) - R, Math.min(ay, by) - R, Math.max(ax, bx) + R, Math.max(ay, by) + R, true); if(!box) return;
+  const {w, melt, ice, mist, rime, ghost, lum, thick, inside} = p, dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1;
+  for(let y = box[1]; y <= box[3]; y++) for(let x = box[0], i = y * w + x; x <= box[2]; x++, i++){
+    if(!inside[i]) continue; const u = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / l)), d = Math.hypot(x - ax - dx * u, y - ay - dy * u), g = (y & 127) << 7 | x & 127;
+    const far = r * (1 + wild * 2 * (cloud[g] - .5)) - d + (grain[g] - .5) * 1.8, v = smooth(far / soft + .5) * much;
+    if(v > .01){ const open = Math.max(melt[i] * (1 - rime[i]), v); melt[i] = Math.max(melt[i], v); rime[i] = 1 - open / melt[i]; ice[i] *= 1 - v; mist[i] *= 1 - v; ghost[i] = Math.max(ghost[i], v); }
+    else if(far > -3.2 && wild < .2 && ice[i] < .4 && (thick[i] > .25 || mist[i] > .25)){ const e = .34 * grain[g] * smooth((far + 3.2) / 2); if(e > ice[i]){ ice[i] = e; lum[i] = .7; } }      // what the finger pushes aside
+  }
+}
+function breathe(p, x, y, d){      // your breath, on the glass that isn't frosted already
+  const R = 66, box = wake2(p, x - R, y - R, x + R, y + R, true); if(!box) return; const {w, mist, melt, rime, inside} = p;
+  for(let v = box[1]; v <= box[3]; v++) for(let u = box[0], i = v * w + u; u <= box[2]; u++, i++){
+    if(!inside[i]) continue; const q = ((u - x) ** 2 + (v - y) ** 2) / (R * R); if(q >= 1) continue; const to = .66 * smooth(1.25 * (1 - Math.sqrt(q)) + .55 * (cloud[(v & 127) << 7 | u & 127] - .5)) * (1 - melt[i] * (1 - rime[i]));
+    if(mist[i] < to) mist[i] += (to - mist[i]) * Math.min(1, d * 1.8);
+  }
+}
+// ---- how it grows back. A stem runs in from the edge of the frost, curving a little, and puts out branches on both sides, which put out barbs.
+const openAt = (p, i) => p.melt[i] * (1 - p.rime[i]);
+const roomAt = (p, i) => Math.max(openAt(p, i), p.thick[i] < .6 ? p.mist[i] * 1.6 : 0);
+const inPane = (p, x, y) => x > 1 && y > 1 && x < p.w - 2 && y < p.h - 2 && p.inside[(y | 0) * p.w + (x | 0)];
+function reach(p, x, y, a, max){ let n = 0, gap = 0; for(; n < max; n += 2){ const X = x + Math.cos(a) * n, Y = y + Math.sin(a) * n; if(!inPane(p, X, Y)) break; if(roomAt(p, (Y | 0) * p.w + (X | 0)) < .2 && (gap += 2) > 6) break; } return n; }
+const stem = (p, x, y, a, len, gen, bright, bend = (Math.random() - .5) * .06) => p.tips.push({x, y, a, len, gen, bright, bend, gone:0, next:gen ? 1.4 : 2, side:Math.random() < .5 ? 1 : -1, v:gen ? .7 + len * .1 : .7 + Math.min(2.3, len * .034), lost:0, lean:.72 + Math.random() * .2, wide:.75 + Math.random() * .6});
+function sow(p, d){
+  const dry = p.t - p.last; if(dry < 4 || dry > 100 || !p.area || p.tips.length > 320) return; const {w, thick, mist, ice} = p, [x0, y0, x1, y1] = p.area;
+  let tries = 1000 * d * Math.min(1, dry / 25) * Math.min(1, (100 - dry) / 40) * GROWBACK; tries = Math.floor(tries) + (Math.random() < tries % 1);
+  while(tries-- > 0){
+    const x = x0 + Math.random() * (x1 - x0), y = y0 + Math.random() * (y1 - y0), i = (y | 0) * w + (x | 0); if(!p.inside[i]) continue; const o = openAt(p, i), a = Math.random() * 6.283;
+    if(o > .55){      // the edge of a line somebody drew
+      const X = x + Math.cos(a) * 3, Y = y + Math.sin(a) * 3; if(!inPane(p, X, Y)) continue; const j = (Y | 0) * w + (X | 0); if(openAt(p, j) > .35 || !(thick[j] > .4 || mist[j] > .2 || ice[j] > .35)) continue;
+      const b = a + Math.PI + (Math.random() < .5 ? -1 : 1) * (.15 + Math.random() * .85), L = reach(p, x, y, b, 90); if(L > 3 && ice[i] < .3) stem(p, X, Y, b, Math.max(5, L * (.6 + .6 * Math.random())), L > 16 ? 0 : 1, .8 + .2 * Math.random());
+    } else if(mist[i] > .16 && thick[i] < .35 && ice[i] < .12){
+      const X = x + Math.cos(a) * 11, Y = y + Math.sin(a) * 11; if(!inPane(p, X, Y)) continue; const j = (Y | 0) * w + (X | 0);
+      if(thick[j] > .5){ const b = a + Math.PI + (Math.random() - .5) * 1.3, L = reach(p, x, y, b, 150); if(L > 12) stem(p, X, Y, b, L * (.7 + .5 * Math.random()), 0, .85 + .15 * Math.random()); }      // a long feather, out of the thick frost and over the misted glass
+      else if(Math.random() < .006 && dry > 8){ const turn = Math.random() * 1.05, L = 6 + Math.random() * 13; for(let k = 0; k < 6; k++) stem(p, x, y, turn + k * 1.0472, L * (.8 + .3 * Math.random()), 1, .85); }      // or a small star in the middle of it
+    }
+  }
+}
+function lay(p, x, y, v, l, gen){
+  const at = (y | 0) * p.w + (x | 0); if(p.ghost[at] && p.thick[at] < .5) v *= 1 - .42 * p.ghost[at];      // thinner over a line somebody drew, so it can still be made out through the feathers
+       // a bit of ice, shared between the four pixels it falls on
+  const X = Math.floor(x), Y = Math.floor(y), fx = x - X, fy = y - Y; if(X < 1 || Y < 1 || X > p.w - 3 || Y > p.h - 3) return;
+  for(let k = 0; k < 4; k++){ const i = (Y + (k >> 1)) * p.w + X + (k & 1), a = v * Math.min(1, 1.35 * (k & 1 ? fx : 1 - fx) * (k >> 1 ? fy : 1 - fy)); if(!p.inside[i] || a < .04) continue; if(a > p.ice[i]){ p.ice[i] = a; p.lum[i] = l; } if(p.rime[i] < .5) p.rime[i] += .008 * a; }
+  if(gen) for(let k = 0; k < 9; k++){ const i = (Y + (k / 3 | 0) - 1) * p.w + X + k % 3 - 1, a = v * (k & 1 ? .5 : k === 4 ? .6 : .34); if(p.inside[i] && a > p.ice[i]){ p.ice[i] = a; p.lum[i] = l; } }      // thin, see-through ice between the barbs
+  const k = tileOf(p, X, Y); if(!p.busy[k]){ p.busy[k] = 1; p.aged[k] = p.t; } p.dirty[k] = 1; const e = tileOf(p, X + 1, Y + 1); if(e !== k){ for(const n of [e, tileOf(p, X + 1, Y), tileOf(p, X, Y + 1)]){ if(!p.busy[n]){ p.busy[n] = 1; p.aged[n] = p.t; } p.dirty[n] = 1; } }
+}
+function grow(p, d){
+  const {tips, w, ice} = p;
+  for(let n = tips.length - 1; n >= 0; n--){
+    const s = tips[n]; let go = s.v * d * GROWBACK * (.7 + .6 * Math.random()), dead = false;
+    while(go > 0 && !dead){
+      const step = Math.min(go, .7); go -= step; s.gone += step; s.a += s.bend * (s.gen ? 1 : .35 + 1.3 * s.gone / s.len) * step + (Math.random() - .5) * .08; const c = Math.cos(s.a), e = Math.sin(s.a); s.x += c * step; s.y += e * step;
+      if(s.gone >= s.len || !inPane(p, s.x, s.y)){ dead = true; break; }
+      const i = (s.y | 0) * w + (s.x | 0), left = 1 - s.gone / s.len; if(roomAt(p, i) < .16){ if((s.lost += step) > (s.gen ? 2.5 : 8)){ dead = true; break; } } else s.lost = 0;
+      if(p.t - p.wiped[tileOf(p, s.x, s.y)] < 2){ dead = true; break; }      // rubbed out
+      if(s.gone > 3.2){ const X = s.x + c * 2.4, Y = s.y + e * 2.4; if(!inPane(p, X, Y) || ice[(Y | 0) * w + (X | 0)] > (s.gen ? .5 : .56)){ dead = true; break; } }      // it stops when it meets another one
+      lay(p, s.x, s.y, s.bright * [.95, .66, .46][s.gen] * (.4 + .6 * Math.min(1, left * 2)), .5 + .5 * Math.sin(s.a * 2 + 1), s.gen);      // each feather catches the light its own way
+      if(s.gen < 2 && s.gone >= s.next){
+        const u = s.gone / s.len, L = s.gen ? Math.min(5, (s.len - s.gone) * .55) : Math.min(26, s.len * .42) * s.wide * Math.min(1, .35 + u * 2.4) * (1 - u * u) * (.75 + .4 * Math.random()); s.next += s.gen ? 2.2 : 1.3 + Math.random() * .7; s.side = -s.side;
+        if(L > 1.6 && tips.length < 900) stem(p, s.x, s.y, s.a + s.side * s.lean, L, s.gen + 1, s.bright, -s.side * (s.gen ? .03 : .035));      // the branches sweep forward, as in a feather
+      }
+    }
+    if(dead){ tips[n] = tips[tips.length - 1]; tips.pop(); }
+  }
+}
+// Now and then water gathers at the low end of a line and runs down the glass, stopping and starting.
+function drip(p, x, y){ if(p.drops.length < 3 && inPane(p, x, y + 3)) p.drops.push({x, y, wait:.7 + Math.random() * 1.6, full:1.2 + Math.random() * .5, left:22 + Math.random() * 95, seed:Math.random() * 99, v:0, rest:0}); }
+function trickle(p, d){
+  for(const o of [...p.drops]){
+    wake2(p, o.x - 3, o.y - 4, o.x + 3, o.y + 4); if((o.wait -= d) > 0){ o.size = o.full * Math.min(1, 1.2 - o.wait * .5); continue; }
+    if(o.left <= 0){ if((o.rest += d) > 5) p.drops.splice(p.drops.indexOf(o), 1); continue; }
+    const pull = 34 * Math.max(0, wob(p.t * 1.7, o.seed) - .28); o.v += (pull - o.v) * Math.min(1, d * 5); const x = o.x, y = o.y; o.y += o.v * d; o.x += (wob(o.y * .13, o.seed + 9) - .5) * o.v * d * .9; o.left -= o.v * d; o.size = o.full;
+    if(!inPane(p, o.x, o.y + 3)){ o.left = 0; o.x = x; o.y = y; continue; } if(o.v > .5){ const was = p.last; melting(p, x, y - 1, o.x, o.y, o.full * .62, .1, .85, 1.6); p.last = was; }
+  }
+}
+function age(p, k, d){      // the slow part, a tile at a time: the gaps between the feathers fill, the feathers blur into plain frost, breath dries off
+  const {w, h, melt, rime, ice, mist, ghost, inside} = p, X = k % p.cols * TILE, Y = (k / p.cols | 0) * TILE, wet = p.t - p.wiped[k] < 4.5, q = d * GROWBACK, slow = still.matches ? .8 : 1; let any = 0;
+  for(let y = Math.max(1, Y); y < Math.min(h - 1, Y + TILE); y++) for(let x = X, i = y * w + X; x < Math.min(w, X + TILE); x++, i++){
+    const m = melt[i], c = ice[i]; if(!inside[i] || (!m && !c && !mist[i])) continue; any = 1; if(wet) continue; const g = grain[(y & 127) << 7 | x & 127]; let r = rime[i];
+    const near = m ? 1 - (openAt(p, i - 1) + openAt(p, i + 1) + openAt(p, i - w) + openAt(p, i + w)) * .25 : 0;
+    r += q * slow * (r * (1 - r) * .13 * (.45 + 1.1 * g) + (near > r ? (near - r) * .035 * g : 0) + .0007); rime[i] = r = Math.min(1, r);
+    if(c && r > .6){ const f = q * (r - .6) * 2.5; ice[i] = c < .015 ? 0 : c + ((ice[i - 1] + ice[i + 1] + ice[i - w] + ice[i + w]) * .25 - c) * Math.min(.5, f * .03) - c * Math.min(.5, f * .019); }
+    if(mist[i]) mist[i] = mist[i] < .008 ? 0 : mist[i] - mist[i] * q * .015;
+    if(r > .9 && ghost[i]) ghost[i] = Math.max(0, ghost[i] - q * .007);
+    if(r > .985 && !ghost[i] && !ice[i]) melt[i] = 0; if(!melt[i] && !ice[i] && !mist[i]) rime[i] = 0;
+  }
+  return any;
+}
+function tick(p, d){
+  p.t += d; if(!still.matches){ sow(p, d); grow(p, d); trickle(p, d); }
+  let live = p.drops.length || p.tips.length; const lag = d > .5 ? 1.2 : .65;
+  for(let k = 0; k < p.busy.length; k++) if(p.busy[k]){ live = 1; const a = p.t - p.aged[k]; if(a < lag + (k * 7 % 5) * .05) continue; p.aged[k] = p.t; p.dirty[k] = 1; p.busy[k] = age(p, k, a); }
+  if(!live){ p.live = false; p.area = null; }
+}
+// ---- mixing it into the picture
+function meet(p, room){      // the picture as it is now (there may be more footprints than last time) and where snow shows
+  p.room = room; if(!readable) return; const [x, y, w, h] = GLASS[p.name], n = w * h; p.F = room.img.getContext('2d').getImageData(x, y, w, h).data; p.out = new Uint8ClampedArray(p.F); p.see = new Uint8Array(n);
+  const m = room.mask.getContext('2d').getImageData(x, y, w, h).data; p.sky = new Uint8Array(n); for(let i = 0; i < n; i++) p.sky[i] = p.see[i] = m[i * 4 + 3];
+  let sum = 0, frost = 0; for(let i = 0; i < n; i += 7) if(p.inside[i] && p.sky[i] > 200){ sum += p.C[i * 4 + 1]; frost += p.K[i * 4 + 1]; } p.dull = smooth((sum / (frost || 1) - .3) / .45);      // against a bright view frost and breath look grey, against the dark they look white
+  p.bare = p.C; if(room.file === p.name) return; const c = p.bare = new Uint8ClampedArray(p.C);      // more footprints: where the frost is thin, take it off this picture instead
+  for(let i = 0; i < n; i++){ const a = p.thick[i], k = 1 - smooth((a - .08) / .3); if(k) for(let j = i * 4; j < i * 4 + 3; j++) c[j] += ((p.F[j] - p.K[j] * a) / (1 - a) - c[j]) * k; }
+}
+const DARK = ['dusk', 'night', 'ocdusk', 'ocnight']; let CLEAR = .06;      // how much brighter the view is where the glass is clear
+const GLINT = {night:.9, dusk:.6, noon:.8, sunrise:1, sunset:1};      // under cloud it hardly sparkles
+function frostTile(p, k){
+  const {w, h, F, K, out, see, sky, bare:C, melt, rime, ice, lum, mist, ghost, inside, dull} = p, X = k % p.cols * TILE, Y = (k / p.cols | 0) * TILE, B = .95 - .29 * dull;
+  for(let y = Y; y < Math.min(h, Y + TILE); y++) for(let x = X, i = y * w + X; x < Math.min(w, X + TILE); x++, i++){
+    if(!inside[i]) continue; const o = i * 4, m = melt[i], c = ice[i], b = mist[i]; let r = F[o], g = F[o + 1], l = F[o + 2], s = sky[i];
+    if(m){
+      const op = m * (1 - rime[i]), v = m * (1 - rime[i] * (1 - .3 * ghost[i])), dx = openAt(p, i + 1) - openAt(p, i - 1), dy = openAt(p, i + w) - openAt(p, i - w), j = op < .98 ? (i + Math.round(dx * 1.6) + Math.round(dy * 1.6) * w) * 4 : o;      // the wet edge bends the view a little
+      const e = 1 + CLEAR * op, wet = (-dy * .3 - dx * .1) * (1 - rime[i]); r += (C[j] * e - r) * v; g += (C[j + 1] * e - g) * v; l += (C[j + 2] * e - l) * v; r += K[o] * wet; g += K[o + 1] * wet; l += K[o + 2] * wet; if(s) s += (255 - s) * v;
+    }
+    if(b){ const a = Math.min(.94, b * (1 + .55 * dull) * (1 - m * (1 - rime[i])) * (.86 + .28 * grain[(y & 127) << 7 | x & 127])); r += (K[o] * (B - .02) - r) * a; g += (K[o + 1] * B - g) * a; l += (K[o + 2] * (B + .03) - l) * a; s *= 1 - a; }
+    if(c){ const e = .8 + .5 * lum[i] - dull * (.34 - .16 * lum[i]), a = c * .94; r += (K[o] * e - r) * a; g += (K[o + 1] * e - g) * a; l += (K[o + 2] * e - l) * a; s *= 1 - a; }
+    out[o] = r; out[o + 1] = g; out[o + 2] = l; see[i] = s;
+  }
+}
+function shine2(p){      // over the top: the drops, and a few crystals catching the light
+  const {w, out, K} = p, put = (x, y, f) => { const i = ((y | 0) * w + (x | 0)); if(!inPane(p, x, y)) return; for(let k = 0; k < 3; k++) out[i * 4 + k] = f(out[i * 4 + k], K[i * 4 + k]); };
+  for(const o of p.drops){ const z = o.size ?? 1; for(let y = -2; y <= 2; y++) for(let x = -2; x <= 2; x++){ const q = Math.hypot(x, y * .8) - z; if(q > .5) continue; const a = Math.min(1, .5 - q), hi = y > 0 ? .34 : -.3; put(o.x + x, o.y + y, (c, k) => c + k * hi * a); } put(o.x - .6, o.y - 1, (c, k) => c + (k * 1.25 - c) * .8); }
+  const much = GLINT[TOD] ?? .15, at = secs();
+  if(p.live && p.glints.length < 9 && Math.random() < .3 * much && p.area){ const [a, b, c, d] = p.area; for(let n = 0; n < 12; n++){ const x = a + Math.random() * (c - a) | 0, y = b + Math.random() * (d - b) | 0; if(p.ice[y * w + x] > .6 && p.lum[y * w + x] > .55){ p.glints.push({x, y, at, life:.5 + Math.random() * .9}); break; } } }
+  for(const s of p.glints){ const u = (at - s.at) / s.life, a = Math.sin(Math.min(1, u) * Math.PI) * much; put(s.x, s.y, c => c + (255 - c) * a); if(a > .75) for(const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(s.x + x, s.y + y, c => c + (255 - c) * (a - .6) * .7); p.dirty[tileOf(p, s.x, s.y)] = 2; }
+  p.glints = p.glints.filter(s => at - s.at < s.life);
+}
+// Called for every drawing of a window. Answers the pane if some of the picture has to change, with the changed parts in p.runs (x, y, width, height in the pane).
+function frosted(room, name, fresh){
+  const p = panes[name]; if(!p?.melt || (!p.live && !fresh && !p.dirty.some(Boolean))) return null; if(p.room !== room){ meet(p, room); fresh = true; }
+  const at = secs(); let gap = at - p.at; p.at = at; if(gap > 420){ for(const k of ['melt', 'rime', 'ice', 'mist', 'ghost']) p[k].fill(0); p.busy.fill(0); p.tips = []; p.drops = []; p.live = false; gap = 0; fresh = true; }
+  if(p.live) for(const step = gap > 3 ? 1 : .1; gap > .001; gap -= step) tick(p, Math.min(gap, step));
+  if(fresh) p.dirty.fill(1); p.runs = []; const spots = p.dirty.map(v => v), {cols, rows, w, h} = p; p.dirty.fill(0); if(!readable) return p;
+  for(const o of p.drops) for(const [x, y] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) if(inPane(p, o.x + x, o.y + y)) spots[tileOf(p, o.x + x, o.y + y)] = 1;
+  for(let k = 0; k < spots.length; k++) if(spots[k]) frostTile(p, k); const before = p.glints.length + p.drops.length; if(p.live || before) shine2(p);
+  for(let k = 0; k < spots.length; k++) spots[k] ||= p.dirty[k] === 2 ? 1 : 0;
+  for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++) if(spots[r * cols + c]){ const from = c; while(c < cols && spots[r * cols + c]) c++; p.runs.push([from * TILE, r * TILE, Math.min(w, c * TILE) - from * TILE, Math.min(h, (r + 1) * TILE) - r * TILE]); }
+  p.whole = fresh; return p;
+}
+const cut = (p, [x, y, w, h]) => { const o = new Uint8Array(w * h * 4); for(let r = 0; r < h; r++) o.set(p.out.subarray(((y + r) * p.w + x) * 4, ((y + r) * p.w + x + w) * 4), r * w * 4); return o; };
+function snowOnGlass(p){      // the far snow shows through what has been melted: put that in the map the flakes go by
+  const see = snowing.see, [X, Y] = GLASS[p.name], runs = p.seen === see && !p.whole ? p.runs : [[0, 0, p.w, p.h]]; p.seen = see;
+  for(const [x, y, w, h] of runs) for(let r = y; r < y + h; r++){ const v = r + Y - Y0; if(v < 0 || v >= PH) continue; for(let c = x; c < x + w; c++){ const u = c + X - X0; if(u >= 0 && u < PW) see[v * PW + u] = p.see[r * p.w + c]; } }
+  return runs;
+}
+function intoPlain(p, haze){      // the canvas way: into the room with nothing moving
+  const [X, Y] = GLASS[p.name], [R, G, B] = FLAKE, all = p.haze !== haze ? [[0, 0, p.w, p.h]] : p.runs; p.haze = haze;
+  for(const [x, y, w, h] of all) for(let r = y; r < y + h; r++){
+    const v = r + Y - Y0; if(v < 0 || v >= PH) continue; const a = haze * (1 - .75 * smooth((r + Y - 90) / 230));
+    for(let c = x; c < x + w; c++){ const u = c + X - X0; if(u < 0 || u >= PW) continue; const i = r * p.w + c, o = i * 4, k = a * p.see[i] / 255, f = (q, to) => q + (to * .8 - q) * k | 0; plain[v * PW + u] = (255 << 24 | f(p.out[o + 2], B) << 16 | f(p.out[o + 1], G) << 8 | f(p.out[o], R)) >>> 0; }
+  }
+}
+function glassPlain(g, p){      // where canvases are scrambled: the bare view cut to the melted shape, and the ice over it
+  const {w, h} = p, [X, Y] = GLASS[p.name], hole = p.hole ??= layer(w, h), veil = p.veil ??= layer(w, h), a = hole.createImageData(w, h), b = hole.createImageData(w, h);
+  for(let i = 0; i < w * h; i++) if(p.inside[i]){ const m = p.melt[i], q = m * (1 - p.rime[i]); a.data[i * 4 + 3] = 255 * m * (1 - p.rime[i] * (1 - .3 * p.ghost[i])); b.data[i * 4 + 3] = 255 * (1 - (1 - p.mist[i] * (1 - q)) * (1 - p.ice[i] * .94)); }
+  for(const [l, d, pic] of [[hole, a, p.pic], [veil, b, p.tint]]){ l.globalCompositeOperation = 'source-over'; l.putImageData(d, 0, 0); l.globalCompositeOperation = 'source-in'; l.drawImage(pic, 0, 0); g.drawImage(l.canvas, X - 120, Y - 50); }
+}
+// ---- the finger. A tap does nothing: it takes a real drag, or holding still for a moment, which melts a patch the way a palm does.
+const onGlass = e => { const [x, y] = GLASS[shown], q = $('view').getBoundingClientRect(); return [(e.clientX - q.left) / DOT + X0 - x, (e.clientY - q.top) / DOT + Y0 - y]; };
+$('view').addEventListener('pointerdown', e => {
+  const p = panes[shown]; if(rub || !p?.clear || shown !== here || e.button || !e.isPrimary || aiming || playing || gloom() > .3 || e.target.closest('.nav')) return;
+  const [x, y] = onGlass(e); rub = {p, id:e.pointerId, x, y, cx:e.clientX, cy:e.clientY, far:e.pointerType === 'touch' ? 9 : 5, r:Math.min(7, Math.max(4.6, 7 / DOT)), on:false, held:0, low:null}; rub.timer = setTimeout(() => { rub && (rub.timer = setTimeout(press, 90)); }, 480);      // in two steps: if the page was stuck for a moment, a finger that has already left is noticed first
+});
+function press(){ if(rub && !rub.on && inPane(rub.p, rub.x, rub.y)) begin(); }      // held still
+function begin(){
+  const {p, id} = rub; rub.on = true; rub.at = secs(); touch(p); if(!p.live) p.at = secs(); try { $('view').setPointerCapture(id); } catch {} hurry(); warm();
+  try { if(!localStorage.frost){ localStorage.frost = 1; say("You were always told not to do that."); } } catch {}
+}
+addEventListener('pointermove', e => {
+  if(!rub || e.pointerId !== rub.id) return; if(rub.p.name !== shown) return lift(); const [x, y] = onGlass(e);
+  if(!rub.on){ if(Math.hypot(e.clientX - rub.cx, e.clientY - rub.cy) < rub.far || !(inPane(rub.p, rub.x, rub.y) || inPane(rub.p, x, y))) return; begin(); }
+  const d = Math.hypot(x - rub.x, y - rub.y); if(rub.held && d < 5 / DOT) return; rub.held = 0; if(d < .6) return;
+  const {p} = rub; p.last = p.t; if(inPane(p, x, y)) breathe(p, (x + rub.x) / 2, (y + rub.y) / 2 - 8, Math.min(.3, d * .014)); melting(p, rub.x, rub.y, x, y, rub.r); if(inPane(p, x, y) && (!rub.low || y > rub.low[1])) rub.low = [x, y]; rub.x = x; rub.y = y; rub.stopped = secs(); if(still.matches) repaint?.();
+}, true);
+function warm(){      // for as long as the finger is down: breath, and the patch under a hand that isn't moving. The pictures set the pace, this only makes the marks
+  if(!rub?.on) return; const {p} = rub, at = secs(), d = Math.min(.1, at - rub.at); rub.at = at; if(p.name !== shown) return lift(); p.last = p.t;
+  if(inPane(p, rub.x, rub.y)){ breathe(p, rub.x, rub.y - 8, d); if(at - (rub.stopped ?? 0) > .55){ rub.held += d; melting(p, rub.x, rub.y, rub.x, rub.y, Math.min(31, rub.r + 8.5 * Math.sqrt(rub.held)), .42, 1, 9); if(!rub.low || rub.y > rub.low[1] - 4) rub.low = [rub.x, rub.y + rub.r]; } }
+  if(still.matches) repaint?.(); setTimeout(warm, 45);
+}
+function lift(){
+  const r = rub; if(!r) return; rub = null; clearTimeout(r.timer); if(!r.on) return; const {p} = r; p.last = p.t; if(r.low && !still.matches && Math.random() < (r.held > 1 ? .8 : .3)) drip(p, r.low[0], r.low[1] + r.r * .4);
+  if(still.matches) settle();
+}
+for(const k of ['pointerup', 'pointercancel']) addEventListener(k, e => { if(rub && e.pointerId === rub.id){ const drew = rub.on; lift(); if(drew && k === 'pointerup'){ rubbed = true; setTimeout(() => rubbed = false, 60); } } }, true);
+let rubbed = false; $('view').addEventListener('click', e => { if(rubbed){ rubbed = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);      // letting go isn't a click
+$('view').addEventListener('contextmenu', e => { if(rub && (rub.on || e.pointerType === 'touch')) e.preventDefault(); });
+let settling = 0; function settle(){ settling ||= setInterval(() => { const p = panes[shown]; if(p?.live) repaint?.(); else if(!Object.values(panes).some(q => q.live)){ clearInterval(settling); settling = 0; } }, 1500); }      // reduced motion: no animation, just a new picture now and then
+// Once in a long while there is already something on the lake window at night. ?trace=heart or bird shows it.
+function someoneElse(p){
+  const q = new URLSearchParams(location.search).get('trace'); if(!q){ if(TOD !== 'night' && TOD !== 'ocnight') return; try { if(sessionStorage.trace) return; sessionStorage.trace = 1; } catch {} if(Math.random() > 1 / 30) return; }
+  touch(p); p.at = secs(); const line = (pts, r) => { for(let k = 1; k < pts.length; k++) melting(p, ...pts[k - 1], ...pts[k], r, .1, .8, 1.6); }, bird = q ? q !== 'heart' : Math.random() < .5;
+  if(bird) for(const [x, y, a] of [[p.w - 62, p.h - 17, -.5], [p.w - 48, p.h - 27, -.35], [p.w - 32, p.h - 33, -.6]]){ const to = (b, l) => [x + Math.cos(a + b) * l, y + Math.sin(a + b) * l]; for(const [b, l] of [[0, 7], [.62, 6], [-.62, 6], [Math.PI, 3.5]]) line([[x, y], to(b, l)], .55); }
+  else { const X = p.w - 40, Y = p.h - 24, pts = Array.from({length:25}, (_, k) => { const t = k / 24 * 6.283; return [X + 7 * Math.sin(t) ** 3, Y - (6.1 * Math.cos(t) - 2.3 * Math.cos(2 * t) - .95 * Math.cos(3 * t) - .4 * Math.cos(4 * t))]; }); line(pts, .75); }
+  p.last = p.t; if(still.matches) settle(); repaint?.();
 }
 
 // ---- The graphics chip's way ----
@@ -1227,6 +1510,7 @@ function makeChip(){
     const fresh = lastRoom !== name, moves = EFFECTS[name]; lastRoom = name;
     if(size !== views){ size = views; fill(2, PW, PH, null); q.bindFramebuffer(q.FRAMEBUFFER, pass); q.framebufferTexture2D(q.FRAMEBUFFER, q.COLOR_ATTACHMENT0, q.TEXTURE_2D, q.getParameter(q.TEXTURE_BINDING_2D), 0); }
     if(fresh) arrive(room); snowing = null;
+    const glass = frosted(room, name, fresh); if(glass){ q.activeTexture(q.TEXTURE0); for(const r of glass.runs) q.texSubImage2D(q.TEXTURE_2D, 0, GLASS[name][0] + r[0], GLASS[name][1] + r[1], r[2], r[3], q.RGBA, q.UNSIGNED_BYTE, cut(glass, r)); }
     let corner = moves || STILL[name] || swinging(name) ? cornerOf(name) : null; if(!corner && laid) corner = WHOLE;
     if(L && corner){      // the part that is drawn by hand, over the bare room
       if(laid && (corner[0] > laid[0] || corner[1] > laid[1] || corner[0] + corner[2] < laid[0] + laid[2] || corner[1] + corner[3] < laid[1] + laid[3])) corner = WHOLE;      // cover what the last one left
@@ -1236,6 +1520,11 @@ function makeChip(){
       if(moves){ mix.save(); moves(mix, t, room); mix.restore(); } mix.restore();
       if(w > 0 && ht > 0){ q.activeTexture(q.TEXTURE0); q.texSubImage2D(q.TEXTURE_2D, 0, x + X0, y + Y0, w, ht, q.RGBA, q.UNSIGNED_BYTE, new Uint8Array(mix.getImageData(x, y, w, ht).data.buffer)); }
     } else if(L) moves?.(mix, t, room);
+    if(glass && snowing){      // and where the snow shows through it
+      const runs = snowOnGlass(glass), [X, Y] = GLASS[name]; if(seen === snowing.see) for(const [x, y, w, ht] of runs){ const o = new Uint8Array(w * ht * 4); q.activeTexture(q.TEXTURE1);
+        for(let r = 0, i = 0; r < ht; r++) for(let c = 0; c < w; c++, i += 4){ const k = ((y + r + Y) * FULL[0] + x + c + X) * 4; info[k + 2] = glass.see[(y + r) * glass.w + x + c]; o[i] = info[k]; o[i + 1] = info[k + 1]; o[i + 2] = info[k + 2]; }
+        q.texSubImage2D(q.TEXTURE_2D, 0, x + X, y + Y, w, ht, q.RGBA, q.UNSIGNED_BYTE, o); }
+    }
     if(snowing && seen !== snowing.see) cover(snowing.see);
     q.viewport(0, 0, PW, PH);
     if(L){
@@ -1349,11 +1638,12 @@ $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
 // To add something, list it here with a picture in items/, then call give('key') from a spot:
 //   key:['Brass key', 'It might open something.']
 // A function after the words runs when the thing is clicked; if it returns true, the words are skipped.
-const ITEMS = {log:['Firewood', 'It would burn well. The stove is downstairs.', () => here === 'fireside' ? (stoke(), true) : atTower(here) && (say("It would burn well, but there is plenty of wood here already."), true)],
+const ITEMS = {log:['Firewood', 'It would burn well. The stove is downstairs.', () => here === 'fireside' ? (stoke(), true) : away(here) && (say("It would burn well, but there is plenty of wood here already."), true)],
   binoculars:['Binoculars', 'An old pair, still sharp.', () => (lookWith(!aiming), true)],
   map:['Trail map', 'A folded trail map of the hills around here. Click it to unfold it.', () => (openMap(), true)],
-  keys:['Snowmobile keys', 'A ring of keys on an orange float.', () => (here === 'yardopen' || here === 'tower') && (sled(), true)],
-  helmet:['Snowmobile helmet', 'Black with an orange stripe. You put it on for racing or stunts; easy riding is fine without it.']}, SLOTS = 8;
+  keys:['Snowmobile keys', 'A ring of keys on an orange float.', () => (here === 'yardopen' || here === 'tower' || here === 'shack') && (sled(), true)],
+  helmet:['Snowmobile helmet', 'Black with an orange stripe. You put it on for racing or stunts; easy riding is fine without it.'],
+  stopwatch:['Stopwatch', "It starts at the plank sign and stops when you're back around. Cutting corners doesn't count."]}, SLOTS = 8;
 let bag = [];
 try { bag = JSON.parse(localStorage.bag).filter(k => Object.hasOwn(ITEMS, k)); } catch {}
 const has = key => bag.includes(key);
@@ -1383,8 +1673,8 @@ const relabel = () => { for(const el of $('map').children) el.setAttribute('aria
 function show(){
   const hash = location.hash.slice(1), id = MOVED[hash] ?? hash, name = Object.hasOwn(SCENES, id) ? id : 'outside', s = SCENES[name], from = here;
   if(from && from !== name){
-    if(WINDOWS.includes(name) && Object.values(now.spots).some(x => x[1] === '#'+name)) s.back[0] = from;   // step back to where you were
-    if(OUTSIDE.includes(from) !== OUTSIDE.includes(name) && !atTower(from) && !atTower(name)) try { sessionStorage.trips = ++trips; } catch {}
+    if((WINDOWS.includes(name) || name === 'xmastree') && Object.values(now.spots).some(x => x[1] === '#'+name)) s.back[0] = from;   // step back to where you were
+    if(OUTSIDE.includes(from) !== OUTSIDE.includes(name) && !away(from) && !away(name)) try { sessionStorage.trips = ++trips; } catch {}
     const yd = n => n === 'yard' || n === 'yardopen';
     if((from === 'outside' && yd(name)) || (yd(from) && name === 'outside')) try { sessionStorage.yardTrips = ++yardTrips; } catch {}
   }
@@ -1395,9 +1685,9 @@ function show(){
     else if(door){ if(DOORS[name]){ swing = {room:name, at:performance.now() / 1000 + .15, dir:-1}; sound('door-close', .7, .15 + OPEN); } else sound('door-close', .7, .3); }
     else if(s.book) sound('book-open', .8);
     else if(SCENES[from].book) sound('book-close', .8);
-    else if(atTower(name) && atTower(from)) towerSteps(from, name);
+    else if((atTower(name) && atTower(from)) || (atShack(name) && atShack(from))) towerSteps(from, name);
     else sound(OUT.includes(name) ? pick('step-snow-1', 'step-snow-2', 'step-snow-3') : pick('step-wood-1', 'step-wood-2', 'step-wood-3'), .45);
-    if(hint && !OUT.includes(name) && !atTower(name)){ hint = null; try { localStorage.inside = 1; } catch {} }
+    if(hint && !OUT.includes(name) && !away(name)){ hint = null; try { localStorage.inside = 1; } catch {} }
   }
   came = null; if(!$('mapview').hidden){ $('mapview').hidden = true; stir(); } if(from !== name) park(true);      // the ride ends only if you go somewhere else
   if(from && from !== name && !inPlace(from, name)){ $('spots').setAttribute('aria-pressed', false); if(s.book) $('book').style.visibility = 'hidden'; }      // a book's words wait for its picture
@@ -1416,7 +1706,7 @@ function show(){
     el.onblur = () => { if(focused === key){ focused = null; repaint?.(); } };
     return el;
   }));
-  (atTower(name) ? towerData().then(t => t.spots) : shapes).then(all => { for(const el of $('map').children){ const b = all[name]?.[el.dataset.spot]; if(b) for(const [k, i, n] of [['left', 0, 640], ['top', 1, 350], ['width', 2, 640], ['height', 3, 350]]) el.style[k] = b[i] / n * 100 + '%'; } }).catch(() => {});
+  (atTower(name) ? towerData().then(t => t.spots) : atShack(name) ? shackData().then(t => t.spots) : shapes).then(all => { for(const el of $('map').children){ const b = all[name]?.[el.dataset.spot]; if(b) for(const [k, i, n] of [['left', 0, 640], ['top', 1, 350], ['width', 2, 640], ['height', 3, 350]]) el.style[k] = b[i] / n * 100 + '%'; } }).catch(() => {});
   say(idle());
   if(name === 'guestbook') writeVisits();
 }
@@ -1440,6 +1730,7 @@ if(has('binoculars')) delete SCENES.hearth.spots.binoculars;
 if(has('map')) delete SCENES.trunkopen.spots.map;
 if(has('keys')) delete SCENES.cards.spots.keys;
 if(has('helmet')) delete SCENES.landing.spots.helmet;
+if(has('stopwatch')) delete SCENES.shackin.spots.stopwatch;
 // while aiming the binoculars, a click on a spot is a choice of what to look at, not the spot's usual action
 $('map').addEventListener('click', e => { const el = e.target.closest('[data-spot]'); if(!aiming || !el) return; e.preventDefault(); e.stopImmediatePropagation(); lookAt(el.dataset.spot); }, true);
 $('view').addEventListener('click', e => { if(aiming && !e.target.closest('[data-spot], .nav') && !hit(e)) lookWith(false, 'You lower the binoculars.'); });
@@ -1475,8 +1766,8 @@ async function ready(){      // after each move: next door in, far away out
   for(const k of Object.keys(rooms)) if(k !== 'now' && !keep.has(k.replace(/(-\d)?(\+yt\d)?$/, ''))) delete rooms[k];
 }
 addEventListener('load', async () => {
-  await ready(); if(navigator.connection?.saveData || atTower(here)) return;
-  for(const n of Object.keys(SCENES)) if(!atTower(n)) for(const f of [SCENES[n].book ? 'book' : n, ...(PARTS[n] ?? []).map(p => `${n}-${p}`)]){ await load(f, true).catch(() => {}); await rest(); }
+  await ready(); if(navigator.connection?.saveData || away(here)) return;
+  for(const n of Object.keys(SCENES)) if(!away(n)) for(const f of [SCENES[n].book ? 'book' : n, ...(PARTS[n] ?? []).map(p => `${n}-${p}`)]){ await load(f, true).catch(() => {}); await rest(); }
 });
 </script>
 </body>
