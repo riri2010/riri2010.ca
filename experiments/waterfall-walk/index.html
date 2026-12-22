@@ -6,31 +6,19 @@
 <meta name="robots" content="noindex">
 <title>Waterfall walk</title>
 <meta name="theme-color" content="#2c190d">
-<script>
-const V = '7b9de65a';      // the one version every file is asked for by (stamp.py writes it)
-document.write(`<link rel="icon" href="icon.svg?v=${V}" type="image/svg+xml"><style>body{cursor:url(ui/cursor-arrow.png?v=${V}) 0 0,auto}a,button{cursor:url(ui/cursor-hand.png?v=${V}) 10 1,pointer}footer{background-image:url(ui/footer.png?v=${V})}</style>`);
-</script>
-<style>
-:root{color-scheme:dark;--ink:#140c08;--cream:#f4ecd8;--glow:#ffc56a;--icon:2px}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{height:100vh;height:100svh;background:var(--ink);color:var(--cream);font:17px/1.35 Arimo,Arial,"Liberation Sans",sans-serif;display:flex;flex-direction:column;overflow:hidden}
-#stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#pic{position:absolute;display:block;image-rendering:pixelated}
-footer{flex:none;background-color:#3a2213;background-position:top;background-size:calc(480*var(--icon)) calc(40*var(--icon));image-rendering:pixelated;box-shadow:0 0 14px rgb(0 0 0/.7);position:relative;padding:8px 12px;display:flex;align-items:center;gap:12px}
-#line{margin:0;flex:1;min-height:40px;display:flex;align-items:center;padding:4px 12px;background:rgb(14 7 3/.66);border:2px solid;border-color:#1a0d06 #855733 #9a6740 #2a170b;border-radius:4px}
-#home{min-height:40px;padding:4px 14px;display:flex;align-items:center;color:var(--cream);text-decoration:none;background:rgb(14 7 3/.8);border:2px solid;border-color:#855733 #1a0d06 #2a170b #9a6740;border-radius:4px}
-#home:hover{border-color:var(--glow);color:var(--glow)}#home:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
-#sound{flex:none;min-height:40px;min-width:48px;display:flex;align-items:center;justify-content:center;padding:4px;background:rgb(14 7 3/.8);border:2px solid;border-color:#855733 #1a0d06 #2a170b #9a6740;border-radius:4px}#sound:hover{border-color:var(--glow)}#sound:focus-visible{outline:3px solid var(--glow);outline-offset:2px}#sound img{width:calc(16*var(--icon));height:auto;display:block;image-rendering:pixelated}
-noscript p{margin:0;padding:14px}
-@media(max-width:600px){body{font-size:16px}}
-@media(max-height:480px){footer{padding:3px 10px}#line,#home,#sound{min-height:34px;padding-top:2px;padding-bottom:2px;font-size:15px}}
-</style>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#140c08;color:#f4ecd8}footer{visibility:hidden}</style>
 </head>
 <body>
-<main id="stage"><canvas id="pic" width="640" height="350" role="img" aria-label="A frozen waterfall in a bowl of dark rock, and you, in a green jacket and a black toque, standing in the snow in front of it."></canvas></main>
-<footer><a id="home" href="../../#desk">Cabin</a><p id="line" aria-live="polite">The frozen waterfall. Tap or click where you want to walk.</p><button id="sound" type="button" aria-pressed="true" aria-label="Sound"><img alt=""></button></footer>
+<main id="stage"><canvas id="pic" width="640" height="350" role="img" aria-label="A frozen waterfall in a bowl of dark rock, and you, in a green jacket and a black toque, standing in the snow in front of it."></canvas><div id="map" role="group" aria-label="Things you can click"></div><div id="nav"><button id="left" type="button" aria-label="Turn left" hidden><img alt=""></button><button id="right" type="button" aria-label="Turn right" hidden><img alt=""></button><button id="back" type="button" aria-label="Go back" hidden><img alt=""></button></div></main>
+<footer><a id="home" href="../../#desk" target="_top">Cabin</a><p id="line" aria-live="polite">The frozen waterfall. Tap or click where you want to walk.</p><button id="spots" type="button" aria-pressed="false" aria-label="Show clickable spots"><img alt=""></button><button id="sound" type="button" aria-pressed="true" aria-label="Sound"><img alt=""></button></footer>
 <noscript><p>This one needs JavaScript.</p></noscript>
-<script>{ const s = document.createElement('script'); s.src = 'walk.js?v=' + V; document.body.append(s); }</script>
+<script>
+// now.json, asked for fresh every time, says which engine and which data belong together. Both are folders named after their contents, so old and new files can never mix.
+(async () => {
+  let n; try { n = await (await fetch('now.json', {cache:'no-cache'})).json(); } catch { n = {engine:'6f5e8a01', data:'f686c7d2'}; }
+  window.SCENE_AT = n.data + '/'; const s = document.createElement('script'); s.src = `../hybrid/${n.engine}/hybrid.js`; document.body.append(s);
+})();
+</script>
 </body>
 </html>
