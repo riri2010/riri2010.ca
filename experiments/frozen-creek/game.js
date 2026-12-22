@@ -65,10 +65,11 @@ in vec3 vCol; in float vFog; in vec3 vW; in vec2 vUv; in vec3 vN; uniform vec3 u
 void main(){ vec3 c = vCol;
   if(uNear > 0. && fract(52.983 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) < 1. - smoothstep(2., 6.5, distance(vW, uCam))) discard;      // close to the camera it dissolves, as the tree cards do
   if(uMap > 0.) c *= texture(uPaint, vUv).rgb;
-  if(uTex > 0.){ float sn = mix(1., texture(uSnow, vW.xz / 3.).r, uTex);
+  if(uTex > 0.){ float sn = mix(1., texture(uSnow, vW.xz / 3.).r, uTex), dust = 0.;
     if(vUv.y > 0.){ vec3 a = pow(abs(normalize(vN)), vec3(4.)); a /= a.x + a.y + a.z;      // the gully's rock: its texture laid on from the side it faces, so it doesn't smear down a slope
-      float r = texture(uRockT, vW.zy / 4.5).r * a.x + texture(uRockT, vW.xy / 4.5).r * a.z + texture(uRockT, vW.xz / 4.5 + .37).r * a.y; sn = mix(sn, .45 + 1.05 * r, vUv.y); }
-    c *= sn;
+      vec2 sc = vec2(7., 4.4); vec4 tx = texture(uRockT, vW.zy / sc) * a.x + texture(uRockT, vW.xy / sc) * a.z + texture(uRockT, vW.xz / 5. + .37) * a.y;
+      float rw = smoothstep(.35, .75, vUv.y); sn = mix(sn, .5 + tx.r, rw); dust = tx.g * rw; }      // none of it at all on the snow
+    c *= sn; if(dust > 0.) c = mix(c, vec3(.84, .87, .92) * clamp(dot(vCol, vec3(.333)) / .3, .5, 1.2), dust);
     vec2 mu = (vW.xz - uMarkW.xy) / uMarkW.z; float m = all(greaterThan(mu, vec2(0))) && all(lessThan(mu, vec2(1))) ? texture(uMarks, mu).r : 0.; c *= 1. - .26 * m; c.b += .03 * m;
     float f = vUv.x * smoothstep(uTreeFar - 110., uTreeFar + 10., distance(vW, uCam)); c = mix(c, c * vec3(.22, .29, .26), f * .85); }      // the forest, far off, where there are no tree cards
   o = vec4(mix(c, uFogCol, vFog), uAlpha); }`);
@@ -182,7 +183,7 @@ async function pixels(url){
   return g.getImageData(0, 0, c.width, c.height).data;
 }
 async function loadWorld(){
-  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=58fcfc74').then(r => r.json()), fetch('world/world.json?v=58fcfc74').then(r => r.json()), pixels('world/valley.png?v=58fcfc74'), pixels('world/forest.png?v=58fcfc74')]);
+  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=b6bd9cb0').then(r => r.json()), fetch('world/world.json?v=b6bd9cb0').then(r => r.json()), pixels('world/valley.png?v=b6bd9cb0'), pixels('world/forest.png?v=b6bd9cb0')]);
   VJ = vj; WJ = wj; CELL = vj.cell; NC = vj.columns; NR = vj.rows; X0 = vj.x0; Z0 = -vj.y1;
   const n = NC * NR, Q = new Int32Array(n); HT = new Float32Array(n); SURF = new Uint8Array(n); FOREST = new Uint8Array(n);
   for(let j = 0, k = 0; j < NR; j++) for(let i = 0; i < NC; i++, k++){      // each height is stored as its change from what its neighbours predict
@@ -472,7 +473,7 @@ function delaunay(X, Z){
 // It's what's drawn and what you stand on: heights and slopes come from its triangles
 let HT0 = null;
 function buildGully(FL){
-  const c = CREEK, gk = (I, J) => J * NC + I, ROCKS = [[.34, .32, .33], [.42, .39, .36], [.27, .27, .3], [.47, .42, .37], [.37, .36, .38], [.3, .28, .27]];
+  const c = CREEK, gk = (I, J) => J * NC + I, ROCKS = [[.3, .29, .28], [.34, .32, .3], [.28, .27, .27], [.35, .32, .29], [.31, .3, .3], [.33, .3, .28]];
   const Imin = Math.ceil((c.x0 - X0) / CELL), Imax = Math.floor((c.x0 + c.nx - 1 - X0) / CELL) - 1, Jmin = Math.ceil((-(c.y0 + c.ny - 1) - Z0) / CELL), Jmax = Math.floor((-c.y0 - Z0) / CELL) - 1;
   const baseSurf = (x, z) => SURF[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)];
   // what each cell needs: 3 the gully and anything finely made, 2 the banks, 1 the faint edges of it, 0 the untouched ring
@@ -532,7 +533,7 @@ function buildGully(FL){
     let col = g.col, nn = g.nn, rk = 0;
     if(chg > 0){ const y = -z, v = vnoise(x / 2.3, y / 2.3) - .5, st = vnoise(x / 6, y / 1.1) - .5, ny = mn[1]; let gc;
       if(tag === 'foot' || tag.startsWith('rock') || tag === 'lip' || (o.eL > 0 && o.e > o.eI + .1 && o.e < o.eL - .1 && o.sf !== ICE)){      // rock in layers, each corner its own shade, glazed at its foot
-        const Lr = Math.floor((h - 30) / 1.1 + .8 * vnoise(x / 5, y / 5)), r = ROCKS[Math.floor(hash(Lr, 1.1) * 6)], t = .8 + .3 * hash(x * 3.1, y * 1.7) * (.6 + .4 * vnoise(x / 1.6 + Lr, y / 1.6)), wet = tag === 'foot' ? .22 : 0;
+        const Lr = Math.floor((h - 30) / 1.1 + .8 * vnoise(x / 5, y / 5)), r = ROCKS[Math.floor(hash(Lr, 1.1) * 6)], t = .88 + .18 * hash(x * 3.1, y * 1.7) * (.6 + .4 * vnoise(x / 1.6 + Lr, y / 1.6)), wet = tag === 'foot' ? .22 : 0;
         const sn = tag === 'foot' ? 0 : clamp(smooth(.42, .66, ny + .34 * (vnoise(x / 3.3, y / 3.3) - .5)) + (o.e < o.eI + 1.9 ? .55 * smooth(.3, .5, ny) : 0), 0, 1);      // snow lying on the ledges and between the rocks, drifted against the foot
         gc = [mix(mix(r[0] * t, .48, wet), SNOWC[0] + .03 * v, sn), mix(mix(r[1] * t, .56, wet), SNOWC[1] + .03 * v, sn), mix(mix(r[2] * t, .64, wet), SNOWC[2] + .02 * v, sn)]; rk = 1 - sn; }
       else if(o.sf === ICE){ const K = o.kind; gc = K === 3 ? [.4 + .04 * v, .55 + .05 * v, .64 + .04 * v] : K === 2 ? [.52 + .08 * st, .74 + .07 * st, .8 + .05 * st] : [.6 + .05 * v, .73 + .05 * v, .84 + .03 * v]; }
@@ -648,9 +649,10 @@ function creekLean(){
   const snag = (p, r) => c.rocks.push({x:p[0], z:p[2], r, vr:r, h:0, what:'snag', skip:true});
   // a trunk: rings round a line of points, snow on the faces turned up when it's lying over far enough
   const tube = (P, R, cols, lean, aRef) => { const N = P.length, rings = P.map((p, i) => { const t = norm(sub(P[Math.min(N - 1, i + 1)], P[Math.max(0, i - 1)])), a = aRef ? norm(sub(aRef, mul(t, dot(aRef, t)))) : norm(cross(t, [0, 1, 0])), b = cross(a, t);
-      return [...Array(6)].map((_, q) => { const an = 2 * Math.PI * q / 6; return add(p, add(mul(a, Math.cos(an) * R[i]), mul(b, Math.sin(an) * R[i]))); }); });
+      return [...Array(6)].map((_, q) => { const an = 2 * Math.PI * q / 6, v = add(p, add(mul(a, Math.cos(an) * R[i]), mul(b, Math.sin(an) * R[i]))); v.bq = q; v.bi = i; return v; }); });
+    const sd = P[0][0] * .37, bark = v => cols[0].map(x => x * (.78 + .34 * hash(v.bq, sd)) * (.9 + .2 * vnoise(v.bi * .45 + sd, v.bq * 1.7)));      // one bark all along it: its grain in streaks down the trunk
     for(let i = 0; i + 1 < N; i++) for(let q = 0; q < 6; q++){ const A = rings[i], B = rings[i + 1], ctr = mul(add(P[i], P[i + 1]), .5), f = sub(mul(add(A[q], A[(q + 1) % 6]), .5), P[i]), up = f[1] / (Math.hypot(...f) || 1);
-      m.quad(A[q], A[(q + 1) % 6], B[(q + 1) % 6], B[q], lean && up > .55 ? SNOWL : cols[(q + i) % 3], ctr); }
+      m.quad(A[q], A[(q + 1) % 6], B[(q + 1) % 6], B[q], lean && up > .55 ? SNOWL : bark, ctr); }
     const e = P[N - 1], B = rings[N - 1]; for(let q = 0; q < 6; q++) m.tri(B[q], B[(q + 1) % 6], add(e, mul(norm(sub(e, P[N - 2])), .15)), cols[0], P[N - 2]); };
   // the needles: two cards crossed along the trunk, bending with it; the upper edge lighter where the snow lies, the under side dark
   const cardsAlong = (P, side, card, half, tint) => { const [, u0, u1, cw, ch] = CARDS[card], N = P.length; let len = 0; for(let i = 1; i < N; i++) len += Math.hypot(...sub(P[i], P[i - 1]));
@@ -771,12 +773,12 @@ function buildCreekProps(){
   // blue-green in the grooves and pale on the ridges, bulging and running together at the foot, icicles all down its edges
   const ICED = [.13, .42, .46], ICEP = [.76, .93, .9], vc = p => p.c || ICED;
   c.cols.forEach((k, ci) => {
-    const T = [-k.o[1], k.o[0]], bot = k.frac === 1 ? k.floor - .3 : k.top - k.frac * (k.top - k.floor), nl = Math.max(3, Math.ceil((k.top - bot) / 1.1)), rings = [], NQ = 12, FQ = [...Array(NQ)].map((_, q) => hash(q, ci * 2.3 + .7));
+    const T = [-k.o[1], k.o[0]], bot = k.frac === 1 ? k.floor - .3 : k.top - k.frac * (k.top - k.floor), nl = Math.max(3, Math.ceil((k.top - bot) / .9)), rings = [], NQ = 12, FQ = [...Array(NQ)].map((_, q) => hash(q, ci * 2.3 + .7));
     for(let l = 0; l <= nl; l++){ const y = mix(bot, k.top, l / nl), u = l / nl;
-      let hw = k.hw * (1 + .1 * Math.sin(y * 1.3 + ci * 9) + .2 * (vnoise(y * .5, ci * 3.1) - .5)), dd = k.dd * (.78 + .16 * Math.sin(y * 1.1 + ci * 5) + .2 * (vnoise(y * .4 + 4, ci) - .5));
+      let hw = k.hw * (1 + .1 * Math.sin(y * 1.3 + ci * 9) + .3 * (vnoise(y * .5, ci * 3.1) - .5) + .28 * (vnoise(y * 1.4 + 7, ci * 5.3) - .5)), dd = k.dd * (.78 + .16 * Math.sin(y * 1.1 + ci * 5) + .2 * (vnoise(y * .4 + 4, ci) - .5));
       if(k.frac === 1){ dd += 1.2 * smooth(1.8, 0, y - k.floor); hw *= 1 + .25 * smooth(1.5, 0, y - k.floor); } else { hw *= mix(.12, 1, smooth(0, .7, u)); dd *= mix(.3, 1, smooth(0, .7, u)); }
       const ef = k.r0 + k.eI + clamp((y - k.base) / Math.max(1, k.top - k.base), 0, 1) * k.wR - dd * .45, cx = c.bx + k.o[0] * ef, cy = c.by + k.o[1] * ef, ring = [];
-      for(let q = 0; q < NQ; q++){ const ph = 2 * Math.PI * q / NQ, j = l === 0 || l === nl ? 1 : (.8 + .32 * FQ[q]) * (.95 + .1 * vnoise(y * .3 + ci * 5, q * 1.9)), a = Math.cos(ph) * hw * j, b = Math.sin(ph) * dd * .5 * j, p = G(cx + T[0] * a - k.o[0] * b, cy + T[1] * a - k.o[1] * b, y);
+      for(let q = 0; q < NQ; q++){ const ph = 2 * Math.PI * q / NQ, j = l === 0 || l === nl ? 1 : (.8 + .32 * FQ[q]) * (.95 + .1 * vnoise(y * .3 + ci * 5, q * 1.9)) * (1 + .34 * (hash(l * 7 + q, ci * 1.9) - .45) * Math.cos(ph) ** 2), a = Math.cos(ph) * hw * j, b = Math.sin(ph) * dd * .5 * j, p = G(cx + T[0] * a - k.o[0] * b, cy + T[1] * a - k.o[1] * b, y);
         p.c = mix3(ICED, ICEP, clamp(.05 + .8 * FQ[q] ** 1.5 + .5 * (vnoise(q * 1.3 + ci * 7, y * .2) - .5) + .3 * smooth(1.6, 0, y - k.floor) + .15 * smooth(k.top - 1.5, k.top, y), 0, 1)); ring.push(p); }
       rings.push({ring, c:G(cx, cy, y)}); }
     for(let l = 0; l < nl; l++) for(let q = 0; q < NQ; q++){ const A = rings[l].ring, B = rings[l + 1].ring; m.quad(A[q], A[(q + 1) % NQ], B[(q + 1) % NQ], B[q], vc, mul(add(rings[l].c, rings[l + 1].c), .5)); }
@@ -788,10 +790,11 @@ function buildCreekProps(){
   // the fallen spruce: a tapering seven-sided trunk with snow on its upper faces, the root plate torn up against the rock with roots
   // and earth hanging off it, and at the other end its top's branches spread up the snow of the bank
   if(c.tree){ const BARK = [[.36, .29, .23], [.3, .24, .19], [.41, .34, .27]], T = c.tree, A3 = [T.ax[0], 0, T.ax[1]], S3 = [T.n[0], 0, T.n[1]], at = (d, dy = 0) => [T.c[0] + T.ax[0] * d, T.cy + dy, T.c[2] + T.ax[1] * d], rad = d => T.r + (0 - d) * .017;
-    const ring = (d, r) => [...Array(7)].map((_, q) => { const a = 2 * Math.PI * q / 7 + .2; return add(at(d), add(mul(S3, Math.cos(a) * r), [0, Math.sin(a) * r, 0])); });
+    const ring = (d, r) => [...Array(7)].map((_, q) => { const a = 2 * Math.PI * q / 7 + .2, v = add(at(d), add(mul(S3, Math.cos(a) * r), [0, Math.sin(a) * r, 0])); v.bq = q; v.bd = d; return v; });
+    const bark = v => BARK[0].map(x => x * (.8 + .3 * hash(v.bq, 3.3)) * (.9 + .2 * vnoise(v.bd * .5, v.bq * 1.3)));      // one bark the length of it, its grain running along
     const D = []; for(let d = T.root; d < T.tip; d += .8) D.push(d); D.push(T.tip);
     for(let i = 0; i + 1 < D.length; i++){ const A = ring(D[i], rad(D[i])), B = ring(D[i + 1], rad(D[i + 1])), mid = at((D[i] + D[i + 1]) / 2);
-      for(let q = 0; q < 7; q++){ const up = Math.sin(2 * Math.PI * (q + .5) / 7 + .2); m.quad(A[q], A[(q + 1) % 7], B[(q + 1) % 7], B[q], up > .75 ? SNOWL : BARK[(q * 3 + i) % 3], mid); } }
+      for(let q = 0; q < 7; q++){ const up = Math.sin(2 * Math.PI * (q + .5) / 7 + .2); m.quad(A[q], A[(q + 1) % 7], B[(q + 1) % 7], B[q], up > .75 ? SNOWL : bark, mid); } }
     { const B = ring(T.tip, rad(T.tip)), e = at(T.tip); for(let q = 0; q < 7; q++) m.tri(B[q], B[(q + 1) % 7], e, [.6, .48, .32], at(T.tip - 1)); }
     // the root plate: a ragged disc of earth and roots on edge, its back to the rock, snow along its top
     const pc = at(T.root - .25, .25), PL = [...Array(12)].map((_, q) => { const a = 2 * Math.PI * q / 12, r = .95 + .45 * hash(q, 3.7); return [Math.cos(a) * r, Math.sin(a) * r * .85]; });
@@ -1317,8 +1320,8 @@ let ears, master, SND = {}, engine = [], windLoop;
 const SOUND_FILES = ['idle', 'mid', 'high', 'land-1', 'land-2', 'wind', 'scream', 'thud'];
 async function startSound(){
   if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
-  const info = await (await fetch('sounds/sounds.json?v=58fcfc74')).json();
-  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=58fcfc74`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
+  const info = await (await fetch('sounds/sounds.json?v=b6bd9cb0')).json();
+  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=b6bd9cb0`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
   const loop = n => { const src = ears.createBufferSource(), g = ears.createGain(); src.buffer = SND[n].buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * SND[n].buf.duration); return {src, g, n}; };
   engine = ['idle', 'mid', 'high'].map(loop); windLoop = loop('wind');
 }
@@ -1368,19 +1371,27 @@ function resize(){
 addEventListener('resize', resize);
 // a soft snow texture for the ground, blurry like the N64's
 const SNOWTEX = (() => { const n = 32, d = new Uint8Array(n * n * 4); for(let j = 0; j < n; j++) for(let i = 0; i < n; i++){ const v = 228 + 27 * (fbm(i / 5, j / 5, 3) * .7 + hash(i, j) * .3); d.set([v, v, v, 255], (j * n + i) * 4); } const t = texture(n, n, d, gl.LINEAR, gl.RGBA, gl.RGBA8, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return t; })();
-const ROCKTEX = (() => { const n = 64, d = new Uint8Array(n * n * 4), L = []; for(let y = 0; y < n;){ const t = 3 + Math.floor(hash(y, 4.4) * 8); L.push([y, Math.min(t, n - y)]); y += t; }
-  L.forEach(([y0, t], li) => { const tone = .42 + .36 * hash(li, 2.7), cr = [...Array(1 + Math.floor(hash(li, 5.1) * 3))].map((_, k) => Math.floor(hash(li, k + 7.7) * n));      // a bed: its own shade, a crack or two across it
-    for(let j = y0; j < y0 + t; j++) for(let i = 0; i < n; i++){ let v = tone + .26 * (fbm(i / 9, j / 2.5, 3) - .5) + .14 * (hash(i, j) - .5);
-      if(j === y0 && hash(Math.floor(i / 7), li * 1.3) < .8) v *= .5; else if(j === y0 + 1) v *= .84; else if(j === y0 + t - 1) v *= 1.1;      // the parting under it (broken here and there), a lit edge on top
-      if(cr.some(x => x === i && j > y0 + (hash(x, li) < .5 ? 1 : 0))) v *= .62;
-      d.set([clamp(v, 0, 1) * 255, 0, 0, 255], (j * n + i) * 4); } });
+// The gully's rock: shale in long beds of uneven thickness that wander a little and pinch out, dark gaps between them where the bed
+// above overhangs, its top edge catching the light and here and there a dusting of snow on it (the green channel). It wraps both ways.
+const ROCKTEX = (() => { const n = 64, d = new Uint8Array(n * n * 4), B = [], TAU = 2 * Math.PI;
+  const wav = (i, k, f) => Math.sin(TAU * f * i / n + k * 2.3) * .5 + Math.sin(TAU * (f + 1) * i / n + k * 5.1) * .5;      // smooth, and repeats every 64
+  for(let y = 0; y < n;){ const t = 3 + Math.floor(hash(y, 4.4) ** 1.4 * 9); B.push(y); y += t; }
+  const edge = (k, i) => B[k] + 1.3 * wav(i, k, 1) + .6 * wav(i, k + 9, 3);
+  for(let i = 0; i < n; i++){ const E = B.map((_, k) => edge(k, i)).concat([edge(0, i) + n]); for(let k = 1; k < E.length; k++) E[k] = Math.max(E[k], E[k - 1] + 1.6);
+    for(let j = 0; j < n; j++){ let k = 0, jj = j < E[0] ? j + n : j; while(k + 1 < E.length && jj >= E[k + 1]) k++;
+      const lo = E[k], hi = E[k + 1], bk = k % B.length, tone = .28 + .34 * hash(bk, 2.7), gap = wav(i, bk + 4, 2) > -.35, dust = wav(i, bk + 17, 1) > .78 && hash(bk, 8.1) < .3;
+      let v = tone + .2 * (fbm(i / 13 + bk * 3, jj / 1.7, 3) - .5) + .1 * (hash(i, j) - .5), g = 0;
+      if(jj - lo < 1.5 && gap) v *= .3;      // the dark gap under the bed above, broken now and then
+      else if(hi - jj < 1.2){ v *= 1.2; if(dust) g = .55; }      // the bed's top edge, lit, sometimes snow on it
+      else if(jj - lo < 2) v *= .85;
+      d.set([clamp(v, 0, 1) * 255, g * 255, 0, 255], (j * n + i) * 4); } }
   const t = texture(n, n, d, gl.NEAREST, gl.RGBA, gl.RGBA8, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return t; })();
 // name, left and right edge in trees.png, width and height in metres (tools/pack_cards.py prints these)
 const CARDS = [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med', 0.10156, 0.19922, 2.47, 6.36], ['spruce_small', 0.20312, 0.30859, 1.58, 3.75], ['spruce_large', 0.3125, 0.41602, 4.41, 10.69], ['birch_a', 0.41992, 0.50586, 2.89, 8.47], ['birch_b', 0.50977, 0.60938, 2.24, 5.58]];
 const mip = {bias:-.8, keep:.5};      // tree mipmaps: picked by eye with sliders, sharp enough without flicker, solid far off
 let treeTex = null; { const im = new Image(); im.onload = () => { treeTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png?v=58fcfc74'; }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png?v=b6bd9cb0'; }
 // ---- The snowmobile model (models/snowmobile.glb): an orange vintage sled. Read straight from the file, then split into its parts
 // so the skis can steer and ride the bumps and the bars can turn. It is scaled up a little and set so its skis sit on the physics' ski springs.
 const SM = {scale:1.25, at:[0, -.42, .25], skiPivot:[.29, 0, .58], barPivot:[0, .76, .07]};
@@ -1419,7 +1430,7 @@ async function loadSledModel(url){
   out.rider = buildRider(-.21, .23, [.02, -.28]);      // boots on the running boards
   MODEL = out;
 }
-loadSledModel('models/snowmobile.glb?v=58fcfc74').catch(e => console.warn('sled model', e));
+loadSledModel('models/snowmobile.glb?v=b6bd9cb0').catch(e => console.warn('sled model', e));
 // ---- You (models/rider.glb): the player's own model, already seated in the sled's space, boots on the footboards and gloves on the grips.
 // Until it loads, or if it can't, the box-built rider above stands in.
 async function loadPart(url){
@@ -1562,9 +1573,9 @@ function drawFootRig(u, dt){
   gl.activeTexture(gl.TEXTURE0);
 }
 let YOU = null, HELMET = null;
-loadPart('models/rider.glb?v=58fcfc74').then(m => { YOU = m; }, e => console.warn('rider model', e));
+loadPart('models/rider.glb?v=b6bd9cb0').then(m => { YOU = m; }, e => console.warn('rider model', e));
 // The helmet (models/helmet.glb, fitted to your head): you wear it once it's in your bag in the cabin (?helmet=1 to try it on).
-loadPart('models/helmet.glb?v=58fcfc74').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
+loadPart('models/helmet.glb?v=b6bd9cb0').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
 let helmetAt = -9, helmetOn = false;
 function wearingHelmet(){
   const now = performance.now(); if(now - helmetAt < 1000) return helmetOn; helmetAt = now;
@@ -1790,7 +1801,7 @@ function placeSheet(){
 function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
 function openMap(){
   if(mapOpen || asking || !running || fall) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
-  if(!mapImg.src) mapImg.src = 'world/map.webp?v=58fcfc74';      // loaded the first time it's opened, not at the start
+  if(!mapImg.src) mapImg.src = 'world/map.webp?v=b6bd9cb0';      // loaded the first time it's opened, not at the start
   const [px, py] = toMap(sled.p[0], -sled.p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
   mapEl.hidden = false; placeSheet();
 }
@@ -1983,15 +1994,15 @@ const skier = {on:false, mode:'ski', p:[0, 0, 0], v:[0, 0, 0], yaw:0, edge:0, le
 let SKIM = null, SKIER = null, SKIHELM = null, SKIPOLES = null;
 function skiPlace(x, z, yaw){ skier.slip = false; skier.climb = null; skier.p = [x, heightAt(x, z), z]; skier.v = [0, 0, 0]; skier.yaw = yaw; skier.edge = 0; skier.lean = 0; skier.flounder = 0; skier.stop = 0; skier.air = 0; skier.down = 0; skier.last = null; }
 function skisOn(){      // step off to the left of the sled, facing the way it faces (the skier's models load the first time, not before)
-  if(!SKIER){ loadPart('models/rider_ski.glb?v=58fcfc74').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=58fcfc74').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=58fcfc74').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e)); }
+  if(!SKIER){ loadPart('models/rider_ski.glb?v=b6bd9cb0').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=b6bd9cb0').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=b6bd9cb0').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e)); }
   const F = qrot(sled.q, [0, 0, 1]), R = qrot(sled.q, [1, 0, 0]), yaw = Math.atan2(F[0], F[2]); skiPlace(sled.p[0] + R[0] * 1.6, sled.p[2] + R[2] * 1.6, yaw); skier.on = true; introOn = false; sled.v = [0, 0, 0]; sled.w = [0, 0, 0]; cam.p = add(skier.p, [-Math.sin(yaw) * 5.6, 2.6, -Math.cos(yaw) * 5.6]); cam.look = add(skier.p, [0, .7, 0]);
 }
 function skisOff(){ skier.on = false; }
 // the debug menu's gear: skis, snowshoes, plain boots or skates. Already off the sled, you change gear where you stand
 function gearOn(mode){
-  if(mode !== 'ski' && !FOOT){ loadRig('models/rider_foot.glb?v=58fcfc74').then(m => { FOOT = m; }, e => console.warn('walker model', e)); loadRig('models/helmet_foot.glb?v=58fcfc74').then(m => { FOOTHELM = m; }, e => console.warn('walker helmet', e)); }
-  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=58fcfc74').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
-  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=58fcfc74').then(m => { SKATES = m; }, e => console.warn('skates model', e));
+  if(mode !== 'ski' && !FOOT){ loadRig('models/rider_foot.glb?v=b6bd9cb0').then(m => { FOOT = m; }, e => console.warn('walker model', e)); loadRig('models/helmet_foot.glb?v=b6bd9cb0').then(m => { FOOTHELM = m; }, e => console.warn('walker helmet', e)); }
+  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=b6bd9cb0').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
+  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=b6bd9cb0').then(m => { SKATES = m; }, e => console.warn('skates model', e));
   if(!skier.on){ skisOn(); } skier.mode = mode; skier.v = [0, 0, 0]; skier.down = 0; skier.flounder = 0;
 }
 
