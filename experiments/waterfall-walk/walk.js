@@ -3,6 +3,7 @@
 // into that, and the 256 colours are worked out last, over both.
 'use strict';
 const $ = id => document.getElementById(id), stage = $('stage'), canvas = $('pic'), DEBUG = new URLSearchParams(location.search).has('debug');
+const VER = new URL(document.currentScript.src).search, ver = f => f + VER;      // index.html says which version; every file is asked for by it
 const W = 640, H = 350, FPS = 20, LEAST = [310, 300], TALL = 1.05;      // the model is 1.72 m
 const say = t => { if($('line').textContent !== t) $('line').textContent = t; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
@@ -91,13 +92,14 @@ function qslerp(a, ai, b, bi, t, o, oi){
 }
 function poseMix(A, B, t, O){ for(let i = 0; i < A.q.length; i += 4) qslerp(A.q, i, B.q, i, t, O.q, i); for(let k = 0; k < 3; k++) O.p[k] = mix(A.p[k], B.p[k], t); }
 function clipAt(c, u, O){ const f = clamp(u, 0, 1) * (c.n - 1), i = Math.min(Math.max(c.n - 2, 0), Math.floor(f)), j = Math.min(i + 1, c.n - 1), t = f - i; for(let b = 0; b < c.nb; b++) qslerp(c.q, (i * c.nb + b) * 4, c.q, (j * c.nb + b) * 4, t, O.q, b * 4); for(let k = 0; k < 3; k++) O.p[k] = mix(c.p[i * 3 + k], c.p[j * 3 + k], t); }
-function skin(m, A){
+function skin(m, A, legs){      // legs: may answer for a bone's turn itself, once its joint's place is known
   const rg = m.rig, nb = rg.bones.length, R = m.R, H = m.H, S = m.S, hb = rg.head, q = A.q;
   for(let b = 0; b < nb; b++){
     const x = q[b * 4], y = q[b * 4 + 1], z = q[b * 4 + 2], w = q[b * 4 + 3], l00 = 1 - 2 * (y * y + z * z), l01 = 2 * (x * y - z * w), l02 = 2 * (x * z + y * w), l10 = 2 * (x * y + z * w), l11 = 1 - 2 * (x * x + z * z), l12 = 2 * (y * z - x * w), l20 = 2 * (x * z - y * w), l21 = 2 * (y * z + x * w), l22 = 1 - 2 * (x * x + y * y), p = rg.parent[b], o = b * 9;
     if(p < 0){ R.set([l00, l01, l02, l10, l11, l12, l20, l21, l22], o); H.set(A.p, b * 3); }
     else { const r = p * 9; for(let i = 0; i < 3; i++){ const a0 = R[r + i * 3], a1 = R[r + i * 3 + 1], a2 = R[r + i * 3 + 2]; R[o + i * 3] = a0 * l00 + a1 * l10 + a2 * l20; R[o + i * 3 + 1] = a0 * l01 + a1 * l11 + a2 * l21; R[o + i * 3 + 2] = a0 * l02 + a1 * l12 + a2 * l22; }
       const dx = hb[b * 3] - hb[p * 3], dy = hb[b * 3 + 1] - hb[p * 3 + 1], dz = hb[b * 3 + 2] - hb[p * 3 + 2]; for(let i = 0; i < 3; i++) H[b * 3 + i] = H[p * 3 + i] + R[r + i * 3] * dx + R[r + i * 3 + 1] * dy + R[r + i * 3 + 2] * dz; }
+    legs?.(b, H, R);
     for(let i = 0; i < 3; i++){ const s = b * 12 + i * 4; S[s] = R[o + i * 3]; S[s + 1] = R[o + i * 3 + 1]; S[s + 2] = R[o + i * 3 + 2]; S[s + 3] = H[b * 3 + i] - S[s] * hb[b * 3] - S[s + 1] * hb[b * 3 + 1] - S[s + 2] * hb[b * 3 + 2]; }
   }
   const {P, N, J:Jn, W, vp, vn, I, out} = m, nv = P.length / 3;
@@ -128,12 +130,12 @@ function colours(pal){      // for each of 32768 colours: its two nearest of the
   for(let i = 0; i < n; i++) out.set([pal[i * 3], pal[i * 3 + 1], pal[i * 3 + 2], 255], (32768 + i) * 4); return out;
 }
 async function loadCam(k){
-  const c = SC.cams[k], [lit, shade, depth] = await Promise.all(['lit.webp', 'shade.webp', 'depth.png'].map(f => image(`${k}-${f}`))), [tx, ty] = c.t, [sx, sy] = c.s, n = .3, f = 60, a = (f + n) / (f - n), b = 2 * f * n / (f - n);
+  const c = SC.cams[k], [lit, shade, depth] = await Promise.all(['lit.webp', 'shade.webp', 'depth.png'].map(f => image(ver(`${k}-${f}`)))), [tx, ty] = c.t, [sx, sy] = c.s, n = .3, f = 60, a = (f + n) / (f - n), b = 2 * f * n / (f - n);
   const rows = [c.R.map((v, i) => v / tx - sx * c.F[i]), c.U.map((v, i) => v / ty - sy * c.F[i]), c.F.map(v => v * a), c.F], off = rows.map((r, i) => -dot(r, c.E) - (i === 2 ? b : 0));
   c.VP = new Float32Array([0, 1, 2].flatMap(i => rows.map(r => r[i])).concat(off)); c.P = picture(lit); c.S = picture(shade); c.D = picture(depth); c.K = fill(texture(), 256, 129, colours(Uint8Array.from(atob(c.pal), v => v.charCodeAt(0)))); CAMS[k] = c; return c;
 }
 async function load(){
-  let bytes, film; [SC, bytes, film, BODY] = await Promise.all([fetch('scene.json').then(r => r.json()), fetch('ground.bin').then(r => r.arrayBuffer()), image('film.png'), loadRig('rider_foot.glb')]);
+  let bytes, film; [SC, bytes, film, BODY] = await Promise.all([fetch(ver('scene.json')).then(r => r.json()), fetch(ver('ground.bin')).then(r => r.arrayBuffer()), image(ver('film.png')), loadRig(ver('rider_foot.glb'))]);
   GR = {...SC.ground, d:new Uint8Array(bytes)}; FILM = picture(film, gl.LINEAR); GTEX = fill(texture(gl.LINEAR), GR.nx, GR.nz, GR.d); MARKS = fill(texture(gl.LINEAR), MN, MN, marks, gl.LUMINANCE);
   RT = {him:target(W * 2, H * 2, gl.LINEAR, true), twin:target(W, H, gl.LINEAR, true), sun:target(128, 128, gl.LINEAR), pic:null}; cam = await loadCam('a');
 }
@@ -174,43 +176,100 @@ function pointed(px, py){      // the spot on the ground under a point of the pi
 }
 
 // ---- walking
-const me = {x:0, z:0, y:0, vx:0, vz:0, yaw:.4, phase:0, moving:0, mv:0, sink:.1, down:0, dn0:0, dnPrev:0, step:0, calm:4, path:null, goal:null, stuck:0}, SPEED = 1.7, STRIDE = .62;
+const me = {x:0, z:0, y:0, vx:0, vz:0, yaw:.4, spin:0, want:.4, look:0, sp:0, sink:.1, down:0, dn0:0, dnPrev:0, calm:4, path:null, goal:null, stuck:0}, SPEED = 1.65;
+const HINT = $('line').textContent; let hushed = 0;
 function walkTo(p){ if(!p) return; const r = route(me.x, me.z, p[0], p[1]); me.path = r.length ? r : null; me.goal = p; me.stuck = 0; wake(); }
 function step(dt, want){      // want: a direction on the ground (length up to 1), or null
   const ice = kindAt(me.x, me.z) === ICE; let v = Math.hypot(me.vx, me.vz); me.sink += (sinkAt(me.x, me.z) - me.sink) * Math.min(1, dt * 6); me.calm -= dt;
-  if(me.down > 0){ me.down -= dt; const k = Math.exp(-dt * (ice ? 1.1 : 5)); me.vx *= k; me.vz *= k; me.moving = 0; if(me.down <= 0 && me.goal) walkTo(me.goal); }      // up again, and on he goes
+  if(me.down > 0){ me.down -= dt; const k = Math.exp(-dt * (ice ? 1.1 : 5)); me.vx *= k; me.vz *= k; me.sp = me.spin = 0; standStill(); if(me.down <= 0 && me.goal) walkTo(me.goal); }      // up again, and on he goes
   else {
     if(!want && me.path){ const [x, z] = me.path[0], dx = x - me.x, dz = z - me.z, d = Math.hypot(dx, dz), end = me.path.length === 1;
       if(d < (end ? ice ? .45 : .08 : .25)){ me.path.shift(); if(!me.path.length) me.path = me.goal = null; }
-      else { const s = end ? clamp(d / .35, .35, 1) : 1; want = [dx / d * s, dz / d * s]; }
+      else { const s = end ? clamp(d / .5, .3, 1) : 1; want = [dx / d * s, dz / d * s]; }
       if(me.path && v < .12){ if((me.stuck += dt) > .9){ me.path = me.goal = null; me.stuck = 0; } } else me.stuck = 0; }
-    const w = want ? Math.min(1, Math.hypot(...want)) : 0; let turn = 0;
-    if(w > .05){ const d = turnTo(me.yaw, Math.atan2(want[0], want[1])); me.yaw += d * Math.min(1, dt * (ice ? 5 : 9)); turn = Math.abs(d); }
-    const up = w > .05 ? (height(me.x + Math.sin(me.yaw) * .4, me.z + Math.cos(me.yaw) * .4) - height(me.x, me.z)) / .4 : 0, sp = w > .05 ? SPEED * w * clamp(1 - Math.max(0, up) * .8, .35, 1) * clamp(1.15 - turn * .5, .15, 1) : 0, r = Math.min(1, dt * (ice ? 1.1 : 9));      // on the ice your feet take a while to get going, and to stop
-    me.vx += (Math.sin(me.yaw) * sp - me.vx) * r; me.vz += (Math.cos(me.yaw) * sp - me.vz) * r; v = Math.hypot(me.vx, me.vz);
-    me.moving = clamp(sp / .6, 0, 1); me.phase += (ice ? sp * 1.15 : sp) * dt / STRIDE * Math.PI;
-    if(ice && me.calm < 0 && v > .9 && Math.random() < dt * (turn > .9 || (sp === 0 && v > 1.2) ? 1.6 : .10)){ me.down = 1.9; me.calm = 7; me.path = null; say('Whoa. Ice.'); }
+    const w = want ? Math.min(1, Math.hypot(...want)) : 0; let turn = 0; if(w > .05) me.want = Math.atan2(want[0], want[1]); else me.want = me.yaw;
+    { const d = turnTo(me.yaw, me.want), go = clamp(d * 8, -5.5, 5.5); me.spin += (go - me.spin) * Math.min(1, dt * 14); if(w <= .05) me.spin *= Math.exp(-dt * 20); me.yaw += me.spin * dt; turn = Math.abs(d); }
+    const up = w > .05 ? (height(me.x + Math.sin(me.yaw) * .4, me.z + Math.cos(me.yaw) * .4) - height(me.x, me.z)) / .4 : 0, sp = w > .05 ? SPEED * w * clamp(1 - Math.max(0, up) * .8, .35, 1) * clamp(1.2 - turn * .75, 0, 1) : 0, r = Math.min(1, dt * (ice ? 1.1 : 7));      // a big turn is made on the spot. On the ice your feet take a while to get going, and to stop
+    me.vx += (Math.sin(me.yaw) * sp - me.vx) * r; me.vz += (Math.cos(me.yaw) * sp - me.vz) * r; v = Math.hypot(me.vx, me.vz); me.sp = sp;
+    if(ice && me.calm < 0 && v > .9 && Math.random() < dt * (turn > .9 || (sp === 0 && v > 1.2) ? 1.6 : .10)){ me.down = 1.9; me.calm = 7; me.path = null; say('Whoa. Ice.'); clearTimeout(hushed); hushed = setTimeout(() => $('line').textContent === 'Whoa. Ice.' && say(HINT), 6000); }
   }
   let x = me.x + me.vx * dt, z = me.z + me.vz * dt;
   if(!open(x, z)){ if(open(x, me.z)){ z = me.z; me.vz = 0; } else if(open(me.x, z)){ x = me.x; me.vx = 0; } else { x = me.x; z = me.z; me.vx = me.vz = 0; } }
-  me.x = x; me.z = z; me.y = height(x, z); const n = Math.floor(me.phase / Math.PI);
-  if(n !== me.step){ me.step = n; if(me.down <= 0){ const sd = n % 2 ? .13 : -.13; press(me.x + Math.cos(me.yaw) * sd + Math.sin(me.yaw) * .12, me.z - Math.sin(me.yaw) * sd + Math.cos(me.yaw) * .12, me.yaw); } }
+  me.x = x; me.z = z; me.y = height(x, z); if(me.down <= 0) boots(dt, ice);
 }
-let pA, pB; const M = new Float32Array(16), FEET = [[0, 0, 0], [0, 0, 0]];
+// His boots: one stays exactly where it was put while the other swings to where it will be needed next, so nothing slides but on bare ice, where a planted boot goes with him.
+const BOOT = [0, 1].map(() => ({x:0, z:0, yaw:0, lift:0, tip:0, fx:0, fz:0, fy:0})), APART = .155 * TALL; let swing = -1, along = 0;
+const under = (i, f = 0, x = me.x, z = me.z) => { const s = Math.sin(me.yaw), c = Math.cos(me.yaw), d = i ? -APART : APART; return [x + c * d + s * f, z - s * d + c * f]; };
+function standStill(){ swing = -1; BOOT.forEach((b, i) => { [b.x, b.z] = under(i); b.yaw = me.yaw; b.lift = b.tip = 0; }); }
+function boots(dt, ice){
+  const v = Math.hypot(me.vx, me.vz), s = Math.sin(me.yaw), c = Math.cos(me.yaw), going = me.sp > .12 || (!ice && v > .15), pace = ice ? Math.max(me.sp, .3 * v) : v, long = clamp(.32 + .22 * pace, .34, .70), rate = going ? Math.max(1.9, pace / long) : 3;
+  if(ice){ const sx = me.vx - s * me.sp, sz = me.vz - c * me.sp; BOOT.forEach((b, i) => { b.x += sx * dt; b.z += sz * dt; b.fx += sx * dt; b.fz += sz * dt; }); }
+  if(swing < 0){      // does a boot need to move? The one that is farthest from where it belongs goes first
+    const off = BOOT.map((b, i) => { const [x, z] = under(i, going ? long * .3 : 0); return Math.hypot(x - b.x, z - b.z) + Math.abs(turnTo(b.yaw, me.yaw)) * .22; }), i = off[1] > off[0] ? 1 : 0; if(going || off[i] > .10) lift(i); else return;
+  }
+  along += dt * rate; const b = BOOT[swing], t = Math.min(1, along), e = t * t * (3 - 2 * t), left = (1 - t) / rate, [x, z] = under(swing, going ? long * .5 : 0, me.x + (going || ice ? me.vx * left : 0), me.z + (going || ice ? me.vz * left : 0));
+  b.x = mix(b.fx, x, e); b.z = mix(b.fz, z, e); b.yaw = b.fy + turnTo(b.fy, me.yaw) * e; b.lift = Math.sin(t * Math.PI) * (.05 + .105 * Math.min(1, long * (going ? 1.4 : .5))); b.tip = Math.sin(t * 6.283) * (going ? .5 : .15) * (1 - t * .5);
+  if(along >= 1){ const over = along - 1; b.lift = b.tip = 0; if(kindAt(b.x, b.z) !== ICE){ press(b.x + s * .04, b.z + c * .04, b.yaw); footfall(b); } const was = swing; swing = -1; if(going){ lift(1 - was); along = Math.min(.3, over); } }
+}
+function lift(i){ const b = BOOT[i]; swing = i; along = 0; b.fx = b.x; b.fz = b.z; b.fy = b.yaw; }
+
+let pA, pB, legsIn = 1; const M = new Float32Array(16), FEET = [[0, 0, 0], [0, 0, 0]], TARGET = [0, 1].map(() => ({x:0, y:0, z:0, yaw:0, tip:0, thigh:null, shin:null, foot:null}));
+const segment = (d, lat) => { const y = [-d[0], -d[1], -d[2]], k = dot(lat, y), x = norm([lat[0] - y[0] * k, lat[1] - y[1] * k, lat[2] - y[2] * k]), z = cross(x, y); return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]; };
+function legs(b, H, R){      // thigh, shin and boot worked out from where the boot has to be (the clip still moves everything above)
+  const n = BODY.rig.bones[b], i = n.endsWith('L') ? 0 : 1, T = TARGET[i], part = n.slice(0, -1); if(part !== 'thigh' && part !== 'shin' && part !== 'foot') return;
+  if(part === 'thigh'){
+    const l1 = .2925, l2 = .344, hip = [H[b * 3], H[b * 3 + 1], H[b * 3 + 2]], lat = [Math.cos(T.yaw * .5), 0, -Math.sin(T.yaw * .5)]; let d = [T.x - hip[0], T.y - hip[1], T.z - hip[2]], L = Math.hypot(...d), tip = T.tip; const flat = Math.hypot(d[0], d[2]), most = l1 + l2 - .006;
+    if(L > most && flat < most){ const up = Math.min(.10, -d[1] - Math.sqrt(most * most - flat * flat)); if(up > 0){ d[1] += up; tip += Math.min(.7, up / .15) * (d[2] < 0 ? 1 : 0); } L = Math.hypot(...d); }      // too far behind to reach flat: the heel comes up
+    const q = clamp(L, .2, most), dir = norm(d), a = Math.acos(clamp((l1 * l1 + q * q - l2 * l2) / (2 * l1 * q), -1, 1)), fw = norm(cross(dir, lat)), td = dir.map((v, k) => v * Math.cos(a) + fw[k] * Math.sin(a)), sd = norm(dir.map((v, k) => v * q - td[k] * l1));
+    T.thigh = segment(td, lat); T.shin = segment(sd, lat); const cy = Math.cos(T.yaw), sy = Math.sin(T.yaw), cp = Math.cos(tip), sp = Math.sin(tip); T.foot = [cy, sy * sp, sy * cp, 0, cp, -sp, -sy, cy * sp, cy * cp];
+  }
+  const o = b * 9, N = T[part]; if(legsIn > .999){ R.set(N, o); return; } blendLeg(b, o, N, R); if(part !== 'foot') T.last = onTop(b, o, part === 'thigh' ? .2925 : .344, part === 'thigh' ? .10 : .09, H, R); else if(T.last){ const d = T.last.d, t = T.last.t, x = norm([R[o], R[o + 3], R[o + 6]]), z = norm([0, 1, 2].map(j => mix(R[o + j * 3 + 2], d[j] - (j === 1 ? .15 : 0), t))), y = norm(cross(z, x)), X = cross(y, z); for(let j = 0; j < 3; j++){ R[o + j * 3] = X[j]; R[o + j * 3 + 1] = y[j]; R[o + j * 3 + 2] = z[j]; } }
+}
+function blendLeg(b, o, N, R){ const C = k => norm([0, 1, 2].map(j => mix(R[o + j * 3 + k], N[j * 3 + k], legsIn))), y = C(1), x0 = C(0), k = dot(x0, y), x = norm(x0.map((v, j) => v - y[j] * k)), z = cross(x, y); for(let j = 0; j < 3; j++){ R[o + j * 3] = x[j]; R[o + j * 3 + 1] = y[j]; R[o + j * 3 + 2] = z[j]; }
+}
+// The fall was made for deep snow. On ice his knees and boots would go through it, so a shin that would dip below lies along the top instead.
+let floor_ = -9;
+function onTop(b, o, long, thick, H, R){
+  const d = [-R[o + 1], -R[o + 4], -R[o + 7]], low = floor_ + thick - (H[b * 3 + 1] + d[1] * long); if(low <= 0) return null; const flat = Math.hypot(d[0], d[2]), h = flat > .05 ? [d[0] / flat, d[2] / flat] : [0, -1], dy = clamp((floor_ + thick - H[b * 3 + 1]) / long, -1, .9), l = Math.sqrt(1 - dy * dy), to = [h[0] * l, dy, h[1] * l]; R.set(segment(to, [R[o], R[o + 3], R[o + 6]]), o); return {d:to, t:clamp(low / .12, 0, 1)};
+}
 function pose(dt){
-  const m = BODY; pA ??= rigPose(m.rig.bones.length); pB ??= rigPose(m.rig.bones.length); me.mv += (me.moving - me.mv) * (1 - Math.exp(-dt * 8)); if(me.mv < .004) me.mv = 0;
-  clipAt(m.clips.walk, (Math.sin(me.phase) * me.mv + 1) / 2, pA); let drop = 0; if(me.down > me.dnPrev + .05) me.dn0 = me.down; me.dnPrev = me.down;
-  if(me.down > 0){ const s = clamp(1 - me.down / me.dn0, 0, 1); clipAt(m.clips.faceplant, s, pB); poseMix(pA, pB, smooth(0, .05, s) * (1 - smooth(.95, 1, s)), pA); drop = Math.max(0, m.rig.snow - me.sink) * clamp((m.rig.stand - pA.p[1]) / (m.rig.stand - m.rig.lie), 0, 1); }
-  skin(m, pA); const s = Math.sin(me.yaw) * TALL, c = Math.cos(me.yaw) * TALL, y = me.y - me.sink - drop; M.set([c, 0, -s, 0, 0, TALL, 0, 0, s, 0, c, 0, me.x, y, me.z, 1]);
-  ['footL', 'footR'].forEach((b, i) => { const k = m.rig.bones.indexOf(b) * 3, p = m.H, fx = p[k], fy = p[k + 1], fz = p[k + 2] + .04; FEET[i] = [me.x + c * fx + s * fz, Math.max(me.y, y + TALL * (fy - .17)), me.z - s * fx + c * fz]; });
+  const m = BODY, sn = Math.sin(me.yaw), cs = Math.cos(me.yaw); pA ??= rigPose(m.rig.bones.length); pB ??= rigPose(m.rig.bones.length);
+  const ahead = b => (b.x - me.x) * sn + (b.z - me.z) * cs; clipAt(m.clips.walk, .5 + .5 * clamp((ahead(BOOT[0]) - ahead(BOOT[1])) / .72, -1, 1), pA);      // arms and shoulders follow the feet
+  const want = me.down > 0 ? 0 : clamp(turnTo(me.yaw, me.want) * .6, -.75, .75); me.look += (want - me.look) * Math.min(1, dt * 9); if(Math.abs(me.look) < .01 && !want) me.look = 0;
+  if(me.look){ const h = m.rig.bones.indexOf('head') * 4, a = Math.sin(me.look / 2), w = Math.cos(me.look / 2), [x, y, z, k] = pA.q.slice(h, h + 4); pA.q.set([w * x + a * z, w * y + a * k, w * z - a * x, w * k - a * y], h); }      // he looks where he's about to turn
+  let drop = 0; if(me.down > me.dnPrev + .05) me.dn0 = me.down; me.dnPrev = me.down; legsIn = 1;
+  if(me.down > 0){ const s = clamp(1 - me.down / me.dn0, 0, 1), k = smooth(0, .06, s) * (1 - smooth(.9, 1, s)); clipAt(m.clips.faceplant, s, pB); poseMix(pA, pB, k, pA); legsIn = 1 - k; drop = Math.max(0, m.rig.snow - me.sink) * clamp((m.rig.stand - pA.p[1]) / (m.rig.stand - m.rig.lie), 0, 1); }
+  const y = me.y - me.sink - drop; M.set([cs * TALL, 0, -sn * TALL, 0, 0, TALL, 0, 0, sn * TALL, 0, cs * TALL, 0, me.x, y, me.z, 1]);
+  BOOT.forEach((b, i) => { const dx = b.x - me.x, dz = b.z - me.z, g = height(b.x, b.z) - sinkAt(b.x, b.z) + b.lift, T = TARGET[i]; T.x = (dx * cs - dz * sn) / TALL; T.z = (dx * sn + dz * cs) / TALL; T.y = (g - (me.y - me.sink)) / TALL + .172; T.yaw = turnTo(me.yaw, b.yaw); T.tip = b.tip; });
+  floor_ = (me.y - y) / TALL; pA.p[1] = me.down > 0 ? pA.p[1] : mix(pA.p[1], .795, .55) - .012; skin(m, pA, legs);
+  ['footL', 'footR'].forEach((b, i) => { const k = m.rig.bones.indexOf(b) * 3, p = m.H, fx = p[k] * TALL, fz = (p[k + 2] + .04) * TALL; FEET[i] = [me.x + cs * fx + sn * fz, Math.max(me.y, y + TALL * (p[k + 1] - .17)), me.z - sn * fx + cs * fz]; });
 }
+
+// ---- sound: the site's own footsteps in the snow, quiet, never two alike; nothing until the first tap or key
+const STEPS = [.74, .51, .53]; let ears, master, quiet_ = false, lastStep = -1; const tracks = []; try { quiet_ = localStorage.quiet === '1'; } catch {}      // the same switch as the cabin's
+function listen(){ if(quiet_) return; const A = window.AudioContext || window.webkitAudioContext; if(!A) return; if(!ears){ ears = new A({latencyHint:'interactive'}); master = ears.createGain(); master.connect(ears.destination); STEPS.forEach((v, i) => fetch(ver(`sounds/step-snow-${i + 1}.wav`)).then(r => { if(!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => ears.decodeAudioData(b)).then(b => { tracks[i] = b; }).catch(() => {})); } if(ears.state === 'suspended' && !document.hidden) ears.resume(); }
+function footfall(b){
+  if(quiet_ || ears?.state !== 'running') return; let i; do i = Math.random() * 3 | 0; while(i === lastStep); lastStep = i; if(!tracks[i]) return;
+  const s = ears.createBufferSource(), g = ears.createGain(), d = camAt(b.x, me.y, b.z)[2]; s.buffer = tracks[i]; s.playbackRate.value = .9 + Math.random() * .2; g.gain.value = STEPS[i] * .30 * (kindAt(b.x, b.z) === 3 ? .55 : 1) * (.85 + Math.random() * .3) * clamp(9 / d, .35, 1.1) * clamp(.4 + .4 * Math.hypot(me.vx, me.vz), .4, 1); s.connect(g).connect(master); s.start(); if(DEBUG) heard.push([i, +g.gain.value.toFixed(3)]);
+}
+const heard = [];
+function hush(){ quiet_ = !quiet_; try { localStorage.quiet = quiet_ ? '1' : ''; } catch {} face(); if(!quiet_) listen(); if(master) master.gain.setTargetAtTime(quiet_ ? 0 : 1, ears.currentTime, .06); say(quiet_ ? 'Sound off.' : 'Sound on.'); }
+const face = () => { $('sound').setAttribute('aria-pressed', !quiet_); $('sound').firstChild.src = ver(quiet_ ? 'ui/quiet.png' : 'ui/sound.png'); }; face(); $('sound').onclick = hush;
+for(const n of ['pointerdown', 'pointerup', 'keydown']) addEventListener(n, listen, true);      // a finger only counts once it's lifted, a mouse at once
+document.addEventListener('visibilitychange', () => { if(ears) document.hidden ? ears.suspend() : quiet_ || ears.resume(); });
 
 // ---- one picture
 let PW = 0, PH = 0, X0 = 0, Y0 = 0, SCALE = 1, sunA, sunB, frames = 0;
-const camAt = (x, y, z) => { const V = cam.VP, w = V[3] * x + V[7] * y + V[11] * z + V[15]; return [((V[0] * x + V[4] * y + V[8] * z + V[12]) / w + 1) / 2 * W, (1 - (V[1] * x + V[5] * y + V[9] * z + V[13]) / w) / 2 * H, w]; };
+const camAt = (x, y, z, c = cam) => { const V = c.VP, w = V[3] * x + V[7] * y + V[11] * z + V[15]; return [((V[0] * x + V[4] * y + V[8] * z + V[12]) / w + 1) / 2 * W, (1 - (V[1] * x + V[5] * y + V[9] * z + V[13]) / w) / 2 * H, w]; };
 function follow(now){      // on a narrow screen: keep him in view, moving the picture by whole pixels and only when he nears an edge
   const [px, py] = camAt(me.x, me.y + .9, me.z), one = (o, p, size, full, m) => { const want = clamp(clamp(o, p - size + m, p - m), 0, full - size); return clamp(Math.round(now ? want : o + clamp((want - o) * .25, -9, 9) + Math.sign(want - o) * .3), 0, full - size); };
   const x = one(X0, px, PW, W, Math.min(120, PW * .3)), y = one(Y0, py, PH, H, Math.min(70, PH * .3)), moved = x !== X0 || y !== Y0; X0 = x; Y0 = y; return moved;
+}
+const sees = (c, x, z, edge) => { const [u, v, w] = camAt(x, height(x, z), z, c), top = camAt(x, height(x, z) + 1.8, z, c)[1]; return w > 2.6 && u > edge && u < W - edge && v < H - 4 && top > 4; };
+let since = 9;
+function director(dt){      // the near camera has the pool and the foot of the ice; there is slack between coming and going so it can't flicker
+  since += dt; const {a, b} = CAMS; if(!b || since < 1) return false; const to = cam === a ? me.z < -1.1 && sees(b, me.x, me.z, 40) ? b : a : me.z > -.1 || !sees(b, me.x, me.z, 14) ? a : b;
+  if(to === cam) return false; cam = to; since = 0; follow(true); if(held){ held.cut = true; held.moved = false; } return true;
 }
 const box = u => gl.uniform4f(u.gBox, GR.x - GR.h / 2, GR.z - GR.h / 2, GR.nx * GR.h, GR.nz * GR.h);
 function body(rt, MM, mirror){
@@ -244,7 +303,7 @@ addEventListener('keydown', e => { if(!KEY[e.code] || e.ctrlKey || e.metaKey || 
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); held = null; });
 const aim = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / SCALE, (e.clientY - r.top) / SCALE]; };
 stage.addEventListener('pointerdown', e => { if(e.button || !cam) return; held = {id:e.pointerId, p:aim(e), moved:true}; try { stage.setPointerCapture(e.pointerId); } catch {} asked = 0; wake(); });
-stage.addEventListener('pointermove', e => { if(held?.id !== e.pointerId) return; const p = aim(e); if(Math.hypot(p[0] - held.p[0], p[1] - held.p[1]) > 6){ held.p = p; held.moved = true; } });
+stage.addEventListener('pointermove', e => { if(held?.id !== e.pointerId) return; const p = aim(e); if(Math.hypot(p[0] - held.p[0], p[1] - held.p[1]) > (held.cut ? 22 : 6)){ held.p = p; held.moved = true; held.cut = false; } });      // after a cut the finger has to mean it
 for(const n of ['pointerup', 'pointercancel']) stage.addEventListener(n, e => { if(held?.id !== e.pointerId) return; if(held.moved) lead(); held = null; });
 function lead(){ if(me.down > 0 && held) return; held.moved = false; walkTo(pointed(held.p[0] + X0, held.p[1] + Y0)); }
 stage.addEventListener('contextmenu', e => e.preventDefault());
@@ -254,16 +313,16 @@ let running = false, then = 0, quiet = 0;
 function wake(){ quiet = 0; if(running || !cam || document.hidden) return; running = true; then = performance.now() - 1000 / FPS; requestAnimationFrame(tick); }
 function tick(now){ if(!running) return; requestAnimationFrame(tick); const dt = now - then; if(dt < 1000 / FPS - 2) return; then = dt > 200 ? now : then + 1000 / FPS; advance(1 / FPS); }
 function advance(dt){
-  if(held?.moved && (asked -= dt) <= 0){ asked = .12; lead(); } const w = wish(); if(w) me.path = me.goal = null; for(let i = 0; i < 3; i++) step(dt / 3, w); pose(dt); const slid = follow(); draw();
-  if(!w && !held?.moved && !me.path && me.down <= 0 && me.mv === 0 && !slid && Math.hypot(me.vx, me.vz) < .02 && ++quiet > 3){ me.vx = me.vz = 0; running = false; }
+  if(held?.moved && (asked -= dt) <= 0){ asked = .12; lead(); } const w = wish(); if(w) me.path = me.goal = null; for(let i = 0; i < 3; i++) step(dt / 3, w); director(dt); pose(dt); const slid = follow(); if(slid && held && !held.cut) held.moved = true; draw();
+  if(!w && !held?.moved && !me.path && me.down <= 0 && swing < 0 && !me.look && !slid && Math.hypot(me.vx, me.vz) < .02 && ++quiet > 3){ me.vx = me.vz = me.spin = 0; running = false; }
 }
 document.addEventListener('visibilitychange', () => { if(document.hidden) running = false; else wake(); }); addEventListener('gamepadconnected', () => setInterval(() => { if(!running && wish()) wake(); }, 100), {once:true});
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; }); canvas.addEventListener('webglcontextrestored', () => location.reload());
 addEventListener('resize', () => cam && fit());
 
 load().then(() => {
-  [me.x, me.z] = SC.start; me.y = height(me.x, me.z); pose(1); fit(); canvas.dataset.ready = 1;
-  if(DEBUG) window.__walk = {me, advance, draw, pose, step, height, kindAt, open, route, walkTo, pointed, camAt, GR, stop(){ running = false; }, get running(){ return running; }, get frames(){ return frames; }, get cam(){ return cam; }, get view(){ return [X0, Y0, PW, PH, SCALE]; },
-    bench(n){ const t = performance.now(), b = new Uint8Array(4); for(let i = 0; i < n; i++){ me.phase += .3; pose(.05); draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); } return (performance.now() - t) / n; },
-    put(x, z, yaw, ph = 0, mv = 0){ Object.assign(me, {x, z, y:height(x, z), yaw, phase:ph, moving:mv, mv, vx:0, vz:0, path:null, goal:null, down:0, sink:sinkAt(x, z)}); pose(0); follow(true); draw(); }};
+  [me.x, me.z] = SC.start; me.y = height(me.x, me.z); standStill(); pose(1); fit(); canvas.dataset.ready = 1; if(SC.cams.b) loadCam('b').catch(() => {});      // the second view comes along behind
+  if(DEBUG) window.__walk = {me, get BODY(){ return BODY; }, FEET, BOOT, heard, get ears(){ return ears?.state; }, CAMS, advance, draw, pose, step, height, kindAt, open, route, walkTo, pointed, camAt, sees, GR, M, stop(){ running = false; }, get swing(){ return swing; }, get running(){ return running; }, get frames(){ return frames; }, get cam(){ return cam === CAMS.b ? 'b' : 'a'; }, set cam(k){ cam = CAMS[k]; since = 0; follow(true); }, get view(){ return [X0, Y0, PW, PH, SCALE]; },
+    bench(n){ const t = performance.now(), b = new Uint8Array(4); for(let i = 0; i < n; i++){ pose(.05); draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); } return (performance.now() - t) / n; },
+    put(x, z, yaw, walked = 0){ Object.assign(me, {x, z, y:height(x, z), yaw, want:yaw, vx:0, vz:0, sp:0, spin:0, look:0, path:null, goal:null, down:0, calm:9, sink:sinkAt(x, z)}); standStill(); for(let i = 0; i < walked; i++) step(1 / 60, [Math.sin(yaw), Math.cos(yaw)]); pose(0); follow(true); draw(); }};
 }).catch(e => { console.error(e); say('Something didn’t load. Try again in a moment.'); });
