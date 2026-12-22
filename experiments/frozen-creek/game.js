@@ -183,7 +183,7 @@ async function pixels(url){
   return g.getImageData(0, 0, c.width, c.height).data;
 }
 async function loadWorld(){
-  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=b6bd9cb0').then(r => r.json()), fetch('world/world.json?v=b6bd9cb0').then(r => r.json()), pixels('world/valley.png?v=b6bd9cb0'), pixels('world/forest.png?v=b6bd9cb0')]);
+  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=392bf793').then(r => r.json()), fetch('world/world.json?v=392bf793').then(r => r.json()), pixels('world/valley.png?v=392bf793'), pixels('world/forest.png?v=392bf793')]);
   VJ = vj; WJ = wj; CELL = vj.cell; NC = vj.columns; NR = vj.rows; X0 = vj.x0; Z0 = -vj.y1;
   const n = NC * NR, Q = new Int32Array(n); HT = new Float32Array(n); SURF = new Uint8Array(n); FOREST = new Uint8Array(n);
   for(let j = 0, k = 0; j < NR; j++) for(let i = 0; i < NC; i++, k++){      // each height is stored as its change from what its neighbours predict
@@ -977,48 +977,119 @@ function buildRibbons(){
 
 // ---- The yard: simple versions of the cabin and everything around it, from the cabin's own measurements (world.json boxes)
 const LOG = [.45, .3, .19], LOG2 = [.38, .25, .15], SEAM = [.22, .15, .1], BOARD = [.34, .25, .18], SNOWW = [.93, .95, .99], WARM = [.9, .66, .38], WOOD = [.5, .37, .24], IRON = [.2, .2, .21], RUST = [.45, .24, .14];
+// The cabin itself, measured from the HD scene (rig/cabin_ref/measurements.md; cabin's map, x east, y north, z up): round logs 0.224 m
+// thick in 0.208 m courses, the side walls half a course up, every log running on past the corners to x -4.62 / 2.72, y +-2.72. The
+// roof ridge runs east-west over y 0 at a pitch of 0.8 (38.7 degrees) down to the eaves at y +-2.52, then the front carries on at a
+// shallow 0.14 over the porch to y -4.85; log gables east and west, the east one with the loft window. Thick snow on all of it.
+const CAB = {xw:-4.31, xe:2.41, yf:-2.41, yb:2.41, r:.112, lh:.208, z0:-.28, top:2.6, endW:-4.62, endE:2.72, endY:2.72,
+  ridge:4.616, slope:.8, brk:-2.52, porchY:-4.85, back:3.15, rx0:-5.13, rx1:3.23, board:.13, snow:.3};
+const cabRoofZ = y => y > CAB.brk ? CAB.ridge - Math.abs(y) * CAB.slope : CAB.ridge + CAB.brk * CAB.slope - (CAB.brk - y) * .14;      // top of the boards
+function buildCabin(m, B){
+  const C = CAB, P = (x, y, z) => [x, z, -y], D = (x, y, z) => ({dir:[x, z, -y]}), r = C.r;
+  const LOGHI = [.47, .31, .17], LOGLO = [.31, .19, .10], ENDS = [.64, .46, .27], DARK = [.22, .14, .08], MID = [.40, .26, .14], LIGHT = [.56, .39, .22],
+    TEAL = [.20, .37, .41], GLASSW = [.95, .70, .40], PIPE = [.40, .42, .44];
+  // a log course on a wall: two faces, the upper one catching the light and the lower one in shade, so every course shows
+  const courseX = (y, s, xa, xb, zc) => {      // wall along x at y, s = which way is out (-1 south, +1 north)
+    const a = y + s * .55 * r, b = y + s * r;
+    m.quad(P(xa, b, zc), P(xb, b, zc), P(xb, a, zc + r * .93), P(xa, a, zc + r * .93), LOGHI, D(0, s, .8));
+    m.quad(P(xa, a, zc - r * .93), P(xb, a, zc - r * .93), P(xb, b, zc), P(xa, b, zc), LOGLO, D(0, s, -.8)); };
+  const courseY = (x, s, ya, yb, zc) => {      // wall along y at x, s = -1 west, +1 east
+    const a = x + s * .55 * r, b = x + s * r;
+    m.quad(P(b, ya, zc), P(b, yb, zc), P(a, yb, zc + r * .93), P(a, ya, zc + r * .93), LOGHI, D(s, 0, .8));
+    m.quad(P(a, ya, zc - r * .93), P(a, yb, zc - r * .93), P(b, yb, zc), P(b, ya, zc), LOGLO, D(s, 0, -.8)); };
+  // the walls: a solid core, then the courses on the outside; the front and back walls' logs at z0 + k lh, the ends' half a course up
+  B(C.xw - .06, C.yf - .06, C.z0 - .1, C.xe + .06, C.yb + .06, C.top, DARK);
+  for(let z = C.z0; z < C.top + .01; z += C.lh){ courseX(C.yf, -1, C.endW, C.endE, z); courseX(C.yb, 1, C.endE, C.endW, z); }
+  for(let z = C.z0 - C.lh / 2; z < C.top + .01; z += C.lh){ courseY(C.xw, -1, C.endY, -C.endY, z); courseY(C.xe, 1, -C.endY, C.endY, z); }
+  // the gables: the end walls' logs carry on up under the roof, each course shorter
+  for(const [x, s] of [[C.xw, -1], [C.xe, 1]]){
+    B(x - .06, -2.2, C.top - .05, x + .06, 2.2, C.top + .1, DARK);
+    m.quad(P(x + s * .02, -2.52, C.top - .05), P(x + s * .02, 2.52, C.top - .05), P(x + s * .02, 0, C.ridge - .2), P(x + s * .02, 0, C.ridge - .2), DARK, D(s, 0, 0));
+    for(let z = C.top + C.lh / 2; z < C.ridge - .3; z += C.lh){ const hw = (C.ridge - .2 - z) / C.slope; if(hw < .25) break;
+      if(s > 0 && z > 3.16 && z < 3.96){ if(hw > .53){ courseY(x, s, -hw, -.51, z); courseY(x, s, .51, hw, z); } } else courseY(x, s, -hw, hw, z); }
+  }
+  // the log ends past each corner: the end grain of every course, front and back walls' ends facing east-west, the end walls' facing north-south
+  for(const [x, sx] of [[C.endW, -1], [C.endE, 1]]) for(const [y, sy] of [[C.yf, -1], [C.yb, 1]]){
+    const xc = sx < 0 ? C.xw : C.xe, yc = y;
+    B(Math.min(x, xc), yc - r * .9, C.z0 - r, Math.max(x, xc), yc + r * .9, C.top + r * .6, DARK);
+    for(let z = C.z0; z < C.top + .01; z += C.lh) m.quad(P(x + sx * .004, yc - r * .85, z - r * .85), P(x + sx * .004, yc + r * .85, z - r * .85), P(x + sx * .004, yc + r * .85, z + r * .85), P(x + sx * .004, yc - r * .85, z + r * .85), ENDS, D(sx, 0, 0));
+    const ye = sy * C.endY;
+    B(xc - r * .9, Math.min(ye, yc), C.z0 - C.lh / 2 - r, xc + r * .9, Math.max(ye, yc), C.top + r * .6, DARK);
+    for(let z = C.z0 - C.lh / 2; z < C.top + .01; z += C.lh) m.quad(P(xc - r * .85, ye + sy * .004, z - r * .85), P(xc + r * .85, ye + sy * .004, z - r * .85), P(xc + r * .85, ye + sy * .004, z + r * .85), P(xc - r * .85, ye + sy * .004, z + r * .85), ENDS, D(0, sy, 0));
+  }
+  // windows: a dark frame standing just proud of the logs, warm light through the panes, a cross bar, a sill with snow on it
+  const winX = (xa, xb, y, s, za = 1.05, zb = 1.85) => { const f = .065, o = y + s * (r + .02);
+    B(xa - f, Math.min(o, y), za - .02, xb + f, Math.max(o, y), zb + f, DARK);
+    const g = y + s * (r + .025); m.quad(P(xa, g, za), P(xb, g, za), P(xb, g, zb), P(xa, g, zb), GLASSW, D(0, s, 0));
+    const c = y + s * (r + .03), xm = (xa + xb) / 2, zm = (za + zb) / 2;
+    m.quad(P(xm - .018, c, za), P(xm + .018, c, za), P(xm + .018, c, zb), P(xm - .018, c, zb), DARK, D(0, s, 0)); m.quad(P(xa, c, zm - .018), P(xb, c, zm - .018), P(xb, c, zm + .018), P(xa, c, zm + .018), DARK, D(0, s, 0));
+    B(xa - f - .04, Math.min(y, y + s * (r + .09)), za - f - .02, xb + f + .04, Math.max(y, y + s * (r + .09)), za - .02, MID);
+    B(xa - f, Math.min(y + s * r, y + s * (r + .1)), za - .02, xb + f, Math.max(y + s * r, y + s * (r + .1)), za + .03, SNOWW); };
+  winX(-3.6, -2.9, C.yf, -1); winX(-1.7, -1.0, C.yf, -1); winX(-2.67, -2.05, C.yb, 1); winX(.15, .77, C.yb, 1);
+  { const x = C.xe, o = x + r + .02, g = x + r + .025, c = x + r + .03, f = .065, za = 3.22, zb = 3.9;      // the loft window, high in the east gable
+    B(x, -.48 - f, za - .02, o, .48 + f, zb + f, DARK); m.quad(P(g, -.48, za), P(g, .48, za), P(g, .48, zb), P(g, -.48, zb), GLASSW, D(1, 0, 0));
+    m.quad(P(c, -.018, za), P(c, .018, za), P(c, .018, zb), P(c, -.018, zb), DARK, D(1, 0, 0)); m.quad(P(c, -.48, 3.542), P(c, .48, 3.542), P(c, .48, 3.578), P(c, -.48, 3.578), DARK, D(1, 0, 0));
+    B(x, -.48 - f - .04, za - f - .02, x + r + .09, .48 + f + .04, za - .02, MID); }
+  // the door: teal boards in a dark frame, a window in its top half, iron strap hinges on the west, a brass latch on the east
+  { const y = C.yf, o = y - r - .02, d = y - r - .045;
+    B(-.18, o, 0, .88, y, 2.08, DARK); B(-.1, d, .01, .8, y, 1.99, TEAL);
+    m.quad(P(.58, d - .003, 1.33), P(.11, d - .003, 1.33), P(.11, d - .003, 1.81), P(.58, d - .003, 1.81), GLASSW, D(0, -1, 0));
+    for(const z of [.5, 1.12]) m.quad(P(.45, d - .004, z), P(-.1, d - .004, z), P(-.1, d - .004, z + .055), P(.45, d - .004, z + .055), IRON, D(0, -1, 0));
+    B(.69, d - .03, .88, .75, d, 1.06, [.79, .64, .31]); }
+  // the porch: a plank floor out to y -4.6, five log posts holding a log beam under the porch roof, rails with balusters, two steps
+  { const FR = -4.6, PY = -4.45, ft = -.04, beam = cabRoofZ(PY) - .22;
+    B(-4.5, FR, -.1, 2.6, C.yf - .1, ft, MID); B(-4.45, FR - .02, -.42, 2.55, FR + .06, -.1, DARK);
+    for(let i = 1; i < 12; i++){ const y = -2.75 - i * .185 + .17; m.quad(P(-4.5, y - .006, ft + .002), P(2.6, y - .006, ft + .002), P(2.6, y + .006, ft + .002), P(-4.5, y + .006, ft + .002), DARK, D(0, 0, 1)); }
+    for(const x of [-4.35, -1.95, -.36, 1.08, 2.45]) m.cone(x, ft, -PY, .085, .085, beam - ft, 6, LOGLO, ENDS, Math.PI / 6);
+    m.beam(P(-4.8, PY, beam + .05), P(2.9, PY, beam + .05), .18, .18, LOGLO);
+    m.quad(P(-4.8, PY - .09, beam - .04), P(-4.8, PY + .09, beam - .04), P(-4.8, PY + .09, beam + .14), P(-4.8, PY - .09, beam + .14), ENDS, D(-1, 0, 0));
+    m.quad(P(2.9, PY + .09, beam - .04), P(2.9, PY - .09, beam - .04), P(2.9, PY - .09, beam + .14), P(2.9, PY + .09, beam + .14), ENDS, D(1, 0, 0));
+    const rail = (ax, ay, bx, by) => { const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / .16)), dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy), ox = -dy / l * .02, oy = dx / l * .02;
+      for(const z of [.1, .72]) m.beam(P(ax, ay, z), P(bx, by, z), .07, .07, LIGHT);
+      for(let i = 1; i < n; i++){ const x = ax + dx * i / n, y = ay + dy * i / n;
+        for(const s of [1, -1]) m.quad(P(x - s * oy, y + s * ox, .1), P(x + s * oy, y - s * ox, .1), P(x + s * oy, y - s * ox, .72), P(x - s * oy, y + s * ox, .72), LIGHT, D(s * ox * 50, s * oy * 50, 0)); } };
+    rail(-4.35, PY, -1.95, PY); rail(-1.95, PY, -.36, PY); rail(1.08, PY, 2.45, PY); rail(2.45, PY, 2.45, -2.6); rail(-4.35, PY, -4.35, -2.6);
+    B(-.28, FR - .3, -.4, 1.0, FR - .02, -.15, MID); B(-.28, FR - .58, -.4, 1.0, FR - .3, -.27, MID);
+    B(-.28, FR - .3, -.15, 1.0, FR - .17, -.11, SNOWW); B(-.28, FR - .58, -.27, 1.0, FR - .35, -.22, SNOWW);
+    // the drift along the front of the porch (gap at the steps), and the three snowy shrubs beside it
+    for(const [xa, xb] of [[-5.35, -.35], [1.07, 2.75]]) m.hexa([P(xa, -5.52, -.4), P(xb, -5.52, -.4), P(xb, -4.6, -.4), P(xa, -4.6, -.4), P(xa + .3, -5.3, -.2), P(xb - .3, -5.3, -.2), P(xb - .1, -4.66, -.02), P(xa + .1, -4.66, -.02)], SNOWW);
+    for(const [cx, cy, rr, h] of [[-1.83, -5.49, .7, .5], [-1.33, -5.32, .5, .4], [-5.12, -5.4, .9, .6]]){ m.cone(cx, -.45, -cy, rr, rr * .8, h * .4, 7, [.16, .27, .24]); m.cone(cx, -.45 + h * .4, -cy, rr * .85, rr * .25, h * .6, 7, SNOWW, SNOWW); }
+    // split wood stacked on the porch east of the door, snowshoes hung on the wall above it, the lantern by the door
+    B(1.304, -3.11, ft, 2.424, -2.65, .76, DARK); for(let k = 0; k < 6; k++) for(let j = 0; j < 5; j++){ const x = 1.39 + k * .17 + (j % 2) * .08, z = ft + .09 + j * .155; if(x < 2.36) m.quad(P(x - .07, -3.115, z - .068), P(x + .07, -3.115, z - .068), P(x + .07, -3.115, z + .068), P(x - .07, -3.115, z + .068), ENDS, D(0, -1, 0)); }
+    for(const s of [-1, 1]){ const x = 1.85 + s * .1, y = C.yf - r - .03; m.quad(P(x - .1, y, 1.0), P(x + .1, y, 1.0), P(x + .12, y, 1.88), P(x - .12, y, 1.88), [.66, .5, .32], D(0, -1, 0)); } }
+  // the roof: boards in three planes (front slope, porch, back slope), fascia boards along the gables and the porch edge,
+  // then the snow, a thick blanket on every plane with its rim rounded over the edges; icicles along the porch eave
+  const edges = [[C.porchY, C.brk], [C.brk, 0], [0, C.back]];
+  for(const [a, c] of edges){ const za = cabRoofZ(a), zc = cabRoofZ(c);
+    m.hexa([P(C.rx0, a, za - C.board), P(C.rx1, a, za - C.board), P(C.rx1, c, zc - C.board), P(C.rx0, c, zc - C.board), P(C.rx0, a, za), P(C.rx1, a, za), P(C.rx1, c, zc), P(C.rx0, c, zc)], DARK);
+    for(const x of [C.rx0 - .03, C.rx1 + .03]) m.hexa([P(x - .035, a, za - .2), P(x + .035, a, za - .2), P(x + .035, c, zc - .2), P(x - .035, c, zc - .2), P(x - .035, a, za + .03), P(x + .035, a, za + .03), P(x + .035, c, zc + .03), P(x - .035, c, zc + .03)], MID); }
+  { const z = cabRoofZ(C.porchY); B(C.rx0 - .06, C.porchY - .05, z - .2, C.rx1 + .06, C.porchY + .02, z + .03, MID); }
+  const sx0 = C.rx0 - .1, sx1 = C.rx1 + .1, sz = y => (y > C.brk ? C.ridge - Math.sqrt(y * y + .03) * C.slope + .12 : cabRoofZ(y)) + .01;
+  const xs = [sx0, sx0 + .22, sx1 - .22, sx1], ys = [C.porchY - .12, C.porchY + .1, -3.7, C.brk, -1.2, -.25, 0, .25, 1.2, C.back - .1, C.back + .08], nx = xs.length - 1, ny = ys.length - 1;
+  const SP = (i, j, up = true) => P(xs[i], ys[j], sz(ys[j]) - .01 + (up ? (i % nx ? 1 : .45) * (j % ny ? 1 : .45) * C.snow : -.02));
+  for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++) m.quad(SP(i, j), SP(i + 1, j), SP(i + 1, j + 1), SP(i, j + 1), SNOWW, D(0, 0, 1));
+  for(let j = 0; j < ny; j++) for(const i of [0, nx]) m.quad(SP(i, j, false), SP(i, j + 1, false), SP(i, j + 1), SP(i, j), SNOWW, D(i ? 1 : -1, 0, 0));
+  for(let i = 0; i < nx; i++) for(const j of [0, ny]) m.quad(SP(i, j, false), SP(i + 1, j, false), SP(i + 1, j), SP(i, j), SNOWW, D(0, j ? 1 : -1, 0));
+  { const z = cabRoofZ(C.porchY) - .2; for(let i = 0; i < 26; i++){ const x = C.rx0 + .15 + i * (C.rx1 - C.rx0 - .3) / 25 + (hash(i, 3) - .5) * .12, l = .12 + hash(i, 7) * .2, y = C.porchY - .06;
+    m.tri(P(x - .025, y, z), P(x + .025, y, z), P(x, y, z - l), [.86, .9, .95], D(0, -1, 0)); } }
+  // the stovepipe, on the back slope above the hearth, with a collar where it comes through and a cap on top
+  { const x = -.95, y = 1.7, zr = cabRoofZ(y), top = C.ridge + 1.15;
+    m.cone(x, zr - .1, -y, .1, .1, top - zr + .1, 8, PIPE); m.cone(x, top - .95 , -y, .112, .112, .03, 8, IRON); m.cone(x, top - .5, -y, .112, .112, .03, 8, IRON);
+    m.cone(x, top + .09, -y, .19, .02, .11, 8, PIPE); m.cone(x, zr + .05, -y, .2, .11, .2, 8, PIPE, SNOWW); }
+  // the porch lantern on its bracket by the door
+  { const [a, b] = WJ.boxes['Porch lantern body']; B(a[0], a[1], a[2], b[0], b[1], b[2], IRON); const [c, d] = WJ.boxes['Porch lantern glass']; B(c[0] - .01, c[1] - .01, c[2], d[0] + .01, d[1] + .01, d[2], WARM);
+    B(1.26, -2.73, 1.92, 1.28, C.yf - r, 1.99, IRON); }
+}
 function buildYard(){
   const m = new Mesh(), B = (x0, y0, z0, x1, y1, z1, col) => m.box(x0, z0, -y1, x1, z1, -y0, col);      // a box given on the cabin's map
   const bx = WJ.boxes, hit = (x0, y0, x1, y1) => BOXES.push([x0, -y1, x1, -y0]);
-  // the cabin: log walls in courses, with the log ends crossing at the corners
-  const wx0 = bx['Desk and stairs log wall'][0][0], wx1 = bx['Lounge and kitchen log wall'][1][0], wy0 = bx['Door log wall'][0][1], wy1 = -wy0, wallTop = 2.6, base = -.5;
-  const [[ox0, oy0], [ox1, oy1]] = WJ.cabin.walls, ridgeX = (wx0 + wx1) / 2;
-  for(let k = 0, z = base; z < wallTop - .01; k++, z += .26){
-    const c = k % 2 ? LOG : LOG2, t = .24;
-    B(wx0, wy0, z, wx1, wy0 + t, z + .26, c); B(wx0, wy1 - t, z, wx1, wy1, z + .26, c); B(wx0, wy0, z, wx0 + t, wy1, z + .26, c); B(wx1 - t, wy0, z, wx1, wy1, z + .26, c);
-    B(wx0 - .015, wy0 - .015, z + .23, wx1 + .015, wy1 + .015, z + .26, SEAM);
-    // the log ends crossing past each corner, alternate courses running the other way
-    for(const [x, y, X, Y] of [[ox0, wy0, wx0, wy0 + .24], [wx1, wy0, ox1, wy0 + .24], [ox0, wy1 - .24, wx0, wy1], [wx1, wy1 - .24, ox1, wy1]]) if(k % 2) B(x, y, z + .02, X, Y, z + .24, LOG2);
-    for(const [x, y, X, Y] of [[wx0, oy0, wx0 + .24, wy0], [wx1 - .24, oy0, wx1, wy0], [wx0, wy1, wx0 + .24, oy1], [wx1 - .24, wy1, wx1, oy1]]) if(!(k % 2)) B(x, y, z + .02, X, Y, z + .24, LOG);
-  }
-  hit(ox0, oy0, ox1, oy1);
-  // gable roof over cabin and porch, ridge running north-south, boards then a thick layer of snow
-  const [[rx0, ry0], [rx1, ry1]] = [WJ.boxes['Roof boards'][0], WJ.boxes['Roof boards'][1]], rTop = WJ.boxes['Roof boards'][1][2], rLow = WJ.boxes['Roof boards'][0][2];
-  const roofY = x => rLow + (1 - Math.abs(x - ridgeX) / ((rx1 - rx0) / 2)) * (rTop - rLow);
-  for(const [xa, xb] of [[rx0, ridgeX], [rx1, ridgeX]]){
-    for(const [lift, thick, col] of [[0, .12, BOARD], [.12, .26, SNOWW]]){
-      const P = (x, y, up) => [x, roofY(x) + lift + up, -y];
-      m.hexa([P(xa, ry0, 0), P(xb, ry0, 0), P(xb, ry1, 0), P(xa, ry1, 0), P(xa, ry0, thick), P(xb, ry0, thick), P(xb, ry1, thick), P(xa, ry1, thick)], col);
-    }
-  }
-  for(const y of [wy0, wy1]) m.tri([wx0, wallTop, -y], [wx1, wallTop, -y], [ridgeX, roofY(ridgeX) - .05, -y], LOG2, [ridgeX, 1, -(wy0 + wy1) / 2]);      // gable ends
-  // windows glowing warm from the fire inside, the door, the porch lantern, the stove pipe
-  const win = (x0, x1, y, side, z0 = .75, z1 = 1.65) => { const o = side * .02; B(x0 - .08, y + o - .015, z0 - .08, x1 + .08, y + o + .015, z1 + .08, SEAM); B(x0, y + side * .045 - .01, z0, x1, y + side * .045 + .01, z1, WARM); };
-  win(-3.6, -2.5, wy0, -1); win(-1.6, -.6, wy0, -1); win(-3.2, -1.9, wy1, 1); win(.2, 1.4, wy1, 1);
-  const winX = (y0, y1, x, side) => { const o = side * .02; B(x + o - .015, y0 - .08, .67, x + o + .015, y1 + .08, 1.73, SEAM); B(x + side * .045 - .01, y0, .75, x + side * .045 + .01, y1, 1.65, WARM); };
-  winX(-1.2, .2, wx0, -1); winX(-.6, .8, wx1, 1);
-  const [dx] = WJ.cabin.door; B(dx - .45, wy0 - .05, -.02, dx + .45, wy0 - .01, 2.0, [.32, .2, .12]); B(dx + .25, wy0 - .08, .95, dx + .33, wy0 - .05, 1.05, IRON);
-  { const [a, b] = bx['Porch lantern body']; B(a[0], a[1], a[2], b[0], b[1], b[2], IRON); const [c, d] = bx['Porch lantern glass']; B(c[0] - .01, c[1] - .01, c[2], d[0] + .01, d[1] + .01, d[2], WARM); }
+  // the cabin and its porch (buildCabin), and what you can hit of them: the walls with the log ends, the porch out to its steps
+  buildCabin(m, B); { const [[ox0, oy0], [ox1, oy1]] = WJ.cabin.walls, [[px0, py0], [px1]] = WJ.cabin.porch; hit(ox0, oy0, ox1, oy1); hit(px0, py0, px1, bx['Door log wall'][0][1]); }
   // firewood stacked against the back wall, between the splitting block and the sled
-  { const z0 = heightAt(-1.1, -2.8) - .05; for(let r = 0; r < 9; r++) B(-1.85, 2.56, z0 + r * .125, -.2, 3.05, z0 + (r + 1) * .125, r % 2 ? [.5, .38, .26] : [.42, .3, .2]);
-    B(-2.0, 2.56, z0 + 1.125, -.1, 3.1, z0 + 1.2, SNOWW); hit(-2.0, 2.5, -.1, 3.12); }
-  m.cone(-2.1, roofY(-2.1) - .2, -1.2, .1, .1, 5.5 - roofY(-2.1), 6, IRON); m.cone(-2.1, 5.3, -1.2, .16, .16, .15, 6, IRON, SNOWW);
-  // the porch: deck, posts, a rail, steps down at the door
-  const [[px0, py0], [px1, py1]] = WJ.cabin.porch, deck = .12;
-  B(px0, py0, -.45, px1, wy0, deck, WOOD); hit(px0, py0, px1, wy0);
-  for(let x = px0 + .12; x <= px1; x += (px1 - px0 - .24) / 3){ B(x - .1, py0 + .1, deck, x + .1, py0 + .3, roofY(x), LOG2); }
-  B(px0 + .1, py0 + .15, deck + .85, dx - .7, py0 + .25, deck + .95, LOG2); B(dx + .7, py0 + .15, deck + .85, px1 - .1, py0 + .25, deck + .95, LOG2);
-  B(dx - .6, py0 - .45, -.35, dx + .6, py0, -.12, WOOD); B(dx - .6, py0 - .9, -.55, dx + .6, py0 - .45, -.3, WOOD);
+  { const z0 = heightAt(-1.1, -2.8) - .05; B(-1.9, 2.58, z0, -.15, 3.04, .82, [.30, .21, .14]);      // in a rack: the split ends facing out, a post each side, a board on top
+    for(let r = 0; r < 7; r++) for(let k = 0; k < 10; k++){ const x = -1.83 + k * .17 + (r % 2) * .06, z = z0 + .1 + r * .155; if(x > -.2) continue; m.quad([x - .075, z - .07, -3.045], [x + .075, z - .07, -3.045], [x + .075, z + .07, -3.045], [x - .075, z + .07, -3.045], r * 7 + k * 3 & 4 ? [.70, .55, .36] : [.60, .46, .29], {dir:[0, 0, -1]}); }
+    for(const x of [-1.995, -.135]) B(x, 2.58, z0, x + .08, 3.06, .86, [.36, .23, .13]); B(-2.02, 2.56, .82, -.03, 3.1, .864, [.36, .23, .13]);
+    B(-2.02, 2.554, .864, -.026, 3.1, .948, SNOWW); hit(-2.02, 2.5, -.03, 3.12); }
   // fence: split rails running east from the porch corner, out toward the road
   { const f = bx.Fence, A = [f[0][0], f[0][1]], Bp = [f[1][0], f[1][1]], at = t => [mix(A[0], Bp[0], t), mix(A[1], Bp[1], t)], gy = p => heightAt(p[0], -p[1]);
     for(let k = 0; k <= 4; k++){ const p = at(k / 4), g = gy(p); B(p[0] - .07, p[1] - .07, g - .3, p[0] + .07, p[1] + .07, g + .95, LOG2); B(p[0] - .08, p[1] - .08, g + .95, p[0] + .08, p[1] + .08, g + 1.0, SNOWW);
@@ -1035,10 +1106,10 @@ function buildYard(){
   { const s = bx['Splitting block'], cx = (s[0][0] + s[1][0]) / 2, cy = (s[0][1] + s[1][1]) / 2; m.cone(cx, s[0][2], -cy, .3, .28, .75, 8, LOG2, [.7, .58, .42]); m.cone(cx, s[0][2] + .75, -cy, .28, .25, .06, 8, SNOWW, SNOWW); hit(cx - .3, cy - .3, cx + .3, cy + .3); }
   // the outhouse and the mailbox down at the road end of the path
   { const [a, b] = bx.Outhouse, x0 = a[0] + .35, x1 = b[0] - .35, y0 = a[1] + .35, y1 = b[1] - .35;
-    B(x0, y0, a[2], x1, y1, b[2] - .35, BOARD); B(x1, (y0 + y1) / 2 - .4, a[2] + .3, x1 + .03, (y0 + y1) / 2 + .4, b[2] - .55, [.28, .2, .14]);
+    B(x0, y0, a[2], x1, y1, b[2] - .35, BOARD); B((x0 + x1) / 2 - .4, y0 - .03, a[2] + .3, (x0 + x1) / 2 + .4, y0, b[2] - .55, [.20, .37, .41]);      // its teal door faces south, as in the HD scene
     m.hexa([[x0 - .25, b[2] - .2, -y0 + .25], [x1 + .25, b[2] - .45, -y0 + .25], [x1 + .25, b[2] - .45, -y1 - .25], [x0 - .25, b[2] - .2, -y1 - .25], [x0 - .25, b[2] + .05, -y0 + .25], [x1 + .25, b[2] - .2, -y0 + .25], [x1 + .25, b[2] - .2, -y1 - .25], [x0 - .25, b[2] + .05, -y1 - .25]], SNOWW);
     hit(x0, y0, x1, y1); }
-  { const [a, b] = bx.Mailbox, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2; B(cx - .05, cy - .05, a[2], cx + .05, cy + .05, b[2] - .25, LOG2); B(a[0], a[1], b[2] - .25, b[0], b[1], b[2] - .02, [.16, .2, .17]); B(a[0], a[1] + .02, b[2] - .04, b[0], b[1] - .02, b[2] + .03, SNOWW); }
+  { const [a, b] = bx.Mailbox, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2; B(cx - .05, cy - .05, a[2], cx + .05, cy + .05, b[2] - .25, LOG2); B(a[0], a[1], b[2] - .25, b[0], b[1], b[2] - .02, [.22, .42, .46]); B(a[0], a[1] + .02, b[2] - .04, b[0], b[1] - .02, b[2] + .03, SNOWW); }
   // orange markers along the trail up to the lookout, about every 70 m, on alternate sides
   { const p = VJ.routes.trail_to_lookout.points; let run = 0, side = 1;
     for(let i = 1; i < p.length; i++){ run += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if(run < 70) continue; run = 0; side = -side;
@@ -1320,8 +1391,8 @@ let ears, master, SND = {}, engine = [], windLoop;
 const SOUND_FILES = ['idle', 'mid', 'high', 'land-1', 'land-2', 'wind', 'scream', 'thud'];
 async function startSound(){
   if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
-  const info = await (await fetch('sounds/sounds.json?v=b6bd9cb0')).json();
-  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=b6bd9cb0`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
+  const info = await (await fetch('sounds/sounds.json?v=392bf793')).json();
+  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=392bf793`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
   const loop = n => { const src = ears.createBufferSource(), g = ears.createGain(); src.buffer = SND[n].buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * SND[n].buf.duration); return {src, g, n}; };
   engine = ['idle', 'mid', 'high'].map(loop); windLoop = loop('wind');
 }
@@ -1391,7 +1462,7 @@ const CARDS = [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med', 0.10156
 const mip = {bias:-.8, keep:.5};      // tree mipmaps: picked by eye with sliders, sharp enough without flicker, solid far off
 let treeTex = null; { const im = new Image(); im.onload = () => { treeTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png?v=b6bd9cb0'; }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png?v=392bf793'; }
 // ---- The snowmobile model (models/snowmobile.glb): an orange vintage sled. Read straight from the file, then split into its parts
 // so the skis can steer and ride the bumps and the bars can turn. It is scaled up a little and set so its skis sit on the physics' ski springs.
 const SM = {scale:1.25, at:[0, -.42, .25], skiPivot:[.29, 0, .58], barPivot:[0, .76, .07]};
@@ -1430,7 +1501,7 @@ async function loadSledModel(url){
   out.rider = buildRider(-.21, .23, [.02, -.28]);      // boots on the running boards
   MODEL = out;
 }
-loadSledModel('models/snowmobile.glb?v=b6bd9cb0').catch(e => console.warn('sled model', e));
+loadSledModel('models/snowmobile.glb?v=392bf793').catch(e => console.warn('sled model', e));
 // ---- You (models/rider.glb): the player's own model, already seated in the sled's space, boots on the footboards and gloves on the grips.
 // Until it loads, or if it can't, the box-built rider above stands in.
 async function loadPart(url){
@@ -1573,9 +1644,9 @@ function drawFootRig(u, dt){
   gl.activeTexture(gl.TEXTURE0);
 }
 let YOU = null, HELMET = null;
-loadPart('models/rider.glb?v=b6bd9cb0').then(m => { YOU = m; }, e => console.warn('rider model', e));
+loadPart('models/rider.glb?v=392bf793').then(m => { YOU = m; }, e => console.warn('rider model', e));
 // The helmet (models/helmet.glb, fitted to your head): you wear it once it's in your bag in the cabin (?helmet=1 to try it on).
-loadPart('models/helmet.glb?v=b6bd9cb0').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
+loadPart('models/helmet.glb?v=392bf793').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
 let helmetAt = -9, helmetOn = false;
 function wearingHelmet(){
   const now = performance.now(); if(now - helmetAt < 1000) return helmetOn; helmetAt = now;
@@ -1801,7 +1872,7 @@ function placeSheet(){
 function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
 function openMap(){
   if(mapOpen || asking || !running || fall) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
-  if(!mapImg.src) mapImg.src = 'world/map.webp?v=b6bd9cb0';      // loaded the first time it's opened, not at the start
+  if(!mapImg.src) mapImg.src = 'world/map.webp?v=392bf793';      // loaded the first time it's opened, not at the start
   const [px, py] = toMap(sled.p[0], -sled.p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
   mapEl.hidden = false; placeSheet();
 }
@@ -1994,15 +2065,15 @@ const skier = {on:false, mode:'ski', p:[0, 0, 0], v:[0, 0, 0], yaw:0, edge:0, le
 let SKIM = null, SKIER = null, SKIHELM = null, SKIPOLES = null;
 function skiPlace(x, z, yaw){ skier.slip = false; skier.climb = null; skier.p = [x, heightAt(x, z), z]; skier.v = [0, 0, 0]; skier.yaw = yaw; skier.edge = 0; skier.lean = 0; skier.flounder = 0; skier.stop = 0; skier.air = 0; skier.down = 0; skier.last = null; }
 function skisOn(){      // step off to the left of the sled, facing the way it faces (the skier's models load the first time, not before)
-  if(!SKIER){ loadPart('models/rider_ski.glb?v=b6bd9cb0').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=b6bd9cb0').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=b6bd9cb0').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e)); }
+  if(!SKIER){ loadPart('models/rider_ski.glb?v=392bf793').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=392bf793').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=392bf793').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e)); }
   const F = qrot(sled.q, [0, 0, 1]), R = qrot(sled.q, [1, 0, 0]), yaw = Math.atan2(F[0], F[2]); skiPlace(sled.p[0] + R[0] * 1.6, sled.p[2] + R[2] * 1.6, yaw); skier.on = true; introOn = false; sled.v = [0, 0, 0]; sled.w = [0, 0, 0]; cam.p = add(skier.p, [-Math.sin(yaw) * 5.6, 2.6, -Math.cos(yaw) * 5.6]); cam.look = add(skier.p, [0, .7, 0]);
 }
 function skisOff(){ skier.on = false; }
 // the debug menu's gear: skis, snowshoes, plain boots or skates. Already off the sled, you change gear where you stand
 function gearOn(mode){
-  if(mode !== 'ski' && !FOOT){ loadRig('models/rider_foot.glb?v=b6bd9cb0').then(m => { FOOT = m; }, e => console.warn('walker model', e)); loadRig('models/helmet_foot.glb?v=b6bd9cb0').then(m => { FOOTHELM = m; }, e => console.warn('walker helmet', e)); }
-  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=b6bd9cb0').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
-  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=b6bd9cb0').then(m => { SKATES = m; }, e => console.warn('skates model', e));
+  if(mode !== 'ski' && !FOOT){ loadRig('models/rider_foot.glb?v=392bf793').then(m => { FOOT = m; }, e => console.warn('walker model', e)); loadRig('models/helmet_foot.glb?v=392bf793').then(m => { FOOTHELM = m; }, e => console.warn('walker helmet', e)); }
+  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=392bf793').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
+  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=392bf793').then(m => { SKATES = m; }, e => console.warn('skates model', e));
   if(!skier.on){ skisOn(); } skier.mode = mode; skier.v = [0, 0, 0]; skier.down = 0; skier.flounder = 0;
 }
 
