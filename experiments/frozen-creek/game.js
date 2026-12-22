@@ -183,7 +183,7 @@ async function pixels(url){
   return g.getImageData(0, 0, c.width, c.height).data;
 }
 async function loadWorld(){
-  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=4f100857').then(r => r.json()), fetch('world/world.json?v=4f100857').then(r => r.json()), pixels('world/valley.png?v=4f100857'), pixels('world/forest.png?v=4f100857')]);
+  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=1f44c3cd').then(r => r.json()), fetch('world/world.json?v=1f44c3cd').then(r => r.json()), pixels('world/valley.png?v=1f44c3cd'), pixels('world/forest.png?v=1f44c3cd')]);
   VJ = vj; WJ = wj; CELL = vj.cell; NC = vj.columns; NR = vj.rows; X0 = vj.x0; Z0 = -vj.y1;
   const n = NC * NR, Q = new Int32Array(n); HT = new Float32Array(n); SURF = new Uint8Array(n); FOREST = new Uint8Array(n);
   for(let j = 0, k = 0; j < NR; j++) for(let i = 0; i < NC; i++, k++){      // each height is stored as its change from what its neighbours predict
@@ -1239,7 +1239,7 @@ function placeAt(x, z, dx, dz){
 function placeOnTrail(i){ const p = TRAILPTS[i], f = dot([p.dx, 0, p.dz], qrot(sled.q, [0, 0, 1])) < 0 ? -1 : 1; placeAt(p.x, p.z, p.dx * f, p.dz * f); }      // facing the way you were going
 // You start out front of the cabin, beside the path down from the porch steps, facing away down toward the road (cabin's map: x east, y north)
 const START = {at:[.6, -14], facing:[0, -1]};
-function placeAtStart(){ if(startAt === 'lookout'){ placeAtLookout(); snapCam(); return; } if(startAt === 'shack'){ placeAtShack(); snapCam(); return; } placeAt(START.at[0], -START.at[1], START.facing[0], -START.facing[1]); introT = 0; introOn = true; armed = false; lookArmed = true; }
+function placeAtStart(){ AT[startAt](); }      // where: the AT table, by the cabin's question further down
 const input = {throttle:0, brake:0, steer:0};
 const blowOff = v => 1.4 * Math.asinh(v / 1.4);      // a shock's valves open on a hard hit: damping eases off above about 1.4 m/s, so a big landing doesn't spike
 let landed = 0;      // how hard the last landing was, for the thump
@@ -1391,8 +1391,8 @@ let ears, master, SND = {}, engine = [], windLoop;
 const SOUND_FILES = ['idle', 'mid', 'high', 'land-1', 'land-2', 'wind', 'scream', 'thud'];
 async function startSound(){
   if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
-  const info = await (await fetch('sounds/sounds.json?v=4f100857')).json();
-  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=4f100857`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
+  const info = await (await fetch('sounds/sounds.json?v=1f44c3cd')).json();
+  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=1f44c3cd`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
   const loop = n => { const src = ears.createBufferSource(), g = ears.createGain(); src.buffer = SND[n].buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * SND[n].buf.duration); return {src, g, n}; };
   engine = ['idle', 'mid', 'high'].map(loop); windLoop = loop('wind');
 }
@@ -1462,7 +1462,7 @@ const CARDS = [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med', 0.10156
 const mip = {bias:-.8, keep:.5};      // tree mipmaps: picked by eye with sliders, sharp enough without flicker, solid far off
 let treeTex = null; { const im = new Image(); im.onload = () => { treeTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png?v=4f100857'; }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png?v=1f44c3cd'; }
 // ---- The snowmobile model (models/snowmobile.glb): an orange vintage sled. Read straight from the file, then split into its parts
 // so the skis can steer and ride the bumps and the bars can turn. It is scaled up a little and set so its skis sit on the physics' ski springs.
 const SM = {scale:1.25, at:[0, -.42, .25], skiPivot:[.29, 0, .58], barPivot:[0, .76, .07]};
@@ -1501,7 +1501,7 @@ async function loadSledModel(url){
   out.rider = buildRider(-.21, .23, [.02, -.28]);      // boots on the running boards
   MODEL = out;
 }
-loadSledModel('models/snowmobile.glb?v=4f100857').catch(e => console.warn('sled model', e));
+loadSledModel('models/snowmobile.glb?v=1f44c3cd').catch(e => console.warn('sled model', e));
 // ---- You (models/rider.glb): the player's own model, already seated in the sled's space, boots on the footboards and gloves on the grips.
 // Until it loads, or if it can't, the box-built rider above stands in.
 async function loadPart(url){
@@ -1666,7 +1666,7 @@ function drawFootRig(u, dt){
 // the pole grip) by two-bone IK, so the skis stay flat on the snow and the fists on the grips in every blend.
 let SKIRIG = null, SKIFAIL = false, SKILOAD = false, FOOTP = null;
 const SKIANIM = {A:null, O:null, key:'', M4:new Float32Array(16), T:new Float32Array(24)};
-function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=4f100857').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=4f100857').then(m => { FOOTHELM = m; })])); }
+function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=1f44c3cd').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=1f44c3cd').then(m => { FOOTHELM = m; })])); }
 function boneWorld(rg, q, root, b){      // bone b's world rotation and head, from local rotations q and the root position
   const path = []; for(let i = b; i >= 0; i = rg.parent[i]) path.push(i); const hb = rg.head; let W = [0, 0, 0, 1], H = [root[0], root[1], root[2]], prev = -1;
   for(let k = path.length - 1; k >= 0; k--){ const i = path[k]; if(prev >= 0) H = add(H, qrot(W, [hb[i * 3] - hb[prev * 3], hb[i * 3 + 1] - hb[prev * 3 + 1], hb[i * 3 + 2] - hb[prev * 3 + 2]])); W = qmul(W, [q[i * 4], q[i * 4 + 1], q[i * 4 + 2], q[i * 4 + 3]]); prev = i; }
@@ -1716,9 +1716,9 @@ function drawSkiRig(u){
   gl.activeTexture(gl.TEXTURE0);
 }
 let YOU = null, HELMET = null;
-loadPart('models/rider.glb?v=4f100857').then(m => { YOU = m; }, e => console.warn('rider model', e));
+loadPart('models/rider.glb?v=1f44c3cd').then(m => { YOU = m; }, e => console.warn('rider model', e));
 // The helmet (models/helmet.glb, fitted to your head): you wear it once it's in your bag in the cabin (?helmet=1 to try it on).
-loadPart('models/helmet.glb?v=4f100857').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
+loadPart('models/helmet.glb?v=1f44c3cd').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
 let helmetAt = -9, helmetOn = false;
 function wearingHelmet(){
   const now = performance.now(); if(now - helmetAt < 1000) return helmetOn; helmetAt = now;
@@ -1868,7 +1868,7 @@ function render(t, dt){
 const HOME = {x0:-4.8, x1:2.9, y0:-5.18, y1:2.72, ask:8, arm:12};
 let armed = false, asking = false, askYes = true, padReady = false, padStick = 0;
 const askBox = document.getElementById('ask'), yesBtn = document.getElementById('askyes'), noBtn = document.getElementById('askno');
-function homeNear(){ const x = sled.p[0], y = -sled.p[2], qx = clamp(x, HOME.x0, HOME.x1), qy = clamp(y, HOME.y0, HOME.y1); return {d:Math.hypot(x - qx, y - qy), ax:x - qx, ay:y - qy}; }
+function homeNear(p = skier.on ? skier.p : sled.p){ const x = p[0], y = -p[2], qx = clamp(x, HOME.x0, HOME.x1), qy = clamp(y, HOME.y0, HOME.y1); return {d:Math.hypot(x - qx, y - qy), ax:x - qx, ay:y - qy}; }
 function checkHome(){ const {d} = homeNear(); if(!armed){ if(d > HOME.arm) armed = true; return; } if(d < HOME.ask){ armed = false; openAsk(); } }
 let askFor = 'home';      // which question is up: going back into the cabin, or climbing the lookout
 // The fire lookout on the summit (the cabin's map, x east, y north): ride up to it and slow right down or stop within LOOK.ask metres
@@ -1886,7 +1886,45 @@ function checkLookout(dt){
 function climbLookout(){ if(window.parent === window){ const i = location.pathname.indexOf('/games/'); location.href = i >= 0 ? location.origin + location.pathname.slice(0, i + 1) + '#tower' : location.origin + '/#tower'; return; } leave('lookout'); }
 // parked beside the tower at the end of the trail, facing back down it (?at=lookout, or coming back from the lookout)
 function placeAtLookout(){ const pts = TRAILPTS.filter(p => p.name === 'trail_to_lookout'), p = pts[pts.length - 1]; placeAt(p.x, p.z, -p.dx, -p.dz); introOn = false; lookArmed = false; lookSlow = 0; armed = true; }
-let startAt = ['lookout', 'shack'].includes(new URLSearchParams(location.search).get('at')) ? new URLSearchParams(location.search).get('at') : 'cabin';
+// ---- Front or back of the cabin, and where the ride starts ---------------------------------------------------------------
+// The cabin has two ways in: the porch out front (south; the site's #outside picture looks north at it) and the clearing behind
+// (north, the woodpile; #yard looks south at the back). Yes to "Head back to the cabin?" picks one: north of the back wall it's the
+// back, south of the front wall (the porch side) the front. Beside a gable end it's the side you came round from, told by your heading:
+// heading north you came from the front (and #outside looks north, the way you were going), heading south the back; heading nearly
+// straight east or west, the half you're in. Heading is the way you face, turned round if you're backing up (not the raw velocity,
+// which a knock off the fence can flip for a moment). On foot it goes by you, not the sled.
+// Each side's spot (cabin map): out back it's on the packed trail 14 m past the back wall, nose 50 degrees east of north up the
+// trail. Nearer the cabin the yard's spruces and birches stand right where the follow camera sits; from here the line back to the
+// camera is clear and the trail ahead is open (full throttle runs 26 m without touching a tree)
+const SIDE = {front:START, back:{at:[-3, 17], facing:[.766, .643]}};
+let parked = (() => { try { return JSON.parse(sessionStorage.getItem('ride.parked')) || {}; } catch { return {}; } })();      // {side: [x, y]}: where you left the sled
+function homeSide(){
+  const k = skier.on && skier, y = -(k || sled).p[2], v = (k || sled).v, F = k ? [Math.sin(k.yaw), -Math.cos(k.yaw)] : (f => [f[0], -f[2]])(qrot(sled.q, [0, 0, 1]));
+  if(Math.hypot(v[0], v[2]) > 1 && v[0] * F[0] - v[2] * F[1] < 0){ F[0] = -F[0]; F[1] = -F[1]; }      // reversing
+  if(y > CAB.endY) return 'back'; if(y < -CAB.endY) return 'front';
+  return Math.abs(F[1]) > .3 ? (F[1] > 0 ? 'front' : 'back') : (y < 0 ? 'front' : 'back');
+}
+const siteHref = hash => { const i = location.pathname.indexOf('/games/'); return i >= 0 ? location.origin + location.pathname.slice(0, i + 1) + hash : location.origin + '/' + hash; };
+// Yes: the site shows that side's picture ({snowmobile:'exit', side}); on its own page the game goes to the site's #outside or #yard.
+// The sled is remembered where it stands if it's out on that side, so coming back out that way you find it there.
+function goHome(){
+  const side = homeSide(), x = sled.p[0], y = -sled.p[2];
+  parked = (side === 'back' ? y > CAB.endY : y < -CAB.endY) && homeNear(sled.p).d < HOME.arm ? {[side]:[x, y]} : {};
+  try { sessionStorage.setItem('ride.parked', JSON.stringify(parked)); } catch {}
+  if(window.parent === window){ location.href = siteHref(side === 'back' ? '#yard' : '#outside'); return; }
+  leave('exit', side);
+}
+// out on that side, on the sled where you left it (or the side's spot), facing away from the cabin; it won't ask until you've been away
+function placeAtSide(side){
+  const p = parked[side], q = p && homeNear([p[0], 0, -p[1]]), at = p || SIDE[side].at, f = !p ? SIDE[side].facing : q.d > .1 ? [q.ax / q.d, q.ay / q.d] : [0, side === 'back' ? 1 : -1];
+  skisOff(); placeAt(at[0], -at[1], f[0], -f[1]); armed = false; lookArmed = true;
+  if(p){ introOn = false; snapCam(); } else { introT = 0; introOn = true; }      // the opening shot looks back at the sled and the cabin
+  parked = {}; try { sessionStorage.removeItem('ride.parked'); } catch {}
+}
+// ?at=... in the address, or the site's {snowmobile:'resume', at:...}: each place by name, and how to put you there ('cabin' is the front, as it always was)
+const AT = {cabin:() => placeAtSide('front'), front:() => placeAtSide('front'), back:() => placeAtSide('back'),
+  lookout:() => { placeAtLookout(); snapCam(); }, shack:() => { placeAtShack(); snapCam(); }};
+let startAt = (q => Object.hasOwn(AT, q) ? q : 'cabin')(new URLSearchParams(location.search).get('at'));
 function openAsk(what = 'home'){
   askFor = what; askBox.querySelector('p').textContent = {lookout:'Climb the lookout?', shack:'Go into the club shack?'}[what] || 'Head back to the cabin?'; noBtn.textContent = what === 'home' ? 'No' : 'Not now';
   asking = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0; document.querySelectorAll('.pad button').forEach(b => b.classList.remove('on'));
@@ -1898,11 +1936,11 @@ function answerAsk(yes){
   closeAsk();
   if(askFor === 'lookout'){ if(yes) climbLookout(); return; }
   if(askFor === 'shack'){ if(yes) enterShack(); return; }      // Not now: carry on; it asks again once you've ridden away and come back
-  if(yes && window.parent !== window){ leave(); return; }      // on its own page there's no cabin to go to, so Yes does what No does
-  // No: turn the sled to face away from the cabin and set it a little further out, so you ride off rather than straight back in
-  const {d, ax, ay} = homeNear(), cx = (HOME.x0 + HOME.x1) / 2, cy = (HOME.y0 + HOME.y1) / 2, x = sled.p[0], y = -sled.p[2];
+  if(yes){ goHome(); return; }      // in by the front or the back, whichever side you're on
+  // No: turn the sled (or you, on foot) to face away from the cabin and set it a little further out, so you ride off rather than straight back in
+  const me = skier.on ? skier.p : sled.p, {d, ax, ay} = homeNear(), cx = (HOME.x0 + HOME.x1) / 2, cy = (HOME.y0 + HOME.y1) / 2, x = me[0], y = -me[2];
   let fx = d > .1 ? ax / d : x - cx, fy = d > .1 ? ay / d : y - cy; const l = Math.hypot(fx, fy) || 1; fx /= l; fy /= l;
-  placeAt(x + fx * 1.5, -(y + fy * 1.5), fx, -fy);
+  if(skier.on) skiPlace(x + fx * 1.5, -(y + fy * 1.5), Math.atan2(fx, -fy)); else placeAt(x + fx * 1.5, -(y + fy * 1.5), fx, -fy);
 }
 function askKey(e){
   e.handledHere = true; if(e.repeat) return; const c = e.code;
@@ -1945,7 +1983,7 @@ function placeSheet(){
 function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
 function openMap(){
   if(mapOpen || asking || !running || fall) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
-  if(!mapImg.src) mapImg.src = 'world/map.webp?v=4f100857';      // loaded the first time it's opened, not at the start
+  if(!mapImg.src) mapImg.src = 'world/map.webp?v=1f44c3cd';      // loaded the first time it's opened, not at the start
   const [px, py] = toMap(sled.p[0], -sled.p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
   mapEl.hidden = false; placeSheet();
 }
@@ -2138,19 +2176,19 @@ const skier = {on:false, mode:'ski', p:[0, 0, 0], v:[0, 0, 0], yaw:0, edge:0, le
 let SKIM = null, SKIER = null, SKIHELM = null, SKIPOLES = null;
 function skiPlace(x, z, yaw){ skier.slip = false; skier.climb = null; skier.p = [x, heightAt(x, z), z]; skier.v = [0, 0, 0]; skier.yaw = yaw; skier.edge = 0; skier.lean = 0; skier.flounder = 0; skier.stop = 0; skier.air = 0; skier.down = 0; skier.last = null; }
 function skisOn(){      // step off to the left of the sled, facing the way it faces (the skier's models load the first time, not before)
-  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=4f100857').then(m => { SKIRIG = m; }, skiFallback); }
+  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=1f44c3cd').then(m => { SKIRIG = m; }, skiFallback); }
   const F = qrot(sled.q, [0, 0, 1]), R = qrot(sled.q, [1, 0, 0]), yaw = Math.atan2(F[0], F[2]); skiPlace(sled.p[0] + R[0] * 1.6, sled.p[2] + R[2] * 1.6, yaw); skier.on = true; introOn = false; sled.v = [0, 0, 0]; sled.w = [0, 0, 0]; cam.p = add(skier.p, [-Math.sin(yaw) * 5.6, 2.6, -Math.cos(yaw) * 5.6]); cam.look = add(skier.p, [0, .7, 0]);
 }
 function skiFallback(e){      // the bone version didn't load: the old morph-target skier instead
   console.warn('skier rig', e); if(SKIFAIL) return; SKIFAIL = true;
-  loadPart('models/rider_ski.glb?v=4f100857').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=4f100857').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=4f100857').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
+  loadPart('models/rider_ski.glb?v=1f44c3cd').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=1f44c3cd').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=1f44c3cd').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
 }
 function skisOff(){ skier.on = false; }
 // the debug menu's gear: skis, snowshoes, plain boots or skates. Already off the sled, you change gear where you stand
 function gearOn(mode){
   if(mode !== 'ski' && !FOOT) loadFoot().catch(e => console.warn('walker model', e));
-  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=4f100857').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
-  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=4f100857').then(m => { SKATES = m; }, e => console.warn('skates model', e));
+  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=1f44c3cd').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
+  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=1f44c3cd').then(m => { SKATES = m; }, e => console.warn('skates model', e));
   if(!skier.on){ skisOn(); } skier.mode = mode; skier.v = [0, 0, 0]; skier.down = 0; skier.flounder = 0;
 }
 
@@ -2354,7 +2392,7 @@ function physStep(n){
 }
 function frame(){
   const now = performance.now() / 1000, dt = Math.min(.1, now - lastT); lastT = now; fpsN++; if(now - fpsT > 1){ fpsNow = fpsN / (now - fpsT); fpsN = 0; fpsT = now; }
-  if(running && !asking && !mapOpen){ readInput(); if(fall) input.throttle = input.brake = input.steer = 0; acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ physStep(n); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; introT += dt; if(fall) fallTick(dt); else if(skier.on){} else { checkHome(); checkLookout(dt); checkShack(dt); checkCliff(dt); checkPark(); checkLap(dt); } if(!fall){ checkWater(dt); creekTreeSki(); } }
+  if(running && !asking && !mapOpen){ readInput(); if(fall) input.throttle = input.brake = input.steer = 0; acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ physStep(n); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; introT += dt; if(fall) fallTick(dt); else if(skier.on){ checkHome(); } else { checkHome(); checkLookout(dt); checkShack(dt); checkCliff(dt); checkPark(); checkLap(dt); } if(!fall){ checkWater(dt); creekTreeSki(); } }
   else if(running){ acc = 0; padWhilePaused(dt); sled.rpm += (1600 - sled.rpm) * Math.min(1, dt * 3); input.throttle = input.brake = 0; sound(); clock += dt; }      // paused for the question or the map: idle
   showCoords(now);      // TEMPORARY
   shake = Math.max(0, shake - dt * 1.6);
@@ -2364,16 +2402,16 @@ const startBox = document.getElementById('start'), startGo = startBox.querySelec
 function begin(e){ if(running || !ready) return; e?.preventDefault?.(); if(fresh || !window.__begun){ if(fresh) placeAtStart(); fresh = false; window.__begun = true; if(!new URLSearchParams(location.search).get('at')) teleport(PLACES.findIndex(p => p[0] === 'Frozen creek, the bottom')); } running = true; away = false; startBox.hidden = true; if(ears) ears.resume(); startSound().catch(err => console.warn('sound', err)); }
 startBox.addEventListener('pointerdown', begin); addEventListener('keydown', e => { if(!running && !['KeyN', 'KeyP', 'Escape'].includes(e.code)) begin(); });
 // Back to the cabin: the site that opened this in a frame closes it. On its own page the game just carries on.
-function leave(why = 'exit'){
+function leave(why = 'exit', side){      // side: 'front' or 'back', when it's the cabin's question that sent you in
   if(window.parent === window) return; running = false; away = true; fresh = true; startBox.hidden = false; closeMap(); closeAsk(); keys.clear(); for(const k in touch) touch[k] = 0; if(ears) ears.suspend();      // the start box waits for you to come back
-  startAt = why === 'lookout' || why === 'shack' ? why : 'cabin'; window.parent.postMessage({snowmobile:why}, location.origin);
+  startAt = why === 'lookout' || why === 'shack' ? why : side || 'cabin'; window.parent.postMessage(side ? {snowmobile:why, side} : {snowmobile:why}, location.origin);
 }
 addEventListener('keydown', e => { if(e.code === 'Escape' && !asking && !mapOpen && !e.handledHere){ e.preventDefault(); leave(); } });
 for(const b of document.querySelectorAll('[data-exit]')) b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); leave(); });
 for(const b of document.querySelectorAll('[data-exit]')) b.addEventListener('pointerdown', e => e.stopPropagation());
 if(window.parent === window) document.body.classList.add('alone');
 // when the site shows it again after you've left, wait for a click so the sound can start again
-addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'resume'){ away = false; startBox.hidden = false; if(['lookout', 'cabin', 'shack'].includes(e.data.at)){ startAt = e.data.at; fresh = true; } if(fresh){ placeAtStart(); fresh = false; } if(ears) ears.resume(); } });
+addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'resume'){ away = false; startBox.hidden = false; if(Object.hasOwn(AT, e.data.at ?? '')){ startAt = e.data.at; fresh = true; } if(fresh){ placeAtStart(); fresh = false; } if(ears) ears.resume(); } });
 startBox.addEventListener('pointerdown', () => { if(ears && ears.state === 'suspended') ears.resume(); });
 (async () => {
   try {
