@@ -499,7 +499,7 @@ const GRIP = {[POWDER]:[.75, .07], [TRAIL]:[.95, .028], [ICE]:[.16, .012]};     
 const sled = {p:[0, 0, 0], v:[0, 0, 0], q:[0, 0, 0, 1], w:[0, 0, 0], steer:0, rpm:1600, comp:CONTACTS.map(() => 0), ground:0, hull:0, air:0, rev:false, upsideDown:0, speed:0, fwd:0, last:null};
 function placeAt(x, z, dx, dz){
   sled.p = [x, heightAt(x, z) + .55, z]; sled.v = [0, 0, 0]; sled.w = [0, 0, 0];
-  sled.q = qaxis([0, 1, 0], Math.atan2(dx, dz)); sled.rev = false; sled.air = 0; sled.upsideDown = 0; sled.last = null;
+  sled.q = qaxis([0, 1, 0], Math.atan2(dx, dz)); sled.rev = false; sled.air = 0; sled.upsideDown = 0; sled.last = null; endFall();
 }
 function placeOnTrail(i){ const p = TRAILPTS[i], f = dot([p.dx, 0, p.dz], qrot(sled.q, [0, 0, 1])) < 0 ? -1 : 1; placeAt(p.x, p.z, p.dx * f, p.dz * f); }      // facing the way you were going
 // You start out front of the cabin, beside the path down from the porch steps, facing away down toward the road (cabin's map: x east, y north)
@@ -640,7 +640,7 @@ function throwSnow(dt){
 
 // ---- Sound: real recordings only (sounds/README.md). The engine is three loops crossfaded and pitched by the revs ------
 let ears, master, SND = {}, engine = [], windLoop;
-const SOUND_FILES = ['idle', 'mid', 'high', 'land-1', 'land-2', 'wind'];
+const SOUND_FILES = ['idle', 'mid', 'high', 'land-1', 'land-2', 'wind', 'scream', 'thud'];
 async function startSound(){
   if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
   const info = await (await fetch('sounds/sounds.json')).json();
@@ -648,13 +648,13 @@ async function startSound(){
   const loop = n => { const src = ears.createBufferSource(), g = ears.createGain(); src.buffer = SND[n].buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * SND[n].buf.duration); return {src, g, n}; };
   engine = ['idle', 'mid', 'high'].map(loop); windLoop = loop('wind');
 }
-function playOnce(n, v){ if(!SND[n]) return; const s = ears.createBufferSource(), g = ears.createGain(); s.buffer = SND[n].buf; g.gain.value = v * SND[n].vol; s.connect(g); g.connect(master); s.start(); }
+function playOnce(n, v, rate = 1){ if(!SND[n]) return null; const s = ears.createBufferSource(), g = ears.createGain(); s.buffer = SND[n].buf; s.playbackRate.value = rate; g.gain.value = v * SND[n].vol; s.connect(g); g.connect(master); s.start(); return s; }
 function sound(){
   if(!engine.length) return; const t = ears.currentTime, r = sled.rpm;
   const w = [clamp(1 - (r - 1700) / 1900, 0, 1), clamp(Math.min((r - 2200) / 2400, (7900 - r) / 2200), 0, 1), clamp((r - 5000) / 2300, 0, 1)], sum = w[0] + w[1] + w[2] || 1;
   engine.forEach((e, i) => { e.src.playbackRate.setTargetAtTime(clamp(r / SND[e.n].rpm, .6, 1.5), t, .04); e.g.gain.setTargetAtTime(Math.sqrt(w[i] / sum) * SND[e.n].vol * (.75 + .25 * input.throttle), t, .05); });
   const v = len(sled.v); windLoop.g.gain.setTargetAtTime(clamp(v / 30, 0, 1) ** 1.5 * SND.wind.vol * .9, t, .2); windLoop.src.playbackRate.setTargetAtTime(.85 + clamp(v / 40, 0, .4), t, .3);
-  if(landed > 2.5){ playOnce(Math.random() < .5 ? 'land-1' : 'land-2', clamp(landed / 9, .25, 1)); } landed = 0;
+  if(landed > 2.5 && !fall){ playOnce(Math.random() < .5 ? 'land-1' : 'land-2', clamp(landed / 9, .25, 1)); } landed = 0;
 }
 let muted = false; try { muted = localStorage.snowMuted === '1'; } catch {}
 function toggleMute(){ muted = !muted; try { localStorage.snowMuted = muted ? '1' : '0'; } catch {} if(master) master.gain.setTargetAtTime(muted ? 0 : .9, ears.currentTime, .05); }
@@ -787,7 +787,8 @@ function render(t, dt){
   const s = sled, R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]);
   // camera: follows behind, ignores the sled's pitch so jumps don't throw it about, and stays above the snow
   const flat = norm([F[0], 0, F[2]]);
-  if(camMode === 0 && introOn){
+  if(fall){}      // off a cliff: the camera stays exactly where it was, and you drop out of sight
+  else if(camMode === 0 && introOn){
     // the opening shot: from in front of the sled looking back at it and the cabin, then swinging round behind it into the follow camera
     const u = smooth(0, 1, (introT - .5) / 2.8), a = Math.PI * (1 - u), d = [-flat[0] * Math.cos(a) - flat[2] * Math.sin(a), 0, flat[0] * Math.sin(a) - flat[2] * Math.cos(a)];
     cam.p = add(add(s.p, mul(d, mix(8.5, 6.2, u))), [0, mix(2.1, 2.5, u), 0]); cam.look = add(sub(s.p, mul(d, mix(7, 2.5, u))), [0, mix(1.9, .9, u), 0]);
@@ -798,7 +799,7 @@ function render(t, dt){
     cam.look = add(cam.look, mul(sub(add(add(s.p, mul(flat, 2.5)), [0, .9, 0]), cam.look), 1 - Math.exp(-dt * 9)));
   } else { cam.p = add(add(s.p, mul(U, 1.45)), mul(F, -.55)); cam.look = add(cam.p, add(mul(F, 10), mul(U, -.8))); }
   if(window.__camAt){ const o = window.__camAt; cam.p = add(add(add(s.p, mul(R, o[0])), mul(U, o[1])), mul(F, o[2])); cam.look = add(s.p, mul(U, .3)); }      // debug: look at the sled from a set spot
-  const P = perspective(62 * Math.PI / 180, W / H, .25, 7000), Vw = lookAt(cam.p, cam.look, camMode ? U : [0, 1, 0]), VP = mmul(P, Vw);
+  const P = perspective(62 * Math.PI / 180, W / H, .25, 7000), jolt = shake > 0 ? [0, 1, 2].map(() => (Math.random() - .5) * shake * .9) : [0, 0, 0], Vw = lookAt(add(cam.p, jolt), add(cam.look, mul(jolt, 2.5)), camMode && !fall ? U : [0, 1, 0]), VP = mmul(P, Vw);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
   gl.useProgram(SKY.p); gl.uniformMatrix4fv(SKY.u.uInv, false, invert(VP)); gl.uniform3fv(SKY.u.uCam, cam.p); gl.uniform3fv(SKY.u.uFogCol, FOG); gl.uniform3fv(SKY.u.uTop, TOP);
   gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
@@ -926,7 +927,7 @@ function placeSheet(){
 }
 function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
 function openMap(){
-  if(mapOpen || asking || !running) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
+  if(mapOpen || asking || !running || fall) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
   if(!mapImg.src) mapImg.src = 'world/map.webp';      // loaded the first time it's opened, not at the start
   const [px, py] = toMap(sled.p[0], -sled.p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
   mapEl.hidden = false; placeSheet();
@@ -958,20 +959,75 @@ mapBtn.addEventListener('pointerdown', e => e.stopPropagation());
 addEventListener('resize', () => { if(mapOpen){ view.z = Math.max(view.z, fitZoom()); placeSheet(); } });
 
 // ---- TEMPORARY: a coordinate readout for finding spots to put things. Remove this block, its call in frame() and #coords in index.html.
-const coordsEl = document.getElementById('coords'); let coordsAt = 0;
+// Debug tools (this readout and the teleport menu) only show with ?debug=1 in the game's address or the site's around it
+const DEBUG = (() => { const on = q => new URLSearchParams(q).get('debug') === '1'; if(on(location.search)) return true; try { return window.parent !== window && on(window.parent.location.search); } catch { return false; } })();
+const coordsEl = document.getElementById('coords'); let coordsAt = 0; if(!DEBUG) coordsEl?.remove();
 function showCoords(now){
-  if(now - coordsAt < .1 || !ready) return; coordsAt = now; const F = qrot(sled.q, [0, 0, 1]), deg = (Math.atan2(F[0], -F[2]) * 180 / Math.PI + 360) % 360;
+  if(!DEBUG || now - coordsAt < .1 || !ready) return; coordsAt = now; const F = qrot(sled.q, [0, 0, 1]), deg = (Math.atan2(F[0], -F[2]) * 180 / Math.PI + 360) % 360;
   coordsEl.textContent = `x ${sled.p[0].toFixed(1)} E   y ${(-sled.p[2]).toFixed(1)} N   height ${sled.p[1].toFixed(1)} m   heading ${Math.round(deg)}° ${['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8]}`;
 }
+
+// ---- Off a cliff: if you sail out over a real drop, the camera stops dead at the top and you go over the edge out of sight. You
+// never see the fall, only hear the scream, then a thud from far below shakes the screen, and you're put back at the top facing away.
+let fall = null, shake = 0, ledge = null, ledgeAt = 0;
+function checkCliff(dt){
+  const s = sled, h = heightAt(s.p[0], s.p[2]);
+  // remember where you last were on solid, fairly level ground, and which way you were heading
+  if((s.ground >= 3 || s.hull) && clock - ledgeAt > .1 && normalAt(s.p[0], s.p[2])[1] > .8){ ledgeAt = clock; const sp = Math.hypot(s.v[0], s.v[2]), F = qrot(s.q, [0, 0, 1]), d = sp > 1 ? [s.v[0] / sp, s.v[2] / sp] : norm2([F[0], F[2]]); ledge = {x:s.p[0], z:s.p[2], d}; }
+  // just left the snow: if the way you're flying puts you 8 m up off the ground in under a second and 15 m in a second and a half,
+  // there's nothing under you. That's no jump
+  const up = t => s.p[1] + s.v[1] * t - G / 2 * t * t - heightAt(s.p[0] + s.v[0] * t, s.p[2] + s.v[2] * t);
+  if(s.air > .12 && ledge && up(.8) > 8 && up(1.5) > 15) startFall();
+}
+const norm2 = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+function startFall(){
+  // the follow camera just stops where it is; from the rider's eyes it stays at the edge, looking out over the drop
+  if(camMode){ const e = ledge, eye = [e.x, heightAt(e.x, e.z) + 1.5, e.z]; cam.p = eye; cam.look = add(eye, [e.d[0] * 10, -1.5, e.d[1] * 10]); }
+  const scream = ears ? playOnce('scream', 1) : null;
+  fall = {t:0, scream, thudAt:(SND.scream ? SND.scream.buf.duration : 4.25) - .05, thud:false, ledge};
+}
+function fallTick(dt){
+  fall.t += dt;
+  if(!fall.thud && fall.t >= fall.thudAt){ fall.thud = true; if(ears) playOnce('thud', 1, .62); shake = 1; }
+  if(fall.thud && fall.t >= fall.thudAt + 1.1) respawnTop(fall.ledge);
+}
+function endFall(){ if(!fall) return; try { fall.scream?.stop(); } catch {} fall = null; }
+// back at the top: a few metres back from the edge you went over, on ground about as high, turned round to face away from it
+function respawnTop(t){
+  const h0 = heightAt(t.x, t.z); let x = t.x - t.d[0] * 4, z = t.z - t.d[1] * 4;
+  for(const b of [12, 9, 6, 4]){ const px = t.x - t.d[0] * b, pz = t.z - t.d[1] * b; if(Math.abs(heightAt(px, pz) - h0) < 3){ x = px; z = pz; break; } }
+  placeAt(x, z, -t.d[0], -t.d[1]); snapCam();
+}
+function snapCam(){ const F = qrot(sled.q, [0, 0, 1]), flat = norm([F[0], 0, F[2]]); cam.p = add(add(sled.p, mul(flat, -6.2)), [0, 2.5, 0]); cam.look = add(add(sled.p, mul(flat, 2.5)), [0, .9, 0]); }
+
+// ---- DEBUG: a teleport menu in the top bar, to jump between the important places. Remove this block and #tp in index.html.
+// Each spot is just out front, far enough from the cabin that it doesn't ask you to go back in. at/facing: cabin map (x east, y north)
+const PLACES = [
+  ['Cabin, out front', () => [START.at, START.facing]],
+  ['Trail to the lookout, behind the cabin', () => along('trail_to_lookout', 2, 1)],
+  ['Lookout Hill, below the tower', () => along('trail_to_lookout', -3, 1)],
+  ['Whiskeyjack FSR, at the spur', () => { const i = nearTrail(-140, 640).i, p = TRAILPTS[i]; return [[p.x, -p.z], [p.dx, -p.dz]]; }],
+  ['Cliff on the lookout trail', () => [[-466, 2292], [0, -1]]],      // on level ground, 18 m back from where it drops away
+];
+function along(name, k, f){ const pts = TRAILPTS.filter(p => p.name === name), p = pts[k < 0 ? pts.length + k : k]; return [[p.x, -p.z], [p.dx * f, -p.dz * f]]; }
+function teleport(i){
+  if(!ready) return; closeAsk(); closeMap(); const [at, fc] = PLACES[i][1]();
+  placeAt(at[0], -at[1], fc[0], -fc[1]); introOn = false; armed = false; fresh = false; snapCam(); followMarks(sled.p[0], sled.p[2]);
+}
+{ const tp = document.getElementById('tp'); if(!DEBUG) tp?.remove();      // gone, not just hidden, so the keyboard can't reach it either
+  if(tp && DEBUG){ PLACES.forEach(([n], i) => tp.add(new Option(n, i)));
+    tp.addEventListener('change', () => { if(tp.value !== '') teleport(+tp.value); tp.value = ''; tp.blur(); if(!running) begin(); });
+    for(const ev of ['pointerdown', 'keydown']) tp.addEventListener(ev, e => e.stopPropagation()); } }
 
 // ---- Run ------------------------------------------------------------------------------------------------------------
 let lastT = performance.now() / 1000, acc = 0, running = false, ready = false, away = false, clock = 0, introT = 0, introOn = true, fresh = false;
 let fpsNow = 0, fpsN = 0, fpsT = 0;
 function frame(){
   const now = performance.now() / 1000, dt = Math.min(.1, now - lastT); lastT = now; fpsN++; if(now - fpsT > 1){ fpsNow = fpsN / (now - fpsT); fpsN = 0; fpsT = now; }
-  if(running && !asking && !mapOpen){ readInput(); acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ step(1 / 240); if(n % 2) leaveTracks(); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; introT += dt; checkHome(); }
+  if(running && !asking && !mapOpen){ readInput(); if(fall) input.throttle = input.brake = input.steer = 0; acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ step(1 / 240); if(n % 2) leaveTracks(); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; introT += dt; if(fall) fallTick(dt); else { checkHome(); checkCliff(dt); } }
   else if(running){ acc = 0; padWhilePaused(dt); sled.rpm += (1600 - sled.rpm) * Math.min(1, dt * 3); input.throttle = input.brake = 0; sound(); clock += dt; }      // paused for the question or the map: idle
   showCoords(now);      // TEMPORARY
+  shake = Math.max(0, shake - dt * 1.6);
   budget = 3; if(!away) render(clock, dt); requestAnimationFrame(frame);      // nothing drawn while the cabin has it put away
 }
 const startBox = document.getElementById('start'), startGo = startBox.querySelector('.go');
@@ -999,4 +1055,4 @@ startBox.addEventListener('pointerdown', () => { if(ears && ears.state === 'susp
   } catch(err){ console.error(err); startGo.textContent = 'The valley did not load. Try again in a moment.'; }
 })();
 window.__game = {sled, input, place:placeOnTrail, start:placeAtStart, at:placeAt, sim:(sec, inp) => { for(let i = 0; i < sec * 240; i++){ Object.assign(input, inp); step(1 / 240); if(i % 2) leaveTracks(); } flushMarks(); },
-  fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, openAsk, openMap, closeMap, get asking(){ return asking; }, get mapOpen(){ return mapOpen; }, intro:t => { if(t !== undefined){ introT = t; introOn = true; } return [introOn, introT]; }, dropped:() => droppedTrees, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};
+  fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, openAsk, openMap, closeMap, get asking(){ return asking; }, get mapOpen(){ return mapOpen; }, intro:t => { if(t !== undefined){ introT = t; introOn = true; } return [introOn, introT]; }, dropped:() => droppedTrees, teleport, debug:DEBUG, run:(sec, inp) => { for(let f = 0; f < sec * 60; f++){ Object.assign(input, fall ? {throttle:0, brake:0, steer:0} : inp); for(let i = 0; i < 4; i++){ step(1 / 240); if(i % 2) leaveTracks(); } clock += 1 / 60; if(fall) fallTick(1 / 60); else checkCliff(1 / 60); shake = Math.max(0, shake - 1 / 60 * 1.6); } flushMarks(); return {fall:fall && {t:+fall.t.toFixed(2), thud:fall.thud}, p:sled.p.map(v => +v.toFixed(1)), shake:+shake.toFixed(2)}; }, PLACES, get fall(){ return fall; }, get shake(){ return shake; }, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};

@@ -38,7 +38,10 @@
   #you svg { position: absolute; left: -22px; top: -22px; filter: drop-shadow(1px 1px 0 #000); }
   #map .help { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); margin: 0; padding: 4px 10px; border-radius: 6px; background: rgb(0 0 0 / .6); color: #fff; font: bold 12px monospace; width: max-content; max-width: 88vw; text-align: center; }
   #mapclose { position: absolute; top: 10px; right: 10px; }
-  /* TEMPORARY: the coordinate readout for finding spots (remove with #coords below and the block marked TEMPORARY in game.js) */
+  /* DEBUG: the teleport menu, only with ?debug=1 (remove with #tp below and the DEBUG block in game.js) */
+  #tp { width: 9em; appearance: auto; }
+  #tp option { background: #222; color: #fff; }
+  /* TEMPORARY, only with ?debug=1: the coordinate readout for finding spots (remove with #coords below and the block marked TEMPORARY in game.js) */
   #coords { position: fixed; left: 10px; bottom: 10px; z-index: 4; padding: 3px 8px; border-radius: 4px; background: rgb(0 0 0 / .55); color: #ffe6a0; font: bold 12px monospace; white-space: pre; pointer-events: none; }
   @media (pointer: coarse) { #coords { left: auto; bottom: auto; right: 10px; top: 46px; } }
   @media (pointer: coarse) { .pad { display: flex; } #keys { display: none; } }
@@ -46,7 +49,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="bar"><button class="btn" id="exit" data-exit>&#9664; Back to the cabin</button><button class="btn" id="mapbtn">Map</button></div>
+<div id="bar"><button class="btn" id="exit" data-exit>&#9664; Back to the cabin</button><button class="btn" id="mapbtn">Map</button><select class="btn" id="tp" title="Debug: teleport"><option value="">Teleport</option></select></div>
 <div id="coords"></div>
 <div id="ask" hidden><div class="box"><p>Head back to the cabin?</p><button class="btn" id="askyes">Yes</button><button class="btn" id="askno">No</button><small id="askhint">Y / N, or arrows and Enter</small></div></div>
 <div id="map" hidden><div id="sheet"><img id="mapimg" alt="Trail map of the valley around the cabin"></div>
