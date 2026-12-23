@@ -60,7 +60,7 @@
 <div id="start">
   <div>
     <h1>Frozen creek climb</h1>
-    <p>An experiment. Follow the creek up to the left, climb over the fallen tree, then hit the steep part with plenty of speed. The Teleport menu has other places and gear.</p>
+    <p>An experiment. Follow the creek up, climb over the fallen tree, then hit the steep part with plenty of speed. Something is up there. The Teleport menu has other places and gear.</p>
     <p id="keys">W / up arrow: throttle &nbsp; S / down / space: brake, hold to reverse<br>A D / arrows: steer &nbsp; R: back on a trail &nbsp; C: camera &nbsp; M: map &nbsp; N: sound</p>
     <p>Gamepad: stick to steer, right trigger to go, left trigger to brake, Back for the map</p>
     <p class="go">Click, tap or press a key to start</p>
@@ -70,7 +70,8 @@
 <div class="pad" id="steer"><button data-touch="left" aria-label="Steer left">&#9664;</button><button data-touch="right" aria-label="Steer right">&#9654;</button></div>
 <div class="pad" id="pedals"><button data-touch="brake" aria-label="Brake">STOP</button><button data-touch="gas" aria-label="Throttle">GO</button></div>
 <script>if(/[?&]season=summer\b/.test(location.search)){ document.title = 'Summer valley'; const h = document.querySelector('#start h1'); h.textContent = 'Summer valley'; h.nextElementSibling.textContent = 'An experiment. Drive the quad and tune it with the sliders. The Teleport menu has the lake, the stunt track and more.'; }</script>
-<script src="game.js?v=b318d517"></script>
+<script src="game.js?v=d71a2d75"></script>
 <script>{ let n = 0; const shut = setInterval(() => { const box = document.getElementById('qtune'); if(box){ clearInterval(shut); if(getComputedStyle(box).display !== 'none') box.querySelector('[data-q=hide]').click(); } else if(++n > 200) clearInterval(shut); }, 50); }</script>
+<script>if(new URLSearchParams(location.search).get('at') === 'waterfall'){ document.getElementById('start').hidden = true; let n = 0; const go = setInterval(() => { if(typeof ready !== 'undefined' && ready){ clearInterval(go); begin(); } else if(++n > 400){ clearInterval(go); document.getElementById('start').hidden = false; } }, 50); }</script>
 </body>
 </html>
