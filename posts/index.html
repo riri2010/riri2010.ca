@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posts from the cabin</title>
+<meta name="description" content="Everything on the bookshelf, as plain pages.">
+<link rel="canonical" href="https://riri2010.ca/posts/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Posts from the cabin">
+<meta property="og:url" content="https://riri2010.ca/posts/">
+<meta property="og:description" content="Everything on the bookshelf, as plain pages.">
+<meta name="theme-color" content="#1b110b">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../books/post.css?72f225d8">
+</head>
+<body>
+<nav><a class="button" href="../#desk">Cabin</a></nav>
+<main id="post">
+<h1>Posts from the cabin</h1>
+<ul id="posts"><li><a href="inspirations/">The games behind the cabin</a></li></ul>
+<p>They’re also books on <a href="../#books">the shelf by the desk</a>.</p>
+</main>
+<script src="../books/post.js?040b2623"></script>
+<script>fetch('list.json', {cache:'no-cache'}).then(function(r){ return r.text(); }).then(function(t){ var all = Post.list(t); if(all.length) document.getElementById('posts').innerHTML = all.map(function(p){ return '<li><a href="' + p.slug + '/">' + p.title.replace(/[&<]/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }) + '</a></li>'; }).join(''); }).catch(function(){});</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>There’s no such page</title>
+<meta name="theme-color" content="#1b110b">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/books/post.css?72f225d8">
+</head>
+<body data-slug="" data-root="/" data-base="/posts/">
+<nav><a class="button" href="/#desk">Cabin</a> <a class="button" id="asbook" href="/#post-">Read it as a book</a></nav>
+<main id="post">
+</main>
+<footer id="foot">
+<a class="button" id="edit" href="https://github.com/riri2010/riri2010.ca/edit/main/posts//post.md" rel="nofollow">Change this post</a>
+<p>This opens the post on GitHub, where only I can save it. <a id="upload" href="https://github.com/riri2010/riri2010.ca/upload/main/posts/" rel="nofollow">Pictures go in here.</a></p>
+</footer>
+<script>
+(function(){
+  var m = location.pathname.match(/^\/posts\/([a-z0-9][a-z0-9-]*)\/?$/i), $ = function(id){ return document.getElementById(id); }, b = document.body.dataset;
+  if(m){ var s = m[1].toLowerCase(); b.slug = s; b.base = '/posts/' + s + '/'; $('asbook').href = '/#post-' + s; $('edit').href = $('edit').href.replace('posts//', 'posts/' + s + '/'); $('upload').href += s; return; }
+  $('asbook').hidden = $('foot').hidden = true; $('asbook').style.display = 'none'; $('post').innerHTML = '<h1>There’s no such page</h1><p>Nothing in the cabin goes by that name.</p>';
+})();
+</script>
+<script src="/books/post.js?040b2623"></script>
+<script src="/books/plain.js?b16311ec"></script>
+</body>
+</html>

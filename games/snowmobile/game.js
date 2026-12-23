@@ -4,6 +4,11 @@
 
 // ---- Palette: the cabin's outdoor colours (tools/palette.py) -----------------------------------------------------
 const PALETTE = 'w8bKyMrMw8TGo663pqqvRWhtGhsbtrzCW2dxZ3WAoaeuzczMiF4/kLHLx8fHDxQVSCIFIxUMODw4ztDRFBkT5MGsJhEExsjKf4GA1NTUDhQPu8HGlqOvMhYEVGJsprG804RCnLLEpqalfabIgJOjOEBGn6u2CxELXkIvz8rCHhQMW15e2dnYsolrBgwHtLvBpK+6ury/6tLADw0LycrNyMjIHSQZXW16AwUEJRoTc4GNIScoyMnKwcC/UikLi5ilJCwwQUZHharJnKy7SzIhy8zMyMjLuLa1SiYNt7m8sri+EBUWBgYDja/Lx8jJwbCntsDMp661bHqIFBgZMzoqEgkEv726x8nMGAcAWoCDyMvOHCIkgajIu7/DGB4fzM7PycfEvKSVwcXJsrrBsbW6HBILaWln0M7LsK6sSXZ8rbG2r7e+iKS7IUplpnJKxMbJkZ6qKxUHLTAuMiMZwMHDCg4NKjI3PiYX3qN4oaGgxMXFx8XDub/FXy8JqLK8ysrKCggHAAQAoK24fD4Ktba3wsPFeIeVukU0mZyenaOpTzsydnd3TVRXysvNrqyqv8LGPC4pzcvJzL2zu7m3k7LM4uPjm6i0uL7Dj5SYHhgUk3VoysnJqa2yPBoCxcnNnLjODQQBrLW9JyokQB4JPG92xcbHjDEnAwIBmLXNyMjJxsfIRjcxLTAky8vLkq3DmlQfAQEBycvNQ09ZyszPe0orNhwLPUdPPUAyyMnM/8Vqo5iRwcnRzMrIsrKwLRECS0tJvcDEycnKxMPCv8TJxcfKlrTOjo+OGQwFv8DBNWNqZjgXIgwBGjtUlbPM0tLSNDxBx8O7LBoPt7SwKh8YW1ZPzMvLsLjAxcjLBQkGiqzJlLPMDxERh4iHy8zOsl0WorzSy8rKxsfJkrLMf520CAwKxcfJfY6dLzY4TlpkAAAAqLjGvb7Ag42WP0M+q8HTxsjLAAAA////yB4UlhQP60Yj/8Vq/+agKDweGSMUWm48PFqMeKDIHh4iyNLhbkYoRi0c';
+const SEASON = new URLSearchParams(location.search).get('season') === 'summer' ? 'summer' : 'winter';
+// ?season=summer: the same valley in summer (grass, dirt trails, open water, poplars in leaf). Everything summer-only checks SUMMER;
+// without it the ride is exactly the winter one. The summer palette (tools/palette.py --summer) adds greens, browns and the quad's colours.
+const SUMMER = SEASON === 'summer', PALETTE_SUMMER = 'Z3k2uMnXFSEVMU8lGiYcYz8hZXdKaFI4Ex0TGykbZW82OVxpkLHZZ1A3nLjYrMLYalI4Zmg4LUkiFyQXFB4Uwc/XZGs2Y3Y1nbnYICEhNkY6RlA8XWYzYl42obzYVGgwITUeX09AZ1E3FiEXWmFDEx4UFiAWXFk1FyEZnJWJTVovHzEbtsjXUXg1qcDYbkgrEx0UFB8WDhIQERsSFyIYX0szFSEXaG04kWI1GCQbwMi9rrWpmrfZP0w8dFs9TEkuLzwvdYBPQGQreKLaUV9JaWtEucGwXWZdSU9WKUMhbpzaJ0lRaWQ4Eh0TTDUiFiAYQUsqFSAYFR8Xr8TYEx0VKjUxFR0XFB0VfqbassbYGRocGyceGxUREx0UYZTba1Q5hqvZJz4gclk8FB8UUU4wJicrlLTZOCgbbXc6uHdLWVc0QCcVY001FSAWP1orW2Eyiq7Zp7/YAAAAOVMmEx4VY1hRWmwxdnA/bFU6mzkOFSAXX2o0ZlA2Ex0UFB4VbVU6yNDIWV0yFiIVfGFAdKDaHiogPkAtVnFHSm0yI0dOGScXzNbWja/ZoKeeXYQ/alM4bmg7EhsTSWIwNVgntMbWv87Xa345n7rYY2Q/YHEzIS4i+Pr7Ex8VaFE3d10+JDEnNzwyFSEWpL3YVEExKzcnFCAVVlMyen95l7XZx9PXZU82blY7XW8yxNHXDxYRSVhFZXI2JDoeyKiGGSIcalZAhFUsFyMaZmE3Xl80krLZZ3U309rZaVI4HC0ZgHZDEhwTKkNBanE5UFU7YGM1ITo+YXMzZ3BtCgwLeWRMEhwUc5hQ8V0TYW00cFc7P1NGFB8VNU5Gg6nafKXaFSAXYmY1EhsScV1EHzI0bFQ5RUQvXlw3u8zXPFcoeqTaaJjbFiEaOCMTgKfaAAAA////yB4UlhQP60Yj/8Vq/+agKDweGSMUWm48PFqMeKDIHh4iyNLhbkYoRi0cADZCAFxwAIKWAKK2AL7OKNbibujw1jBohB5C/44U4saUyKZuqIhWgGZA';
+const QUAD = SUMMER && new URLSearchParams(location.search).get('ride') !== 'sled';      // summer rides the quad; the snowmobile only from the debug menu (?ride=sled)
 
 // ---- Small maths ---------------------------------------------------------------------------------------------------
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -57,13 +62,19 @@ function program(vs, fs){
 const SOLID = program(`
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aCol; layout(location=3) in vec2 aUv;
 uniform mat4 uVP, uM; uniform vec3 uSun, uSunCol, uAmb, uCam; uniform vec2 uFog; uniform float uFogScale;
-out vec3 vCol; out float vFog; out vec3 vW; out vec2 vUv;
-void main(){ vUv = aUv; vec4 w = uM * vec4(aPos, 1.); vec3 n = normalize(mat3(uM) * aNor);
+out vec3 vCol; out float vFog; out vec3 vW; out vec2 vUv; out vec3 vN;
+void main(){ vUv = aUv; vec4 w = uM * vec4(aPos, 1.); vec3 n = normalize(mat3(uM) * aNor); vN = n;
   vCol = aCol * (uAmb + uSunCol * max(dot(n, uSun), 0.));
   vFog = clamp((distance(w.xyz, uCam) - uFog.x) / (uFog.y - uFog.x), 0., 1.) * uFogScale; vW = w.xyz; gl_Position = uVP * w; }`, `
-in vec3 vCol; in float vFog; in vec3 vW; in vec2 vUv; uniform vec3 uFogCol, uCam; uniform vec3 uMarkW; uniform float uTex, uAlpha, uMap, uTreeFar; uniform sampler2D uSnow, uMarks, uPaint; out vec4 o;
-void main(){ vec3 c = vCol; if(uMap > 0.) c *= texture(uPaint, vUv).rgb;
-  if(uTex > 0.){ c *= mix(1., texture(uSnow, vW.xz / 3.).r, uTex);
+in vec3 vCol; in float vFog; in vec3 vW; in vec2 vUv; in vec3 vN; uniform vec3 uFogCol, uCam; uniform vec3 uMarkW; uniform float uTex, uAlpha, uMap, uTreeFar, uNear; uniform sampler2D uSnow, uMarks, uPaint, uRockT; out vec4 o;
+void main(){ vec3 c = vCol;
+  if(uNear > 0. && fract(52.983 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) < 1. - smoothstep(2., 6.5, distance(vW, uCam))) discard;      // close to the camera it dissolves, as the tree cards do
+  if(uMap > 0.) c *= texture(uPaint, vUv).rgb;
+  if(uTex > 0.){ float sn = mix(1., texture(uSnow, vW.xz / 3.).r, uTex), dust = 0.;
+    if(vUv.y > 0.){ vec3 a = pow(abs(normalize(vN)), vec3(4.)); a /= a.x + a.y + a.z;      // the gully's rock: its texture laid on from the side it faces, so it doesn't smear down a slope
+      vec2 sc = vec2(7., 4.4); vec4 tx = texture(uRockT, vW.zy / sc) * a.x + texture(uRockT, vW.xy / sc) * a.z + texture(uRockT, vW.xz / 5. + .37) * a.y;
+      float rw = smoothstep(.35, .75, vUv.y); sn = mix(sn, .5 + tx.r, rw); dust = tx.g * rw; }      // none of it at all on the snow
+    c *= sn; if(dust > 0.) c = mix(c, vec3(.84, .87, .92) * clamp(dot(vCol, vec3(.333)) / .3, .5, 1.2), dust);
     vec2 mu = (vW.xz - uMarkW.xy) / uMarkW.z; float m = all(greaterThan(mu, vec2(0))) && all(lessThan(mu, vec2(1))) ? texture(uMarks, mu).r : 0.; c *= 1. - .26 * m; c.b += .03 * m;
     float f = vUv.x * smoothstep(uTreeFar - 110., uTreeFar + 10., distance(vW, uCam)); c = mix(c, c * vec3(.22, .29, .26), f * .85); }      // the forest, far off, where there are no tree cards
   o = vec4(mix(c, uFogCol, vFog), uAlpha); }`);
@@ -93,6 +104,21 @@ void main(){ float sd = fract(52.983 * fract(dot(gl_FragCoord.xy, vec2(.06711, .
   vec2 t = vUv * vec2(textureSize(uTrees, 0)); float lod = log2(max(length(dFdx(t)), length(dFdy(t)))) + uBias;
   vec4 c = texture(uTrees, vUv, uBias); c.a *= 1. + max(lod, 0.) * uKeep;      // smaller mipmaps average the edges away; this puts the thickness back
   if(c.a < .38) discard; o = vec4(mix(c.rgb * vTint, uFogCol, vFog), 1.); }`);
+// The remote creek's running water in summer (creekSummer): see-through, with streaks of foam that run along with it, down the falls,
+// and up in their spray. aUv: across and along it (metres); aSfa: how fast it runs (m/s), how much foam, how see-through, and down the falls
+// how far the sheet has broken up (gaps opening in it, running down with it). Summer only
+const FLOW = SUMMER ? program(`
+layout(location=0) in vec3 aPos; layout(location=1) in vec2 aUv; layout(location=2) in vec4 aSfa;
+uniform mat4 uVP; uniform vec3 uCam; uniform vec2 uFog; out vec2 vUv; out vec4 vSfa; out float vFog;
+void main(){ vUv = aUv; vSfa = aSfa; vFog = clamp((distance(aPos, uCam) - uFog.x) / (uFog.y - uFog.x), 0., 1.); gl_Position = uVP * vec4(aPos, 1.); }`, `
+in vec2 vUv; in vec4 vSfa; in float vFog; uniform float uTime; uniform vec3 uLight, uFogCol; out vec4 o;
+float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1., 0.)), f.x), mix(h1(i + vec2(0., 1.)), h1(i + vec2(1., 1.)), f.x), f.y); }
+void main(){ float br = vSfa.w; vec2 p = vec2(vUv.x * 2., (vUv.y - uTime * vSfa.x) * (br > .001 ? .14 : .3)); float fm = vSfa.y, k = 1.;      // falling: longer streaks
+  if(br > .001){ vec2 q = vec2(vUv.x * 1.1 + 3.7, (vUv.y - uTime * vSfa.x * .9) * .34); k = smoothstep(br * .72 - .08, br * .72 + .07, n2(q) * .62 + n2(q * vec2(2.6, 2.1) + vec2(4.1, 2.3)) * .38); }
+  float a = n2(p) * .5 + n2(p * vec2(2.3, 2.9) + vec2(5.2, 1.3)) * .32 + n2(p * vec2(5.1, 6.3) + vec2(1.7, 8.1)) * .18, f = clamp(smoothstep(.66 - .4 * fm, .9 - .25 * fm, a) * (.35 + .65 * fm) + fm * .25, 0., 1.);
+  vec3 c = mix(vec3(.14, .22, .23), vec3(.8, .86, .85), f) * uLight;
+  o = vec4(mix(c, uFogCol, vFog), clamp(vSfa.z * (.7 + .45 * f), 0., 1.) * k); }`) : null;
 // Last of all: the cabin site's dithering. Each low-res pixel is nudged by an 8x8 ordered pattern into 32 steps per channel,
 // looked up in a table of two palette colours and a mix amount, and the pattern picks one of the two. Then it is scaled up whole.
 const POST = program(`
@@ -111,7 +137,7 @@ void main(){
 
 // The table for that last step, built from the palette exactly as the cabin site builds it (index.html: table()).
 function ditherTables(){
-  const pal = Uint8Array.from(atob(PALETTE), c => c.charCodeAt(0)), n = pal.length / 3;
+  const pal = Uint8Array.from(atob(SUMMER ? PALETTE_SUMMER : PALETTE), c => c.charCodeAt(0)), n = pal.length / 3;
   const near = (r, g, b) => { let best = 1e9, k = 0; for(let i = 0, j = 0; i < n; i++, j += 3){ const x = r - pal[j], y = g - pal[j + 1], z = b - pal[j + 2], d = 3 * x * x + 4 * y * y + 2 * z * z; if(d < best){ best = d; k = i; } } return k; };
   const one = new Uint8Array(32768 * 4), two = new Uint8Array(32768 * 4);
   for(let i = 0; i < 32768; i++){
@@ -134,6 +160,7 @@ const [ONE, TWO] = ditherTables();
 class Mesh {
   constructor(){ this.d = []; }
   tri(a, b, c, col, out){      // out: a point the face must face away from (inside of a solid), or an 'up' direction
+    if(SUMMER && col === SNOWW) return;      // summer: the snow on roofs, rails, benches and drifts is simply left out
     let n = norm(cross(sub(b, a), sub(c, a)));
     if(out && dot(n, out.dir ?? sub(a, out)) < 0){ [b, c] = [c, b]; n = mul(n, -1); }
     for(const p of [a, b, c]) this.d.push(...p, ...n, ...(col.length === 3 ? col : col(p)));
@@ -177,7 +204,7 @@ async function pixels(url){
   return g.getImageData(0, 0, c.width, c.height).data;
 }
 async function loadWorld(){
-  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=a2238f17').then(r => r.json()), fetch('world/world.json?v=a2238f17').then(r => r.json()), pixels('world/valley.png?v=a2238f17'), pixels('world/forest.png?v=a2238f17')]);
+  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=135dcee2').then(r => r.json()), fetch('world/world.json?v=135dcee2').then(r => r.json()), pixels('world/valley.png?v=135dcee2'), pixels('world/forest.png?v=135dcee2')]);
   VJ = vj; WJ = wj; CELL = vj.cell; NC = vj.columns; NR = vj.rows; X0 = vj.x0; Z0 = -vj.y1;
   const n = NC * NR, Q = new Int32Array(n); HT = new Float32Array(n); SURF = new Uint8Array(n); FOREST = new Uint8Array(n);
   for(let j = 0, k = 0; j < NR; j++) for(let i = 0; i < NC; i++, k++){      // each height is stored as its change from what its neighbours predict
@@ -188,8 +215,8 @@ async function loadWorld(){
   if(Q[0] !== vj.check.z_at_0_0 || Q[(NR >> 1) * NC + (NC >> 1)] !== vj.check.z_mid) console.warn('valley.png did not decode exactly');
 }
 function cellAt(x, z){ const gx = clamp((x - X0) / CELL, 0, NC - 1.0001), gz = clamp((z - Z0) / CELL, 0, NR - 1.0001), i = Math.floor(gx), j = Math.floor(gz); return [gx - i, gz - j, j * NC + i]; }
-function heightAt(x, z){ const b = BRCELL && bridgeAt(x, z); if(b) return b.h; return STUNT && inStunt(x, z) ? stuntHeight(x, z) : baseHeight(x, z); }
-function normalAt(x, z){ const b = BRCELL && bridgeAt(x, z); if(b) return b.B.n; return STUNT && inStunt(x, z) ? stuntNormal(x, z) : baseNormal(x, z); }
+function heightAt(x, z){ const b = BRCELL && bridgeAt(x, z); if(b) return b.h; if(CREEK && inCreek(x, z)) return creekHeight(x, z); if(POND && inPond(x, z)) return pondHeight(x, z); return STUNT && inStunt(x, z) ? stuntHeight(x, z) : baseHeight(x, z); }
+function normalAt(x, z){ const b = BRCELL && bridgeAt(x, z); if(b) return b.B.n; if(CREEK && inCreek(x, z)) return creekNormal(x, z); if(POND && inPond(x, z)) return pondNormal(x, z); return STUNT && inStunt(x, z) ? stuntNormal(x, z) : baseNormal(x, z); }
 // ---- Bridges (valley.json "bridges": deck ends a and b on the bank tops, cabin map x, y, h): the deck is solid and straight from end to
 // end, so the sled rides over the creek's little valley rather than down into it. BRCELL marks the 7.5 m cells a deck touches.
 let BRIDGES = [], BRCELL = null, BRIDGEM = null;
@@ -205,7 +232,7 @@ function bridgeAt(x, z){
   return null;
 }
 function buildBridges(){      // a cheap forest-road bridge: log stringers, a plank deck dusted with snow, curb logs, log cribs at the ends
-  if(!BRIDGES.length) return; const m = new Mesh(), PLANK = [.5, .42, .33], PLANK2 = [.44, .36, .28], DUST = [.82, .84, .88];
+  if(!BRIDGES.length) return; const m = new Mesh(), PLANK = [.5, .42, .33], PLANK2 = [.44, .36, .28], DUST = SUMMER ? [.47, .39, .3] : [.82, .84, .88];
   for(const B of BRIDGES){
     const P = (t, o, dy = 0) => [B.ax + B.dx * t - B.dz * o, mix(B.ah, B.bh, t / B.L) + dy, B.az + B.dz * t + B.dx * o], hw = B.w / 2;
     for(let t = .15, i = 0; t < B.L - .1; t += .32, i++) m.beam(P(t, -hw, -.06), P(t, hw, -.06), .3, .12, i % 7 === 3 ? PLANK2 : (i % 3 ? PLANK : DUST));      // deck planks, across
@@ -225,7 +252,78 @@ function baseNormal(x, z){
   const [fx, fz, k] = cellAt(x, z), h00 = HT[k], h10 = HT[k + 1], h01 = HT[k + NC], h11 = HT[k + NC + 1];
   return fx > fz ? norm([-(h10 - h00), CELL, -(h11 - h10)]) : norm([-(h11 - h01), CELL, -(h01 - h00)]);
 }
-const surfaceAt = (x, z) => BRCELL && bridgeAt(x, z) ? TRAIL : STUNT && inStunt(x, z) ? STUNT.surf[stuntCell(x, z)] : SURF[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)];
+const surfaceAt = (x, z) => BRCELL && bridgeAt(x, z) ? TRAIL : CREEK && inCreek(x, z) ? (CREEK.ss || CREEK.surf)[creekCell(x, z)] : POND && inPond(x, z) ? POND.surf[pondCell(x, z)] : STUNT && inStunt(x, z) ? STUNT.surf[stuntCell(x, z)] : SURF[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)];
+
+// ---- Summer water (?season=summer): the lake (surface 2) is open water as well as the creeks (3). DEPTH holds how deep the water is in each
+// cell, in cm: the creeks by how wide they are (35-90 cm), the lake shelving from 60 cm at its edge to 2.5 m, and a gravel ford, 15 cm deep,
+// wherever a survey line or an old trail crosses a creek (FORDS). The routes cross every creek on a bridge, so they need no ford.
+let DEPTH = null; const FORDS = [];
+function loadWater(){
+  const n = NC * NR, cellOf = (x, y) => clamp(Math.round((-y - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1); DEPTH = new Uint8Array(n);
+  for(const c of VJ.creeks || []){ const d = clamp(Math.round(25 + 9 * c.width), 35, 90);
+    for(const p of c.points){ const k = cellOf(p[0], p[1]); for(const o of [0, 1, -1, NC, -NC, NC + 1, NC - 1, 1 - NC, -1 - NC]){ const q = k + o; if(q >= 0 && q < n && SURF[q] === WATER && !DEPTH[q]) DEPTH[q] = d; } } }
+  for(let q = 0; q < n; q++) if(SURF[q] === WATER && !DEPTH[q]) DEPTH[q] = 50;
+  let ring = []; for(let q = 0; q < n; q++) if(SURF[q] === ICE && [1, -1, NC, -NC].some(o => SURF[q + o] !== ICE)){ DEPTH[q] = 60; ring.push(q); }
+  for(let d = 120; ring.length; d = Math.min(250, d + 60)){ const next = []; for(const q of ring) for(const o of [1, -1, NC, -NC]){ const r = q + o; if(SURF[r] === ICE && !DEPTH[r]){ DEPTH[r] = d; next.push(r); } } ring = next; }
+  for(const l of [...(VJ.clearings?.survey || []), ...(VJ.clearings?.oldtrails || [])]){ const p = l.points; let last = null;
+    for(let i = 0; i + 1 < p.length; i++){ const L = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) || 1;
+      for(let t = 0; t <= L; t += 2){ const x = mix(p[i][0], p[i + 1][0], t / L), y = mix(p[i][1], p[i + 1][1], t / L), k = cellOf(x, y); if(SURF[k] !== WATER) continue;
+        for(const o of [0, 1, -1, NC, -NC]) if(SURF[k + o] === WATER) DEPTH[k + o] = 15;
+        if(!last || Math.hypot(x - last[0], y - last[1]) > 30){ FORDS.push({name:l.name, x:Math.round(x), y:Math.round(y)}); last = [x, y]; } } } }
+}
+function waterDepth(x, z){      // metres of water at a point (summer): 0 on dry ground and on a bridge
+  if(!DEPTH || BRCELL && bridgeAt(x, z) || STUNT && inStunt(x, z)) return 0;
+  if(CREEK && inCreek(x, z)) return CREEK.wd ? CREEK.wd[creekCell(x, z)] : 0;      // the remote creek's gully: its own (creekSummer)
+  if(POND?.wd && inPond(x, z)) return POND.wd[pondCell(x, z)];      // the hidden pond's own water
+  return DEPTH[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)] / 100;
+}
+// the surface for riding in summer: water too deep to drive through reads as WATER (the lake too), a ford's gravel bar as TRAIL
+function wetSurface(x, z){ const sf = surfaceAt(x, z); if(sf !== ICE && sf !== WATER || CREEK && inCreek(x, z)) return sf; const d = waterDepth(x, z); return d > .3 ? WATER : d > 0 ? TRAIL : sf; }
+// The fords in summer: the creek's V where a line crosses it is too steep for a quad (banks of 25-30 deg at the bottom). Round each one
+// off in the 7.5 m ground itself, so what's drawn and what's ridden stay the same: within 45 m of a ford, neighbouring heights are drawn
+// together (the bank let down, the bed built up into a gravel bar) until no slope is over about 13 deg, then the bottom is rounded.
+// Summer only; in winter the ford is under snow and the ground is left exactly as it was
+function shapeFords(){
+  const R = 6, LIM = 1.2, P = [...(VJ.clearings?.survey || []), ...(VJ.clearings?.oldtrails || [])];
+  for(const f of FORDS){ const x = f.x, z = -f.y; let bd = 1e9;      // which way the line crosses: for testing, and for anyone riding it
+    for(const l of P) if(l.name === f.name) for(let i = 0; i + 1 < l.points.length; i++){ const a = l.points[i], b = l.points[i + 1], [d, t] = segD(x, z, a[0], -a[1], b[0], -b[1]); if(d < bd){ bd = d; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; f.dx = (b[0] - a[0]) / L; f.dz = -(b[1] - a[1]) / L; f.px = mix(a[0], b[0], t); f.pz = -mix(a[1], b[1], t); } }
+    if(CREEK && inCreek(x, z) || POND && inPond(x, z)) continue;      // the remote creek's gully (and the pond) have their own ground: left alone
+    // the gravel bar as wide as the line's clearing and then some: every bit of creek within 11 m of the line, 32 m either way of the ford
+    if(f.dx !== undefined) for(let dj = -6; dj <= 6; dj++) for(let di = -6; di <= 6; di++){ const i = Math.round((f.px - X0) / CELL) + di, j = Math.round((f.pz - Z0) / CELL) + dj, k = j * NC + i, cx = X0 + i * CELL - f.px, cz = Z0 + j * CELL - f.pz;
+      if(SURF[k] === WATER && Math.abs(cx * f.dz - cz * f.dx) <= 11 && Math.abs(cx * f.dx + cz * f.dz) <= 32) DEPTH[k] = 15; }
+    const ci = Math.round(((f.px ?? x) - X0) / CELL), cj = Math.round(((f.pz ?? z) - Z0) / CELL), cells = [], W = new Map();
+    for(let dj = -R; dj <= R; dj++) for(let di = -R; di <= R; di++){ const i = ci + di, j = cj + dj; if(i < 1 || j < 1 || i >= NC - 1 || j >= NR - 1) continue; const w = smooth(R, 2.5, Math.hypot(di, dj)); if(w > 0){ cells.push(j * NC + i); W.set(j * NC + i, w); } }
+    const pairs = []; for(const k of cells) for(const [o, lim] of [[1, LIM], [NC, LIM], [NC + 1, LIM * 1.41], [NC - 1, LIM * 1.41]]) if(W.has(k + o)) pairs.push([k, k + o, lim, Math.min(W.get(k), W.get(k + o))]);
+    for(let it = 0; it < 150; it++) for(const [a, b, lim, w] of pairs){ const d = HT[a] - HT[b], ex = Math.abs(d) - lim; if(ex <= 0) continue; const m = ex * .5 * w * Math.sign(d); HT[a] -= m; HT[b] += m; }
+    for(let it = 0; it < 2; it++){ const nh = new Map(); for(const k of cells){ const w = W.get(k) * .5; nh.set(k, HT[k] * (1 - w) + w * (HT[k - 1] + HT[k + 1] + HT[k - NC] + HT[k + NC]) / 4); } for(const [k, h] of nh) HT[k] = h; }      // and the bottom rounded
+  }
+}
+// the lake as one sheet of water at a level, so its shore follows the ground; the creeks as running water down their beds, near you only
+let LAKEM = null;
+function buildSummerWater(){
+  let L = 0, nL = 0; for(let k = 0; k < NC * NR; k++) if(SURF[k] === ICE){ L += HT[k]; nL++; }
+  if(nL){ const m = new Mesh(), lv = L / nL + .12, col = p => { const v = vnoise(p[0] / 6, p[2] / 6) - .5; return [ICEC[0] + .03 * v, ICEC[1] + .04 * v, ICEC[2] + .05 * v]; };
+    for(let j = 0; j + 1 < NR; j++) for(let i = 0; i + 1 < NC; i++){ const k = j * NC + i; if(SURF[k] !== ICE && SURF[k + 1] !== ICE && SURF[k + NC] !== ICE && SURF[k + NC + 1] !== ICE) continue;
+      const x = X0 + i * CELL, z = Z0 + j * CELL; m.quad([x, lv, z], [x + CELL, lv, z], [x + CELL, lv, z + CELL], [x, lv, z + CELL], col, {dir:[0, 1, 0]}); }
+    LAKEM = m.upload(); }
+  const per = new Map(), cellOf = (x, z) => clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1);
+  for(const c of VJ.creeks || []){
+    const P = c.points, pts = [], hw = Math.max(1.3, c.width / 2);
+    for(let i = 0; i + 1 < P.length; i++){ const a = P[i], b = P[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.5)); for(let k = 0; k < n; k++) pts.push([mix(a[0], b[0], k / n), -mix(a[1], b[1], k / n), mix(a[2], b[2], k / n)]); }
+    const e = P[P.length - 1]; pts.push([e[0], -e[1], e[2]]);
+    const lvl = pts.map(p => Math.max(p[2] + .3, baseHeight(p[0], p[1]) + .06));      // level across the bed, so the banks cut its edges
+    for(let i = 0; i + 1 < pts.length; i++){
+      const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, sx = -dz / l * hw, sz = dx / l * hw;
+      if(CREEK && (inCreek(a[0], a[1]) || inCreek(b[0], b[1])) || POND && (inPond(a[0], a[1]) || inPond(b[0], b[1]))) continue;
+      const ch = chunkAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if(!per.has(ch)) per.set(ch, []); const d = per.get(ch);
+      const V = (x, z, h) => { const v = vnoise(x / 4, z / 4) - .5, c = DEPTH[cellOf(x, z)] === 15 ? [.42, .5, .47] : [WATERC[0] + .04 * v, WATERC[1] + .05 * v, WATERC[2] + .05 * v]; d.push(x, h, z, 0, 1, 0, ...c, 0); };
+      V(a[0] - sx, a[1] - sz, lvl[i]); V(b[0] + sx, b[1] + sz, lvl[i + 1]); V(b[0] - sx, b[1] - sz, lvl[i + 1]); V(a[0] - sx, a[1] - sz, lvl[i]); V(a[0] + sx, a[1] + sz, lvl[i]); V(b[0] + sx, b[1] + sz, lvl[i + 1]);
+    }
+  }
+  for(const [ch, d] of per){ const a = new Float32Array(d), vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+    for(const [loc, size, off] of [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 1, 36]]){ gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 40, off); }
+    gl.bindVertexArray(null); ch.water = {vao, n:a.length / 10}; }
+}
 
 // The routes (rideable versions, valley.json): R puts you back on the nearest one, facing along it.
 const TRAILPTS = [];
@@ -280,7 +378,7 @@ function buildStunt(){
   for(let m = 0; m < M; m += 4){ const [, x, y, dx, dy] = pts[m]; TRAILPTS.push({x, z:-y, dx, dz:-dy, name:'stunt'}); }      // one of the places R puts you back on
   // what's drawn: every metre square that is built up or packed, in the ground's own vertex layout
   const d = [], nrm = (i, j) => { const h = (a, b) => H[clamp(b, 0, ny - 1) * nx + clamp(a, 0, nx - 1)]; return norm([h(i - 1, j) - h(i + 1, j), 2, h(i, j + 1) - h(i, j - 1)]); };
-  const V = (i, j) => { const k = j * nx + i, x = bx0 + i, y = by0 + j, n = nrm(i, j), v = vnoise(x / 3, y / 3) * .04, c = surf[k] === TRAIL ? [PACKEDC[0] - v, PACKEDC[1] - v, PACKEDC[2] - v * .5] : SNOWC; d.push(x, H[k], -y, ...n, ...c, 0); };
+  const V = (i, j) => { const k = j * nx + i, x = bx0 + i, y = by0 + j, n = nrm(i, j), v = vnoise(x / 3, y / 3) * .04, c = surf[k] === TRAIL || SUMMER && lift[k] > .05 ? [PACKEDC[0] - v, PACKEDC[1] - v, PACKEDC[2] - v * .5] : SUMMER ? groundColour(clamp(Math.round((-y - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1), n[1], x, -y) : SNOWC; d.push(x, H[k], -y, ...n, ...c, 0); };      // summer: dirt on the track and its jumps, the ground's own grass beside it
   for(let j = 0; j + 1 < ny; j++) for(let i = 0; i + 1 < nx; i++){
     const ks = [j * nx + i, j * nx + i + 1, (j + 1) * nx + i, (j + 1) * nx + i + 1]; if(!ks.some(k => lift[k] > .005 || surf[k] === TRAIL)) continue;
     V(i, j); V(i + 1, j); V(i + 1, j + 1); V(i, j); V(i + 1, j + 1); V(i, j + 1);      // split along the same diagonal as stuntHeight
@@ -309,10 +407,1117 @@ function stuntTri(x, z){ const gx = x - STUNT.x0, gy = -z - STUNT.y0, i = Math.f
 function stuntHeight(x, z){ const [fx, fy, h00, h10, h01, h11] = stuntTri(x, z); return fx > fy ? h00 + (h10 - h00) * fx + (h11 - h10) * fy : h00 + (h11 - h01) * fx + (h01 - h00) * fy; }
 function stuntNormal(x, z){ const [fx, fy, h00, h10, h01, h11] = stuntTri(x, z); return fx > fy ? norm([-(h10 - h00), 1, h11 - h10]) : norm([-(h11 - h01), 1, h01 - h00]); }      // y here is north, so -z: the slope's sign flips
 function nearTrail(x, z){ let best = 1e18, bi = 0; TRAILPTS.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if(d < best){ best = d; bi = i; } }); return {i:bi, d:Math.sqrt(best)}; }
+// ---- The frozen creek and the falls: far up in the north-east, in the steep V of valley.json creek 1, well over a kilometre from any road.
+// An old trail half grown in leaves the lookout trail and winds through the timber to it, then comes down a bench cut across the south
+// bank onto the ice. From there it's a long, gentle ride up the frozen creek to a spruce that has come down across it (the sled stops
+// there; on foot you climb over), then a flat, wide run-up, then a short steep chute of bare ice you only get up with speed, and at the
+// top a round bowl with the falls frozen into columns over a small frozen pool.
+// The gully is one welded mesh of big irregular triangles laid over the 7.5 m ground (the ground under it let down out of sight) and sewn
+// to it on untouched ground, and it's what you stand on, too. Its sides go up in steps: a ramp of ice off the floor, a band of steep rock to
+// a corniced lip, then a snowy bank with trees that steepens into the valley's sides. The rock is solid (a fence of distance field along
+// it), and nothing gets to the top of it: below the tree the banks are too steep to get up, and a few metres back from the lip all round
+// young spruce stand as close as a hedge, so from the hillside you can't get through to the edge.
+// s is metres down the creek from `near` (a point of the creek's line well above the falls), d metres to the left of it looking downstream
+// (map axes), e how far outside the floor. The floor's heights are above its height at the choke (set from the creek's bed when built).
+const FALLS = {near:[1975.2, 2742.5], sChoke:338, sRun:296, sTop:285, fChoke:0, fRun:.4, fTop:2.8, bowl:{s:270.5, R:11.5}, pool:{s:265.5, R:5.2},
+  wA:2.6, wChoke:2.4, wRun:3.5, wChute:2.4, eI:1.6, hI:.9, up:.62, slot:{s:337, d:.25, w:1}, fine:.25,
+  cut:3, wander:2.4, sIce:490, bankK:1.2, ramp:{m:[1465, 2688], b:[1503, 2711.3]}, deep:1.25, fordK:.2};      // summer: the pool's extra depth, the slope of the ford's far bank
+// The old trail to the falls (map axes, every 10 m): off the lookout trail and away north-east through the timber, a narrow gap half grown
+// in, over two little creeks on the snow and on to the top of the bench down to the ice (FALLS.ramp). Unpacked; trees are kept off it like
+// the other old trails, and where it crosses the creeks they're snowed over
+const FALLS_TRAIL = [
+  [574.6, 2127.5], [581.2, 2135], [588.3, 2142.1], [596.2, 2148.3], [604.7, 2153.8], [613.1, 2158.7], [621.3, 2162.6], [629.5, 2165.2],
+  [638.4, 2167.3], [647.8, 2170.6], [656.6, 2174.7], [665.7, 2178.6], [675.4, 2182], [685.4, 2185.3], [695.4, 2188.2], [705.4, 2190.3],
+  [715.4, 2191.5], [725.4, 2191.6], [735.4, 2190.7], [745.4, 2189.1], [755.4, 2187.2], [765.4, 2185.2], [775.4, 2183.7], [785.4, 2182.8],
+  [795.4, 2182.8], [805.2, 2184.2], [814.1, 2188], [821.5, 2194.2], [828.3, 2201.2], [835.1, 2208.4], [842.5, 2215.1], [850.5, 2221.2],
+  [859.1, 2226.8], [868, 2232], [877.1, 2237], [886, 2242.3], [894.5, 2248], [902.2, 2254.3], [909.2, 2261.5], [915.4, 2269.4], [920.9, 2278],
+  [926.1, 2287.1], [931, 2296.2], [936.2, 2305.2], [942.1, 2313.7], [949, 2321.3], [956.8, 2327.8], [965, 2333.4], [973.2, 2338.8], [981.3, 2344.6],
+  [989.2, 2350.8], [996.7, 2357.4], [1004, 2364.4], [1011.4, 2371.3], [1020, 2377.4], [1030.1, 2381.6], [1040.5, 2383.9], [1050.7, 2385.4],
+  [1060.7, 2386.1], [1070.7, 2385.8], [1080.7, 2384.5], [1090.6, 2382.2], [1100.5, 2379.6], [1110.9, 2378.5], [1121.8, 2380.4], [1131.9, 2384.9],
+  [1140.6, 2390.4], [1148.2, 2396.3], [1155.2, 2401.9], [1162.7, 2407.5], [1170.9, 2413.9], [1178.4, 2421.7], [1184.9, 2429.9], [1191.1, 2437.9],
+  [1197.7, 2445.5], [1204.8, 2452.6], [1212.3, 2459.2], [1220.1, 2465.5], [1227.9, 2471.9], [1235.5, 2478.4], [1242.6, 2485.5], [1249.1, 2493.1],
+  [1255.1, 2501.3], [1260.5, 2509.9], [1265.7, 2518.9], [1270.9, 2527.9], [1276.3, 2536.6], [1282.4, 2544.7], [1289.1, 2552.1], [1296.7, 2558.6],
+  [1305.1, 2564.5], [1314.2, 2569.7], [1323.9, 2574.2], [1333.7, 2578], [1343.3, 2581.9], [1352.4, 2586.9], [1360.6, 2593.1], [1367.9, 2600.1],
+  [1374.4, 2607.7], [1380.7, 2615.6], [1386.9, 2623.6], [1393.3, 2631.2], [1400.5, 2638], [1408.9, 2643.3], [1417.9, 2647.5], [1426.5, 2652.8],
+  [1434.1, 2659.5], [1437.5, 2662.5]];
+function fallsTrail(){
+  const T = [...FALLS_TRAIL, FALLS.ramp.m, FALLS.ramp.b], c = VJ.clearings ||= {}; (c.oldtrails ||= []).push({name:'Old trail to the falls', kind:'old trail', points:T, width:2.5}); if(SUMMER) return;      // in summer it fords them
+  for(let i = 0; i + 1 < T.length; i++){ const [ax, ay] = T[i], [bx, by] = T[i + 1], L = Math.hypot(bx - ax, by - ay);
+    for(let t = 0; t <= L; t += 2) for(let o = -6; o <= 6; o += 2){ const x = mix(ax, bx, t / L) - (by - ay) / L * o, y = mix(ay, by, t / L) + (bx - ax) / L * o, q = clamp(Math.round((-y - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1); if(SURF[q] === WATER) SURF[q] = POWDER; } }
+}
+let CREEK = null;
+function creekLine(P){      // the creek's centre line every half metre, smoothed: [s, x, y, tangent x, tangent y] (map axes, downstream)
+  const raw = []; let s = 0;
+  for(let i = 0; i + 1 < P.length; i++){ const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for(let t = 0; t < L; t += .5) raw.push([s + t, mix(a[0], b[0], t / L), mix(a[1], b[1], t / L)]); s += L; }
+  raw.push([s, P.at(-1)[0], P.at(-1)[1]]);
+  for(let pass = 0; pass < 3; pass++){ const c = raw.map(p => p.slice()); for(let i = 0; i < raw.length; i++){ let x = 0, y = 0; for(let k = -10; k <= 10; k++){ const q = c[clamp(i + k, 0, raw.length - 1)]; x += q[1]; y += q[2]; } raw[i][1] = x / 21; raw[i][2] = y / 21; } }
+  for(let i = 0; i < raw.length; i++){ const a = raw[Math.max(0, i - 1)], b = raw[Math.min(raw.length - 1, i + 1)], l = Math.hypot(b[1] - a[1], b[2] - a[2]) || 1; raw[i].push((b[1] - a[1]) / l, (b[2] - a[2]) / l); }
+  return raw;
+}
+function creekSD(C, x, y){      // s and d of a point (map axes)
+  let bi = 0, be = 1e18; for(let i = 0; i < C.length; i += 6){ const e = (C[i][1] - x) ** 2 + (C[i][2] - y) ** 2; if(e < be){ be = e; bi = i; } }
+  for(let i = Math.max(0, bi - 6); i <= Math.min(C.length - 1, bi + 6); i++){ const e = (C[i][1] - x) ** 2 + (C[i][2] - y) ** 2; if(e < be){ be = e; bi = i; } }
+  const c = C[bi], ox = x - c[1], oy = y - c[2]; return [c[0] + ox * c[3] + oy * c[4], -ox * c[4] + oy * c[3]];
+}
+function creekPoint(C, s, d){ const c = C[clamp(Math.round(s / .5), 0, C.length - 1)], t = s - c[0]; return [c[1] + c[3] * t - c[4] * d, c[2] + c[4] * t + c[3] * d]; }
+function buildCreek(){
+  const F = FALLS, cr = VJ.creeks?.find(c => c.points.some(p => Math.hypot(p[0] - F.near[0], p[1] - F.near[1]) < 1)); if(!cr) return;
+  // the creek's line from `near` down, wandering a little from side to side through the gully (the valley's own line runs dead straight)
+  const i0 = cr.points.findIndex(p => Math.hypot(p[0] - F.near[0], p[1] - F.near[1]) < 1); let acc = 0;
+  const P = cr.points.slice(i0).map((p, i, A) => { if(i) acc += Math.hypot(p[0] - A[i - 1][0], p[1] - A[i - 1][1]); const a = A[Math.max(0, i - 1)], b = A[Math.min(A.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const o = F.wander * Math.sin(acc / 12 + .7) * smooth(120, 170, acc) * smooth(470, 420, acc); return [p[0] - (b[1] - a[1]) / l * o, p[1] + (b[0] - a[0]) / l * o, p[2]]; });
+  const C = creekLine(P), tanAt = s => C[clamp(Math.round(s / .5), 0, C.length - 1)];
+  { const C0 = creekLine(cr.points), sB = C0[clamp(Math.round(cr.points.slice(0, i0 + 1).reduce((a, p, i, A) => i ? a + Math.hypot(p[0] - A[i - 1][0], p[1] - A[i - 1][1]) : 0, 0) / .5), 0, C0.length - 1)][0] + F.bowl.s;
+    let ax = 1e9, bx = -1e9, ay = 1e9, by = -1e9; for(const c of C0) if(c[0] < sB){ ax = Math.min(ax, c[1]); bx = Math.max(bx, c[1]); ay = Math.min(ay, c[2]); by = Math.max(by, c[2]); }      // above the falls the creek is frozen and snowed over, right up to its source
+    for(let J = 0; J < NR; J++){ const y = -(Z0 + J * CELL); if(y < ay - 12 || y > by + 12) continue; for(let I = 0; I < NC; I++){ const q = J * NC + I, x = X0 + I * CELL; if(SURF[q] !== WATER || x < ax - 12 || x > bx + 12) continue; const [s, d] = creekSD(C0, x, y); if(!SUMMER && s < sB - 1 && Math.abs(d) < 9) SURF[q] = POWDER; } } }      // (in summer it runs, on into the falls)
+  const bedAt = s => { let a = 0; for(let i = 0; i + 1 < P.length; i++){ const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); if(s <= a + L) return mix(P[i][2], P[i + 1][2], (s - a) / L); a += L; } return P.at(-1)[2]; };
+  { const dz = bedAt(F.sChoke) - F.cut - F.fChoke; F.fChoke += dz; F.fRun += dz; F.fTop += dz; }      // the floor let down into the bed: `cut` at the choke, more up the run-up
+  const sIce = F.sIce;      // the ice runs on down past the foot of the old trail's way down
+  const fIce = bedAt(sIce) + .1, rise = F.fTop - F.fRun, L = F.sRun - F.sTop, a = 2.2, k = rise / (L - a);
+  const floorAt = s => s >= F.sChoke ? mix(F.fChoke, fIce, clamp((s - F.sChoke) / (sIce - F.sChoke), 0, 1)) : s >= F.sRun ? mix(F.fRun, F.fChoke, (s - F.sRun) / (F.sChoke - F.sRun))
+    : s <= F.sTop ? F.fTop : F.fRun + (u => u < a ? k * u * u / (2 * a) : u < L - a ? k * (u - a / 2) : rise - k * (L - u) ** 2 / (2 * a))(F.sRun - s);      // the chute: a steady grade, its foot and lip rounded
+  const wAt = s => s > F.sChoke ? F.wA : s > F.sChoke - 6 ? mix(F.wRun, F.wChoke, smooth(F.sChoke - 6, F.sChoke, s)) : s > F.sRun + 3 ? F.wRun : mix(F.wChute, F.wRun, smooth(F.sRun - 1, F.sRun + 3, s));
+  const [bx, by] = creekPoint(C, F.bowl.s, 0), [px, py] = creekPoint(C, F.pool.s, 0), back = Math.atan2(-tanAt(F.bowl.s)[4], -tanAt(F.bowl.s)[3]);      // the bowl's back wall: straight upstream
+  const bowlR = th => F.bowl.R * (1 + .07 * Math.sin(3 * th + 1) + .04 * Math.sin(5 * th + 2.3));
+  // the old trail's last stretch (FALLS_TRAIL): a bench cut down across the south bank, onto the ice heading up the creek. Unpacked, like the trail
+  const PP = [FALLS_TRAIL.at(-1), F.ramp.m, F.ramp.b], PH = PP.map(q => baseHeight(q[0], -q[1]));
+  { const [sb] = creekSD(C, ...F.ramp.b), l1 = Math.hypot(PP[1][0] - PP[0][0], PP[1][1] - PP[0][1]), l2 = Math.hypot(PP[2][0] - PP[1][0], PP[2][1] - PP[1][1]); PH[2] = floorAt(sb) + .02; PH[1] = mix(PH[0], PH[2], l1 / (l1 + l2)); }
+  const onPath = (x, y) => { let best = [1e9, 0]; for(let i = 0; i + 1 < PP.length; i++){ const [ax, ay] = PP[i], dx = PP[i + 1][0] - ax, dy = PP[i + 1][1] - ay, l2 = dx * dx + dy * dy, t = clamp(((x - ax) * dx + (y - ay) * dy) / l2, 0, 1), d = Math.hypot(ax + dx * t - x, ay + dy * t - y); if(d < best[0]) best = [d, mix(PH[i], PH[i + 1], t)]; } return best; };
+  const ramp = (o, x, y) => { const [dp, ph] = onPath(x, y);
+    if((o.sf !== ICE || SUMMER) && dp < 4.5){ const hm = mix(ph, o.H, smooth(1.7, 4.5, dp)); o.H = o.sf === ICE ? Math.max(o.H, hm) : hm; if(o.sf < 0) o.sf = POWDER; o.clear = true; }      // flat across where you ride, cut into the bank above and built out below (in summer out over the bed too, as a gravel bar)
+    if(dp < 5.5) o.clear = true;
+    return o; };
+  // summer: the ford at the ramp's foot (FORDS: 'Old trail to the falls'). Straight on across the creek from the ramp the far (north) bank
+  // is let down to about 11 degrees and rounded into the ground, fading back to the steep bank 5 to 10 m either side of the line
+  const FD = (() => { const [ax, ay] = F.ramp.m, [qx, qy] = F.ramp.b, l = Math.hypot(qx - ax, qy - ay); return [qx, qy, (qx - ax) / l, (qy - ay) / l]; })();
+  const fordW = (x, y, d) => { if(d >= 0) return 0; const dx = x - FD[0], dy = y - FD[1]; return smooth(10, 5, Math.abs(dx * FD[3] - dy * FD[2])) * smooth(-4, 0, dx * FD[2] + dy * FD[3]); };
+  const smin = (a, b, k) => { const q = clamp(.5 + .5 * (b - a) / k, 0, 1); return mix(b, a, q) - k * q * (1 - q); };
+  // how deep the gully is (to the ground 9 m out from the floor's edge) on each side, a metre at a time and smoothed; round the bowl by angle
+  const s0 = Math.floor(F.bowl.s - F.bowl.R - 8), s1 = Math.ceil(F.sChoke + 12);
+  const DEP = [1, -1].map(sg => { const raw = []; for(let s = s0; s <= s1; s++){ const [x, y] = creekPoint(C, s, sg * (wAt(s) + 9)); raw.push(baseHeight(x, -y) - floorAt(s)); }
+    return raw.map((_, i) => { let a = 0, n = 0; for(let j = Math.max(0, i - 5); j <= Math.min(raw.length - 1, i + 5); j++, n++) a += raw[j]; return a / n; }); });
+  const depAt = (s, d) => { const A = DEP[d > 0 ? 0 : 1], u = clamp(s - s0, 0, A.length - 1.001), i = Math.floor(u); return mix(A[i], A[i + 1], u - i); };
+  const DB = [...Array(72)].map((_, k) => { const t = k / 72 * 2 * Math.PI, r = bowlR(t) + 9; return baseHeight(bx + Math.cos(t) * r, -(by + Math.sin(t) * r)) - F.fTop; });
+  const depB = t => { const u = ((t / (2 * Math.PI) * 72) % 72 + 72) % 72, i = Math.floor(u); let a = 0; for(let j = -3; j <= 3; j++) a += mix(DB[(i + j + 72) % 72], DB[(i + j + 73) % 72], u - i); return a / 7; };
+  const angD = (a, b) => Math.abs(((a - b) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
+  // the bank's shape outward from the floor's edge: a ramp of ice eI wide and hI high, a band of rock wR wide and hR high (about half the
+  // depth) up to the lip, then snow at `up`, steepening into the ground round about. At the back of the bowl, where the falls come over,
+  // the rock goes up sheer to the top
+  const prm = (s, d, eS, eB, th) => {
+    const hRg = clamp(.46 * depAt(clamp(s, s0, s1), d) - F.hI, 2.2, 8), g = {eI:F.eI, hI:F.hI, hR:hRg, wR:hRg * .6, back:0, wb:0};
+    const wb = smooth(2.5, -2.5, eB - eS); if(wb <= 0) return g;
+    const b = smooth(1.15, .35, angD(th, back)), dB = depB(th), hRb = mix(clamp(.46 * dB - F.hI, 2.5, 8.5), dB, b), B = {eI:mix(F.eI, .5, b), hI:mix(F.hI, .3, b), hR:hRb, wR:hRb * mix(.6, .13, b), back:b, wb};
+    if(wb >= 1) return B; for(const k of ['eI', 'hI', 'hR', 'wR']) B[k] = mix(g[k], B[k], wb); B.back = b * wb; return B;
+  };
+  const bankH = (e, fl, P, N) => {      // hp: the shape itself; h: where it meets the ground round about (a soft min, so the rim is rounded off)
+    const eL = P.eI + P.wR, h = e < P.eI ? fl + P.hI * e / P.eI : e < eL ? fl + P.hI + P.hR * (e - P.eI) / P.wR : fl + P.hI + P.hR + F.up * (e - eL);
+    const k = .9, q = clamp(.5 + .5 * (h - N) / k, 0, 1); return {hp:h, h:mix(mix(h, N, q) - k * q * (1 - q), N, smooth(eL + 9, eL + 18, e))};
+  };
+  // one spot (map x, y): e = how far outside the floor (negative on it), H = height, sf = surface (-1: as it was), kind = which ice;
+  // eI, eL: where the rock band starts and where it ends at the lip, hR how high it is
+  const spot = (x, y) => {
+    const N = baseHeight(x, -y), [s, d] = creekSD(C, x, y), ad = Math.abs(d), eS = s < F.bowl.s ? 1e9 : ad - wAt(s), db = Math.hypot(x - bx, y - by), th = Math.atan2(y - by, x - bx), eB = db - bowlR(th), e = Math.min(eS, eB);
+    const o = {s, d, e, eS, eB, N, H:N + .02, hp:N, sf:-1, kind:0, clear:false, eI:0, eL:0, hR:0, hI:0, back:0, fl:0};
+    if(s > sIce + 6 || e > 30) return ramp(o, x, y);
+    const gorge = () => {      // the floor, then the bank up to the ground round about
+      let fl; const inBowl = eB < eS || s < F.sTop;
+      if(inBowl){      // in the bowl: the pool and the ice coming in from the chute, snow banked up round them
+        const dp = Math.hypot(x - px, y - py), iceD = Math.min(dp - F.pool.R, s >= F.pool.s && s <= F.sTop + 1 ? ad - F.wChute : 1e9);
+        fl = F.fTop + smooth(0, 1.8, iceD) * (.3 + .55 * smooth(F.bowl.R - 4, F.bowl.R, db));
+        if(SUMMER && dp < F.pool.R) fl -= F.deep * smooth(0, 2.8, F.pool.R - dp);      // summer: the pool open, and over a metre deep
+        if(e <= 0){ o.sf = iceD < 0 ? ICE : POWDER; o.kind = iceD < 0 ? (dp < F.pool.R ? 3 : 2) : 0; }
+      } else { fl = floorAt(s); if(e <= 0){ o.sf = ICE; o.kind = s < F.sRun ? 2 : 1; } }
+      const P = prm(s, d, eS, eB, th); o.eI = P.eI; o.eL = P.eI + P.wR; o.wR = P.wR; o.hR = P.hR; o.hI = P.hI; o.back = P.back; o.fl = fl;
+      if(e <= 0) return fl;
+      const ice = P.wb < .5 || P.back > .5;      // the ice runs up the ramp to the foot of the rock (in the bowl only under the falls), and a little under it
+      o.sf = ice && e < P.eI + .9 ? ICE : e < o.eL + 3 ? POWDER : -1; o.kind = o.sf === ICE ? (P.wb < .5 && s >= F.sRun ? 1 : 2) : 0;
+      const b = bankH(e, fl, P, N); o.hp = b.hp; return b.h;
+    };
+    if(s <= F.sChoke){ o.H = gorge(); o.clear = e < o.eL + 1.2; return o; }
+    // below the fallen tree: a long ribbon of ice between banks too steep to get up, the gully dying out into it; far down the ice fades out
+    const f = floorAt(s), u = smooth(sIce + .5, sIce + 5, s), fw = SUMMER ? fordW(x, y, d) : 0;
+    let h = mix(fw > 0 ? smin(N, f + mix(F.bankK, F.fordK, fw) * Math.max(0, ad - F.wA - .9), .9 * fw * smooth(0, 1.5, ad - F.wA - .9) + 1e-3) : Math.min(N, f + F.bankK * Math.max(0, ad - F.wA - .9)), N, u) + .02;
+    if(SUMMER){ const w = Math.sin((s - F.sChoke) / 13); h += .11 * Math.abs(w) * smooth(1.5, 0, Math.abs(d - F.wA * .55 * Math.sign(w))) * smooth(F.sChoke + 4, F.sChoke + 10, s) * smooth(sIce - 2, sIce - 8, s); }      // summer: gravel bars, one side then the other, the water over them shallow
+    if(s < F.sChoke + 6){ const g = gorge(); h = mix(g, h, smooth(F.sChoke, F.sChoke + 6, s)); }
+    o.H = h; o.sf = ad < F.wA + .2 && s <= sIce ? ICE : ad < F.wA + 6 && u < 1 ? POWDER : -1; o.kind = o.sf === ICE ? 1 : 0;
+    o.clear = ad < F.wA + 5 || (s < F.sChoke + 6 && e < o.eL + 1.2); return ramp(o, x, y);
+  };
+  // the 1 m grid (what's under you, how far out, which way the rock goes), out to well beyond anything changed
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for(const c of C) if(c[0] > F.bowl.s - 25 && c[0] < sIce + 10){ x0 = Math.min(x0, c[1]); x1 = Math.max(x1, c[1]); y0 = Math.min(y0, c[2]); y1 = Math.max(y1, c[2]); }
+  for(const q of PP){ x0 = Math.min(x0, q[0] - 14); x1 = Math.max(x1, q[0] + 14); y0 = Math.min(y0, q[1] - 14); y1 = Math.max(y1, q[1] + 14); }      // and the way down
+  const MG = 44; x0 = Math.floor(x0 - MG); y0 = Math.floor(y0 - MG); x1 = Math.ceil(x1 + MG); y1 = Math.ceil(y1 + MG);
+  const nx = x1 - x0 + 1, ny = y1 - y0 + 1, n = nx * ny, H = new Float32Array(n), N0 = new Float32Array(n), E = new Float32Array(n), S = new Float32Array(n), EI = new Float32Array(n), EL = new Float32Array(n), HR = new Float32Array(n);
+  const surf = new Uint8Array(n), kind = new Uint8Array(n), clear = new Uint8Array(n), foot = new Uint8Array(n);
+  for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++){ const x = x0 + i, y = y0 + j, q = j * nx + i, o = spot(x, y);
+    H[q] = o.H; N0[q] = o.N; E[q] = o.e; S[q] = o.s; EI[q] = o.eI; EL[q] = o.eL; HR[q] = o.hR; kind[q] = o.kind; clear[q] = o.clear ? 1 : 0; foot[q] = o.foot ? 1 : 0;
+    surf[q] = o.sf >= 0 ? o.sf : SURF[clamp(Math.round((-y - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)]; }
+  CREEK = {C, x0, y0, nx, ny, H, N0, E, S, EI, EL, HR, surf, kind, clear, foot, sIce, fIce, path:PP, floorAt, wAt, bx, by, px, py, back, bowlR, spot, tanAt, bedAt, P, rocks:[], said:{}};
+  // the lines the mesh follows exactly, each a run of points: up each side and round the bowl the floor's edge, the top of the ice, the foot,
+  // middle and lip of the rock, the snow on the lip and a line up the bank; the pool's edge; the ice and its banks below the tree; the footpath
+  const FL = [], TAGS = [['edge', P => 0], ['ice', P => P.eI - .3], ['foot', P => P.eI], ['rock', (P, h) => P.eI + P.wR * (.17 + .14 * h)], ['rock2', (P, h) => P.eI + P.wR * (.44 + .12 * h)], ['rock3', (P, h) => P.eI + P.wR * (.7 + .12 * h)], ['lip', P => P.eI + P.wR], ['snow', P => P.eI + P.wR + .45], ['bank', P => P.eI + P.wR + 3.2]];
+  const keepRun = (tag, pts) => { if(pts.length > 1) FL.push({tag, pts}); return []; };
+  const onShape = (o, tag) => tag === 'edge' || o.H > o.hp - .25;      // not where the ground round about cuts the shape off
+  for(const [tag, ef] of TAGS){
+    for(const sg of [1, -1]){ let cur = [];
+      for(let s = F.sChoke + 5, i = 0; s > F.bowl.s - F.bowl.R - 2; s -= 1.45 + .35 * hash(i * 1.3, sg + 2), i++){
+        const [xa, ya] = creekPoint(C, s, sg * wAt(s)), oa = spot(xa, ya); if(!(oa.eL > 0)){ cur = keepRun(tag, cur); continue; }
+        const e = ef(oa, hash(i * .7, sg * 3.3 + tag.length)), [x, y] = creekPoint(C, s, sg * (wAt(s) + e)), o = spot(x, y), t = tanAt(s);
+        if(Math.abs(o.eS - e) < .15 && o.eS <= o.eB && onShape(o, tag)) cur.push({x, y, ox:-t[4] * sg, oy:t[3] * sg, hR:o.hR, back:o.back, dh:tag.startsWith('rock') ? Math.min(.9, .09 * o.hR) * (2 * vnoise(i * .37 + tag.length, sg * 5 + 1) - 1) : 0});
+        else cur = keepRun(tag, cur); }
+      keepRun(tag, cur); }
+    { let cur = []; const nb = Math.ceil(2 * Math.PI * (F.bowl.R + 3) / 1.5);      // round the bowl, starting from where the chute comes in
+      for(let i = 0; i <= nb; i++){ const t = back + Math.PI + 2 * Math.PI * (i + .3 * hash(i, 7.1)) / nb, r0 = bowlR(t), oa = spot(bx + Math.cos(t) * r0, by + Math.sin(t) * r0);
+        const e = ef(oa, hash(i * .9, 4.4 + tag.length)), x = bx + Math.cos(t) * (r0 + e), y = by + Math.sin(t) * (r0 + e), o = spot(x, y);
+        if(Math.abs(o.eB - e) < .15 && o.eB < o.eS && onShape(o, tag)) cur.push({x, y, ox:Math.cos(t), oy:Math.sin(t), hR:o.hR, back:o.back, dh:tag.startsWith('rock') ? Math.min(.9, .09 * o.hR) * (2 * vnoise(i * .41 + tag.length, 9) - 1) : 0});
+        else cur = keepRun(tag, cur); }
+      keepRun(tag, cur); }
+  }
+  { let cur = []; for(let i = 0, nb = Math.ceil(2 * Math.PI * F.pool.R / 1.3); i <= nb; i++){ const t = 2 * Math.PI * i / nb, x = px + Math.cos(t) * F.pool.R, y = py + Math.sin(t) * F.pool.R, o = spot(x, y);
+      if(o.e < -.3 && !(o.s >= F.pool.s && o.s <= F.sTop + 1 && Math.abs(o.d) < F.wChute + .3)) cur.push({x, y, dh:0}); else cur = keepRun('pool', cur); } keepRun('pool', cur); }
+  for(const sg of [1, -1]){ let cur = []; for(let s = F.pool.s; s <= F.sTop + 1; s += 1.4){ const [x, y] = creekPoint(C, s, sg * F.wChute), o = spot(x, y); if(o.e < -.3 && Math.hypot(x - px, y - py) > F.pool.R + .3) cur.push({x, y, dh:0}); else cur = keepRun('pool', cur); } keepRun('pool', cur); }
+  for(const [dd, tag] of [[.2, 'ribbon'], [.9, 'rbank']]) for(const sg of [1, -1]){ const cur = []; for(let s = F.sChoke + 1.5; s <= sIce; s += 1.5){ const [x, y] = creekPoint(C, s, sg * (F.wA + dd)); cur.push({x, y, dh:0}); } keepRun(tag, cur); }
+  for(const off of [1.7, 3.2]) for(const sg of [1, -1]) for(let i = 0; i + 1 < PP.length; i++){ const [ax, ay] = PP[i], [qx, qy] = PP[i + 1], L = Math.hypot(qx - ax, qy - ay), ux = (qx - ax) / L, uy = (qy - ay) / L, cur = [];
+    for(let t = 0; t <= L; t += Math.min(1.5, L / 2)) cur.push({x:ax + ux * t - uy * off * sg, y:ay + uy * t + ux * off * sg, dh:0}); keepRun('path', cur); }
+  CREEK.feat = FL;
+  creekValley(); creekFence(); creekLeanSites(); buildGully(FL); creekRocks(); creekLean(); CREEK.props = buildCreekProps(); if(SUMMER) creekSummer();
+}
+// ---- The gully in summer (all of it behind SUMMER: winter is as it was). No ice, no snow: the creek runs open over a bed of stones, about
+// 17 cm deep on the gentle floor (the quad fords it; on foot it's a wade), shallow and white down the chute, and it pours off the back of
+// the bowl into a pool over a metre deep. On the gully's 1 m grid: how deep the water is (CREEK.wd, metres) and what's underfoot (the bed
+// gravel, the pool water: CREEK.ss, put in place once the trees are in). And what's drawn: one small mesh of moving water (CREEK.flow,
+// the FLOW program) for the creek's surface, the pool, the falls and the splash at their foot. Map axes unless it says game.
+function creekSummer(){
+  const c = CREEK, F = FALLS, C = c.C, n = c.nx * c.ny, lvP = F.fTop + .06;
+  const Hg = (x, y) => { const gx = clamp(x - c.x0, 0, c.nx - 1.001), gy = clamp(y - c.y0, 0, c.ny - 1.001), i = Math.floor(gx), j = Math.floor(gy), u = gx - i, v = gy - j, q = j * c.nx + i; return mix(mix(c.H[q], c.H[q + 1], u), mix(c.H[q + c.nx], c.H[q + c.nx + 1], u), v); };
+  const out = p => !inCreek(p[0], -p[1]), iOut = c.P.findIndex((p, i) => i && out(p) && !out(c.P[i - 1])), iIn = c.P.findIndex((p, i) => i + 1 < c.P.length && out(p) && !out(c.P[i + 1]));
+  const sEnd = iOut > 0 ? creekSD(C, c.P[iOut][0], c.P[iOut][1])[0] + .5 : c.sIce + 30, sUp = iIn >= 0 ? creekSD(C, c.P[iIn][0], c.P[iIn][1])[0] - .5 : F.bowl.s - F.bowl.R - 40;      // on out to the valley's own water either end
+  // the water's level down the creek: just over the bowl's floor, shallow down the chute, 17 cm on the run and below the tree, then the valley's own
+  const dep = s => s < F.sTop ? .06 : s < F.sRun ? mix(.06, .11, smooth(F.sTop, F.sTop + 2, s)) : s <= F.sChoke ? mix(.11, .17, smooth(F.sRun, F.sRun + 4, s)) : .19;
+  const lev = s => { if(s <= c.sIce) return c.floorAt(s) + dep(s); const [x, y] = creekPoint(C, s, 0); return mix(c.floorAt(c.sIce) + .19, Math.max(c.bedAt(s) + .3, Hg(x, y) + .06), smooth(c.sIce, c.sIce + 8, s)); };
+  const spd = s => s < F.sTop ? .35 : s < F.sRun ? 2.4 : s <= F.sChoke ? 1.1 : s <= c.sIce ? .8 : .6;      // how fast it runs (m/s), and how white
+  const foam = s => s < F.sTop - 1 ? .12 : s < F.sRun ? .55 : Math.max(mix(.6, .16, smooth(F.sRun, F.sRun + 6, s)), .5 * smooth(F.sChoke - 3, F.sChoke - .5, s) * smooth(F.sChoke + 4, F.sChoke + .5, s));
+  const VB = [], IB = [], vert = (x, h, y, u, v, sp, fm, al, br = 0) => { VB.push(x, h, -y, u, v, sp, fm, al, br); return VB.length / 9 - 1; };      // br: how far a falling sheet has broken up
+  // the surface: a strip down the creek a row every .75 m, out each side to where the bank comes up through it
+  const edge = (s, sg, L, emax) => { let e = 0; for(; e < emax; e += .2){ const [x, y] = creekPoint(C, s, sg * e); if(Hg(x, y) > L + .01) break; } return Math.min(emax, e + .15); };
+  const alpha = s => s < F.sTop ? .72 : s < F.sRun ? .7 : .58, ribbon = (s0, s1, L, emax, sp, fm) => { let prev = null;
+    for(let s = s0; s <= s1 + 1e-6; s += .75){ const l = L(s), row = [];
+      for(const sg of [-1, 1]){ const e = edge(s, sg, l, emax(s)), [x, y] = creekPoint(C, s, sg * e); row[sg < 0 ? 0 : 2] = vert(x, l, y, sg * e, s, sp(s), fm(s), alpha(s)); }
+      { const [x, y] = creekPoint(C, s, 0); row[1] = vert(x, l, y, 0, s, sp(s), fm(s), alpha(s) + .03); }
+      if(prev) for(let k = 0; k < 2; k++) IB.push(prev[k], row[k], row[k + 1], prev[k], row[k + 1], prev[k + 1]);
+      prev = row; } };
+  ribbon(F.pool.s + F.pool.R + .8, sEnd, lev, s => s <= F.sChoke ? c.wAt(s) + 3 : s <= c.sIce - 25 ? F.wA + 3 : 9, spd, foam);      // (wider at the ford, where the ramp runs in under it)
+  { let sLip = F.bowl.s - F.bowl.R; for(let s = sUp; s < F.bowl.s; s += .25){ const [x, y] = creekPoint(C, s, 0), q = creekCell(x, -y); if(c.EL[q] > 0 && c.E[q] < c.EL[q] + .25){ sLip = s; break; } }      // above the falls, to the lip
+    const Lu = s => { let a = 0; for(const o of [-1.5, 0, 1.5]){ const [x, y] = creekPoint(C, Math.min(sLip, s + o), 0); a += Hg(x, y); } return a / 3 + .08; };
+    if(sLip > sUp + 2) ribbon(sUp, sLip, Lu, () => 5, () => .9, () => .22); }
+  // the pool: out from its middle to where the bed comes up through it; foam where the falls come in
+  const mains = c.cols.filter(k => k.frac === 1), feet = mains.map(k => [c.bx + k.o[0] * (k.r0 - 1.5), c.by + k.o[1] * (k.r0 - 1.5)]);
+  { const NA = 40, ctr = vert(c.px, lvP, c.py, 0, 0, .06, .1, .9), ring = [], fmAt = (x, y) => .1 + .6 * Math.max(0, ...feet.map(f => smooth(4.5, .5, Math.hypot(x - f[0], y - f[1]))));
+    for(let i = 0; i < NA; i++){ const a = 2 * Math.PI * i / NA, dx = Math.cos(a), dy = Math.sin(a); let r = 0; for(; r < F.pool.R + 1; r += .15) if(Hg(c.px + dx * r, c.py + dy * r) > lvP + .01) break;
+      r = Math.min(F.pool.R + 1, r + .15); const x = c.px + dx * r, y = c.py + dy * r; ring.push(vert(x, lvP, y, x - c.px, y - c.py, .06, fmAt(x, y), .88)); }
+    for(let i = 0; i < NA; i++) IB.push(ctr, ring[i], ring[(i + 1) % NA]); }
+  // the falls, where the frozen columns stand in winter: two broad curtains side by side across the whole lip, a strip of dark rock between.
+  // Each comes over the lip smooth and whole, out from the rock as it drops (further the further it falls), then streaks, frays at its
+  // edges and opens into gaps lower down, and goes white onto the wet rock at its foot; foam spreading out over the pool, mist off it
+  const wall = (t, e) => { const r = c.bowlR(t) + e; return [c.bx + Math.cos(t) * r, c.by + Math.sin(t) * r]; }, ND = 8, SP = 3.4;
+  for(const [a0, a1, cs] of [[-4.6, -.45, 1.3], [.1, 4.4, 2.9]]){
+    const NJ = Math.max(4, Math.round((a1 - a0) / .4)), G = [];
+    for(let j = 0; j <= NJ; j++){ const a = mix(a0, a1, j / NJ) + (j && j < NJ ? .12 * (hash(j, cs) - .5) : .2 * (hash(cs, j) - .5)), t = c.back + a / F.bowl.R, Pw = c.spot(...wall(t, .05));
+      const eI = Pw.eI, eL = Pw.eL, wR = eL - eI, base = Pw.fl + Pw.hI, H = (e, dy) => { const [x, y] = wall(t, e); return Hg(x, y) + dy; }, yl = H(eL, .05);
+      const ed = Math.min(j, NJ - j), fr = ed === 0 ? 1 : ed === 1 ? .45 : 0, un = .86 + .14 * hash(j * 1.7, cs * 3.1);      // how near the edge (frays), and a little uneven across
+      const R = [[eL + 1.2, H(eL + 1.2, .07), .3, .7, 0], [eL + .35, H(eL + .35, .07), .3, .78, 0], [eL - .1, yl, .5, .92, 0]];      // [e, height, foam, alpha, break-up]
+      for(let i = 1; i <= ND; i++){ const u = i / ND, y = mix(yl - .25, base + .15, u), face = eI + clamp((y - base) / Math.max(1, yl - base), 0, 1) * wR;
+        R.push([face - .1 - .55 * Math.sqrt(u), y, mix(.55, 1, smooth(0, .6, u)), mix(.95, .85, u) * mix(1, 1 - .9 * u, fr) * (fr ? 1 : un), .7 * u ** 1.5 + .25 * fr * u]); }
+      for(const [e, al, br] of [[eI - .7, .6, 0], [-.6, .4, 0], [-1.1, .2, 0], [-1.7, 0, 0]]) R.push([e, Math.max(lvP + .02, H(e, .07)), 1, al * (1 - .5 * fr), br]);
+      let v = 0; G.push(R.map(([e, y, fm, al, br], i) => { if(i) v += Math.hypot(e - R[i - 1][0], y - R[i - 1][1]); const [x, yy] = wall(t, e); return vert(x, y, yy, a, v, SP, fm, al, br); }));
+      // mist at its foot, two veils one behind the other drifting up; foam spreading out from it over the pool
+      G[j].mist = [-1.2, -2.6].map((e, m) => { const [x, yy] = wall(t, e), y0 = Math.max(lvP, H(e, 0)) - .1; return [0, 1.5, 3.6].map((h, k) => vert(x, y0 + h * (1 + .4 * m), yy, a * 1.3, h, .7, .95, [.55, .28, 0][k] * (1 - fr) * (m ? .7 : 1), .55)); });
+      G[j].foam = [-1, -1.9, -2.9, -4.1].map((e, k) => { const [x, yy] = wall(t, e); return vert(x, Math.max(lvP + .03, H(e, .05)), yy, a, -e, .6, [1, .85, .55, .3][k], [.7, .5, .25, 0][k] * (1 - .6 * fr)); }); }
+    const quads = (A, B) => { for(let i = 0; i + 1 < A.length; i++) IB.push(A[i], B[i], B[i + 1], A[i], B[i + 1], A[i + 1]); };
+    for(let j = 0; j < NJ; j++){ quads(G[j], G[j + 1]); quads(G[j].mist[0], G[j + 1].mist[0]); quads(G[j].mist[1], G[j + 1].mist[1]); quads(G[j].foam, G[j + 1].foam); } }
+  const vao = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(VB), gl.STATIC_DRAW);
+  for(const [loc, size, off] of [[0, 3, 0], [1, 2, 12], [2, 4, 20]]){ gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 36, off); }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(IB), gl.STATIC_DRAW); gl.bindVertexArray(null);
+  c.flow = {vao, n:IB.length, verts:VB.length / 9, at:[feet[0][0], lvP + 2, -feet[0][1]]};
+  // how deep, and what's underfoot: the pool and the creek down to where it leaves the gully
+  const wd = new Float32Array(n), ss = new Uint8Array(n);
+  for(let j = 0; j < c.ny; j++) for(let i = 0; i < c.nx; i++){ const q = j * c.nx + i, x = c.x0 + i, y = c.y0 + j, s = c.S[q];
+    let L = -1e9; if(Math.hypot(x - c.px, y - c.py) < F.pool.R + 1.2) L = lvP; else if(c.E[q] < 8 && s > F.bowl.s - F.bowl.R - 2 && s < sEnd) L = lev(s);
+    wd[q] = Math.max(0, L - c.H[q]); const sf = c.surf[q];
+    ss[q] = wd[q] > .3 ? WATER : sf === ICE || sf === WATER || (c.E[q] <= 0 && s <= c.sIce + 6) ? TRAIL : sf; }
+  c.wd = wd; c.ssP = ss;
+}
+// Delaunay triangles of a handful of points (Bowyer-Watson): a flat array of index triples
+function delaunay(X, Z){
+  const n = X.length; let xa = Infinity, xb = -Infinity, za = Infinity, zb = -Infinity; for(let i = 0; i < n; i++){ xa = Math.min(xa, X[i]); xb = Math.max(xb, X[i]); za = Math.min(za, Z[i]); zb = Math.max(zb, Z[i]); }
+  const D = Math.max(xb - xa, zb - za) * 40 + 1, mx = (xa + xb) / 2, mz = (za + zb) / 2, px = [...X, mx - D, mx + D, mx], pz = [...Z, mz - D, mz - D, mz + D], T = [];
+  const add = (a, b, c) => { const ax = px[a], az = pz[a], bx = px[b], bz = pz[b], cx = px[c], cz = pz[c], d = 2 * (ax * (bz - cz) + bx * (cz - az) + cx * (az - bz));
+    const a2 = ax * ax + az * az, b2 = bx * bx + bz * bz, c2 = cx * cx + cz * cz, ux = (a2 * (bz - cz) + b2 * (cz - az) + c2 * (az - bz)) / d, uz = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d;
+    T.push({a, b, c, ux, uz, r2:(ax - ux) ** 2 + (az - uz) ** 2}); };
+  add(n, n + 1, n + 2);
+  for(let i = 0; i < n; i++){ const x = px[i], z = pz[i], E = new Map();
+    for(let t = T.length - 1; t >= 0; t--){ const q = T[t]; if((x - q.ux) ** 2 + (z - q.uz) ** 2 < q.r2 * (1 - 1e-12)){
+      for(const [u, v] of [[q.a, q.b], [q.b, q.c], [q.c, q.a]]){ const k = u < v ? u * 4096 + v : v * 4096 + u; if(E.has(k)) E.delete(k); else E.set(k, [u, v]); } T[t] = T[T.length - 1]; T.pop(); } }
+    for(const [u, v] of E.values()) add(u, v, i); }
+  const out = []; for(const q of T) if(q.a < n && q.b < n && q.c < n) out.push(q.a, q.b, q.c); return out;
+}
+// The gully's mesh: every 7.5 m cell of ground the creek changes, and a ring of untouched ones round them, cut into irregular triangles
+// (a point every 1.5 m or so in the gully, 2.5 to 3.75 m up the banks, and every point of the lines), a cell at a time so neighbours
+// share their edges and the outermost lie exactly on the valley's own. Snow, rock and ice by the corner, as the ground is coloured.
+// It's what's drawn and what you stand on: heights and slopes come from its triangles
+let HT0 = null;
+function buildGully(FL){
+  const c = CREEK, gk = (I, J) => J * NC + I, ROCKS = [[.3, .29, .28], [.34, .32, .3], [.28, .27, .27], [.35, .32, .29], [.31, .3, .3], [.33, .3, .28]];
+  const Imin = Math.ceil((c.x0 - X0) / CELL), Imax = Math.floor((c.x0 + c.nx - 1 - X0) / CELL) - 1, Jmin = Math.ceil((-(c.y0 + c.ny - 1) - Z0) / CELL), Jmax = Math.floor((-c.y0 - Z0) / CELL) - 1;
+  const baseSurf = (x, z) => SURF[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)];
+  // what each cell needs: 3 the gully and anything finely made, 2 the banks, 1 the faint edges of it, 0 the untouched ring
+  const LV = new Map();
+  for(let J = Jmin + 1; J < Jmax; J++) for(let I = Imin + 1; I < Imax; I++){ const xa = X0 + I * CELL, za = Z0 + J * CELL; let lv = -1;
+    for(let z = Math.ceil(za - 1); z <= za + CELL + 1; z++) for(let x = Math.ceil(xa - 1); x <= xa + CELL + 1; x++){ const q = (-z - c.y0) * c.nx + x - c.x0, dH = Math.abs(c.H[q] - c.N0[q] - .02), sD = c.surf[q] !== baseSurf(x, z);
+      if(dH > .02 || sD){ lv = Math.max(lv, dH > .25 ? 2 : 1); if((c.EL[q] > 0 && c.E[q] < c.EL[q] + 1.5) || c.foot[q] || (sD && c.surf[q] !== POWDER)) lv = 3; } }
+    if(lv >= 0) LV.set(gk(I, J), lv); }
+  for(const k of [...LV.keys()]) for(const dj of [-1, 0, 1]) for(const di of [-1, 0, 1]) if(!LV.has(k + dj * NC + di)) LV.set(k + dj * NC + di, 0);
+  const inR = (I, J) => LV.has(gk(I, J)), kOf = (I, J) => inR(I, J) ? [2, 2, 3, 5][LV.get(gk(I, J))] : 1;
+  // the vertices: where, what line they're on, how much to lift them, and whether they're on the seam with the valley
+  const VX = [], VZ = [], VT = [], VD = [], VS = [], addV = (x, z, tag, dh, seam) => { VX.push(x); VZ.push(z); VT.push(tag); VD.push(seam ? 0 : dh); VS.push(seam); return VX.length - 1; };
+  // where the lines cross the cells' edges ('v' I,J: x = I, z from J to J + 1; 'h' I,J: z = J, x from I to I + 1), and their points inside the cells
+  const XE = new Map(), FP = new Map(), put = (M, k, v) => { let a = M.get(k); if(!a) M.set(k, a = []); a.push(v); };
+  for(const {tag, pts} of FL){ const P = pts.map(p => ({x:p.x, z:-p.y, dh:p.dh || 0}));
+    for(const p of P){ const I = Math.floor((p.x - X0) / CELL), J = Math.floor((p.z - Z0) / CELL); put(FP, gk(I, J), {x:p.x, z:p.z, tag, dh:p.dh}); }
+    for(let i = 0; i + 1 < P.length; i++){ const a = P[i], b = P[i + 1]; if(Math.hypot(b.x - a.x, b.z - a.z) > 3.5) continue;
+      const ia = (a.x - X0) / CELL, ib = (b.x - X0) / CELL, ja = (a.z - Z0) / CELL, jb = (b.z - Z0) / CELL;
+      for(let I = Math.ceil(Math.min(ia, ib)); I <= Math.floor(Math.max(ia, ib)); I++){ if(ia === ib) break; const t = (I - ia) / (ib - ia); if(t < 0 || t > 1) continue; const jz = mix(ja, jb, t), J = Math.floor(jz); put(XE, 'v' + I + ',' + J, {u:jz - J, tag, dh:mix(a.dh, b.dh, t)}); }
+      for(let J = Math.ceil(Math.min(ja, jb)); J <= Math.floor(Math.max(ja, jb)); J++){ if(ja === jb) break; const t = (J - ja) / (jb - ja); if(t < 0 || t > 1) continue; const ix = mix(ia, ib, t), I = Math.floor(ix); put(XE, 'h' + I + ',' + J, {u:ix - I, tag, dh:mix(a.dh, b.dh, t)}); } } }
+  const CV = new Map(), corner = (I, J) => { const k = gk(I, J); if(!CV.has(k)) CV.set(k, addV(X0 + I * CELL, Z0 + J * CELL, 'fill', 0, !(inR(I - 1, J - 1) && inR(I, J - 1) && inR(I - 1, J) && inR(I, J)))); return CV.get(k); };
+  const EP = new Map(), edge = (vert, I, J) => {      // the points along one edge, shared by the cells either side
+    const key = (vert ? 'v' : 'h') + I + ',' + J; if(EP.has(key)) return EP.get(key);
+    const [AI, AJ] = vert ? [I - 1, J] : [I, J - 1], k = Math.max(kOf(AI, AJ), kOf(I, J)), seam = !(inR(AI, AJ) && inR(I, J)), X = [];
+    for(const p of (XE.get(key) || []).sort((a, b) => a.u - b.u)) if(p.u > .04 && p.u < .96 && !X.some(q => Math.abs(q.u - p.u) * CELL < .35)) X.push(p);
+    const pts = X.slice(); for(let i = 1; i < k; i++){ const u = i / k; if(!X.some(p => Math.abs(p.u - u) * CELL < .5)) pts.push({u, tag:'fill', dh:0}); }
+    pts.sort((a, b) => a.u - b.u); for(const p of pts) p.gi = addV(vert ? X0 + I * CELL : X0 + (I + p.u) * CELL, vert ? Z0 + (J + p.u) * CELL : Z0 + J * CELL, p.tag, p.dh, seam);
+    EP.set(key, pts); return pts; };
+  // each cell: its corners, its edges' points, the lines' points inside it and a jittered grid of points filling the rest; triangulated
+  const TRI = [], cellV = new Map(); let bad = 0;
+  for(const [key, lv] of LV){ const I = key % NC, J = Math.floor(key / NC), xa = X0 + I * CELL, za = Z0 + J * CELL, k = kOf(I, J), sp = CELL / k, L = [];
+    const addL = (x, z, gi) => L.push({x:x - xa, z:z - za, gi});
+    for(const [i, j] of [[I, J], [I + 1, J], [I + 1, J + 1], [I, J + 1]]){ const g = corner(i, j); addL(VX[g], VZ[g], g); }
+    for(const [v, i, j] of [[false, I, J], [false, I, J + 1], [true, I, J], [true, I + 1, J]]) for(const p of edge(v, i, j)) addL(VX[p.gi], VZ[p.gi], p.gi);
+    const near = (x, z, r) => L.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < r * r);
+    for(const p of FP.get(key) || []){ const x = p.x - xa, z = p.z - za; if(x < .25 || z < .25 || x > CELL - .25 || z > CELL - .25 || near(x, z, .35)) continue; addL(p.x, p.z, addV(p.x, p.z, p.tag, p.dh, false)); }
+    for(let b = 0; b < k; b++) for(let a = 0; a < k; a++){ const x = (a + .5 + .6 * (hash(I * 7 + a, J * 5 + b) - .5)) * sp, z = (b + .5 + .6 * (hash(J * 3 + b, I * 11 + a + .5) - .5)) * sp;
+      if(x < .3 || z < .3 || x > CELL - .3 || z > CELL - .3 || near(x, z, .55 * sp)) continue; addL(xa + x, za + z, addV(xa + x, za + z, 'fill', 0, false)); }
+    const t = delaunay(L.map(p => p.x), L.map(p => p.z)); let area = 0;
+    for(let i = 0; i < t.length; i += 3){ const A = L[t[i]], B = L[t[i + 1]], C2 = L[t[i + 2]], ar = ((B.x - A.x) * (C2.z - A.z) - (C2.x - A.x) * (B.z - A.z)) / 2; if(Math.abs(ar) < 1e-5) continue; area += Math.abs(ar); TRI.push(A.gi, B.gi, C2.gi); }
+    if(Math.abs(area - CELL * CELL) > .02) bad++; cellV.set(key, L.map(p => p.gi)); }
+  // heights: the shape, or exactly the valley's own on the seam (worked out before the ground under it is let down)
+  const nv = VX.length, VH = new Float32Array(nv), VO = [];
+  for(let i = 0; i < nv; i++){ if(VS[i]){ VH[i] = baseHeight(VX[i], VZ[i]); VO.push(null); continue; } const o = c.spot(VX[i], -VZ[i]); let h = o.H; if(Math.abs(h - o.N - .02) < 1e-4) h = o.N; VH[i] = h + VD[i]; VO.push(o); }
+  // slopes: each corner's from the triangles round it; the valley's own (and its colour) worked out the way the ground's are, to blend into at the seam
+  const VN = new Float32Array(nv * 3), nt = TRI.length / 3, TR = new Float32Array(nt * 9), TN = new Float32Array(nt * 3);
+  for(let t = 0; t < nt; t++){ const a = TRI[t * 3], b = TRI[t * 3 + 1], d = TRI[t * 3 + 2], A = [VX[a], VH[a], VZ[a]], B = [VX[b], VH[b], VZ[b]], D = [VX[d], VH[d], VZ[d]]; let n = cross(sub(B, A), sub(D, A)); if(n[1] < 0) n = mul(n, -1);
+    for(const v of [a, b, d]){ VN[v * 3] += n[0]; VN[v * 3 + 1] += n[1]; VN[v * 3 + 2] += n[2]; } TR.set([...A, ...B, ...D], t * 9); TN.set(norm(n), t * 3); }
+  HT0 = HT.slice();
+  const gN = k => { const i = k % NC, j = Math.floor(k / NC); return norm([HT0[j * NC + Math.max(0, i - 1)] - HT0[j * NC + Math.min(NC - 1, i + 1)], 2 * CELL, HT0[Math.max(0, j - 1) * NC + i] - HT0[Math.min(NR - 1, j + 1) * NC + i]]); };
+  const ground = (x, z) => { const fx = (x - X0) / CELL, fz = (z - Z0) / CELL, i = clamp(Math.floor(fx), 0, NC - 2), j = clamp(Math.floor(fz), 0, NR - 2), u = fx - i, w = fz - j, k = j * NC + i;
+    const [K, W] = u > w ? [[k, k + 1, k + NC + 1], [1 - u, u - w, w]] : [[k, k + NC, k + NC + 1], [1 - w, w - u, u]]; let col = [0, 0, 0], nn = [0, 0, 0], fo = 0;
+    for(let m = 0; m < 3; m++){ const q = K[m], gn = gN(q), g = groundColour(q, gn[1], X0 + (q % NC) * CELL, Z0 + Math.floor(q / NC) * CELL); col = madd(col, g, W[m]); nn = madd(nn, gn, W[m]); fo += FOREST[q] * W[m]; } return {col, nn, fo}; };
+  const V = new Float32Array(nv * 11), EARTHC = [.3, .24, .19];
+  for(let i = 0; i < nv; i++){ const x = VX[i], z = VZ[i], h = VH[i], o = VO[i], tag = VT[i], g = ground(x, z), mn = norm([VN[i * 3], VN[i * 3 + 1], VN[i * 3 + 2]]);
+    const chg = o ? clamp(Math.max(Math.abs(h - o.N) / .35, o.sf >= 0 && o.sf !== baseSurf(x, z) ? 1 : 0, tag !== 'fill' && tag !== 'bank' ? 1 : 0), 0, 1) : 0;
+    let col = g.col, nn = g.nn, rk = 0;
+    if(chg > 0){ const y = -z, v = vnoise(x / 2.3, y / 2.3) - .5, st = vnoise(x / 6, y / 1.1) - .5, ny = mn[1]; let gc;
+      if(tag === 'foot' || tag.startsWith('rock') || tag === 'lip' || (o.eL > 0 && o.e > o.eI + .1 && o.e < o.eL - .1 && o.sf !== ICE)){      // rock in layers, each corner its own shade, glazed at its foot
+        const Lr = Math.floor((h - 30) / 1.1 + .8 * vnoise(x / 5, y / 5)), r = ROCKS[Math.floor(hash(Lr, 1.1) * 6)], t = .88 + .18 * hash(x * 3.1, y * 1.7) * (.6 + .4 * vnoise(x / 1.6 + Lr, y / 1.6)), wet = tag === 'foot' ? .22 : 0;
+        const sn = tag === 'foot' ? 0 : clamp(smooth(.42, .66, ny + .34 * (vnoise(x / 3.3, y / 3.3) - .5)) + (o.e < o.eI + 1.9 ? .55 * smooth(.3, .5, ny) : 0), 0, 1);      // snow lying on the ledges and between the rocks, drifted against the foot
+        gc = [mix(mix(r[0] * t, .48, wet), SNOWC[0] + .03 * v, sn), mix(mix(r[1] * t, .56, wet), SNOWC[1] + .03 * v, sn), mix(mix(r[2] * t, .64, wet), SNOWC[2] + .02 * v, sn)]; rk = 1 - sn;
+        if(SUMMER){ const ms = sn * .4, dk = tag === 'foot' ? .6 : .8; gc = [mix(r[0] * t * dk, .2, ms), mix(r[1] * t * dk, .25, ms), mix(r[2] * t * dk, .13, ms)]; rk = 1 - ms; } }      // summer: wet and dark, moss where the snow would lie
+      else if(o.sf === ICE && SUMMER){ const pb = .82 + .3 * hash(x * 2.3, y * 2.9); rk = o.e > .05 ? .6 : 0;      // summer: the ice ramps wet rock, the bed stones, the pool dark
+        gc = o.e > .05 ? [.21 * pb, .2 * pb, .19 * pb] : o.kind === 3 ? [.12 + .03 * v, .14 + .03 * v, .13 + .03 * v] : [(.3 + .05 * st) * pb, (.27 + .04 * st) * pb, (.22 + .03 * st) * pb]; }
+      else if(o.sf === ICE){ const K = o.kind; gc = K === 3 ? [.4 + .04 * v, .55 + .05 * v, .64 + .04 * v] : K === 2 ? [.52 + .08 * st, .74 + .07 * st, .8 + .05 * st] : [.6 + .05 * v, .73 + .05 * v, .84 + .03 * v]; }
+      else if(o.sf === TRAIL && o.foot){ const t = vnoise(x * 1.9, y * 1.9) - .5; gc = [.71 + .07 * t, .72 + .07 * t, .78 + .06 * t]; }      // the footpath: tramped, greyer than the snow
+      else if(o.sf === TRAIL) gc = PACKEDC; else if(o.sf === WATER) gc = WATERC;
+      else { const rock = Math.max(smooth(.8, .6, ny), tag === 'snow' ? 0 : smooth(.66, .8, vnoise(x / 7, y / 7)) * smooth(.95, .84, ny)) * (tag === 'snow' ? .3 : 1) * (o.eL > 0 ? smooth(o.eL + 5, o.eL + 1.5, o.e) : .5);      // snow, with rock showing on the steep and here and there up the bank
+        gc = SUMMER ? mix3(g.col, [.3, .3, .29], rock) : [mix(SNOWC[0], ROCKC[0], rock) + .03 * v, mix(SNOWC[1], ROCKC[1], rock) + .03 * v, mix(SNOWC[2], ROCKC[2], rock) + .02 * v]; rk = rock; }
+      if(o.eL > 0 && o.sf !== ICE) for(const S of c.slump){ if(Math.sign(o.d) !== S.sg || o.s < S.a - 1 || o.s > S.b + 1) continue;      // dark earth slumped down the bank under the trees going over
+        const w = clamp(smooth(S.len + 1, S.len * .4, Math.abs(o.s - S.s)) * smooth(o.eI + .9, o.eI + 1.6, o.e) * smooth(o.eL + 1.4, o.eL + .2, o.e) * (.5 + 1.2 * (vnoise(x / 1.2, y / 1.2) - .35)), 0, .92);
+        gc = [mix(gc[0], EARTHC[0] * (1 + v), w), mix(gc[1], EARTHC[1] * (1 + v), w), mix(gc[2], EARTHC[2] * (1 + v), w)]; rk *= 1 - w; }
+      col = [mix(col[0], gc[0], chg), mix(col[1], gc[1], chg), mix(col[2], gc[2], chg)]; nn = norm([mix(nn[0], mn[0], chg), mix(nn[1], mn[1], chg), mix(nn[2], mn[2], chg)]); }
+    V.set([x, h, z, ...nn, ...col, g.fo * (1 - (o ? chg : 0)) / 255, rk * chg], i * 11); }
+  // stood on: the triangles in buckets 2 m square
+  const bn = [Math.ceil(c.nx / 2), Math.ceil(c.ny / 2)], cnt = new Uint32Array(bn[0] * bn[1] + 1), each = (t, f) => { let xa = 1e9, xb = -1e9, ya = 1e9, yb = -1e9; for(let m = 0; m < 3; m++){ const x = TR[t * 9 + m * 3], y = -TR[t * 9 + m * 3 + 2]; xa = Math.min(xa, x); xb = Math.max(xb, x); ya = Math.min(ya, y); yb = Math.max(yb, y); }
+    for(let j = clamp(Math.floor((ya - c.y0) / 2), 0, bn[1] - 1); j <= clamp(Math.floor((yb - c.y0) / 2), 0, bn[1] - 1); j++) for(let i = clamp(Math.floor((xa - c.x0) / 2), 0, bn[0] - 1); i <= clamp(Math.floor((xb - c.x0) / 2), 0, bn[0] - 1); i++) f(j * bn[0] + i); };
+  for(let t = 0; t < nt; t++) each(t, b => cnt[b + 1]++); for(let b = 0; b < bn[0] * bn[1]; b++) cnt[b + 1] += cnt[b];
+  const list = new Uint32Array(cnt[bn[0] * bn[1]]), fill = cnt.slice(); for(let t = 0; t < nt; t++) each(t, b => { list[fill[b]++] = t; });
+  c.tri = TR; c.tn = TN; c.gb = {nx:bn[0], ny:bn[1], start:cnt, list};
+  // let the ground down under the mesh: every 7.5 m point inside it, well under the lowest of the mesh round it
+  const lo = new Map(); for(const [key, L] of cellV){ let m = 1e9; for(const g of L) m = Math.min(m, VH[g]); lo.set(key, m); }
+  let low = 0; for(const key of LV.keys()){ const I = key % NC, J = Math.floor(key / NC);      // the cell's top-left point, if all four cells round it are in
+    if(inR(I - 1, J - 1) && inR(I, J - 1) && inR(I - 1, J)){ const m = Math.min(lo.get(key), lo.get(gk(I - 1, J - 1)), lo.get(gk(I, J - 1)), lo.get(gk(I - 1, J))); if(HT[key] > m - .6){ HT[key] = m - .6; low++; } } }
+  c.lowered = low; c.cells = LV.size; c.badCells = bad;
+  const big = nv > 65535, vao = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW);
+  for(const [loc, size, off] of [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]]){ gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 44, off); }      // the last two: forest, and how much is bare rock (for its texture)
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(TRI) : new Uint16Array(TRI), gl.STATIC_DRAW); gl.bindVertexArray(null);
+  let mx = 0, mz = 0; for(let i = 0; i < nv; i++){ mx += VX[i]; mz += VZ[i]; } mx /= nv; mz /= nv; let r = 0; for(let i = 0; i < nv; i++) r = Math.max(r, Math.hypot(VX[i] - mx, VZ[i] - mz));
+  c.mesh = {vao, n:TRI.length, type:big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, c:[mx, FALLS.fTop, mz], r:r + 30, verts:nv};
+}
+const inCreek = (x, z) => x >= CREEK.x0 && x <= CREEK.x0 + CREEK.nx - 1.001 && -z >= CREEK.y0 && -z <= CREEK.y0 + CREEK.ny - 1.001;
+const BARY = new Float64Array(3);
+function creekFind(x, z){      // the mesh's triangle under a point (game x, z), its corners' weights in BARY; -1 off the mesh
+  const c = CREEK, G = c.gb, bi = Math.floor((x - c.x0) / 2), bj = Math.floor((-z - c.y0) / 2); if(bi < 0 || bj < 0 || bi >= G.nx || bj >= G.ny) return -1;
+  const b = bj * G.nx + bi, T = c.tri;
+  for(let k = G.start[b]; k < G.start[b + 1]; k++){ const t = G.list[k], o = t * 9, ax = T[o], az = T[o + 2], bx = T[o + 3], bz = T[o + 5], cx = T[o + 6], cz = T[o + 8];
+    const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz), l1 = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, l2 = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d, l3 = 1 - l1 - l2;
+    if(l1 >= -1e-5 && l2 >= -1e-5 && l3 >= -1e-5){ BARY[0] = l1; BARY[1] = l2; BARY[2] = l3; return t; } }
+  return -1;
+}
+function creekHeight(x, z){ const t = creekFind(x, z); if(t < 0) return baseHeight(x, z); const T = CREEK.tri, o = t * 9; return BARY[0] * T[o + 1] + BARY[1] * T[o + 4] + BARY[2] * T[o + 7]; }
+function creekNormal(x, z){ const t = creekFind(x, z); if(t < 0) return baseNormal(x, z); const N = CREEK.tn; return [N[t * 3], N[t * 3 + 1], N[t * 3 + 2]]; }
+const creekCell = (x, z) => clamp(Math.round(-z - CREEK.y0), 0, CREEK.ny - 1) * CREEK.nx + clamp(Math.round(x - CREEK.x0), 0, CREEK.nx - 1);
+const creekClear = (x, z) => CREEK && inCreek(x, z) && CREEK.clear[creekCell(x, z)];
+// The fence: the band of rock up each side and round the bowl, from its foot (e = eI) to its lip (e = eL), on a fine grid; a signed
+// distance to it (metres, negative inside) pushes anything round out of the rock, from below or from the rim
+// The valley the falls are in: a wild, timbered canyon, not a ski slope. A strength on the world's cells (1 near the creek, nothing ~130 m
+// out) that lets spruce stand in clumps up the steep sides, where the rest of the world leaves them bare, and puts dark rock bands and
+// outcrops on the steepest faces, which no tree takes. It changes no height: the sides are as steep as they were, and as unclimbable.
+function creekValley(){
+  const c = CREEK, F = FALLS, pts = []; for(let i = 0; i < c.C.length; i += 4){ const q = c.C[i]; if(q[0] >= F.bowl.s - 80 && q[0] <= c.sIce + 120) pts.push([q[1], q[2]]); }
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for(const [x, y] of pts){ x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const i0 = clamp(Math.floor((x0 - 140 - X0) / CELL), 0, NC - 1), i1 = clamp(Math.ceil((x1 + 140 - X0) / CELL), 0, NC - 1), j0 = clamp(Math.floor((-y1 - 140 - Z0) / CELL), 0, NR - 1), j1 = clamp(Math.ceil((-y0 + 140 - Z0) / CELL), 0, NR - 1);
+  const ni = i1 - i0 + 1, nj = j1 - j0 + 1, a = new Float32Array(ni * nj);
+  for(let j = 0; j < nj; j++) for(let i = 0; i < ni; i++){ const x = X0 + (i0 + i) * CELL, y = -(Z0 + (j0 + j) * CELL); let d = 1e9;
+    for(let p = 0; p + 1 < pts.length; p++){ const [ax, ay] = pts[p], [bx, by] = pts[p + 1], dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1); d = Math.min(d, Math.hypot(ax + dx * t - x, ay + dy * t - y)); }
+    a[j * ni + i] = smooth(135, 45, d); }
+  c.val = {i0, j0, ni, nj, a};
+}
+function valleyAt(x, z){ const v = CREEK?.val; if(!v) return 0; const i = Math.round((x - X0) / CELL) - v.i0, j = Math.round((z - Z0) / CELL) - v.j0; return i < 0 || j < 0 || i >= v.ni || j >= v.nj ? 0 : v.a[j * v.ni + i]; }
+function valleyRockAt(x, z, ny, h){      // 0..1: how much bare rock shows here (bands along the contours, and outcrops, on the steepest faces)
+  const v = valleyAt(x, z); if(!v) return 0; const steep = smooth(.84, .6, ny); if(!steep) return 0;
+  const band = smooth(.6, .72, .5 + .5 * Math.sin(h * .26 + 5 * vnoise(x / 60, z / 60))), crop = smooth(.5, .7, vnoise(x / 34 + 3.3, z / 34 - 5.1));
+  return v * steep * Math.max(band * .85, crop);
+}
+const DARKROCK = SUMMER ? [.25, .24, .23] : [.2, .2, .23];
+function valleyRock(col, k, ny, x, z){ const r = CREEK?.val ? valleyRockAt(x, z, ny, HT[k]) : 0; return r ? mix3(col, DARKROCK, r * .9) : col; }
+function valleyForest(x, z, f){ const v = valleyAt(x, z); return v ? Math.max(f, v * (.3 + .65 * smooth(.32, .58, vnoise(x / 38 + 1.7, z / 38 + 9.2)))) : f; }      // spruce scattered up the sides, and in clumps
+function creekRim(x, z){ const c = CREEK; if(!c || !inCreek(x, z)) return false; const q = creekCell(x, z); return c.surf[q] === ICE || c.clear[q] || (c.EL[q] > 0 ? c.E[q] - c.EL[q] < 9.4 : c.E[q] < 15); }      // the gully itself, its rim and the hedge: the creek's own trees there
+function creekFence(){
+  const c = CREEK, h = FALLS.fine, fx = Math.round((c.nx - 1) / h) + 1, fy = Math.round((c.ny - 1) / h) + 1, band = new Uint8Array(fx * fy);
+  const lerp = (A, x, y) => { const i = Math.min(Math.floor(x), c.nx - 2), j = Math.min(Math.floor(y), c.ny - 2), u = x - i, v = y - j, q = j * c.nx + i; return mix(mix(A[q], A[q + 1], u), mix(A[q + c.nx], A[q + c.nx + 1], u), v); };
+  for(let j = 0; j < fy; j++) for(let i = 0; i < fx; i++){ const e = lerp(c.E, i * h, j * h), s = lerp(c.S, i * h, j * h), eI = lerp(c.EI, i * h, j * h), eL = lerp(c.EL, i * h, j * h); band[j * fx + i] = eL > eI + .3 && e > eI && e < eL && s <= FALLS.sChoke + .6 ? 1 : 0; }
+  const dist = on => { const d = new Float32Array(fx * fy), R2 = Math.SQRT2; for(let q = 0; q < d.length; q++) d[q] = band[q] === on ? 0 : 1e6;
+    for(let j = 0; j < fy; j++) for(let i = 0; i < fx; i++){ const q = j * fx + i; if(i) d[q] = Math.min(d[q], d[q - 1] + 1); if(j){ d[q] = Math.min(d[q], d[q - fx] + 1); if(i) d[q] = Math.min(d[q], d[q - fx - 1] + R2); if(i < fx - 1) d[q] = Math.min(d[q], d[q - fx + 1] + R2); } }
+    for(let j = fy - 1; j >= 0; j--) for(let i = fx - 1; i >= 0; i--){ const q = j * fx + i; if(i < fx - 1) d[q] = Math.min(d[q], d[q + 1] + 1); if(j < fy - 1){ d[q] = Math.min(d[q], d[q + fx] + 1); if(i < fx - 1) d[q] = Math.min(d[q], d[q + fx + 1] + R2); if(i) d[q] = Math.min(d[q], d[q + fx - 1] + R2); } }
+    return d; };
+  const out = dist(1), inn = dist(0), sd = new Float32Array(fx * fy); for(let q = 0; q < sd.length; q++) sd[q] = band[q] ? -(inn[q] - .5) * h : (out[q] - .5) * h;
+  c.fence = {fx, fy, sd};
+}
+function fenceSD(x, y){      // map axes
+  const c = CREEK, f = c.fence, h = FALLS.fine, gx = clamp((x - c.x0) / h, 0, f.fx - 1.001), gy = clamp((y - c.y0) / h, 0, f.fy - 1.001), i = Math.floor(gx), j = Math.floor(gy), u = gx - i, v = gy - j, q = j * f.fx + i;
+  return mix(mix(f.sd[q], f.sd[q + 1], u), mix(f.sd[q + f.fx], f.sd[q + f.fx + 1], u), v);
+}
+// pushes a circle (game x, z, radius r) out of the rock and the boulders: [normal x, normal z, depth, what] or null
+function creekPush(x, z, r, onFoot = false, cam = false){
+  if(!CREEK || !inCreek(x, z)) return null; let best = null;
+  const y = -z, sd = fenceSD(x, y);
+  if(sd < r){ const g = .2, gx = fenceSD(x + g, y) - fenceSD(x - g, y), gy = fenceSD(x, y + g) - fenceSD(x, y - g), l = Math.hypot(gx, gy);
+    if(l > 1e-6) best = [gx / l, -gy / l, r - sd, 'wall']; }
+  for(const o of CREEK.rocks){ if(cam && (o.what === 'tree' || o.what === 'snag' || o.what === 'log')) continue;      // the camera passes over trunks lying low
+    const or = o.what === 'tree' && onFoot ? Math.max(.05, .45 - r) : o.r, dx = x - o.x, dz = z - o.z; if(Math.abs(dx) > or + r || Math.abs(dz) > or + r) continue; const d = Math.hypot(dx, dz), dep = or + r - d;      // on foot the trunk stops you with your feet .45 m from its middle
+    if(dep > 0 && d > 1e-4 && (!best || dep > best[2])) best = [dx / d, dz / d, dep, o.what]; }
+  return best;
+}
+// one round thing (position p, velocity v, game axes) kept out of the rock: slides along it, losing what went into it (times bounce)
+function creekKeepOut(p, v, r, bounce = 1, onFoot = false){
+  let hit = null;
+  for(let it = 0; it < 3; it++){ const h = creekPush(p[0], p[2], r, onFoot); if(!h) break; p[0] += h[0] * h[2]; p[2] += h[1] * h[2]; const vn = v[0] * h[0] + v[2] * h[1];
+    if(vn < 0){ v[0] -= h[0] * vn * bounce; v[2] -= h[1] * vn * bounce; } if(!hit || vn < hit.vn) hit = {vn, what:h[3], n:[h[0], h[1]]}; }
+  return hit;
+}
+function creekSay(key, text){ if(CREEK.said[key]) return; CREEK.said[key] = true; toast = {text, until:clock + 3.5}; }
+// the sled: three circles down its length, about as wide as its skis. It stops at the fallen tree
+function creekSled(s){
+  if(!CREEK || fall || !inCreek(s.p[0], s.p[2])) return; const F = qrot(s.q, [0, 0, 1]), f = norm2([F[0], F[2]]);
+  for(const o of [1.05, .1, -.85]){ const c = [s.p[0] + f[0] * o, 0, s.p[2] + f[1] * o], c0 = c.slice(), h = creekKeepOut(c, s.v, .6, 1.3);
+    if(h){ s.p[0] += c[0] - c0[0]; s.p[2] += c[2] - c0[2]; s.w = mul(s.w, .7); if(h.vn < -3) landed = Math.max(landed, -h.vn * .8);
+      if(h.what === 'tree') creekSay('sledtree', QUAD ? "A tree's down across the creek. No getting the quad past that. On foot from here." : "A tree's down across the creek. On foot from here."); } }
+}
+// the round solid things: the fallen tree, boulders in the bowl, the fallen log, the feet of the frozen falls
+// ---- Trees going over the edge: the ground is wearing away under the lip. A few clusters where the bank has given way, quiet stretches
+// between; in each, trees at different stages of falling: just tilting with a bent trunk, leaning well out over the ice, or already
+// slid down the bank with their tops by the creek. Mostly spruce, a bare poplar or two. Sites first (the gully's colours need the slumps),
+// the trees themselves once the ground's mesh is made.
+function creekLeanSites(){
+  const c = CREEK, F = FALLS, C = c.C, L = c.lean = [], S = c.slump = [];
+  const CL = [[331.5, 1, [[0, 1], [1.8, 0], [-2.3, 2]]], [322, -1, [[0, 0, 'p'], [2.5, 1]]], [311.5, 1, [[0, 2], [2, 1], [3.8, 0]]], [302.5, -1, [[0, 1], [-2.2, 2]]], [290.5, 1, [[0, 0], [2.3, 1, 'p']]], [285.5, -1, [[0, 1]]]];
+  CL.forEach(([s0, sg, T], ci) => { let a = 1e9, b = -1e9;
+    for(const [ds, stage, p] of T){ const s = s0 + ds, w = c.wAt(s), [x, y] = creekPoint(C, s, sg * (w + 3)), o = c.spot(x, y); a = Math.min(a, s); b = Math.max(b, s);
+      L.push({s, sg, stage, ci, eL:o.eL, eI:o.eI, hR:o.hR, seed:L.length * 7.31 + 1.7, kind:p ? 'poplar' : 'spruce'}); }
+    S.push({s:(a + b) / 2, sg, len:(b - a) / 2 + 2.4, a:a - 1.5, b:b + 1.5}); });
+  S.push({s:F.slot.s + .2, sg:-1, len:2.6, a:F.slot.s - 1.6, b:F.slot.s + 1.8, fallen:true});      // where the spruce across the way in came down from
+}
+// Dead and dying spruce, for the trees gone over past about 45 degrees (and the fallen one): cards drawn here, not loaded. Four 128x256 cards
+// in one 512x256 texture, the trunk up the middle of each (the trunk itself is the tube), its top at the top:
+// 0, 1  dead: thin grey-brown branches, broken off short low down, denser and drooping towards the top, twigs, snow along some of them
+// 2     dead, and still a few rusty needle tufts and some hanging lichen (on one or two trees only)
+// 3     dying (about 25 to 45 degrees over): thin, browning needles on branches that still hold up
+const DEADCARD = k => ['dead' + k, k * .25 + .004, (k + 1) * .25 - .004, 3.4, 8];
+function deadCardTex(){
+  const W = 128, H = 256, cv = document.createElement('canvas'); cv.width = W * 4; cv.height = H; const g = cv.getContext('2d'); g.lineCap = 'round';
+  let r = 0; const R = () => (r = (r * 16807) % 2147483647) / 2147483647, col = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
+  const line = (P, w0, w1, c) => { for(let i = 0; i + 1 < P.length; i++){ g.strokeStyle = c; g.lineWidth = w0 + (w1 - w0) * i / (P.length - 1); g.beginPath(); g.moveTo(...P[i]); g.lineTo(...P[i + 1]); g.stroke(); } };
+  for(let k = 0; k < 4; k++){ r = 7919 * (k + 3); const cx = k * W + W / 2, dying = k === 3, tufts = k === 2;
+    for(let y = 7; y < H - 6; y += dying ? 4 + 5 * y / H : 2.6 + 7 * y / H){      // y down from the top; more of them up there
+      const f = y / H, sd = R() < .5 ? -1 : 1, broken = !dying && R() < .15 + .45 * f, L = (W / 2 - 5) * (.22 + .78 * Math.pow(f, .7)) * (broken ? .18 + .25 * R() : .75 + .25 * R());
+      const droop = dying ? -.15 + .35 * f + .2 * R() : .25 + .55 * (1 - f) + .25 * R(), P = [[cx + sd * 1.5, y]];
+      for(let i = 1; i <= 5; i++){ const u = i / 5, a = droop * (.4 + u * .9); P.push([cx + sd * (1.5 + L * u * Math.cos(a * .6)), y + L * u * Math.sin(a) * .8]); }
+      const bc = dying ? col([92, 80, 66], [122, 108, 92], R()) : col([104, 99, 94], [148, 142, 134], R()); line(P, dying ? 2.2 : 2.6, 1.1, bc);
+      if(!SUMMER && !dying && R() < .45){ line(P.slice(0, 4).map(([x, yy]) => [x, yy - 1.3]), 1.6, 1, '#eef2f8'); }      // snow along it
+      if(broken) continue;
+      for(let j = 1; j < P.length - 1; j++){ const n = dying ? 0 : 1 + (R() < .5); for(let q = 0; q < n; q++){ const [x, yy] = P[j], a = Math.atan2(P[j + 1][1] - yy, P[j + 1][0] - x) + (R() < .5 ? -1 : 1) * (.5 + .4 * R()) + .25, l = 4 + 8 * R();
+          line([[x, yy], [x + Math.cos(a) * l, yy + Math.sin(a) * l]], 1.2, 1, bc);
+          if(tufts && R() < .12){ for(let s = 0; s < 7; s++){ const b = 6.3 * R(), ex = x + Math.cos(a) * l, ey = yy + Math.sin(a) * l; line([[ex, ey], [ex + Math.cos(b) * 3.5, ey + Math.sin(b) * 3.5]], 1.2, 1, col([136, 82, 46], [158, 100, 58], R())); } } } }
+      if(tufts && R() < .3){ const [x, yy] = P[2 + Math.floor(R() * 3)]; let px = x, py = yy, Q = [[px, py]]; const l = 7 + 14 * R(); for(let i = 0; i < 5; i++){ px += (R() - .5) * 2.2; py += l / 5; Q.push([px, py]); } line(Q, 1.4, 1, col([160, 172, 140], [190, 196, 168], R())); }      // lichen hanging
+      if(dying) for(let j = 0; j < P.length - 1; j++) for(let q = 0; q < 5; q++){ const u = R(), x = P[j][0] + (P[j + 1][0] - P[j][0]) * u, yy = P[j][1] + (P[j + 1][1] - P[j][1]) * u, a = 1.2 + R() * 1.1, l = 2.5 + 2.5 * R(), s2 = q % 2 ? 1 : -1;
+          if(R() < .45) continue; line([[x, yy], [x + Math.cos(a) * l * sd, yy + s2 * Math.sin(a) * l * .7]], 1.3, 1, R() < .4 ? col([66, 80, 54], [84, 94, 60], R()) : col([112, 100, 62], [136, 116, 72], R())); }      // thinning, browning needles
+    } }
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.bindTexture(gl.TEXTURE_2D, null);
+  return {tex, canvas:cv};
+}
+function creekLean(){
+  const c = CREEK, C = c.C, m = new Mesh(), cd = [], dd = [], H = (x, y) => creekHeight(x, -y), G = (x, y, h) => [x, h, -y];
+  const DEAD = [[.45, .41, .37], [.39, .36, .33], [.5, .46, .41]];      // weathered grey-brown, the bark half gone
+  const BARK = [[.33, .27, .22], [.28, .23, .19], [.38, .31, .25]], PBARK = [[.56, .58, .52], [.47, .49, .44], [.63, .64, .59]], EARTH = [.31, .25, .2], EARTH2 = [.23, .19, .16], SNOWL = [.9, .92, .96], ROOT = [.33, .26, .2], STICK = [[.36, .3, .25], [.42, .38, .33], [.28, .24, .2]];
+  const ptAt = (s, e, sg) => creekPoint(C, s, sg * (c.wAt(s) + e)), inDir = (s, sg) => { const t = c.tanAt(s); return [sg * t[4], -sg * t[3]]; }, dnDir = s => { const t = c.tanAt(s); return [t[3], t[4]]; };      // map axes
+  const eAt = (s, sg, k) => { const [x, y] = ptAt(s, 3, sg), o = c.spot(x, y); return o[k]; };
+  const snag = (p, r) => c.rocks.push({x:p[0], z:p[2], r, vr:r, h:0, what:'snag', skip:true});
+  // a trunk: rings round a line of points, snow on the faces turned up when it's lying over far enough
+  const tube = (P, R, cols, lean, aRef) => { const N = P.length, rings = P.map((p, i) => { const t = norm(sub(P[Math.min(N - 1, i + 1)], P[Math.max(0, i - 1)])), a = aRef ? norm(sub(aRef, mul(t, dot(aRef, t)))) : norm(cross(t, [0, 1, 0])), b = cross(a, t);
+      return [...Array(6)].map((_, q) => { const an = 2 * Math.PI * q / 6, v = add(p, add(mul(a, Math.cos(an) * R[i]), mul(b, Math.sin(an) * R[i]))); v.bq = q; v.bi = i; return v; }); });
+    const sd = P[0][0] * .37, bark = v => cols[0].map(x => x * (.78 + .34 * hash(v.bq, sd)) * (.9 + .2 * vnoise(v.bi * .45 + sd, v.bq * 1.7)));      // one bark all along it: its grain in streaks down the trunk
+    for(let i = 0; i + 1 < N; i++) for(let q = 0; q < 6; q++){ const A = rings[i], B = rings[i + 1], ctr = mul(add(P[i], P[i + 1]), .5), f = sub(mul(add(A[q], A[(q + 1) % 6]), .5), P[i]), up = f[1] / (Math.hypot(...f) || 1);
+      m.quad(A[q], A[(q + 1) % 6], B[(q + 1) % 6], B[q], lean && up > .55 && !SUMMER ? SNOWL : bark, ctr); }
+    const e = P[N - 1], B = rings[N - 1]; for(let q = 0; q < 6; q++) m.tri(B[q], B[(q + 1) % 6], add(e, mul(norm(sub(e, P[N - 2])), .15)), cols[0], P[N - 2]); };
+  // the needles: two cards crossed along the trunk, bending with it; the upper edge lighter where the snow lies, the under side dark
+  const cardsAlong = (P, side, card, half, tint, out = cd) => { const [, u0, u1, cw, ch] = typeof card === 'number' ? CARDS[card] : card, N = P.length; let len = 0; for(let i = 1; i < N; i++) len += Math.hypot(...sub(P[i], P[i - 1]));
+    const W = cw * len / ch * .5, um = (u0 + u1) / 2, V = []; let run = 0;
+    for(let i = 0; i < N; i++){ if(i) run += Math.hypot(...sub(P[i], P[i - 1])); const t = norm(sub(P[Math.min(N - 1, i + 1)], P[Math.max(0, i - 1)])), a = side(i, t), b = norm(cross(a, t)), v = 1 - run / len;
+      V.push({p:P[i], a, b:b[1] < 0 ? mul(b, -1) : b, v}); }
+    for(let i = 0; i + 1 < N; i++){ const A = V[i], B = V[i + 1];
+      for(const [k, lo, hi] of [['a', -1, 1], ['b', half ? 0 : -1, 1]]){ const w0 = lo * W, w1 = hi * W, ua = lo < 0 ? u0 : um, ub = u1, ti = s => tint * (k === 'b' ? (s > 0 ? 1.12 : .7) : .96);
+        const p = (X, w) => add(X.p, mul(X[k], w)), q = [[p(A, w0), ua, A.v, ti(w0)], [p(A, w1), ub, A.v, ti(w1)], [p(B, w1), ub, B.v, ti(w1)], [p(B, w0), ua, B.v, ti(w0)]];
+        for(const j of [0, 1, 2, 0, 2, 3]) out.push(...q[j][0], 0, 0, q[j][1], q[j][2], q[j][3]); } } };
+  // a root plate torn up on edge: a ragged disc of earth across the trunk's foot, snow along its top, roots hanging off its lower edge
+  const plate = (pc, t, r, seed) => { let a = cross(t, [0, 1, 0]); a = Math.hypot(...a) < .2 ? [1, 0, 0] : norm(a); const b = cross(a, t);
+    const PL = [...Array(12)].map((_, q) => { const an = 2 * Math.PI * q / 12, rr = r * (.75 + .4 * hash(q, seed)); return add(mul(a, Math.cos(an) * rr), mul(b, Math.sin(an) * rr)); });
+    const pt = (q, off) => add(add(pc, mul(t, off)), PL[q % 12]);
+    for(let q = 0; q < 12; q++){ m.tri(pt(q, .12), pt(q + 1, .12), add(pc, mul(t, .12)), EARTH, add(pc, mul(t, -1))); m.tri(pt(q, -.32), pt(q + 1, -.32), add(pc, mul(t, -.5)), EARTH2, add(pc, mul(t, 1)));
+      m.quad(pt(q, .12), pt(q + 1, .12), pt(q + 1, -.32), pt(q, -.32), PL[q][1] > r * .45 && !SUMMER ? SNOWL : (q % 2 ? EARTH2 : EARTH), pc); }
+    for(let q = 0; q < 8; q++){ const an = 2 * Math.PI * (q + hash(q, seed * 1.3)) / 8, p0 = add(pc, add(mul(a, Math.cos(an) * r * .8), mul(b, Math.sin(an) * r * .8))); if(p0[1] > pc[1] + r * .3) continue;
+      const len = .5 + 1.1 * hash(q, seed * 2.1); m.beam(p0, add(p0, [(hash(q, 3.3) - .5) * .5, -len, (hash(q, 4.4) - .5) * .5]), .06, .06, ROOT); } };
+  const pit = (x, y, r, seed) => { const P = [...Array(10)].map((_, q) => { const an = 2 * Math.PI * q / 10, rr = r * (.75 + .4 * hash(q, seed)), px = x + Math.cos(an) * rr, py = y + Math.sin(an) * rr; return G(px, py, H(px, py) + .07); });
+    const ctr = G(x, y, H(x, y) + .02); for(let q = 0; q < 10; q++) m.tri(P[q], P[(q + 1) % 10], ctr, q % 3 ? EARTH2 : EARTH, {dir:[0, 1, 0]}); };
+  c.leanInfo = []; let k0 = 0, nDead = 0;
+  for(const T of c.lean){ const h = hash(T.seed, 2.9), h2 = hash(T.seed, 6.1), pop = T.kind === 'poplar', cols = pop ? PBARK : BARK, card = pop ? 4 + (h > .5 ? 1 : 0) : [0, 1, 3][Math.floor(h2 * 3)];
+    const dIn = inDir(T.s, T.sg), dDn = dnDir(T.s), sk = (h - .5) * .7, dir = norm2([dIn[0] + dDn[0] * sk, dIn[1] + dDn[1] * sk]);
+    let P = [], R = [], Lt;
+    if(T.stage < 2){      // still rooted at the lip: tilting with a bent trunk (its top grown back towards the sky), or leaning well out
+      const [bx, by] = ptAt(T.s, T.eL + (T.stage ? .15 : .4), T.sg), g = H(bx, by); Lt = (T.stage ? 9 : 8) + 4 * h2; const th0 = T.stage ? .95 + .2 * h : pop ? .3 + .16 * h : [.36, .62, .7][k0++ % 3], N = 8; T.tilt = T.stage ? th0 - .14 : th0;
+      let p = G(bx, by, g - .25); P.push(p);
+      for(let i = 0; i < N; i++){ const u = (i + .5) / N, th = T.stage ? th0 - .28 * u : th0 * (1 - .9 * u), sn = Math.sin(th); p = add(p, mul([dir[0] * sn, Math.cos(th), -dir[1] * sn], Lt / N)); P.push(p); }
+      T.bx = bx; T.by = by; snag(P[0], .38);
+      if(T.stage){ plate(add(P[0], [0, .25, 0]), norm(sub(P[1], P[0])), (1 + .3 * h) * Lt / 10, T.seed); pit(bx - dir[0] * .9, by - dir[1] * .9, .85, T.seed); } }
+    else {      // slid down: lying along the bank, its root plate where it stopped half way down, its top out by the ice at the side
+      const sgn = h > .5 ? 1 : -1, eB = mix(T.eI, T.eL, .55), eT = T.eI - .3, sB = T.s, [bx, by] = ptAt(sB, eB, T.sg); Lt = 8 + 3 * h2;
+      const gB = H(bx, by), [tx0, ty0] = ptAt(sB, eT, T.sg), drop = gB - H(tx0, ty0), across = eB - eT, along = Math.sqrt(Math.max(1, Lt * Lt - across * across - drop * drop)), sT = sB + sgn * along, N = 9;
+      for(let i = 0; i <= N; i++){ const u = i / N, s = mix(sB, sT, u), e = mix(eB, eT, u), [x, y] = ptAt(s, e, T.sg), r = mix(.2 + .015 * Lt, .05, u); P.push(G(x, y, H(x, y) + r * .8 + .04)); }
+      T.bx = bx; T.by = by; T.tx = P[N][0]; T.ty = -P[N][2]; T.tilt = Math.PI / 2;
+      plate(add(P[0], [0, .35, 0]), norm(sub(P[1], P[0])), (1 + .25 * h) * Lt / 10, T.seed); const lp = ptAt(sB, T.eL + .5, T.sg); pit(lp[0], lp[1], .8, T.seed);
+      for(let i = 0; i <= N; i++){ const e = mix(eB, eT, i / N); if(e < T.eI + 1.4 && i < N) for(let k = 0; k < 2; k++){ const p = mix3(P[i], P[i + 1], k / 2); snag(p, .3); } } }
+    const r0 = .2 + .015 * Lt; for(let i = 0; i < P.length; i++) R.push(mix(r0, .05, i / (P.length - 1)));
+    const look = pop || T.tilt < .44 ? 'live' : T.tilt < .79 ? 'dying' : 'dead'; T.look = look;      // past about 45 degrees: dead; 25 to 45: dying; under 25: as it was
+    tube(P, R, look === 'dead' ? [DEAD[nDead % 3]] : cols, T.stage > 0 || pop, T.stage < 2 ? [dir[1], 0, dir[0]] : null);
+    const dir3 = [dir[0], 0, -dir[1]], side = T.stage < 2 ? (i, t) => norm([-dir3[2], 0, dir3[0]]) : (i, t) => { const n = creekNormal(P[i][0], P[i][2]); return norm(cross(t, n)); };
+    const Pc = T.stage < 2 ? P : P.map((p, i) => add(p, mul(creekNormal(p[0], p[2]), .25)));
+    if(look === 'live') cardsAlong(Pc, side, card, T.stage === 2, .86 + .2 * h2);
+    else if(look === 'dying') cardsAlong(Pc, side, DEADCARD(3), T.stage === 2, .9 + .15 * h2, dd);
+    else { cardsAlong(Pc, side, DEADCARD(nDead === 0 || nDead === 4 ? 2 : nDead % 2), T.stage === 2, .92 + .16 * h2, dd);      // the tufts and lichen on two of them only
+      for(let i = 1; i < P.length - 1; i++) for(let q = 0; q < 2; q++){ if(hash(i * 2 + q, T.seed) < .35) continue;      // snapped stubs all along it
+        const t = norm(sub(P[i + 1], P[i])), an = 6.283 * hash(i, T.seed + q), a = norm(cross(t, [0, 1, 0])), b = cross(a, t), d = add(mul(a, Math.cos(an)), mul(b, Math.sin(an))), p = mix3(P[i], P[i + 1], hash(q, i + T.seed));
+        m.beam(p, add(p, mul(norm(add(d, mul(t, .35))), R[i] + .2 + .35 * hash(i, q + 9))), .055, .05, DEAD[(i + q) % 3]); }
+      nDead++; }
+    if(pop) for(let i = 0; i < 6; i++){ const k = 3 + Math.floor(hash(i, T.seed) * (P.length - 4)), p = P[k], br = add(p, mul(norm(add([hash(i, 1.1) - .5, .6, hash(i, 2.2) - .5], mul(norm(sub(P[k + 1], p)), .8))), 1 + 1.5 * hash(i, 3.3))); m.beam(p, br, .06, .06, PBARK[i % 3]); }
+    c.leanInfo.push({stage:T.stage, kind:T.kind, look:T.look, tilt:+(T.tilt * 57.3).toFixed(0), base:P[0].map(v => +v.toFixed(1)), top:P.at(-1).map(v => +v.toFixed(1)), len:+Lt.toFixed(1)}); }
+  // at each slump: the lip undercut, its snow overhanging a raw earth face with roots hanging out of it; clods of earth down the bank,
+  // the snow broken up over them; and broken branches lying about
+  for(const S of c.slump){ const sg = S.sg;
+    for(let s = S.a; s < S.b; s += .7){ const s2 = Math.min(S.b, s + .7), mk = s => { const eL = eAt(s, sg, 'eL'), [x, y] = ptAt(s, eL, sg), g = H(x, y), d = inDir(s, sg), j = .15 * vnoise(s * 1.7, sg * 3);
+        const at = (o, dy) => G(x + d[0] * o, y + d[1] * o, g + dy); return {top:at(-.2, .3 + j), out:at(.95 + j * 2, .1 + j), und:at(.75 + j, -.08), ftop:at(.3, -.04), fbot:at(.58, -1.25 - j * 3), back:at(-1.5, -1)}; };
+      const A = mk(s), B = mk(s2);
+      m.quad(A.top, B.top, B.out, A.out, SUMMER ? [.3, .36, .18] : SNOWL, {dir:[0, 1, 0]}); m.quad(A.out, B.out, B.und, A.und, SUMMER ? [.26, .26, .17] : [.78, .82, .88], A.back); m.quad(A.und, B.und, B.ftop, A.ftop, SUMMER ? [.22, .19, .15] : [.66, .7, .78], A.back);      // summer: sod hanging over, not snow
+      m.quad(A.ftop, B.ftop, B.fbot, A.fbot, p => { const k = .75 + .5 * vnoise(p[0] * 1.7, p[2] * 1.7); return (p[1] > A.ftop[1] - .3 ? EARTH : EARTH2).map(v => v * k); }, A.back);
+      if(hash(s * 1.9, sg + 2) < .7){ const p0 = mix3(A.ftop, A.fbot, .25 + .4 * hash(s, 9.1)); m.beam(p0, add(p0, [(hash(s, 1.4) - .5) * .4, -.5 - .9 * hash(s, 2.8), (hash(s, 3.7) - .5) * .4]), .05, .05, ROOT); } }
+    for(let k = 0; k < (S.fallen ? 3 : 6); k++){ const s = mix(S.a, S.b, hash(k, S.s)), eI = eAt(s, sg, 'eI'), eL = eAt(s, sg, 'eL'), e = mix(eI + 1.3, eL - .6, hash(k, S.s * 1.7)), [x, y] = ptAt(s, e, sg), r = .2 + .22 * hash(k, 5.5), g = H(x, y);      // clods of earth, snow on some
+      const V6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((v, q) => G(x + v[0] * r * (.8 + .4 * hash(q, k)), y + v[2] * r * (.8 + .4 * hash(q, k + 3)), g + v[1] * r * .7 * (.8 + .4 * hash(q, k + 5)))), ctr = G(x, y, g), top = hash(k, 7.7) < .5 && !SUMMER ? SNOWL : EARTH;
+      for(const [i0, i1] of [[0, 4], [4, 1], [1, 5], [5, 0]]) for(const v of [2, 3]) m.tri(V6[i0], V6[i1], V6[v], v === 2 ? top : EARTH2, ctr); }
+  }
+  // broken branches and small deadfall: on the banks round the slumps, and lying at the edges of the ice all the way up
+  const stick = (x, y, len, an, k) => { const ax = Math.cos(an) * len / 2, ay = Math.sin(an) * len / 2, a = G(x - ax, y - ay, H(x - ax, y - ay) + .05), b = G(x + ax, y + ay, H(x + ax, y + ay) + .05), th = len > 1.8 ? .14 : .07;
+    m.beam(a, b, th, th * .85, STICK[k % 3]); if(hash(k, 4.1) < .5 && !SUMMER) m.beam(add(a, [0, th * .6, 0]), add(b, [0, th * .6, 0]), th * .7, .03, SNOWL);
+    for(let j = 0; j < 2; j++){ const p = mix3(a, b, .3 + .4 * hash(k, j)), sd = j ? 1 : -1, q = add(p, [Math.cos(an + sd * .9) * .45, .12, -Math.sin(an + sd * .9) * .45]); m.beam(p, q, .035, .035, STICK[(k + 1) % 3]); } };
+  let ns = 0;
+  for(const S of c.slump){ for(let k = 0; k < 4; k++){ const s = mix(S.a - 2, S.b + 2, hash(k, S.s * 3.3)), up = hash(k, S.s * 4.4) < .5, e = up ? eAt(s, S.sg, 'eL') + 1 + 4 * hash(k, 1.9) : eAt(s, S.sg, 'eI') + 1 + .6 * hash(k, 2.9), [x, y] = ptAt(s, e, S.sg);
+      stick(x, y, .8 + 1.4 * hash(k, S.s), hash(k, S.s * 5.5) * 6.3, ns++); } }
+  for(let s = 297; s < 336; s += 2.3 + 2.2 * hash(s, 8.8)) for(const sg of [1, -1]) if(hash(s, sg * 3.1) < .45){ const e = eAt(s, sg, 'eI') + .95 + .6 * hash(s, sg), [x, y] = ptAt(s, e, sg), dn = dnDir(s);
+    stick(x, y, .7 + 1.1 * hash(sg, s), Math.atan2(dn[1], dn[0]) + (hash(s, 1.3) - .5) * 1.4, ns++); }
+  c.sticks = ns;
+  if(c.tree){ const T = c.tree, P = [];      // the fallen spruce across the way in: its crown up the bank, dead (its trunk and where you climb it are as they were)
+    for(let d = T.tip - .8; d <= T.tip + 2.7; d += .7){ const x = T.c[0] + T.ax[0] * d, z = T.c[2] + T.ax[1] * d; P.push([x, Math.max(T.cy + .05, creekHeight(x, z) + .35), z]); }
+    const S3 = [T.n[0], 0, T.n[1]]; cardsAlong(P, () => norm(add([0, 1, 0], S3)), DEADCARD(0), false, .95, dd); cardsAlong(P, () => norm(sub([0, 1, 0], S3)), DEADCARD(1), false, .85, dd); }
+  c.leanM = m.upload();
+  if(dd.length){ const a = new Float32Array(dd), vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
+    gl.bindVertexArray(null); c.deadC = {vao, n:a.length / 8, ...deadCardTex()}; }
+  const a = new Float32Array(cd), vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
+  gl.bindVertexArray(null); c.leanC = {vao, n:a.length / 8};
+}
+function creekRocks(){
+  const c = CREEK, F = FALLS, C = c.C, R = c.rocks, put = (x, y, r, h, what) => { R.push({x, z:-y, r:r * .97, vr:r, h, g:creekHeight(x, -y), what, seed:R.length * 1.37 + .5}); };
+  // the fallen spruce: level across the floor (its top .85 m up) from its root plate against the rock on the right to its top in the bank
+  // on the left; circles all along it, from the rock on one side to the rock on the other, so there's no way round its ends
+  { const s = F.slot.s, t = c.tanAt(s), fl = c.floorAt(s), w = c.wAt(s), [x, y] = creekPoint(C, s, 0), r = .33;
+    c.tree = {s, c:[x, fl, -y], n:[t[3], -t[4]], ax:[-t[4], -t[3]], top:fl + .85, r, cy:fl + .85 - r, w, root:-(w + .7), tip:w + F.eI + .4};
+    for(let d = -(w + F.eI + .4); d <= w + F.eI + .4; d += .3){ const [px, py] = creekPoint(C, s, d); R.push({x:px, z:-py, r, vr:r, h:0, what:'tree', skip:true}); } }
+  const dir = t => [Math.cos(t), Math.sin(t)], wallAt = (t, e) => { const r = c.bowlR(t) + e; return [c.bx + Math.cos(t) * r, c.by + Math.sin(t) * r]; };
+  for(const [dt, r, h] of [[1.05, 1.1, 1.3], [1.55, .7, .8], [2.25, 1.3, 1.4], [2.75, .8, .9], [-1.0, .9, 1.0], [-2.0, 1.2, 1.2], [-2.55, .6, .7], [-1.45, .55, .6]]){      // in the bowl, by the foot of the banks
+    const [x, y] = wallAt(c.back + dt, -(r * .7 + .6)), [s, d] = creekSD(C, x, y);
+    if(s >= F.pool.s - 2 && s <= F.sTop + 3 && Math.abs(d) < F.wChute + r + .6) continue; if(Math.hypot(x - c.px, y - c.py) < F.pool.R + r + .4) continue; put(x, y, r, h, 'rock'); }
+  // a few boulders on the banks: up on the snow above the lip, and sat on ledges part way down, well clear of the ice
+  for(let i = 0; i < 16; i++){ const s = 292 + 44 * hash(i, 6.6), sg = hash(i, 2.4) < .5 ? 1 : -1, w = c.wAt(s), [x0, y0] = creekPoint(C, s, sg * (w + 3)), o = c.spot(x0, y0), hi = i < 9;
+    if(!hi && o.eL - o.eI < 3.4) continue; if(c.lean.some(T => Math.abs(T.s - s) < 3 && T.sg === sg)) continue;
+    const e = hi ? o.eL + 1.3 + 3 * hash(i, 3.8) : o.eI + 1.9 + (o.eL - o.eI - 2.6) * hash(i, 4.9), [x, y] = creekPoint(C, s, sg * (w + e)), r = hi ? .5 + .45 * hash(i, 5.1) : .35 + .25 * hash(i, 5.1);
+    if(creekNormal(x, -y)[1] < (hi ? .7 : .45)) continue; put(x, y, r, r * 1.1, 'rock'); }
+  // the fallen log: its root end up on a boulder by the bank, its top lying out towards the pool
+  { const t = c.back - 1.75, [ax, ay] = wallAt(t, -1.7), [ux, uy] = norm2([ax - c.px, ay - c.py]), bx2 = c.px + ux * (F.pool.R + .9) + uy * 1.2, by2 = c.py + uy * (F.pool.R + .9) - ux * 1.2;
+    put(ax, ay, .75, .8, 'rock'); const ga = creekHeight(ax, -ay) + .95, gb = creekHeight(bx2, -by2) + .2, L = Math.hypot(bx2 - ax, by2 - ay);
+    c.log = {a:[ax, ga, -ay], b:[bx2, gb, -by2]}; for(let t2 = .9; t2 <= L; t2 += .45){ const u = t2 / L; R.push({x:mix(ax, bx2, u), z:-mix(ay, by2, u), r:.27, vr:.27, h:0, what:'log', skip:true}); } }
+  // the frozen falls: two big columns with a dark gap between, thinner ones hanging either side, all against the sheer rock at the back
+  c.cols = [];
+  const hang = [...Array(9)].map((_, i) => { const r = hash(i, 3.3); return [-4.6 + 9.2 * (i + .5 * hash(i, 1.7)) / 9, .1 + .35 * r, .25 + .5 * r, .15 + .45 * hash(i, 5.9)]; });      // thinner ones of all lengths in between
+  for(const [off, hw, dd, frac] of [[-1.85, 1.45, 1.5, 1], [1.55, 1.3, 1.35, 1], [-3.95, .45, .7, .55], [3.6, .5, .75, .7], [-3.2, .3, .5, .35], [2.85, .25, .45, .45], [-.08, .16, .3, .25], ...hang]){
+    const t = c.back + off / F.bowl.R, o = dir(t), [ex, ey] = wallAt(t, .05), P = c.spot(ex, ey), r0 = c.bowlR(t), base = P.fl + P.hI;
+    const [tx, ty] = wallAt(t, P.eL + .3), top = creekHeight(tx, -ty) + .12, [gx, gy] = wallAt(t, -1.6), floor = creekHeight(gx, -gy), [fx, fy] = wallAt(t, P.eI);
+    c.cols.push({t, fx, fy, o, hw, dd, frac, top, floor, r0, eI:P.eI, wR:P.eL - P.eI, base});
+    if(frac === 1 && !SUMMER) for(const sd of [-.5, .5]) put(fx - o[0] * .55 + -o[1] * sd * hw, fy - o[1] * .55 + o[0] * sd * hw, Math.min(1.05, hw * .7), 0, 'ice');
+  }
+}
+// everything solid that's not the ground: the frozen falls, the cornice along the lip and its icicles, the fallen tree, boulders, the log, stakes
+function buildCreekProps(){
+  const c = CREEK, F = FALLS, C = c.C, m = new Mesh(), H = (x, y) => creekHeight(x, -y), G = (x, y, h) => [x, h, -y];
+  const SNOWL = [.9, .92, .96], ICEC2 = [[.5, .76, .78], [.64, .85, .86], [.38, .66, .7], [.78, .92, .92], [.45, .72, .75]];
+  // the cornice: snow blown out over the lip of the rock, its underside shadowed, icicles off it here and there; over the falls just icicles
+  for(const {tag, pts} of c.feat) if(tag === 'lip' && !SUMMER) for(let i = 0; i + 1 < pts.length; i++){ const p = pts[i], q = pts[i + 1]; if(Math.hypot(q.x - p.x, q.y - p.y) > 2.6) continue;
+    if(p.back <= .5){ const [ps, pd] = creekSD(C, p.x, p.y); if(c.slump.some(S => Math.sign(pd) === S.sg && ps > S.a - .4 && ps < S.b + .4)) continue; }      // where the bank's given way the slump has its own
+    if(p.back > .5){ if(hash(p.x * 1.7, p.y) < .75){ const len = .4 + 2.4 * hash(p.x, 5.5) ** 2, g = H(p.x, p.y); m.cone(p.x - p.ox * .15, g - len, -(p.y - p.oy * .15), 0, .06 + .1 * hash(p.y, 2.2), len, 5, ICEC2[i % 5]); } continue; }
+    if(p.hR < 2.8) continue;
+    const at = (P, e, dy) => G(P.x + P.ox * e, P.y + P.oy * e, H(P.x, P.y) + dy), o1 = .3 + .25 * hash(i, p.x), o2 = .3 + .25 * hash(i + 1, q.x), up = .12 + .1 * hash(p.y, i);
+    const Tp = G(p.x + p.ox * .5, p.y + p.oy * .5, H(p.x + p.ox * .5, p.y + p.oy * .5) + .05), Tq = G(q.x + q.ox * .5, q.y + q.oy * .5, H(q.x + q.ox * .5, q.y + q.oy * .5) + .05);
+    const Fp = at(p, -o1, up), Fq = at(q, -o2, up), Up = at(p, -o1 * .5, -.35), Uq = at(q, -o2 * .5, -.35), Bp = at(p, -.05, -.5), Bq = at(q, -.05, -.5), back = G(p.x + p.ox * 2, p.y + p.oy * 2, H(p.x, p.y) - .6);
+    m.quad(Tp, Tq, Fq, Fp, SNOWL, {dir:[0, 1, 0]}); m.quad(Fp, Fq, Uq, Up, [.8, .84, .9], back); m.quad(Up, Uq, Bq, Bp, [.7, .74, .82], back);
+    if(hash(p.x * 3.1, p.y) < .4){ const len = .3 + 1.3 * hash(p.y, 7.7) ** 1.5; m.cone(Up[0], Up[1] - len, Up[2], 0, .05 + .06 * hash(p.x, 1.3), len, 4, ICEC2[i % 5]); } }
+  // the falls: each column a stack of rings up the sheer rock at the back, fluted top to bottom so it catches the light in long streaks,
+  // blue-green in the grooves and pale on the ridges, bulging and running together at the foot, icicles all down its edges
+  const ICED = [.13, .42, .46], ICEP = [.76, .93, .9], vc = p => p.c || ICED;
+  if(!SUMMER) c.cols.forEach((k, ci) => {
+    const T = [-k.o[1], k.o[0]], bot = k.frac === 1 ? k.floor - .3 : k.top - k.frac * (k.top - k.floor), nl = Math.max(3, Math.ceil((k.top - bot) / .9)), rings = [], NQ = 12, FQ = [...Array(NQ)].map((_, q) => hash(q, ci * 2.3 + .7));
+    for(let l = 0; l <= nl; l++){ const y = mix(bot, k.top, l / nl), u = l / nl;
+      let hw = k.hw * (1 + .1 * Math.sin(y * 1.3 + ci * 9) + .3 * (vnoise(y * .5, ci * 3.1) - .5) + .28 * (vnoise(y * 1.4 + 7, ci * 5.3) - .5)), dd = k.dd * (.78 + .16 * Math.sin(y * 1.1 + ci * 5) + .2 * (vnoise(y * .4 + 4, ci) - .5));
+      if(k.frac === 1){ dd += 1.2 * smooth(1.8, 0, y - k.floor); hw *= 1 + .25 * smooth(1.5, 0, y - k.floor); } else { hw *= mix(.12, 1, smooth(0, .7, u)); dd *= mix(.3, 1, smooth(0, .7, u)); }
+      const ef = k.r0 + k.eI + clamp((y - k.base) / Math.max(1, k.top - k.base), 0, 1) * k.wR - dd * .45, cx = c.bx + k.o[0] * ef, cy = c.by + k.o[1] * ef, ring = [];
+      for(let q = 0; q < NQ; q++){ const ph = 2 * Math.PI * q / NQ, j = l === 0 || l === nl ? 1 : (.8 + .32 * FQ[q]) * (.95 + .1 * vnoise(y * .3 + ci * 5, q * 1.9)) * (1 + .34 * (hash(l * 7 + q, ci * 1.9) - .45) * Math.cos(ph) ** 2), a = Math.cos(ph) * hw * j, b = Math.sin(ph) * dd * .5 * j, p = G(cx + T[0] * a - k.o[0] * b, cy + T[1] * a - k.o[1] * b, y);
+        p.c = mix3(ICED, ICEP, clamp(.05 + .8 * FQ[q] ** 1.5 + .5 * (vnoise(q * 1.3 + ci * 7, y * .2) - .5) + .3 * smooth(1.6, 0, y - k.floor) + .15 * smooth(k.top - 1.5, k.top, y), 0, 1)); ring.push(p); }
+      rings.push({ring, c:G(cx, cy, y)}); }
+    for(let l = 0; l < nl; l++) for(let q = 0; q < NQ; q++){ const A = rings[l].ring, B = rings[l + 1].ring; m.quad(A[q], A[(q + 1) % NQ], B[(q + 1) % NQ], B[q], vc, mul(add(rings[l].c, rings[l + 1].c), .5)); }
+    const tc = add(rings[nl].c, [0, .25, 0]); for(let q = 0; q < NQ; q++) m.tri(rings[nl].ring[q], rings[nl].ring[(q + 1) % NQ], tc, ICEP, rings[nl].c);      // the crown over the lip
+    if(k.frac < 1){ const tip = add(rings[0].c, [0, -.5 - k.hw, 0]); for(let q = 0; q < NQ; q++) m.tri(rings[0].ring[q], rings[0].ring[(q + 1) % NQ], tip, vc, rings[1].c); }      // a hanging column ends in a point
+    for(let n = 0; n < (k.frac === 1 ? 20 : 5); n++){ const l = Math.min(nl, 1 + Math.floor((nl - 1) * hash(n, ci * 4.1))), q = [0, 1, 11, 5, 6, 7, 8, 9, 10][Math.floor(hash(n * 3, ci) * 9)], r = rings[l].ring[q], len = .35 + 1.5 * hash(n, ci * 1.9) ** 1.5;      // icicles down its edges and face
+      m.cone(r[0], r[1] - len, r[2], 0, .04 + .06 * hash(n, ci), len, 4, mix3(ICED, ICEP, .35 + .6 * hash(n, 7.3))); }
+  });
+  // the fallen spruce: a tapering seven-sided trunk with snow on its upper faces, the root plate torn up against the rock with roots
+  // and earth hanging off it, and at the other end its top's branches spread up the snow of the bank
+  if(c.tree){ const BARK = [[.36, .29, .23], [.3, .24, .19], [.41, .34, .27]], T = c.tree, A3 = [T.ax[0], 0, T.ax[1]], S3 = [T.n[0], 0, T.n[1]], at = (d, dy = 0) => [T.c[0] + T.ax[0] * d, T.cy + dy, T.c[2] + T.ax[1] * d], rad = d => T.r + (0 - d) * .017;
+    const ring = (d, r) => [...Array(7)].map((_, q) => { const a = 2 * Math.PI * q / 7 + .2, v = add(at(d), add(mul(S3, Math.cos(a) * r), [0, Math.sin(a) * r, 0])); v.bq = q; v.bd = d; return v; });
+    const bark = v => BARK[0].map(x => x * (.8 + .3 * hash(v.bq, 3.3)) * (.9 + .2 * vnoise(v.bd * .5, v.bq * 1.3)));      // one bark the length of it, its grain running along
+    const D = []; for(let d = T.root; d < T.tip; d += .8) D.push(d); D.push(T.tip);
+    for(let i = 0; i + 1 < D.length; i++){ const A = ring(D[i], rad(D[i])), B = ring(D[i + 1], rad(D[i + 1])), mid = at((D[i] + D[i + 1]) / 2);
+      for(let q = 0; q < 7; q++){ const up = Math.sin(2 * Math.PI * (q + .5) / 7 + .2); m.quad(A[q], A[(q + 1) % 7], B[(q + 1) % 7], B[q], up > .75 && !SUMMER ? SNOWL : bark, mid); } }
+    { const B = ring(T.tip, rad(T.tip)), e = at(T.tip); for(let q = 0; q < 7; q++) m.tri(B[q], B[(q + 1) % 7], e, [.6, .48, .32], at(T.tip - 1)); }
+    // the root plate: a ragged disc of earth and roots on edge, its back to the rock, snow along its top
+    const pc = at(T.root - .25, .25), PL = [...Array(12)].map((_, q) => { const a = 2 * Math.PI * q / 12, r = .95 + .45 * hash(q, 3.7); return [Math.cos(a) * r, Math.sin(a) * r * .85]; });
+    const pt = (q, off) => add(add(pc, mul(A3, off)), add(mul(S3, PL[q % 12][0]), [0, PL[q % 12][1], 0])), EARTH = [.36, .29, .22], EARTH2 = [.29, .24, .19];
+    for(let q = 0; q < 12; q++){ m.tri(pt(q, .25), pt(q + 1, .25), add(pc, mul(A3, .25)), EARTH, add(pc, mul(A3, -1))); m.tri(pt(q, -.3), pt(q + 1, -.3), add(pc, mul(A3, -.45)), EARTH2, add(pc, mul(A3, 1)));
+      m.quad(pt(q, .25), pt(q + 1, .25), pt(q + 1, -.3), pt(q, -.3), PL[q][1] > .4 && !SUMMER ? SNOWL : EARTH2, pc); }
+    for(let q = 0; q < 9; q++){ const a = 2 * Math.PI * (q + hash(q, 1.9)) / 9, r = 1 + .3 * hash(q, 4.4), p0 = add(pc, add(mul(S3, Math.cos(a) * r * .8), [0, Math.sin(a) * r * .8, 0])), p1 = add(add(p0, mul(A3, -.7 - .6 * hash(q, 2.6))), add(mul(S3, Math.cos(a) * .5), [0, Math.sin(a) * .5 - .2, 0])); m.beam(p0, p1, .09, .09, LOG2); }
+    // the branches: snapped stubs along the trunk away from the crossing, and the top's boughs lying up the bank, snow on them
+    for(const [d, a] of [[T.root + 1.2, 1.2], [T.root + 1.7, -1], [T.tip - 1.6, .6]]){ const p = at(d, rad(d) * .6), dir = add(mul(S3, Math.cos(a)), [0, Math.sin(a) * .8 + .3, 0]); m.beam(p, add(p, mul(dir, .45)), .07, .07, LOG2); }
+    for(let i = 0; i < 9; i++){ const d = T.tip - 1.3 + .45 * i, sg = i % 2 ? 1 : -1, len = 1.3 + 1.2 * hash(i, 8.1), p = at(Math.min(d, T.tip), .05), dir = norm(add(add(mul(S3, sg * (.6 + .4 * hash(i, 2))), mul(A3, .7)), [0, .45, 0]));
+      const e = add(p, mul(dir, len)); e[1] = Math.max(e[1], creekHeight(e[0], e[2]) + .12); const DB = [[.45, .41, .37], [.39, .36, .33]][i % 2]; m.beam(p, e, .09, .08, DB); if(i % 3 === 0 && !SUMMER) m.beam(add(p, [0, .06, 0]), add(mix3(p, e, .6), [0, .06, 0]), .07, .03, SNOWL);      // bare and grey: it's long dead
+      for(let j = 0; j < 2; j++){ const q = mix3(p, e, .35 + .3 * j), tw = add(q, mul(norm(add(mul(S3, (j ? 1 : -1) * .7), [0, .5, 0])), .35 + .3 * hash(i, j))); m.beam(q, tw, .04, .04, DB); } } }
+  // boulders: a lumpy twenty-sided stone, snow on whatever faces up
+  const PHI = 1.618, IV = [[-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0], [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI], [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]].map(norm);
+  const IF = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  for(const r of c.rocks){ if(r.skip || r.what === 'ice') continue; const cy = r.g + r.h * .3, ctr = [r.x, cy, r.z], sd = r.seed;
+    const V = IV.map((v, i) => { const j = .88 + .24 * hash(i + sd, sd * 3.1); return [r.x + v[0] * r.vr * j, cy + v[1] * r.h * .62 * j, r.z + v[2] * r.vr * j]; });
+    for(const f of IF){ const a = V[f[0]], b = V[f[1]], cc = V[f[2]], nn = norm(cross(sub(b, a), sub(cc, a))), up = nn[1] * (dot(nn, sub(a, ctr)) > 0 ? 1 : -1);
+      m.tri(a, b, cc, up > .5 ? (SUMMER ? [.26, .29, .21] : SNOWL) : [.3, .29, .3].map(v => v * (.85 + .3 * hash(f[0] + sd, f[1]))), ctr); } }
+  // the log: a six-sided trunk with snow along its top and a few snapped-off branches
+  if(c.log){ const {a, b} = c.log, ax = norm(sub(b, a)), s1 = norm(cross(ax, [0, 1, 0])), s2 = cross(s1, ax), R0 = .24, ring = (p, r) => [...Array(6)].map((_, q) => add(p, add(mul(s1, Math.cos(q * Math.PI / 3) * r), mul(s2, Math.sin(q * Math.PI / 3) * r))));
+    const A = ring(a, R0 * 1.15), B = ring(b, R0 * .8); for(let q = 0; q < 6; q++) m.quad(A[q], A[(q + 1) % 6], B[(q + 1) % 6], B[q], q % 2 ? LOG : LOG2, mul(add(a, b), .5));
+    for(const [P0, Q] of [[A, a], [B, b]]) for(let q = 0; q < 6; q++) m.tri(P0[q], P0[(q + 1) % 6], Q, [.6, .48, .32], mul(add(a, b), .5));
+    if(!SUMMER) m.beam(add(a, mul(s2, R0 * .95)), add(b, mul(s2, R0 * .7)), .3, .1, SNOWL);
+    for(const [u, dir] of [[.35, 1], [.55, -1], [.75, 1]]){ const p = add(mix3(a, b, u), mul(s1, R0 * .8 * dir)); m.beam(p, add(p, add(mul(s1, .7 * dir), [0, .35, 0])), .08, .08, LOG2); } }
+  return m.upload();
+}
+const mix3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+// spruce up the banks, thicker round the bowl, and brush (little spruce and bare willow) along the lip; where the rock under the lip is
+// low the brush and trees stand thick along it, so the sled can't get to the edge there
+// The old trail to the falls is barely a gap through the timber: spruce close along both sides of it all the way (a few young ones
+// leaning in at its edges), whatever the forest is like round about, and clear of the lookout trail it leaves and of open water.
+function fallsTrailTrees(){
+  const P = FALLS_TRAIL; let n = 0, run = 0;
+  for(let i = 0; i + 1 < P.length; i++){ const [ax, ay] = P[i], [bx, by] = P[i + 1], L = Math.hypot(bx - ax, by - ay) || 1, tx = (bx - ax) / L, ty = (by - ay) / L;
+    for(let u = 0; u < L; u += 1.7, run += 1.7){ if(run < 14) continue;      // the mouth onto the lookout trail left open
+      for(const sg of [1, -1]){ const h = hash(run * .37, sg * 5.1); if(h > .82) continue; const young = h < .12, off = young ? 1.55 + .3 * hash(run, sg) : 2.3 + 2.6 * hash(sg * 2.3, run * .71);
+        const x = ax + tx * u - ty * off * sg + (hash(run, sg * 3) - .5) * .8, y = ay + ty * u + tx * off * sg + (hash(sg * 7, run) - .5) * .8, z = -y;
+        if(surfaceAt(x, z) !== POWDER || normalAt(x, z)[1] < .55 || routeGap(x, z) < 2 || (CREEK && inCreek(x, z))) continue;
+        const k = hash(x * .13, y * .29); chunkAt(x, z).exact.push(treeFor(x, z, 'spruce', young ? 2.2 + 1.6 * k : 5 + 10 * k ** .8, k)); n++; } } }
+  return n;
+}
+function creekTrees(){
+  const c = CREEK; if(!c) return; let n = 0, b = 0; c.trailTrees = fallsTrailTrees();
+  for(let y = c.y0 + 2; y < c.y0 + c.ny - 2; y += 1.9) for(let x = c.x0 + 2; x < c.x0 + c.nx - 2; x += 1.9){
+    const px2 = x + (hash(x, y) - .5) * 1.6, py2 = y + (hash(y, x) - .5) * 1.6, q = creekCell(px2, -py2), e = c.E[q], s = c.S[q], eL = c.EL[q], u = e - eL;
+    if(!(eL > 0) || s > FALLS.sChoke + 8 || u < .9 || u > 20 || c.clear[q] || c.surf[q] !== POWDER || routeGap(px2, -py2) < 3 || (u > 5.2 && u < 9.4)) continue;
+    if(normalAt(px2, -py2)[1] < .72) continue;
+    if(c.lean.some(T => Math.hypot(px2 - T.bx, py2 - T.by) < 3.6)) continue; { const [ps, pd] = creekSD(c.C, px2, py2); if(u < 7 && c.slump.some(S => Math.sign(pd) === S.sg && ps > S.a - 1 && ps < S.b + 1)) continue; }
+    const low = c.HR[q] < 4.5, nearBowl = Math.hypot(px2 - c.bx, py2 - c.by) < FALLS.bowl.R + 16, h = hash(px2 * .13, py2 * .29), r = hash(px2 * .31, py2 * .17);
+    if(u < 3.2){ if(r > (low ? .85 : .3)) continue; const kind = hash(px2, py2 * 1.7) < .45 ? 'birch' : 'spruce'; chunkAt(px2, -py2).exact.push(treeFor(px2, -py2, kind, (kind === 'birch' ? 2.2 : 1.3) + 1.8 * h, h)); b++; continue; }      // brush along the lip
+    if(r > (low && u < 6 ? .8 : (nearBowl ? .5 : .3) * (1 - u / 26))) continue;
+    chunkAt(px2, -py2).exact.push(treeFor(px2, -py2, 'spruce', 6 + 9 * h, h)); n++; }
+  c.trees = n; c.brush = b; creekHedge(); if(c.ssP) c.ss = c.ssP;      // summer: what's underfoot in the gully, once every tree's in
+}
+// the hedge: young spruce standing as close as they grow in a thicket, a band of them all round a few metres back from the lip and right
+// over the creek above the falls, down past the tree to where the banks below it are too steep to get up, and across to them there.
+// Nothing gets through it to the edge from the hillside: there's never a gap you'd fit through, on foot, on skis or on the sled
+function creekHedge(){
+  const c = CREEK, F = FALLS, eLc = [1, -1].map(sg => { const s = F.sChoke - 1, [x, y] = creekPoint(c.C, s, sg * (c.wAt(s) + 1)); return c.spot(x, y).eL; }), SP = 1;
+  const inHedge = (x, y) => { const q = creekCell(x, -y), e = c.E[q], s = c.S[q], eL = c.EL[q]; if(c.surf[q] === ICE) return false;
+    const L = eLc[creekSD(c.C, x, y)[1] > 0 ? 0 : 1], T = c.tree;
+    if(s > F.sChoke - 2.5 && s <= F.sChoke + 16 && e >= (eL > 0 ? eL - .3 : 4.5) && e <= L + 8.6)      // thicket from the very lip at the choke's mouth, so a sled flying up the bank off the ice
+      return !(T && (Math.hypot(x - T.c[0] - T.ax[0] * T.root, -y - T.c[2] - T.ax[1] * T.root) < 1.5 || (() => { const d = clamp((x - T.c[0]) * T.ax[0] + (-y - T.c[2]) * T.ax[1], T.root, T.tip + 2.7); return Math.hypot(x - T.c[0] - T.ax[0] * d, -y - T.c[2] - T.ax[1] * d) < 1.3; })()));      // lands in trees, not on top of the walls (not through the fallen spruce, its root plate or its crown)
+    if(c.clear[q]) return false;
+    if(eL > 0 && s <= F.sChoke + 6 && e - eL >= 6 && e - eL <= 8.6) return true; if(s <= F.sChoke + 4 || s > F.sChoke + 16) return false;
+    return (e >= L + 6 && e <= L + 8.6) || (s >= F.sChoke + 13 && e >= 4.5 && e <= L + 8.6); };
+  let n = 0;
+  for(let j = 0, y = c.y0 + 1; y < c.y0 + c.ny - 1; y += SP * .866, j++) for(let x = c.x0 + 1 + (j % 2) * SP / 2; x < c.x0 + c.nx - 1; x += SP){
+    const px2 = x + (hash(x, y * 1.3) - .5) * .2, py2 = y + (hash(y, x * 1.7) - .5) * .2; if(!inHedge(px2, py2)) continue;
+    const h = hash(px2 * .7, py2 * .3), T = SUMMER ? treeFor(px2, -py2, 'birch', 2.6 + 2.8 * h, h) : treeFor(px2, -py2, 'spruce', 3.2 + 5.5 * h ** 1.5, h); T.r = Math.max(T.r, .28); chunkAt(px2, -py2).exact.push(T); n++; }
+  for(let y = c.y0 + 2; y < c.y0 + c.ny - 2; y += 3) for(let x = c.x0 + 2; x < c.x0 + c.nx - 2; x += 3){      // and the timber, thinning out up the steep sides behind it
+    const px2 = x + (hash(x * 1.1, y) - .5) * 2.6, py2 = y + (hash(y * 1.3, x) - .5) * 2.6, q = creekCell(px2, -py2), s = c.S[q], gorge = c.EL[q] > 0, u = gorge ? c.E[q] - c.EL[q] : c.E[q] - 6;
+    if((!gorge && (s <= F.sChoke || s > F.sIce - 25)) || u < 9.2 || u > 42 || c.clear[q] || c.surf[q] === ICE || inHedge(px2, py2) || hash(px2 * .21, py2 * .37) > (gorge ? .8 : .55) * smooth(42, 10, u)) continue;
+    const h = hash(px2 * .13, py2 * .29); chunkAt(px2, -py2).exact.push(treeFor(px2, -py2, 'spruce', 5 + 9 * h, h)); n++; }
+  c.hedge = n; c.inHedge = inHedge;
+}
+
+// ---- The hidden pond (S/pond/place.json, the same plan the HD scene is built from): a small pond about half the size of the lake, east of
+// the big creek, ringed by old spruce standing so thick that the sled can't get through it. The one easy way in is to follow the creek:
+// down off the end of the old trail onto creek 0, up it north to the fork, then right up the little creek (34) to an old beaver dam whose
+// slumped gap is the only opening. Both legs are frozen and snowed over; upstream the inlet is choked with deadfall.
+// It lies over the 7.5 m ground the way the frozen creek's gully does: a 1 m grid of what's there (height, surface, where no trees grow),
+// and one welded mesh of irregular triangles that is both what's drawn and what you stand on. Map axes (x east, y north) unless it says game.
+const PONDP = {ice:-5, c:[800, 520], damTop:.3, damFoot:-5.6, snow:.3, trail:[560, 330], w1:3.8, w2:3.2, wIn:4.5,
+  outline:[[764.1, 526.1], [764.1, 529.1], [765.2, 531.9], [767.3, 534], [770, 535.5], [772.7, 536.7], [775.6, 537.7], [778.6, 538.3], [781.6, 538.2], [784.6, 537.8], [787.6, 537.8], [790.6, 538.4], [793.5, 539.3], [796.4, 540.3], [799.1, 541.4], [801.9, 542.7], [804.7, 543.9], [807.6, 544.7], [810.6, 545.2], [813.6, 545.4], [816.6, 545.2], [819.6, 544.5], [822.3, 543.3], [824.9, 541.6], [827.1, 539.5], [828.9, 537.1], [830.4, 534.5], [831.7, 531.8], [832.9, 529], [833.9, 526.1], [834.9, 523.2], [836.1, 520.4], [837.4, 517.7], [838.5, 514.9], [838.9, 511.9], [837.5, 509.3], [835, 507.6], [832.4, 506.1], [829.7, 504.8], [826.8, 503.9], [823.7, 503.8], [820.8, 504.3], [818, 505.5], [815.4, 507.2], [812.7, 508.5], [809.7, 508.5], [806.8, 507.6], [804.1, 506.3], [801.6, 504.5], [799.2, 502.7], [796.6, 501.1], [793.8, 500], [790.9, 499.1], [787.9, 498.7], [784.9, 499], [782, 499.8], [779.2, 501], [776.6, 502.6], [774.3, 504.5], [772.3, 506.8], [770.5, 509.2], [768.9, 511.8], [767.5, 514.5], [766.4, 517.3], [765.4, 520.2], [764.6, 523.1]],
+  leg1:[[585.5, 339.1, -11.32], [582.8, 348.8, -11.32], [580.2, 358.4, -11.32], [577.9, 368.2, -11.32], [576.4, 378, -11.32], [575.6, 388, -11.32], [575.2, 398, -11.32], [575.1, 408, -11.32], [575, 418, -11.32], [575, 428, -11.32], [575.1, 438, -11.32], [575.4, 448, -11.32], [576.1, 458, -11.32], [577.3, 467.9, -11.32], [579.4, 477.7, -11.32], [582.6, 487.2, -11.32], [586.8, 496.3, -11.32], [592, 504.8, -11.32], [597.8, 512.9, -11.32], [604.2, 520.6, -11.32], [610.9, 528, -11.32], [617.8, 535.3, -11.32], [624.8, 542.5, -11.32], [631.6, 549.8, -11.32], [638.1, 557.4, -11.32], [644, 565.5, -11.32]],
+  leg2:[[645.8, 568.4, -11.25], [655.8, 567.5, -10.41], [665.7, 567.5, -10.16], [675.7, 567.5, -9.08], [685.6, 566.4, -8.62], [693.9, 561, -8.46], [701.3, 554.4, -8.23], [709.7, 549, -7.87], [719, 545.6, -7.5], [728.9, 544.7, -7.14], [738.5, 541.9, -6.78], [747.4, 537.5, -6.42], [756.3, 533.1, -6.05], [764.4, 528.7, -5.9]],
+  dam:[[763.0, 518.5], [762.1, 524.9], [763.0, 530.8], [766.6, 536.2]], gap:[[762.3, 526.3], [763.3, 531.2]],
+  inlet:[[834.0, 513.2], [838.7, 513.0], [845.0, 510.2], [852.0, 507.6], [862.0, 507.5], [872.0, 507.5], [884.0, 507.5], [898.0, 507.5]],
+  bank:[[0, 0], [.6, .35], [2.5, .7], [6, 1.15], [14, 1.7], [24, 2.1]], lodge:{at:[814.7, 537.2], r:3.4, h:1.5}};
+// What stands on and round the ice: a list, so that the HD scene's own (S/pond/snags.json, when it's made) can replace it one for one.
+// snags: [x, y, height, radius at the foot]; fallen: [foot x, y, top x, y, radius, uprooted]; deadfall (across the inlet): [s along the
+// inlet, angle off square, length, lift]; trees: null = grown from the rings below, or a list of [x, y, height] to stand within 8 m of
+// the ice instead of the two inner rings (the rings further out, and the trees lining the little creek, are still grown)
+const PONDSET = {
+  snags:[[803.5, 538.5, 5.5, .2], [806.0, 540.0, 3.2, .16], [808.2, 537.6, 7.4, .24], [820.5, 540.5, 4.1, .18], [823.6, 538.2, 6.6, .22], [828.4, 533.5, 2.4, .15], [830.6, 530.2, 5.0, .2],
+    [831.8, 527.0, 3.6, .17], [782.0, 503.6, 6.2, .22], [784.5, 502.4, 2.8, .15], [795.0, 504.6, 4.6, .19], [799.5, 506.0, 7.8, .25], [819.0, 507.8, 3.4, .17], [826.0, 506.5, 5.4, .2]],
+  fallen:[[780.6, 539.6, 785.2, 529.0, .4, 1], [807.9, 546.0, 803.6, 535.4, .35, 1], [836.3, 523.6, 826.0, 521.8, .44, 1], [812.0, 507.1, 809.2, 516.6, .33, 1], [790.4, 497.7, 793.6, 508.8, .42, 1], [769.4, 508.1, 777.8, 514.6, .36, 1]],
+  deadfall:[[17, .35, 10, 0], [22, -.2, 9, .35], [29, .15, 11, 0], [36, -.4, 10, .3], [43, .25, 9.5, 0]],
+  trees:null};
+const PRINGS = [{e:[2, 12], a:1.95, j:.1, h:[9, 19], rmin:.32}, {e:[12, 45], a:3, j:.35, h:[8, 18]}, {e:[45, 90], a:3.4, j:.5, h:[6, 16], fade:.35}];      // a: spacing (tighter than the HD plan's 2.3 by the inner ring, so no gap is wide enough for the sled)
+let POND = null;
+const segD = (x, y, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1, t = clamp(((x - ax) * dx + (y - ay) * dy) / l2, 0, 1); return [Math.hypot(ax + dx * t - x, ay + dy * t - y), t]; };
+function pondE(x, y){      // how far outside the pond's edge (negative out on the ice)
+  const O = PONDP.outline, n = O.length; let d = 1e9, inside = false;
+  for(let i = 0, j = n - 1; i < n; j = i++){ const ax = O[j][0], ay = O[j][1], bx = O[i][0], by = O[i][1];
+    if((ay > y) !== (by > y) && x < ax + (y - ay) * (bx - ax) / (by - ay)) inside = !inside;
+    const dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1), q = (ax + dx * t - x) ** 2 + (ay + dy * t - y) ** 2; if(q < d) d = q; }
+  return inside ? -Math.sqrt(d) : Math.sqrt(d);
+}
+function damAt(x, y){      // [distance to the dam's line, metres along it, 1 on its creek (west) side]
+  const D = PONDP.dam; let best = [1e9, 0, 0], a = 0;
+  for(let i = 0; i + 1 < D.length; i++){ const dx = D[i + 1][0] - D[i][0], dy = D[i + 1][1] - D[i][1], L = Math.hypot(dx, dy), [d, t] = segD(x, y, D[i][0], D[i][1], D[i + 1][0], D[i + 1][1]); if(d < best[0]) best = [d, a + t * L, dx * (y - D[i][1]) - dy * (x - D[i][0]) > 0 ? 1 : 0]; a += L; }
+  return best;
+}
+const pondBank = e => { const B = PONDP.bank; for(let i = 0; i + 1 < B.length; i++) if(e <= B[i + 1][0]) return mix(B[i][1], B[i + 1][1], (e - B[i][0]) / (B[i + 1][0] - B[i][0])); return B.at(-1)[1]; };
+function pondDrift(x, y){      // how deep the snow has drifted against the north-east shore (at the shore itself)
+  const u = (x - PONDP.c[0]) / 37, v = (y - PONDP.c[1]) / 23, l = Math.hypot(u, v) || 1;
+  return .32 * smooth(-.15, .45, (u * .55 + v * .84) / l) * (.75 + .5 * vnoise(x / 4.3, y / 4.3));
+}
+// the two channels: the way in (the old trail's end, leg 1 up creek 0, leg 2 up creek 34 to the dam) and the flooded inlet. Each: its
+// centre line (creekLine), the floor and half width along it, and where it fades in and out
+function pondChans(){
+  const P = PONDP, raw = [P.trail, ...P.leg1.map(p => p.slice(0, 2)), ...P.leg2.map(p => p.slice(0, 2))], sv = [0];
+  for(let i = 1; i < raw.length; i++) sv.push(sv[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+  const fv = [baseHeight(P.trail[0], -P.trail[1]), ...P.leg1.map(p => p[2] + P.snow), ...P.leg2.map(p => p[2] + P.snow)], len = sv.at(-1), sFork = sv[1 + P.leg1.length], s1 = sv[1];
+  const lin = s => { let i = 0; while(i + 2 < sv.length && sv[i + 1] < s) i++; return mix(fv[i], fv[i + 1], clamp((s - sv[i]) / (sv[i + 1] - sv[i]), 0, 1)); };
+  const sA = len - 70, sB = len - 4.5, fA = lin(sA), NS = 6;
+  const floor = s => {      // leg 2's last 70 m climbs in a few low ice steps to the dam's foot, then up through the gap to the ice
+    if(s < sA) return lin(s);
+    if(s < sB - 4){ const u = Math.min((s - sA) / (sB - 4 - sA) * NS, NS - 1e-6), k = Math.floor(u); return mix(fA, P.damFoot, (k + smooth(.86, 1, u - k)) / NS); }
+    if(s < sB) return P.damFoot;
+    return mix(P.damFoot, P.ice - .03, smooth(sB, len - 1.8, s)) + .03 * smooth(len - 1.8, len, s); };
+  const hw = s => s < sFork ? P.w1 / 2 : mix(mix(P.w2 / 2, 2.5, smooth(len - 15, len - 8, s)), 5, smooth(len - 8, len - 4, s));      // 3.2 m, opening out below the dam into the pool at its foot
+  const route = {name:'route', C:creekLine(raw), len, sFork, s1, floor, hw, a:[-4, 0], b:[len + 2, len + 6], sf:POWDER, kind:6, sA, sB, sh:.4};      // sh: how far its snowbanks stand over its floor where it's filled over the old gully
+  const iraw = P.inlet, il = iraw.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - iraw[i][0], p[1] - iraw[i][1]), 0);
+  const inlet = {name:'inlet', C:creekLine(iraw), len:il, floor:s => P.ice - .7 * smooth(4, 16, s), hw:() => P.wIn / 2, a:[-3, 0], b:[50, 62], sf:ICE, kind:7, iceTo:56, sh:.35};      // snowed nearly level with the woods: its old trench is drifted in
+  return [route, inlet];
+}
+function pondAt(C, s){ let a = 0, b = C.length - 1; while(b - a > 1){ const m = (a + b) >> 1; if(C[m][0] <= s) a = m; else b = m; } return C[a]; }      // the centre line's sample at s (creekLine's samples aren't evenly spaced: each segment starts afresh)
+function pondPt(C, s, d){ const c = pondAt(C, s), t = s - c[0]; return [c[1] + c[3] * t - c[4] * d, c[2] + c[4] * t + c[3] * d]; }
+function chanAt(ch, x, y, N){      // the channel's cross-section at a spot: the floor, then cut down into the ground or banked up over it
+  const [s, d] = creekSD(ch.C, x, y), w = smooth(ch.a[0], ch.a[1], s) * (1 - smooth(ch.b[0], ch.b[1], s)); if(w <= 0) return null;
+  const sc = clamp(s, 0, ch.len), f = ch.floor(sc), hw = ch.hw(sc), g = Math.abs(d) - hw; if(g > 30) return null;
+  const hc = f + Math.max(0, Math.min(N - f, .6 * g)), hf = mix(f + smooth(0, 3.5, g) * ch.sh, N, smooth(3.5, 10, g)), t = smooth(0, .8, f - N);
+  const h = g <= 0 ? f : mix(hc, hf, t), step = ch.kind === 6 && sc < ch.sB - 4 && ch.floor(Math.min(sc + .5, ch.len)) - ch.floor(Math.max(sc - .5, 0)) > .12;
+  return {h:mix(N, h, w), g, s, w, f, hw, on:g < 0 && w > .5 && (!ch.iceTo || s < ch.iceTo), step};
+}
+// one spot (map x, y): H height, sf surface (-1: as it was), kind (1 ice, 3 drift, 4 lodge, 5 dam, 6 creek floor, 7 inlet ice, 8 an ice step),
+// e how far outside the pond's edge, g how far outside the nearest channel's floor, clear: no trees, fine: wants small triangles
+function pondSpot(x, y){
+  const P = PONDP, N = baseHeight(x, -y), e = pondE(x, y), o = {N, H:N, e, sf:-1, kind:0, clear:false, fine:false, lane:false, g:99, b:0, dr:0, dam:0, wd:0};
+  let Nc = N;
+  for(const ch of POND.chans){ const r = chanAt(ch, x, y, Nc); if(!r) continue; Nc = r.h;
+    if(r.g < o.g && r.w > .3) o.g = r.g; if(r.on){ o.sf = ch.sf; o.kind = r.step ? 8 : ch.kind; if(SUMMER && ch.kind === 6){ o.sf = WATER; o.wd = PONDW.creek; } } if(r.g < 1.8 && r.w > .3) o.clear = o.lane = true; if(r.g > -1 && r.g < 1.4 && r.w > .3) o.fine = true; }
+  let H;
+  if(e <= 0 && SUMMER){      // summer: open water at the ice's level over a muddy bed, shallow at the edge and deepening to the middle; the lodge an island
+    const L = P.lodge, dl = Math.hypot(x - L.at[0], y - L.at[1]);
+    H = P.ice - PONDW.edge - PONDW.mid * smooth(0, PONDW.shelf, -e) * (.85 + .3 * vnoise(x / 9, y / 9)); o.sf = ICE; o.kind = 1; o.clear = true; if(e > -2.5) o.fine = true;
+    if(dl < L.r + 4){ const top = dl < L.r ? P.ice + L.h * (1 - (dl / L.r) ** 2) ** .75 * (.92 + .16 * vnoise(x * 1.3, y * 1.3)) : P.ice - (dl - L.r) * .5; if(top > H){ H = top; if(dl < L.r){ o.sf = TRAIL; o.kind = 4; } } }
+    if(dl < L.r + 1.2) o.fine = true;
+    o.wd = Math.max(0, P.ice - H);
+  } else if(e <= 0){      // the ice: dead flat, drifted along the north-east shore, black through the middle and the south; the lodge in the north-east bay
+    const dr = pondDrift(x, y) * smooth(-8, -1.2, e), u = (x - P.c[0]) / 37, v = (y - P.c[1]) / 23;
+    H = P.ice + dr; o.dr = dr; o.sf = dr > .07 ? POWDER : ICE; o.kind = dr > .07 ? 3 : 1; o.clear = true; if(e > -2.5) o.fine = true;
+    o.b = .45 - .6 * v + .3 * (1 - Math.min(1, Math.abs(u))) + .7 * (fbm(x / 7, y / 7, 3) - .45) - 3 * dr;
+    const L = P.lodge, dl = Math.hypot(x - L.at[0], y - L.at[1]);
+    if(dl < L.r){ H += L.h * (1 - (dl / L.r) ** 2) ** .75 * (.92 + .16 * vnoise(x * 1.3, y * 1.3)); o.sf = POWDER; o.kind = 4; }
+    if(dl < L.r + 1.2) o.fine = true;
+  } else {      // the bank: its own shape for 6 m, easing into the ground round about by 24 m; cut down to the channel's floor where it comes in
+    let sh = e < 24 ? mix(P.ice + pondBank(e), Nc, smooth(6, 24, e)) : Nc;
+    if(e < 2.5 && !SUMMER) sh = Math.max(sh, P.ice + pondDrift(x, y) * (1 - smooth(0, 2.5, e)));      // the drift spills over the shore; nowhere else (the creek's valley lies below the ice)
+    H = mix(Math.min(sh, Nc), sh, smooth(1, 3, o.g));
+    if(e < 45) o.clear = true; if(e < 3) o.fine = true;
+  }
+  const [dd, t, west] = damAt(x, y);
+  if(west && dd < 7){ const wt = smooth(-1.5, 1.5, t) * smooth(POND.dl + 1.5, POND.dl - 1.5, t), lowH = mix(Math.min(H, P.damFoot), H, smooth(1.3, 6.5, dd)), h2 = mix(H, lowH, wt);      // the pool at the dam's foot, the whole length of it
+    if(h2 < H - .01){ H = h2; if(dd < 5 && o.sf < 0){ o.sf = SUMMER ? WATER : POWDER; o.kind = 6; if(SUMMER) o.wd = PONDW.creek; } } if(dd < 4 && wt > .3){ o.fine = true; o.clear = o.lane = true; } }
+  if(dd < 2){ const crest = P.ice + P.damTop + .05 * (vnoise(t * .9, 1.7) - .5), hd = crest - .53 * dd * dd, wg = smooth(2.2, 3, Math.abs(t - POND.tg)) * smooth(-.6, .9, t) * smooth(POND.dl + .6, POND.dl - .9, t);
+    const hh = mix(H, Math.max(H, hd), wg); if(hh > H + .01){ H = hh; o.sf = SUMMER ? TRAIL : POWDER; o.kind = 5; o.wd = 0; } o.dam = wg; o.fine = true; o.clear = true; }
+  if(SUMMER && o.kind === 7) o.wd = Math.max(0, P.ice - H);      // the flooded inlet: open water at the pond's level
+  o.H = H; return o;
+}
+// summer: how deep the pond is (m): at its edge, how much deeper in the middle, and over how many metres it shelves down; and the creek
+// legs' running water, shallow enough to ride up
+const PONDW = {edge:.12, mid:1.5, shelf:13, creek:.15};
+function buildPond(){
+  const P = PONDP; POND = {chans:null, said:{}}; POND.chans = pondChans();
+  { const D = P.dam; let a = 0; for(let i = 0; i + 1 < D.length; i++) a += Math.hypot(D[i + 1][0] - D[i][0], D[i + 1][1] - D[i][1]); POND.dl = a; POND.tg = damAt((P.gap[0][0] + P.gap[1][0]) / 2, (P.gap[0][1] + P.gap[1][1]) / 2)[1]; }
+  const [route, inlet] = POND.chans;
+  // the 1 m grid: round the pond and its banks, and along both channels
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const grow = (x, y, m) => { x0 = Math.min(x0, x - m); x1 = Math.max(x1, x + m); y0 = Math.min(y0, y - m); y1 = Math.max(y1, y + m); };
+  for(const [x, y] of P.outline) grow(x, y, 32); for(const ch of POND.chans) for(const c of ch.C) if(c[0] > ch.a[0] && c[0] < ch.b[1]) grow(c[1], c[2], 16);
+  x0 = Math.floor(x0); y0 = Math.floor(y0); x1 = Math.ceil(x1); y1 = Math.ceil(y1);
+  // the creek beds under the way in and round the pond, open water on the map, are frozen and snowed over (the 7.5 m map too, so the
+  // ground's colour and its trees agree); creek 0 above the fork and below the trail's end, and creek 34 above the deadfall, stay open
+  for(let J = 0; J < NR; J++){ const y = -(Z0 + J * CELL); if(y < y0 || y > y1) continue;
+    for(let I = 0; I < NC; I++){ const q = J * NC + I, x = X0 + I * CELL; if(SURF[q] !== WATER || x < x0 || x > x1) continue;
+      const [s, d] = creekSD(route.C, x, y), [s2, d2] = creekSD(inlet.C, x, y);
+      if((Math.abs(d) < 9 && s > -6 && s < route.len + 6) || (Math.abs(d2) < 9 && s2 < inlet.iceTo) || pondE(x, y) < 30) SURF[q] = POWDER; } }
+  const nx = x1 - x0 + 1, ny = y1 - y0 + 1, n = nx * ny, H = new Float32Array(n), N0 = new Float32Array(n), surf = new Uint8Array(n), clear = new Uint8Array(n), fine = new Uint8Array(n), lane = new Uint8Array(n), wd = SUMMER ? new Float32Array(n) : null;
+  Object.assign(POND, {x0, y0, nx, ny, H, N0, surf, clear, fine, lane, wd, spot:pondSpot});
+  for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++){ const x = x0 + i, y = y0 + j, q = j * nx + i, o = pondSpot(x, y);
+    H[q] = o.H; N0[q] = o.N; clear[q] = o.clear ? 1 : 0; if(wd) wd[q] = o.wd; fine[q] = o.fine ? 1 : 0; lane[q] = o.lane || o.dam > 0 ? 1 : 0;
+    surf[q] = o.sf >= 0 ? o.sf : SURF[clamp(Math.round((-y - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)]; }
+  // the lines the mesh follows exactly: the ice's edge, the bank's lip and shoulder, both edges of each channel's floor, the dam's crest
+  // and its feet, the lodge's foot
+  const FL = [], run = (tag, pts) => { if(pts.length > 1) FL.push({tag, pts}); return []; }, O = P.outline, no = O.length;
+  { const cur = []; for(let i = 0; i <= no; i++){ const a = O[i % no], b = O[(i + 1) % no]; cur.push({x:a[0], y:a[1], dh:0}); if(i < no) cur.push({x:(a[0] + b[0]) / 2, y:(a[1] + b[1]) / 2, dh:0}); } run('edge', cur); }
+  for(const [tag, off] of [['lip', .6], ['bank', 2.5], ['shoulder', 6]]){ let cur = [];
+    for(let i = 0; i <= no * 2; i++){ const k = i / 2, a = O[Math.floor(k) % no], b = O[(Math.floor(k) + 1) % no], f = k - Math.floor(k), px = mix(a[0], b[0], f), py = mix(a[1], b[1], f);
+      const pa = O[(Math.floor(k) + no - 1) % no], pb = O[(Math.floor(k) + 2) % no]; let tx = pb[0] - pa[0], ty = pb[1] - pa[1]; const l = Math.hypot(tx, ty); tx /= l; ty /= l;
+      let qx = px + ty * off, qy = py - tx * off; if(pondE(qx, qy) < 0){ qx = px - ty * off; qy = py + tx * off; }
+      const o = pondSpot(qx, qy); if(Math.abs(o.e - off) < .25 && o.g > 2 && o.dam < .05) cur.push({x:qx, y:qy, dh:0}); else cur = run(tag, cur); }
+    run(tag, cur); }
+  for(const ch of POND.chans) for(const sg of [1, -1]) for(const [tag, ex] of [['floor', 0], ['cbank', 1.6]]){ let cur = [];
+    for(let s = Math.max(0, ch.a[1]); s < ch.b[0]; s += 1.5){ const [x, y] = pondPt(ch.C, s, sg * (ch.hw(s) + ex)), o = pondSpot(x, y); if(o.e > .4 && o.dam < .05 && Math.abs(o.g - ex) < .3) cur.push({x, y, dh:0}); else cur = run(tag, cur); }
+    run(tag, cur); }
+  for(const off of [0, .8, -.8, 1.4]){ let cur = []; const D = P.dam;
+    for(let i = 0; i + 1 < D.length; i++){ const L = Math.hypot(D[i + 1][0] - D[i][0], D[i + 1][1] - D[i][1]), ux = (D[i + 1][0] - D[i][0]) / L, uy = (D[i + 1][1] - D[i][1]) / L;
+      for(let t = 0; t < L; t += 1){ const x = D[i][0] + ux * t - uy * off, y = D[i][1] + uy * t + ux * off, o = pondSpot(x, y); if(o.dam > .5 && o.e > .3) cur.push({x, y, dh:0}); else cur = run('dam', cur); } }
+    run('dam', cur); }
+  for(const r of [P.lodge.r, P.lodge.r * .55]){ const cur = []; for(let i = 0; i <= 18; i++){ const a = 2 * Math.PI * i / 18; cur.push({x:P.lodge.at[0] + Math.cos(a) * r, y:P.lodge.at[1] + Math.sin(a) * r, dh:0}); } run('lodge', cur); }
+  POND.feat = FL;
+  buildPondMesh(FL);      // what's solid and the props come with the trees (pondTrees), once the dead poles among them are known
+  if(SUMMER) POND.water = buildPondWater();
+}
+// summer: the pond's water, a sheet at the ice's level that the banks cut the edge of; the little creek running shallow down its floor and
+// the flooded inlet; lily pads round the edges, a few in flower
+function buildPondWater(){
+  const P = PONDP, m = new Mesh(), lv = P.ice - .02, [route, inlet] = POND.chans, col = (k, a) => p => { const v = vnoise(p[0] / 5, p[2] / 5) - .5; return [k[0] + a * v, k[1] + a * 1.3 * v, k[2] + a * 1.4 * v]; };
+  let xa = 1e9, xb = -1e9, ya = 1e9, yb = -1e9; for(const [x, y] of P.outline){ xa = Math.min(xa, x); xb = Math.max(xb, x); ya = Math.min(ya, y); yb = Math.max(yb, y); }
+  for(let y = Math.floor(ya) - 3; y < yb + 3; y += 1.5) for(let x = Math.floor(xa) - 3; x < xb + 3; x += 1.5){ if(pondE(x + .75, y + .75) > 2.2) continue;
+    m.quad([x, lv, -y], [x + 1.5, lv, -y], [x + 1.5, lv, -y - 1.5], [x, lv, -y - 1.5], col(ICEC, .05), {dir:[0, 1, 0]}); }
+  for(const [ch, top, w] of [[route, s => route.floor(s) + PONDW.creek, s => route.hw(s) + .4], [inlet, () => lv, () => inlet.hw(0) + .5]]){
+    const s0 = Math.max(0, ch.a[1]), s1 = ch === inlet ? ch.iceTo : ch.len - 1.5;
+    for(let s = s0; s < s1; s += 1.5){ const t = Math.min(s + 1.5, s1), [ax, ay] = pondPt(ch.C, s, -w(s)), [bx, by] = pondPt(ch.C, s, w(s)), [cx, cy] = pondPt(ch.C, t, w(t)), [dx, dy] = pondPt(ch.C, t, -w(t));
+      m.quad([ax, top(s), -ay], [bx, top(s), -by], [cx, top(t), -cy], [dx, top(t), -dy], col(WATERC, .06), {dir:[0, 1, 0]}); } }
+  const PAD = [[.27, .44, .17], [.32, .5, .2], [.24, .4, .16]];
+  const seeds = []; for(let k = 0; k < 4000 && seeds.length < 14; k++){ const x = mix(xa, xb, hash(k, 3.1)), y = mix(ya, yb, hash(k, 7.7)), e = pondE(x, y); if(e < -1 && e > -4.5 && !seeds.some(s => Math.hypot(s[0] - x, s[1] - y) < 9)) seeds.push([x, y]); }      // beds of them, here and there round the edge
+  for(let k = 0, n = 0; k < 3000 && n < 220; k++){ const sd = seeds[k % seeds.length], a = 6.283 * hash(k, 4.4), rr = 3.2 * Math.sqrt(hash(k, 8.8)), x = sd[0] + Math.cos(a) * rr, y = sd[1] + Math.sin(a) * rr, e = pondE(x, y), q = pondCell(x, -y), d = POND.wd[q];
+    if(e > -.5 || e < -6 || d < .1 || d > 1.1 || Math.hypot(x - P.lodge.at[0], y - P.lodge.at[1]) < P.lodge.r + .5) continue; n++;
+    const r = .3 + .35 * hash(k, 1.3), a0 = 6.28 * hash(k, 2.9), c = PAD[k % 3], h = lv + .012 + .004 * (k % 3), N = 7;
+    for(let i = 0; i < N; i++){ if(i === 0) continue; const a = a0 + 6.283 * i / N, b = a0 + 6.283 * (i + 1) / N; m.tri([x, h, -y], [x + Math.cos(a) * r, h, -y - Math.sin(a) * r], [x + Math.cos(b) * r, h, -y - Math.sin(b) * r], c, {dir:[0, 1, 0]}); }      // a pad with its notch
+    if(hash(k, 5.5) < .14){ const f = hash(k, 6.6) < .5 ? [.95, .95, .9] : [.95, .85, .35], fh = h + .05; for(let i = 0; i < 4; i++){ const a = a0 + 1.57 * i, b = a + .9; m.tri([x, fh + .03, -y], [x + Math.cos(a) * .09, fh, -y - Math.sin(a) * .09], [x + Math.cos(b) * .09, fh, -y - Math.sin(b) * .09], f, {dir:[0, 1, 0]}); } } }      // and here and there a flower
+  return m.upload();
+}
+// The mesh: every 7.5 m cell of ground the pond changes and a ring of untouched ones round them, cut into irregular triangles (finest
+// round the ice's edge, the dam and the lodge, coarse out on the flat ice), a cell at a time so neighbours share their edges and the outermost
+// lie exactly on the valley's own. The gully's way of doing it (buildGully), with the pond's own colours
+function buildPondMesh(FL){
+  const c = POND, gk = (I, J) => J * NC + I;
+  const Imin = Math.ceil((c.x0 - X0) / CELL), Imax = Math.floor((c.x0 + c.nx - 1 - X0) / CELL) - 1, Jmin = Math.ceil((-(c.y0 + c.ny - 1) - Z0) / CELL), Jmax = Math.floor((-c.y0 - Z0) / CELL) - 1;
+  const baseSurf = (x, z) => SURF[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)];
+  const LV = new Map();      // 3 fine, 2 the banks, 1 flat ice or a faint change, 0 the untouched ring
+  for(let J = Jmin + 1; J < Jmax; J++) for(let I = Imin + 1; I < Imax; I++){ const xa = X0 + I * CELL, za = Z0 + J * CELL; let lv = -1, ice = true;
+    for(let z = Math.ceil(za - 1); z <= za + CELL + 1; z++) for(let x = Math.ceil(xa - 1); x <= xa + CELL + 1; x++){ const q = (-z - c.y0) * c.nx + x - c.x0, dH = Math.abs(c.H[q] - c.N0[q]), sD = c.surf[q] !== baseSurf(x, z);
+      if(c.surf[q] !== ICE || c.fine[q]) ice = false; if(dH > .02 || sD){ lv = Math.max(lv, dH > .25 ? 2 : 1); if(c.fine[q]) lv = 3; } }
+    if(lv >= 0) LV.set(gk(I, J), ice ? 1 : lv); }
+  for(const k of [...LV.keys()]) for(const dj of [-1, 0, 1]) for(const di of [-1, 0, 1]) if(!LV.has(k + dj * NC + di)) LV.set(k + dj * NC + di, 0);
+  const inR = (I, J) => LV.has(gk(I, J)), kOf = (I, J) => inR(I, J) ? [2, 2, 3, 4][LV.get(gk(I, J))] : 1;
+  const VX = [], VZ = [], VT = [], VD = [], VS = [], addV = (x, z, tag, dh, seam) => { VX.push(x); VZ.push(z); VT.push(tag); VD.push(seam ? 0 : dh); VS.push(seam); return VX.length - 1; };
+  const XE = new Map(), FP = new Map(), put = (M, k, v) => { let a = M.get(k); if(!a) M.set(k, a = []); a.push(v); };
+  for(const {tag, pts} of FL){ const Q = pts.map(p => ({x:p.x, z:-p.y, dh:p.dh || 0}));
+    for(const p of Q){ const I = Math.floor((p.x - X0) / CELL), J = Math.floor((p.z - Z0) / CELL); put(FP, gk(I, J), {x:p.x, z:p.z, tag, dh:p.dh}); }
+    for(let i = 0; i + 1 < Q.length; i++){ const a = Q[i], b = Q[i + 1]; if(Math.hypot(b.x - a.x, b.z - a.z) > 3.5) continue;
+      const ia = (a.x - X0) / CELL, ib = (b.x - X0) / CELL, ja = (a.z - Z0) / CELL, jb = (b.z - Z0) / CELL;
+      for(let I = Math.ceil(Math.min(ia, ib)); I <= Math.floor(Math.max(ia, ib)); I++){ if(ia === ib) break; const t = (I - ia) / (ib - ia); if(t < 0 || t > 1) continue; const jz = mix(ja, jb, t), J = Math.floor(jz); put(XE, 'v' + I + ',' + J, {u:jz - J, tag, dh:0}); }
+      for(let J = Math.ceil(Math.min(ja, jb)); J <= Math.floor(Math.max(ja, jb)); J++){ if(ja === jb) break; const t = (J - ja) / (jb - ja); if(t < 0 || t > 1) continue; const ix = mix(ia, ib, t), I = Math.floor(ix); put(XE, 'h' + I + ',' + J, {u:ix - I, tag, dh:0}); } } }
+  const CV = new Map(), corner = (I, J) => { const k = gk(I, J); if(!CV.has(k)) CV.set(k, addV(X0 + I * CELL, Z0 + J * CELL, 'fill', 0, !(inR(I - 1, J - 1) && inR(I, J - 1) && inR(I - 1, J) && inR(I, J)))); return CV.get(k); };
+  const EP = new Map(), edge = (vert, I, J) => {
+    const key = (vert ? 'v' : 'h') + I + ',' + J; if(EP.has(key)) return EP.get(key);
+    const [AI, AJ] = vert ? [I - 1, J] : [I, J - 1], k = Math.max(kOf(AI, AJ), kOf(I, J)), seam = !(inR(AI, AJ) && inR(I, J)), X = [];
+    for(const p of (XE.get(key) || []).sort((a, b) => a.u - b.u)) if(p.u > .04 && p.u < .96 && !X.some(q => Math.abs(q.u - p.u) * CELL < .35)) X.push(p);
+    const pts = X.slice(); for(let i = 1; i < k; i++){ const u = i / k; if(!X.some(p => Math.abs(p.u - u) * CELL < .5)) pts.push({u, tag:'fill', dh:0}); }
+    pts.sort((a, b) => a.u - b.u); for(const p of pts) p.gi = addV(vert ? X0 + I * CELL : X0 + (I + p.u) * CELL, vert ? Z0 + (J + p.u) * CELL : Z0 + J * CELL, p.tag, p.dh, seam);
+    EP.set(key, pts); return pts; };
+  const TRI = [], cellV = new Map(); let bad = 0;
+  for(const [key] of LV){ const I = key % NC, J = Math.floor(key / NC), xa = X0 + I * CELL, za = Z0 + J * CELL, k = kOf(I, J), sp = CELL / k, L = [];
+    const addL = (x, z, gi) => L.push({x:x - xa, z:z - za, gi});
+    for(const [i, j] of [[I, J], [I + 1, J], [I + 1, J + 1], [I, J + 1]]){ const g = corner(i, j); addL(VX[g], VZ[g], g); }
+    for(const [v, i, j] of [[false, I, J], [false, I, J + 1], [true, I, J], [true, I + 1, J]]) for(const p of edge(v, i, j)) addL(VX[p.gi], VZ[p.gi], p.gi);
+    const near = (x, z, r) => L.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < r * r);
+    for(const p of FP.get(key) || []){ const x = p.x - xa, z = p.z - za; if(x < .25 || z < .25 || x > CELL - .25 || z > CELL - .25 || near(x, z, .35)) continue; addL(p.x, p.z, addV(p.x, p.z, p.tag, p.dh, false)); }
+    for(let b = 0; b < k; b++) for(let a = 0; a < k; a++){ const x = (a + .5 + .6 * (hash(I * 7 + a, J * 5 + b) - .5)) * sp, z = (b + .5 + .6 * (hash(J * 3 + b, I * 11 + a + .5) - .5)) * sp;
+      if(x < .3 || z < .3 || x > CELL - .3 || z > CELL - .3 || near(x, z, .55 * sp)) continue; addL(xa + x, za + z, addV(xa + x, za + z, 'fill', 0, false)); }
+    const t = delaunay(L.map(p => p.x), L.map(p => p.z)); let area = 0;
+    for(let i = 0; i < t.length; i += 3){ const A = L[t[i]], B = L[t[i + 1]], C2 = L[t[i + 2]], ar = ((B.x - A.x) * (C2.z - A.z) - (C2.x - A.x) * (B.z - A.z)) / 2; if(Math.abs(ar) < 1e-5) continue; area += Math.abs(ar); TRI.push(A.gi, B.gi, C2.gi); }
+    if(Math.abs(area - CELL * CELL) > .02) bad++; cellV.set(key, L.map(p => p.gi)); }
+  const nv = VX.length, VH = new Float32Array(nv), VO = [];
+  for(let i = 0; i < nv; i++){ if(VS[i]){ VH[i] = baseHeight(VX[i], VZ[i]); VO.push(null); continue; } const o = pondSpot(VX[i], -VZ[i]); VH[i] = o.H + VD[i]; VO.push(o); }
+  const VN = new Float32Array(nv * 3), nt = TRI.length / 3, TR = new Float32Array(nt * 9), TN = new Float32Array(nt * 3);
+  for(let t = 0; t < nt; t++){ const a = TRI[t * 3], b = TRI[t * 3 + 1], d = TRI[t * 3 + 2], A = [VX[a], VH[a], VZ[a]], B = [VX[b], VH[b], VZ[b]], D = [VX[d], VH[d], VZ[d]]; let nn = cross(sub(B, A), sub(D, A)); if(nn[1] < 0) nn = mul(nn, -1);
+    for(const v of [a, b, d]){ VN[v * 3] += nn[0]; VN[v * 3 + 1] += nn[1]; VN[v * 3 + 2] += nn[2]; } TR.set([...A, ...B, ...D], t * 9); TN.set(norm(nn), t * 3); }
+  if(!HT0) HT0 = HT.slice();
+  const H0 = HT0, gN = k => { const i = k % NC, j = Math.floor(k / NC); return norm([H0[j * NC + Math.max(0, i - 1)] - H0[j * NC + Math.min(NC - 1, i + 1)], 2 * CELL, H0[Math.max(0, j - 1) * NC + i] - H0[Math.min(NR - 1, j + 1) * NC + i]]); };
+  const ground = (x, z) => { const fx = (x - X0) / CELL, fz = (z - Z0) / CELL, i = clamp(Math.floor(fx), 0, NC - 2), j = clamp(Math.floor(fz), 0, NR - 2), u = fx - i, w = fz - j, k = j * NC + i;
+    const [K, W] = u > w ? [[k, k + 1, k + NC + 1], [1 - u, u - w, w]] : [[k, k + NC, k + NC + 1], [1 - w, w - u, u]]; let col = [0, 0, 0], nn = [0, 0, 0], fo = 0;
+    for(let m = 0; m < 3; m++){ const q = K[m], g = gN(q), gc = groundColour(q, g[1], X0 + (q % NC) * CELL, Z0 + Math.floor(q / NC) * CELL); col = madd(col, gc, W[m]); nn = madd(nn, g, W[m]); fo += FOREST[q] * W[m]; } return {col, nn, fo}; };
+  const V = new Float32Array(nv * 11), BLACKI = [.19, .26, .3], DUSTI = [.64, .72, .8], STICK = [.33, .26, .19];
+  for(let i = 0; i < nv; i++){ const x = VX[i], z = VZ[i], h = VH[i], o = VO[i], tag = VT[i], g = ground(x, z), mn = norm([VN[i * 3], VN[i * 3 + 1], VN[i * 3 + 2]]);
+    const chg = o ? clamp(Math.max(Math.abs(h - o.N) / .35, o.sf >= 0 && o.sf !== baseSurf(x, z) ? 1 : 0, tag !== 'fill' ? 1 : 0, SUMMER && o.kind === 0 ? smooth(9, 4, o.e) : 0), 0, 1) : 0;      // summer: the banks all green, not the creek's old mud
+    let col = g.col, nn = g.nn;
+    if(chg > 0){ const y = -z, v = vnoise(x / 2.3, y / 2.3) - .5, K = o.kind; let gc;
+      if(SUMMER && K !== 0 && K !== 3){ const MUD = [.3, .26, .19], DEEP = [.17, .19, .16], DRY = [.5, .44, .35], sk = smooth(.5, .8, vnoise(x * 2.1, y * 2.1));      // summer: mud under the water, sticks on the lodge and the dam, gravel up the creek
+        gc = K === 1 || K === 7 ? mix3(MUD, DEEP, smooth(0, 1.2, o.wd)).map(c => c + .02 * v) : K === 4 ? mix3(MUD, DRY, .25 + sk * .6) : K === 5 ? mix3(MUD, STICK, .3 + sk * .5) : K === 8 ? [.47 + .03 * v, .45 + .03 * v, .4 + .03 * v] : [.44 + .04 * v, .41 + .04 * v, .34 + .03 * v]; }
+      else if(K === 1){ const st = vnoise(x / 5 + y / 9, y / 1.4) - .5, bl = smooth(.42, .62, o.b + .25 * st);      // black ice in streaks, grey where the snow's dusted it, whiter at the margin
+        gc = mix3(mix3(DUSTI, BLACKI, bl), [.82, .86, .92], smooth(-1.4, 0, o.e) * .6).map((c, k) => c + .025 * st * (k === 2 ? 1.4 : 1)); }
+      else if(K === 3) gc = mix3(DUSTI, SNOWC, smooth(.07, .2, o.dr)).map(c => c + .02 * v);
+      else if(K === 4){ const sk = smooth(.55, .8, vnoise(x * 2.1, y * 2.1)); gc = mix3([.9, .91, .95], STICK, sk * .55); }      // the lodge: snow, with sticks showing through
+      else if(K === 5){ const sk = smooth(.45, .75, vnoise(x * 2.6, y * 1.7)); gc = mix3(SNOWC, STICK, .15 + sk * .5); }      // the dam: snow over sticks and mud
+      else if(K === 7){ const st = vnoise(x / 3, y / 1.2) - .5; gc = [.5 + .04 * st, .6 + .05 * st, .68 + .04 * st]; }      // the inlet: grey ice, flooded and refrozen
+      else if(K === 8) gc = [.6 + .03 * v, .74 + .03 * v, .82 + .02 * v];      // the frozen steps up the little creek: bare ice
+      else if(SUMMER){ const w = vnoise(x / 7 + 3, y / 7), lush = [.3 + .05 * v, .47 + .05 * v, .2 + .03 * v];      // summer banks: lush green down to the water, a little dark mud right at its edge, sedge in tufts
+        gc = mix3(mix3(lush, [.42, .52, .25], smooth(.4, .75, w)), [.27, .25, .17], smooth(.7, .1, o.e) * .8); }
+      else gc = [SNOWC[0] + .03 * v, SNOWC[1] + .03 * v, SNOWC[2] + .02 * v];      // snow: the banks and the snowed-over creek
+      col = mix3(col, gc, chg); nn = norm(mix3(nn, mn, chg)); }
+    V.set([x, h, z, ...nn, ...col, g.fo * (1 - (o ? chg : 0)) / 255, 0], i * 11); }
+  const bn = [Math.ceil(c.nx / 2), Math.ceil(c.ny / 2)], cnt = new Uint32Array(bn[0] * bn[1] + 1), each = (t, f) => { let xa = 1e9, xb = -1e9, ya = 1e9, yb = -1e9; for(let m = 0; m < 3; m++){ const x = TR[t * 9 + m * 3], y = -TR[t * 9 + m * 3 + 2]; xa = Math.min(xa, x); xb = Math.max(xb, x); ya = Math.min(ya, y); yb = Math.max(yb, y); }
+    for(let j = clamp(Math.floor((ya - c.y0) / 2), 0, bn[1] - 1); j <= clamp(Math.floor((yb - c.y0) / 2), 0, bn[1] - 1); j++) for(let i = clamp(Math.floor((xa - c.x0) / 2), 0, bn[0] - 1); i <= clamp(Math.floor((xb - c.x0) / 2), 0, bn[0] - 1); i++) f(j * bn[0] + i); };
+  for(let t = 0; t < nt; t++) each(t, b => cnt[b + 1]++); for(let b = 0; b < bn[0] * bn[1]; b++) cnt[b + 1] += cnt[b];
+  const list = new Uint32Array(cnt[bn[0] * bn[1]]), fill = cnt.slice(); for(let t = 0; t < nt; t++) each(t, b => { list[fill[b]++] = t; });
+  c.tri = TR; c.tn = TN; c.gb = {nx:bn[0], ny:bn[1], start:cnt, list};
+  const lo = new Map(); for(const [key, L] of cellV){ let m = 1e9; for(const g of L) m = Math.min(m, VH[g]); lo.set(key, m); }
+  let low = 0; for(const key of LV.keys()){ const I = key % NC, J = Math.floor(key / NC);
+    if(inR(I - 1, J - 1) && inR(I, J - 1) && inR(I - 1, J)){ const m = Math.min(lo.get(key), lo.get(gk(I - 1, J - 1)), lo.get(gk(I, J - 1)), lo.get(gk(I - 1, J))); if(HT[key] > m - .6){ HT[key] = m - .6; low++; } } }
+  c.lowered = low; c.cells = LV.size; c.badCells = bad;
+  const big = nv > 65535, vao = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW);
+  for(const [loc, size, off] of [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]]){ gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 44, off); }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(TRI) : new Uint16Array(TRI), gl.STATIC_DRAW); gl.bindVertexArray(null);
+  let mx = 0, mz = 0, my = 0; for(let i = 0; i < nv; i++){ mx += VX[i]; mz += VZ[i]; my += VH[i]; } mx /= nv; mz /= nv; my /= nv; let r = 0; for(let i = 0; i < nv; i++) r = Math.max(r, Math.hypot(VX[i] - mx, VZ[i] - mz));
+  c.mesh = {vao, n:TRI.length, type:big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, c:[mx, my, mz], r:r + 20, verts:nv};
+}
+const inPond = (x, z) => x >= POND.x0 && x <= POND.x0 + POND.nx - 1.001 && -z >= POND.y0 && -z <= POND.y0 + POND.ny - 1.001;
+function pondFind(x, z){      // the mesh's triangle under a point (game x, z), its corners' weights in BARY; -1 off the mesh
+  const c = POND, G = c.gb, bi = Math.floor((x - c.x0) / 2), bj = Math.floor((-z - c.y0) / 2); if(bi < 0 || bj < 0 || bi >= G.nx || bj >= G.ny) return -1;
+  const b = bj * G.nx + bi, T = c.tri;
+  for(let k = G.start[b]; k < G.start[b + 1]; k++){ const t = G.list[k], o = t * 9, ax = T[o], az = T[o + 2], bx = T[o + 3], bz = T[o + 5], cx = T[o + 6], cz = T[o + 8];
+    const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz), l1 = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, l2 = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d, l3 = 1 - l1 - l2;
+    if(l1 >= -1e-5 && l2 >= -1e-5 && l3 >= -1e-5){ BARY[0] = l1; BARY[1] = l2; BARY[2] = l3; return t; } }
+  return -1;
+}
+function pondHeight(x, z){ const t = pondFind(x, z); if(t < 0) return baseHeight(x, z); const T = POND.tri, o = t * 9; return BARY[0] * T[o + 1] + BARY[1] * T[o + 4] + BARY[2] * T[o + 7]; }
+function pondNormal(x, z){ const t = pondFind(x, z); if(t < 0) return baseNormal(x, z); const N = POND.tn; return [N[t * 3], N[t * 3 + 1], N[t * 3 + 2]]; }
+const pondCell = (x, z) => clamp(Math.round(-z - POND.y0), 0, POND.ny - 1) * POND.nx + clamp(Math.round(x - POND.x0), 0, POND.nx - 1);
+const pondClear = (x, z) => POND && ((inPond(x, z) && POND.clear[pondCell(x, z)]) || (Math.abs(x - PONDP.c[0]) < 90 && Math.abs(z + PONDP.c[1]) < 80 && pondE(x, -z) < 45));      // the rings' own trees stand there instead
+// ---- The forest round the pond: rings of old spruce out from the ice (the plan's rings), the inner one so close that the sled can't get
+// between its trunks anywhere (its centre must keep .85 m plus the trunk's radius off each one); only the two channels and the dam are clear.
+// Some dead grey poles among them. Up the little creek the trees close in over it from both banks, so the fork is easy to miss
+function pondTreeList(){
+  const P = PONDP, out = [], [route, inlet] = POND.chans;
+  const blocked = (x, y, pad) => { for(const ch of POND.chans){ const [s, d] = creekSD(ch.C, x, y); if(s > ch.a[0] - 1 && s < ch.b[0] && Math.abs(d) < ch.hw(clamp(s, 0, ch.len)) + pad) return true; } const [dd, t, west] = damAt(x, y); return dd < 1.7 || (west && dd < 4.5 && t > .5 && t < POND.dl - .5); };
+  const near = PONDSET.trees ? 8 : 0; if(near) for(const [x, y, h] of PONDSET.trees) out.push({x, y, h, ring:1, rmin:.32});
+  const O = P.outline, no = O.length; let per = 0; const segL = O.map((a, i) => { const L = Math.hypot(O[(i + 1) % no][0] - a[0], O[(i + 1) % no][1] - a[1]); per += L; return L; });
+  for(let s = 0, i = 0, a = 0; s < per; s += 3){ while(a + segL[i] < s) a += segL[i++]; const A = O[i], B = O[(i + 1) % no], f = (s - a) / segL[i], px = mix(A[0], B[0], f), py = mix(A[1], B[1], f);      // right at the ice
+    const tx = (B[0] - A[0]) / segL[i], ty = (B[1] - A[1]) / segL[i], e = .5 + 1.2 * hash(s, 3.3); let x = px + ty * e, y = py - tx * e; if(pondE(x, y) < 0){ x = px - ty * e; y = py + tx * e; }
+    if(!near && !blocked(x, y, .9)) out.push({x, y, h:10 + 8 * hash(s, 1.1), ring:0}); }
+  PRINGS.forEach((R, ri) => { const dy = R.a * Math.sqrt(3) / 2;
+    for(let row = 0, y = P.c[1] - 125; y < P.c[1] + 125; row++, y += dy) for(let x = P.c[0] - 135 + (row % 2) * R.a / 2; x < P.c[0] + 135; x += R.a){
+      const px = x + (hash(x * .71, y * 1.3) - .5) * 2 * R.j, py = y + (hash(y * .53, x * 1.7) - .5) * 2 * R.j, e = pondE(px, py); if(e < Math.max(R.e[0], near) || e >= R.e[1]) continue;
+      if(R.fade && hash(px * 1.9, py * .37) > R.fade * (1 - (e - R.e[0]) / (R.e[1] - R.e[0]))) continue;      // thinning out into the ordinary woods
+      if(blocked(px, py, 1.5)) continue; const h = hash(px * .13, py * .29);
+      if(ri === 1 && hash(px * 2.3, py * 3.1) < .008){ out.push({x:px, y:py, h:5 + 7 * h, pole:true}); continue; }
+      out.push({x:px, y:py, h:R.h[0] + (R.h[1] - R.h[0]) * h ** .8, ring:ri + 1, rmin:R.rmin || 0}); } });
+  for(let s = route.sFork + 3; s < route.len; s += 1.8) for(const sg of [1, -1]){ const ad = route.hw(s) + 1.7 + .8 * hash(s, sg + 4), [x, y] = pondPt(route.C, s, sg * ad);      // lining the little creek
+    if(pondE(x, y) > 2 && !blocked(x, y, 1.5)) out.push({x, y, h:6 + 9 * hash(s * 1.3, sg), ring:4, rmin:.32}); }      // close enough that no sled gets in from the side: the creek's own mouth is the only way onto it
+  return out;
+}
+function pondTrees(){
+  if(!POND) return; let n = 0; POND.poles = [];
+  for(const t of pondTreeList()){ if(t.pole){ POND.poles.push(t); continue; } const g = treeFor(t.x, -t.y, 'spruce', t.h, hash(t.x * .37, t.y * .11)); g.pond = true; if(t.rmin) g.r = Math.max(g.r, t.rmin); chunkAt(g.x, g.z).exact.push(g); n++; }
+  POND.trees = n; pondSolids(); POND.props = buildPondProps();
+}
+// what's solid: the snags and dead poles, the lodge, the dam either side of its gap (circles), and the fallen trees and the deadfall (logs);
+// game axes. On foot you step over a log; the sled and skis stop at it
+function pondSolids(){
+  const P = PONDP, S = POND.solid = [], L = POND.logs = [], inl = POND.chans[1];
+  for(const [x, y, h, r] of PONDSET.snags) S.push({x, z:-y, r:r * 1.4 + .05, what:'snag'});
+  for(const t of POND.poles || []) S.push({x:t.x, z:-t.y, r:.2, what:'snag'});
+  S.push({x:P.lodge.at[0], z:-P.lodge.at[1], r:P.lodge.r * .85, what:'lodge'});
+  { const D = P.dam; let a = 0; for(let i = 0; i + 1 < D.length; i++){ const Lg = Math.hypot(D[i + 1][0] - D[i][0], D[i + 1][1] - D[i][1]);
+      for(let t = i ? .7 : -.5; t <= Lg + (i === D.length - 2 ? .5 : 0); t += .7){ const ta = a + t; if(Math.abs(ta - POND.tg) < 3.1) continue; S.push({x:mix(D[i][0], D[i + 1][0], t / Lg), z:-mix(D[i][1], D[i + 1][1], t / Lg), r:.6, what:'dam'}); } a += Lg; } }
+  for(const [ax, ay, bx, by, r] of PONDSET.fallen) L.push({ax, az:-ay, bx, bz:-by, r:r + .05, what:'log'});
+  for(const [s, ang, len, lift] of PONDSET.deadfall){ const c = pondAt(inl.C, s), ca = Math.cos(ang), sa = Math.sin(ang), nx2 = -c[4] * ca + c[3] * sa, ny2 = c[3] * ca + c[4] * sa;
+    L.push({ax:c[1] - nx2 * len / 2, az:-(c[2] - ny2 * len / 2), bx:c[1] + nx2 * len / 2, bz:-(c[2] + ny2 * len / 2), r:.3, what:'deadfall', lift}); }
+  let xa = 1e9, xb = -1e9, za = 1e9, zb = -1e9; for(const o of S){ xa = Math.min(xa, o.x - o.r); xb = Math.max(xb, o.x + o.r); za = Math.min(za, o.z - o.r); zb = Math.max(zb, o.z + o.r); }
+  for(const o of L){ xa = Math.min(xa, o.ax, o.bx); xb = Math.max(xb, o.ax, o.bx); za = Math.min(za, o.az, o.bz); zb = Math.max(zb, o.az, o.bz); }
+  POND.bb = [xa - 3, za - 3, xb + 3, zb + 3];
+}
+function pondPush(x, z, r, onFoot = false){      // a circle (game x, z, radius r) pushed out of whatever's solid: [normal x, normal z, depth, what] or null
+  if(!POND?.bb || x < POND.bb[0] || x > POND.bb[2] || z < POND.bb[1] || z > POND.bb[3]) return null; let best = null;
+  for(const o of POND.solid){ const dx = x - o.x, dz = z - o.z; if(Math.abs(dx) > o.r + r || Math.abs(dz) > o.r + r) continue; const d = Math.hypot(dx, dz), dep = o.r + r - d; if(dep > 0 && d > 1e-4 && (!best || dep > best[2])) best = [dx / d, dz / d, dep, o.what]; }
+  if(!onFoot) for(const o of POND.logs){ const [d, t] = segD(x, z, o.ax, o.az, o.bx, o.bz), dep = o.r + r - d; if(dep <= 0 || d < 1e-4) continue;
+    const qx = mix(o.ax, o.bx, t), qz = mix(o.az, o.bz, t); if(!best || dep > best[2]) best = [(x - qx) / d, (z - qz) / d, dep, o.what]; }
+  return best;
+}
+function pondKeepOut(p, v, r, bounce = 1, onFoot = false){
+  let hit = null;
+  for(let it = 0; it < 3; it++){ const h = pondPush(p[0], p[2], r, onFoot); if(!h) break; p[0] += h[0] * h[2]; p[2] += h[1] * h[2]; const vn = v[0] * h[0] + v[2] * h[1];
+    if(vn < 0){ v[0] -= h[0] * vn * bounce; v[2] -= h[1] * vn * bounce; } if(!hit || vn < hit.vn) hit = {vn, what:h[3]}; }
+  return hit;
+}
+function pondSay(key, text){ if(POND.said[key]) return; POND.said[key] = true; toast = {text, until:clock + 3.5}; }
+function pondSled(s){      // the sled: three circles down its length, as in the gully
+  if(!POND?.bb || fall) return; const F = qrot(s.q, [0, 0, 1]), f = norm2([F[0], F[2]]);
+  for(const o of [1.05, .1, -.85]){ const c = [s.p[0] + f[0] * o, 0, s.p[2] + f[1] * o], c0 = c.slice(), h = pondKeepOut(c, s.v, .6, 1.3); if(!h) continue;
+    s.p[0] += c[0] - c0[0]; s.p[2] += c[2] - c0[2]; s.w = mul(s.w, .7); if(h.vn < -3) landed = Math.max(landed, -h.vn * .8);
+    if(h.what === 'deadfall') pondSay('deadfall', "Deadfall right across the creek. The sled's not getting through that."); else if(h.what === 'dam') pondSay('dam', "An old beaver dam. The creek went through the gap."); }
+}
+function pondSlow(k){      // on foot: pushing through the thick spruce round the pond is slow, and so is climbing over a log
+  if(!POND?.bb) return 1; const x = k.p[0], z = k.p[2]; if(Math.abs(x - PONDP.c[0]) > 80 || Math.abs(z + PONDP.c[1]) > 70) return 1; let f = 1;
+  for(const o of POND.logs){ if(segD(x, z, o.ax, o.az, o.bx, o.bz)[0] < o.r + .5){ f = .3; footSay('pondlog', 'Over the deadfall, one log at a time.'); break; } }
+  const e = pondE(x, -z); if(e > 1.8 && e < 30 && !(inPond(x, z) && POND.lane[pondCell(x, z)])){ f = Math.min(f, e < 12 ? .22 : .32); footSay('thicket', 'Thick old spruce. Hard going through here.'); }
+  return f;
+}
+// the props: drowned snags, grey and bare; the fallen trees from the shore out onto the ice; the deadfall jammed across the inlet; sticks
+// showing through the snow on the lodge and the dam; the dead poles among the spruce
+function buildPondProps(){
+  const P = PONDP, m = new Mesh(), H = (x, y) => heightAt(x, -y), SNOWL = SUMMER ? null : [.9, .92, .96], GREY = [[.7, .68, .64], [.62, .61, .58], [.77, .75, .71]], BARK = [[.36, .29, .23], [.3, .24, .19], [.41, .34, .27]], EARTH = [.36, .29, .22], EARTH2 = [.29, .24, .19];
+  const pole = (x, y, h, r0, sd) => {      // a snag: a tapering six-sided pole flared at its foot, weathered grey, its top snapped off, stubs and a broken limb or two
+    const g = H(x, y) - .15, lx = .2 * (hash(sd, 1.1) - .5), ly = .2 * (hash(sd, 2.2) - .5), at = u => [x + lx * u * h, g + u * h, -(y + ly * u * h)], N = 6, ring = (u, r) => [...Array(N)].map((_, q) => { const a = 2 * Math.PI * q / N + sd; return add(at(u), [Math.cos(a) * r * (.9 + .2 * hash(q, sd)), 0, Math.sin(a) * r * (.9 + .2 * hash(q, sd))]); });
+    const U = [0, .1, .5, 1], R = [r0 * 1.35, r0, r0 * .68, r0 * .34], col = GREY[Math.floor(hash(sd, 3) * 3)];
+    for(let i = 0; i < 3; i++){ const A = ring(U[i], R[i]), B = ring(U[i + 1], R[i + 1]), mid = at((U[i] + U[i + 1]) / 2); for(let q = 0; q < N; q++) m.quad(A[q], A[(q + 1) % N], B[(q + 1) % N], B[q], col.map(c => c * (.82 + .26 * hash(q, sd + i))), mid); }
+    { const B = ring(1, R[3]), tip = add(at(1), [.06, .3 + .35 * hash(sd, 4), 0]); for(let q = 0; q < N; q++) m.tri(B[q], B[(q + 1) % N], tip, col.map(c => c * 1.06), at(.95)); }      // the snapped top, splintered pale
+    for(let k = 0; k < 3 + Math.floor(h / 2); k++){ const u = .25 + .65 * hash(k, sd), a = 6.28 * hash(sd, k + 7), p = at(u), big = k < 2 && h > 4, d = [Math.cos(a), big ? .45 : .2 + .3 * hash(k, sd * 2), Math.sin(a)];
+      m.beam(p, add(p, mul(d, big ? 1 + .9 * hash(sd, k) : .3 + .4 * hash(sd, k))), big ? .11 : .07, big ? .11 : .07, col); } };
+  for(const [x, y, h, r] of PONDSET.snags) pole(x, y, h, r * 1.4, x * .1 + y * .07);
+  for(const t of POND.poles || []) pole(t.x, t.y, t.h, .2, t.x * .13 + t.y * .05);
+  const trunk = (a, b, r0, r1, sides, col, snowUp = .7) => {      // a log from a to b (game axes): rings round it, snow on the faces turned up
+    const ax = norm(sub(b, a)), s1 = norm(cross(ax, [0, 1, 0])), s2 = cross(s1, ax), L = len(sub(b, a)), n = Math.max(2, Math.ceil(L / 2.5));
+    const ring = (u, r) => [...Array(sides)].map((_, q) => { const t = 2 * Math.PI * q / sides + .3; return add(add(a, mul(ax, u * L)), add(mul(s1, Math.cos(t) * r), mul(s2, Math.sin(t) * r))); });
+    for(let i = 0; i < n; i++){ const A = ring(i / n, mix(r0, r1, i / n)), B = ring((i + 1) / n, mix(r0, r1, (i + 1) / n)), mid = add(a, mul(ax, (i + .5) / n * L));
+      for(let q = 0; q < sides; q++){ const up = Math.sin(2 * Math.PI * (q + .5) / sides + .3); m.quad(A[q], A[(q + 1) % sides], B[(q + 1) % sides], B[q], up > snowUp && SNOWL ? SNOWL : col.map(c => c * (.85 + .25 * hash(q, i))), mid); } }
+    for(const [u, r, k] of [[0, r0, -1], [1, r1, 1]]){ const R = ring(u, r), c = add(a, mul(ax, u * L)); for(let q = 0; q < sides; q++) m.tri(R[q], R[(q + 1) % sides], c, [.6, .48, .32], add(c, mul(ax, -k))); }
+    return {ax, s1, s2, L}; };
+  PONDSET.fallen.forEach(([fx, fy, tx, ty, r], i) => {      // from the shore onto the ice, its top toward the middle: torn out by the roots, snow along its top
+    const ga = H(fx, fy), gb = H(tx, ty), a = [fx, ga + r * .85 + .15, -fy], b = [tx, gb + r * .4, -ty], col = BARK[i % 3], T = trunk(a, b, r, r * .3, 7, col, .45), sd = i * 3.7 + 1;
+    if(SNOWL) m.beam(add(a, mul(T.s2, r * .92)), add(b, mul(T.s2, r * .38)), r * 1.05, .1, SNOWL);      // a ridge of snow along it
+    const pc = add(a, mul(T.ax, -.35)), RP = r * 3.6, PL = [...Array(12)].map((_, q) => { const t = 2 * Math.PI * q / 12, rr = RP * (.8 + .4 * hash(q, sd)); return [Math.cos(t) * rr, Math.sin(t) * rr * .85 + RP * .25]; });      // the root plate up on edge
+    const pt = (q, off) => add(add(pc, mul(T.ax, off)), add(mul(T.s1, PL[q % 12][0]), [0, PL[q % 12][1], 0]));
+    for(let q = 0; q < 12; q++){ m.tri(pt(q, .2), pt(q + 1, .2), add(pc, mul(T.ax, .2)), EARTH, add(pc, mul(T.ax, -1))); m.tri(pt(q, -.3), pt(q + 1, -.3), add(pc, mul(T.ax, -.4)), EARTH2, add(pc, mul(T.ax, 1)));
+      m.quad(pt(q, .2), pt(q + 1, .2), pt(q + 1, -.3), pt(q, -.3), PL[q][1] > RP * .6 && SNOWL ? SNOWL : EARTH2, pc); }
+    for(let q = 0; q < 7; q++){ const t = 2 * Math.PI * (q + hash(q, sd)) / 7, p0 = add(pc, add(mul(T.s1, Math.cos(t) * RP * .7), [0, Math.sin(t) * RP * .6 + RP * .25, 0])), p1 = add(add(p0, mul(T.ax, -.5 - .6 * hash(q, sd + 2))), add(mul(T.s1, Math.cos(t) * .4), [0, -.3, 0])); m.beam(p0, p1, .08, .08, LOG2); }      // roots hanging off it
+    for(let k = 0; k < 10; k++){ const u = .12 + .8 * k / 10, p = add(a, mul(sub(b, a), u)), rr = mix(r, r * .3, u), sg = k % 2 ? 1 : -1, d = norm(add(add(mul(T.s1, sg), mul(T.ax, .45)), [0, .2 + .5 * hash(k, i), 0])), e = add(p, mul(d, rr + (u < .6 ? .25 + .4 * hash(k, sd) : (1.5 - u) * (1.2 + hash(k, i * 3)))));      // snapped stubs, longer bare limbs toward the top
+      e[1] = Math.max(e[1], H(e[0], -e[2]) + .08); m.beam(p, e, u < .6 ? .12 : .08, u < .6 ? .12 : .08, u < .6 ? col : GREY[1]); } });
+  for(const o of POND.logs) if(o.what === 'deadfall'){ const ga = H(o.ax, -o.az), gb = H(o.bx, -o.bz), gm = H((o.ax + o.bx) / 2, -(o.az + o.bz) / 2), lift = o.lift || 0;      // the jam across the inlet
+    const a = [o.ax, Math.max(ga, gm) + .25 + lift, o.az], b = [o.bx, Math.max(gb, gm) + .2 + lift, o.bz], T = trunk(a, b, .3, .2, 6, BARK[Math.floor(hash(o.ax, 2) * 3)]);
+    for(let k = 0; k < 5; k++){ const p = add(a, mul(sub(b, a), .15 + .17 * k)), d = norm(add(mul(T.s2, .6), mul(T.s1, k % 2 ? .8 : -.8))); m.beam(p, add(p, mul(d, .6 + .5 * hash(k, o.ax))), .07, .07, GREY[0]); } }
+  { const L = P.lodge; for(let k = 0; k < 46; k++){ const a = 6.283 * hash(k, 5.5), rr = L.r * (.15 + .85 * hash(k, 6.6)), a2 = a + (hash(k, 1) - .5) * .9, r2 = rr + (hash(k, 2) < .3 ? -1 : 1) * (.7 + .8 * hash(k, 3)), lift = hash(k, 4) < .35 ? .25 : .05;      // the lodge's sticks, laid over its snow every which way
+      const x = L.at[0] + Math.cos(a) * rr, y = L.at[1] + Math.sin(a) * rr, x2 = L.at[0] + Math.cos(a2) * r2, y2 = L.at[1] + Math.sin(a2) * r2; m.beam([x, H(x, y) + .02, -y], [x2, H(x2, y2) + lift, -y2], .08, .06, SUMMER ? (k % 3 ? [.52, .45, .36] : GREY[2]) : k % 3 ? SEAM : GREY[1]); } }
+  { const D = P.dam; let a = 0; for(let i = 0; i + 1 < D.length; i++){ const Lg = Math.hypot(D[i + 1][0] - D[i][0], D[i + 1][1] - D[i][1]), ux = (D[i + 1][0] - D[i][0]) / Lg, uy = (D[i + 1][1] - D[i][1]) / Lg;      // sticks through the dam's snow
+      for(let t = .2; t < Lg; t += .38){ if(Math.abs(a + t - POND.tg) < 2.7) continue; const k = a + t, o = (hash(k, 1.3) - .5) * 1.8, x = D[i][0] + ux * t - uy * o, y = D[i][1] + uy * t + ux * o, g = H(x, y), an = (hash(k, 2.4) - .5) * 2.4, d = norm([ux * Math.cos(an) - uy * Math.sin(an), .25 + .3 * hash(k, 3), -(uy * Math.cos(an) + ux * Math.sin(an))]);
+        const ln = .8 + .7 * hash(k, 5); m.beam([x - d[0] * ln * .6, g - .15, -y - d[2] * ln * .6], [x + d[0] * ln, g + d[1] * ln * 1.1, -y + d[2] * ln], .09, .07, hash(k, 4) < .7 ? SEAM : GREY[1]); }      // dark, mud-stained, a few peeled pale
+      for(const sg of [-1, 1]) if(Lg > 2 && Math.abs(a + Lg / 2 - POND.tg) > Lg / 2 + 1){ const t0 = .3, t1 = Lg - .3, o = sg * .35; m.beam([D[i][0] + ux * t0 - uy * o, H(D[i][0] + ux * t0 - uy * o, D[i][1] + uy * t0 + ux * o) + .05, -(D[i][1] + uy * t0 + ux * o)], [D[i][0] + ux * t1 - uy * o, H(D[i][0] + ux * t1 - uy * o, D[i][1] + uy * t1 + ux * o) + .05, -(D[i][1] + uy * t1 + ux * o)], .1, .1, LOG2); }      // poles laid along its crest
+      a += Lg; } }
+  const M = m.upload(); let xa = 1e9, xb = -1e9, za = 1e9, zb = -1e9; for(let i = 0; i < m.d.length; i += 9){ xa = Math.min(xa, m.d[i]); xb = Math.max(xb, m.d[i]); za = Math.min(za, m.d[i + 2]); zb = Math.max(zb, m.d[i + 2]); }
+  M.c = [(xa + xb) / 2, P.ice, (za + zb) / 2]; M.r = Math.hypot(xb - xa, zb - za) / 2 + 12; M.tris = m.d.length / 27; return M;
+}
+function pondSpotTP(){ const g = PONDP.gap, gx = (g[0][0] + g[1][0]) / 2, gy = (g[0][1] + g[1][1]) / 2;
+  if(SUMMER){ const R = POND.chans[0], a = pondPt(R.C, R.len - 22, 0), b = pondPt(R.C, R.len - 18, 0); return [a, norm2([b[0] - a[0], b[1] - a[1]])]; }      // summer: up the little creek below the dam, facing the gap
+  return [[786, 524], norm2([gx - 786, gy - 524])]; }      // on the ice, facing the dam
 
 // ---- Ground: chunks of 32 x 32 cells (240 m), each made at up to four levels of detail; far ones use every 2nd, 4th or 8th point.
 // Skirts hang down from every chunk's edges to hide the cracks where two levels meet.
-const CH = 32, LODS = [1, 2, 4, 8], LOD_FAR = [300, 750, 1700, 1e9], SNOWC = [.94, .96, 1], PACKEDC = [.86, .86, .89], ICEC = [.6, .72, .83], ROCKC = [.43, .43, .46], WATERC = [.2, .27, .31];
+const CH = 32, LODS = [1, 2, 4, 8], LOD_FAR = [300, 750, 1700, 1e9], SNOWC = SUMMER ? [.45, .58, .27] : [.94, .96, 1], PACKEDC = SUMMER ? [.55, .44, .31] : [.86, .86, .89], ICEC = SUMMER ? [.15, .3, .35] : [.6, .72, .83], ROCKC = [.43, .43, .46], WATERC = SUMMER ? [.2, .34, .36] : [.2, .27, .31];
 let CHUNKS = [], NCH = 0; const IDX = {};
 function lodIndex(s){
   if(IDX[s]) return IDX[s]; const m = CH / s, n = m + 1, idx = [];
@@ -323,14 +1528,28 @@ function lodIndex(s){
   return IDX[s] = {buf, n:idx.length};
 }
 function groundColour(k, ny, x, z){
+  if(SUMMER) return valleyRock(summerGround(k, ny, x, z), k, ny, x, z);
   const s = SURF[k], v = vnoise(x / 11, z / 11) - .5, rock = smooth(.74, .56, ny) * (s === POWDER ? 1 : 0);
   const c = s === WATER ? WATERC : s === ICE ? ICEC : s === TRAIL ? PACKEDC : SNOWC;
-  return [mix(c[0], ROCKC[0], rock) + .03 * v, mix(c[1], ROCKC[1], rock) + .03 * v, mix(c[2], ROCKC[2], rock) + .02 * v];
+  return valleyRock([mix(c[0], ROCKC[0], rock) + .03 * v, mix(c[1], ROCKC[1], rock) + .03 * v, mix(c[2], ROCKC[2], rock) + .02 * v], k, ny, x, z);
+}
+// Summer: meadow grass in the open (drier and yellower in patches), darker moss under the trees, dirt on the trails, mud and gravel along
+// the creeks and the lake shore, bare rock on the steep faces, and a little old snow left only on the highest tops
+const MEADOW = [.5, .6, .28], DRYGRASS = [.64, .6, .34], MOSS = [.3, .44, .21], BANKC = [.47, .41, .3], GRAVEL = [.5, .5, .44], OLDSNOW = [.9, .92, .95];
+function summerGround(k, ny, x, z){
+  const s = SURF[k], v = vnoise(x / 11, z / 11) - .5, w = vnoise(x / 53 + 7, z / 53 - 3);
+  if(s === ICE) return ICEC;
+  if(s === WATER) return DEPTH && DEPTH[k] < 30 ? GRAVEL : [WATERC[0] + .02 * v, WATERC[1] + .03 * v, WATERC[2] + .03 * v];
+  if(s === TRAIL) return mix3([PACKEDC[0] + .05 * v, PACKEDC[1] + .045 * v, PACKEDC[2] + .03 * v], MEADOW, .4);      // worn verges; the ribbon on top is the dirt itself
+  let c = mix3(mix3(MEADOW, DRYGRASS, smooth(.55, .8, w)), MOSS, smooth(.1, .6, FOREST[k] / 255));
+  for(const d of [1, -1, NC, -NC, NC + 1, NC - 1, 1 - NC, -1 - NC]){ const q = SURF[k + d]; if(q === WATER || q === ICE){ c = mix3(c, BANKC, .7); break; } }
+  c = mix3(c, ROCKC, smooth(.74, .56, ny)); c = mix3(c, OLDSNOW, smooth(470, 488, HT[k] + 24 * (w - .5)) * smooth(.62, .8, ny));
+  return [c[0] + .03 * v, c[1] + .03 * v, c[2] + .02 * v];
 }
 function buildChunk(ch, s){
   const m = CH / s, n = m + 1, d = new Float32Array((n * n + 4 * n) * 10); let o = 0;
   const vert = (i, j, drop) => { i = Math.min(i, NC - 1); j = Math.min(j, NR - 1); const k = j * NC + i, x = X0 + i * CELL, z = Z0 + j * CELL;
-    const hl = HT[j * NC + Math.max(0, i - s)], hr = HT[j * NC + Math.min(NC - 1, i + s)], hu = HT[Math.max(0, j - s) * NC + i], hd = HT[Math.min(NR - 1, j + s) * NC + i];
+    const HN = HT0 || HT, hl = HN[j * NC + Math.max(0, i - s)], hr = HN[j * NC + Math.min(NC - 1, i + s)], hu = HN[Math.max(0, j - s) * NC + i], hd = HN[Math.min(NR - 1, j + s) * NC + i];      // slopes from the ground as it was, not let down under the gully
     const nn = norm([hl - hr, 2 * s * CELL, hu - hd]), c = groundColour(k, nn[1], x, z);
     d[o++] = x; d[o++] = HT[k] - drop; d[o++] = z; d[o++] = nn[0]; d[o++] = nn[1]; d[o++] = nn[2]; d[o++] = c[0]; d[o++] = c[1]; d[o++] = c[2]; d[o++] = FOREST[k] / 255; };
   for(let b = 0; b < n; b++) for(let a = 0; a < n; a++) vert(ch.i0 + a * s, ch.j0 + b * s, 0);
@@ -380,24 +1599,33 @@ function onClearing(x, z){
 }
 function chunkTrees(ch){
   if(ch.trees) return ch.trees; const list = ch.exact.slice(), near = [];
-  for(const t of ch.exact) near.push(t);
+  for(const t of ch.exact) if(!t.pond) near.push(t);      // the pond's rings are kept clear of the others whole (pondClear)
   for(let j = ch.j0; j < Math.min(ch.j0 + CH, NR - 1); j++) for(let i = ch.i0; i < Math.min(ch.i0 + CH, NC - 1); i++){
-    const f = FOREST[j * NC + i] / 255; if(f <= 0) continue;
+    const f = valleyForest(X0 + i * CELL, Z0 + j * CELL, FOREST[j * NC + i] / 255); if(f <= 0) continue;
     for(let t = 0; t < 2; t++){
       if(hash(i * 2 + t + .5, j + .25) >= f * (t ? .45 : .95)) continue;
       const x = X0 + (i + hash(i + 3.1, j * 7 + t)) * CELL, z = Z0 + (j + hash(j + 1.7, i * 5 + t + 11)) * CELL;
-      if(x * x + z * z < 55 * 55 || surfaceAt(x, z) !== POWDER || normalAt(x, z)[1] < .6 || (STUNT && inStunt(x, z) && STUNT.clear[stuntCell(x, z)]) || shackClear(x, -z) || onClearing(x, z)) continue;
+      const ny = normalAt(x, z)[1], vt = valleyAt(x, z) > .3 && valleyRockAt(x, z, ny, heightAt(x, z)) < .35 && !creekRim(x, z);      // the canyon's sides take trees steeper than anywhere else, not on its rock
+      if(x * x + z * z < 55 * 55 || surfaceAt(x, z) !== POWDER || ny < (vt ? .42 : .6) || (STUNT && inStunt(x, z) && STUNT.clear[stuntCell(x, z)]) || shackClear(x, -z) || onClearing(x, z) || creekClear(x, z) || pondClear(x, z)) continue;
       if(near.some(e => Math.abs(e.x - x) < 4 && Math.abs(e.z - z) < 4)) continue;
-      const h = hash(x * .13, z * .29), birch = hash(z * .7, x * .3) < .07 && HT[j * NC + i] < 200;
+      const h = hash(x * .13, z * .29), birch = hash(z * .7, x * .3) < (SUMMER ? .3 : .07) && HT[j * NC + i] < 200;
       list.push(treeFor(x, z, birch ? 'birch' : 'spruce', birch ? 6 + 4 * h : 5 + 11 * h ** .8, h));
     }
+    if(SUMMER) summerFlowers(list, i, j);
   }
-  ch.obst = new Map(); for(const t of list){ const k = Math.floor((t.z - Z0) / CELL) * NC + Math.floor((t.x - X0) / CELL); if(!ch.obst.has(k)) ch.obst.set(k, []); ch.obst.get(k).push(t); }
+  ch.obst = new Map(); for(const t of list){ if(t.soft) continue; const k = Math.floor((t.z - Z0) / CELL) * NC + Math.floor((t.x - X0) / CELL); if(!ch.obst.has(k)) ch.obst.set(k, []); ch.obst.get(k).push(t); }
   return ch.trees = list;
+}
+function summerFlowers(list, i, j){      // now and then a clump of fireweed or yellow arnica in the open, never on a trail, a bank or a steep face
+  const f = FOREST[j * NC + i] / 255, r = hash(i * 1.31 + .2, j * .77 + 5.1); if(f > .45 || r > .05 * (1 - f * 2)) return;
+  const x = X0 + (i + hash(i + 8.3, j)) * CELL, z = Z0 + (j + hash(j + 2.9, i)) * CELL;
+  if(x * x + z * z < 14 * 14 || surfaceAt(x, z) !== POWDER || normalAt(x, z)[1] < .8 || (STUNT && inStunt(x, z) && STUNT.clear[stuntCell(x, z)]) || shackClear(x, -z)) return;
+  const card = r < .022 ? 7 : 6, c = CARDS[card], s = .75 + .5 * hash(x, z);
+  list.push({x, z, card, w:c[3] * s, h:c[4] * s, tint:.9 + .2 * hash(z, x), r:0, soft:true});
 }
 function buildCards(ch){
   const list = chunkTrees(ch), d = new Float32Array(list.length * 48); let o = 0;
-  for(const t of list){ const [, u0, u1] = CARDS[t.card], y = heightAt(t.x, t.z) - .3, W = t.w;
+  for(const t of list){ const [, u0, u1] = CARDS[t.card], y = heightAt(t.x, t.z) - (t.soft ? .04 : .3), W = t.w;
     for(const [cx, cy, u, v] of [[-W / 2, 0, u0, 1], [W / 2, 0, u1, 1], [W / 2, t.h, u1, 0], [-W / 2, 0, u0, 1], [W / 2, t.h, u1, 0], [-W / 2, t.h, u0, 0]]){ d.set([t.x, y, t.z, cx, cy, u, v, t.tint], o); o += 8; } }
   const vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
@@ -445,48 +1673,119 @@ function buildRibbons(){
 
 // ---- The yard: simple versions of the cabin and everything around it, from the cabin's own measurements (world.json boxes)
 const LOG = [.45, .3, .19], LOG2 = [.38, .25, .15], SEAM = [.22, .15, .1], BOARD = [.34, .25, .18], SNOWW = [.93, .95, .99], WARM = [.9, .66, .38], WOOD = [.5, .37, .24], IRON = [.2, .2, .21], RUST = [.45, .24, .14];
+// The cabin itself, measured from the HD scene (rig/cabin_ref/measurements.md; cabin's map, x east, y north, z up): round logs 0.224 m
+// thick in 0.208 m courses, the side walls half a course up, every log running on past the corners to x -4.62 / 2.72, y +-2.72. The
+// roof ridge runs east-west over y 0 at a pitch of 0.8 (38.7 degrees) down to the eaves at y +-2.52, then the front carries on at a
+// shallow 0.14 over the porch to y -4.85; log gables east and west, the east one with the loft window. Thick snow on all of it.
+const CAB = {xw:-4.31, xe:2.41, yf:-2.41, yb:2.41, r:.112, lh:.208, z0:-.28, top:2.6, endW:-4.62, endE:2.72, endY:2.72,
+  ridge:4.616, slope:.8, brk:-2.52, porchY:-4.85, back:3.15, rx0:-5.13, rx1:3.23, board:.13, snow:.3};
+const cabRoofZ = y => y > CAB.brk ? CAB.ridge - Math.abs(y) * CAB.slope : CAB.ridge + CAB.brk * CAB.slope - (CAB.brk - y) * .14;      // top of the boards
+function buildCabin(m, B){
+  const C = CAB, P = (x, y, z) => [x, z, -y], D = (x, y, z) => ({dir:[x, z, -y]}), r = C.r;
+  const LOGHI = [.47, .31, .17], LOGLO = [.31, .19, .10], ENDS = [.64, .46, .27], DARK = [.22, .14, .08], MID = [.40, .26, .14], LIGHT = [.56, .39, .22],
+    TEAL = [.20, .37, .41], GLASSW = [.95, .70, .40], PIPE = [.40, .42, .44];
+  // a log course on a wall: two faces, the upper one catching the light and the lower one in shade, so every course shows
+  const courseX = (y, s, xa, xb, zc) => {      // wall along x at y, s = which way is out (-1 south, +1 north)
+    const a = y + s * .55 * r, b = y + s * r;
+    m.quad(P(xa, b, zc), P(xb, b, zc), P(xb, a, zc + r * .93), P(xa, a, zc + r * .93), LOGHI, D(0, s, .8));
+    m.quad(P(xa, a, zc - r * .93), P(xb, a, zc - r * .93), P(xb, b, zc), P(xa, b, zc), LOGLO, D(0, s, -.8)); };
+  const courseY = (x, s, ya, yb, zc) => {      // wall along y at x, s = -1 west, +1 east
+    const a = x + s * .55 * r, b = x + s * r;
+    m.quad(P(b, ya, zc), P(b, yb, zc), P(a, yb, zc + r * .93), P(a, ya, zc + r * .93), LOGHI, D(s, 0, .8));
+    m.quad(P(a, ya, zc - r * .93), P(a, yb, zc - r * .93), P(b, yb, zc), P(b, ya, zc), LOGLO, D(s, 0, -.8)); };
+  // the walls: a solid core, then the courses on the outside; the front and back walls' logs at z0 + k lh, the ends' half a course up
+  B(C.xw - .06, C.yf - .06, C.z0 - .1, C.xe + .06, C.yb + .06, C.top, DARK);
+  for(let z = C.z0; z < C.top + .01; z += C.lh){ courseX(C.yf, -1, C.endW, C.endE, z); courseX(C.yb, 1, C.endE, C.endW, z); }
+  for(let z = C.z0 - C.lh / 2; z < C.top + .01; z += C.lh){ courseY(C.xw, -1, C.endY, -C.endY, z); courseY(C.xe, 1, -C.endY, C.endY, z); }
+  // the gables: the end walls' logs carry on up under the roof, each course shorter
+  for(const [x, s] of [[C.xw, -1], [C.xe, 1]]){
+    B(x - .06, -2.2, C.top - .05, x + .06, 2.2, C.top + .1, DARK);
+    m.quad(P(x + s * .02, -2.52, C.top - .05), P(x + s * .02, 2.52, C.top - .05), P(x + s * .02, 0, C.ridge - .2), P(x + s * .02, 0, C.ridge - .2), DARK, D(s, 0, 0));
+    for(let z = C.top + C.lh / 2; z < C.ridge - .3; z += C.lh){ const hw = (C.ridge - .2 - z) / C.slope; if(hw < .25) break;
+      if(s > 0 && z > 3.16 && z < 3.96){ if(hw > .53){ courseY(x, s, -hw, -.51, z); courseY(x, s, .51, hw, z); } } else courseY(x, s, -hw, hw, z); }
+  }
+  // the log ends past each corner: the end grain of every course, front and back walls' ends facing east-west, the end walls' facing north-south
+  for(const [x, sx] of [[C.endW, -1], [C.endE, 1]]) for(const [y, sy] of [[C.yf, -1], [C.yb, 1]]){
+    const xc = sx < 0 ? C.xw : C.xe, yc = y;
+    B(Math.min(x, xc), yc - r * .9, C.z0 - r, Math.max(x, xc), yc + r * .9, C.top + r * .6, DARK);
+    for(let z = C.z0; z < C.top + .01; z += C.lh) m.quad(P(x + sx * .004, yc - r * .85, z - r * .85), P(x + sx * .004, yc + r * .85, z - r * .85), P(x + sx * .004, yc + r * .85, z + r * .85), P(x + sx * .004, yc - r * .85, z + r * .85), ENDS, D(sx, 0, 0));
+    const ye = sy * C.endY;
+    B(xc - r * .9, Math.min(ye, yc), C.z0 - C.lh / 2 - r, xc + r * .9, Math.max(ye, yc), C.top + r * .6, DARK);
+    for(let z = C.z0 - C.lh / 2; z < C.top + .01; z += C.lh) m.quad(P(xc - r * .85, ye + sy * .004, z - r * .85), P(xc + r * .85, ye + sy * .004, z - r * .85), P(xc + r * .85, ye + sy * .004, z + r * .85), P(xc - r * .85, ye + sy * .004, z + r * .85), ENDS, D(0, sy, 0));
+  }
+  // windows: a dark frame standing just proud of the logs, warm light through the panes, a cross bar, a sill with snow on it
+  const winX = (xa, xb, y, s, za = 1.05, zb = 1.85) => { const f = .065, o = y + s * (r + .02);
+    B(xa - f, Math.min(o, y), za - .02, xb + f, Math.max(o, y), zb + f, DARK);
+    const g = y + s * (r + .025); m.quad(P(xa, g, za), P(xb, g, za), P(xb, g, zb), P(xa, g, zb), GLASSW, D(0, s, 0));
+    const c = y + s * (r + .03), xm = (xa + xb) / 2, zm = (za + zb) / 2;
+    m.quad(P(xm - .018, c, za), P(xm + .018, c, za), P(xm + .018, c, zb), P(xm - .018, c, zb), DARK, D(0, s, 0)); m.quad(P(xa, c, zm - .018), P(xb, c, zm - .018), P(xb, c, zm + .018), P(xa, c, zm + .018), DARK, D(0, s, 0));
+    B(xa - f - .04, Math.min(y, y + s * (r + .09)), za - f - .02, xb + f + .04, Math.max(y, y + s * (r + .09)), za - .02, MID);
+    B(xa - f, Math.min(y + s * r, y + s * (r + .1)), za - .02, xb + f, Math.max(y + s * r, y + s * (r + .1)), za + .03, SNOWW); };
+  winX(-3.6, -2.9, C.yf, -1); winX(-1.7, -1.0, C.yf, -1); winX(-2.67, -2.05, C.yb, 1); winX(.15, .77, C.yb, 1);
+  { const x = C.xe, o = x + r + .02, g = x + r + .025, c = x + r + .03, f = .065, za = 3.22, zb = 3.9;      // the loft window, high in the east gable
+    B(x, -.48 - f, za - .02, o, .48 + f, zb + f, DARK); m.quad(P(g, -.48, za), P(g, .48, za), P(g, .48, zb), P(g, -.48, zb), GLASSW, D(1, 0, 0));
+    m.quad(P(c, -.018, za), P(c, .018, za), P(c, .018, zb), P(c, -.018, zb), DARK, D(1, 0, 0)); m.quad(P(c, -.48, 3.542), P(c, .48, 3.542), P(c, .48, 3.578), P(c, -.48, 3.578), DARK, D(1, 0, 0));
+    B(x, -.48 - f - .04, za - f - .02, x + r + .09, .48 + f + .04, za - .02, MID); }
+  // the door: teal boards in a dark frame, a window in its top half, iron strap hinges on the west, a brass latch on the east
+  { const y = C.yf, o = y - r - .02, d = y - r - .045;
+    B(-.18, o, 0, .88, y, 2.08, DARK); B(-.1, d, .01, .8, y, 1.99, TEAL);
+    m.quad(P(.58, d - .003, 1.33), P(.11, d - .003, 1.33), P(.11, d - .003, 1.81), P(.58, d - .003, 1.81), GLASSW, D(0, -1, 0));
+    for(const z of [.5, 1.12]) m.quad(P(.45, d - .004, z), P(-.1, d - .004, z), P(-.1, d - .004, z + .055), P(.45, d - .004, z + .055), IRON, D(0, -1, 0));
+    B(.69, d - .03, .88, .75, d, 1.06, [.79, .64, .31]); }
+  // the porch: a plank floor out to y -4.6, five log posts holding a log beam under the porch roof, rails with balusters, two steps
+  { const FR = -4.6, PY = -4.45, ft = -.04, beam = cabRoofZ(PY) - .22;
+    B(-4.5, FR, -.1, 2.6, C.yf - .1, ft, MID); B(-4.45, FR - .02, -.42, 2.55, FR + .06, -.1, DARK);
+    for(let i = 1; i < 12; i++){ const y = -2.75 - i * .185 + .17; m.quad(P(-4.5, y - .006, ft + .002), P(2.6, y - .006, ft + .002), P(2.6, y + .006, ft + .002), P(-4.5, y + .006, ft + .002), DARK, D(0, 0, 1)); }
+    for(const x of [-4.35, -1.95, -.36, 1.08, 2.45]) m.cone(x, ft, -PY, .085, .085, beam - ft, 6, LOGLO, ENDS, Math.PI / 6);
+    m.beam(P(-4.8, PY, beam + .05), P(2.9, PY, beam + .05), .18, .18, LOGLO);
+    m.quad(P(-4.8, PY - .09, beam - .04), P(-4.8, PY + .09, beam - .04), P(-4.8, PY + .09, beam + .14), P(-4.8, PY - .09, beam + .14), ENDS, D(-1, 0, 0));
+    m.quad(P(2.9, PY + .09, beam - .04), P(2.9, PY - .09, beam - .04), P(2.9, PY - .09, beam + .14), P(2.9, PY + .09, beam + .14), ENDS, D(1, 0, 0));
+    const rail = (ax, ay, bx, by) => { const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / .16)), dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy), ox = -dy / l * .02, oy = dx / l * .02;
+      for(const z of [.1, .72]) m.beam(P(ax, ay, z), P(bx, by, z), .07, .07, LIGHT);
+      for(let i = 1; i < n; i++){ const x = ax + dx * i / n, y = ay + dy * i / n;
+        for(const s of [1, -1]) m.quad(P(x - s * oy, y + s * ox, .1), P(x + s * oy, y - s * ox, .1), P(x + s * oy, y - s * ox, .72), P(x - s * oy, y + s * ox, .72), LIGHT, D(s * ox * 50, s * oy * 50, 0)); } };
+    rail(-4.35, PY, -1.95, PY); rail(-1.95, PY, -.36, PY); rail(1.08, PY, 2.45, PY); rail(2.45, PY, 2.45, -2.6); rail(-4.35, PY, -4.35, -2.6);
+    B(-.28, FR - .3, -.4, 1.0, FR - .02, -.15, MID); B(-.28, FR - .58, -.4, 1.0, FR - .3, -.27, MID);
+    B(-.28, FR - .3, -.15, 1.0, FR - .17, -.11, SNOWW); B(-.28, FR - .58, -.27, 1.0, FR - .35, -.22, SNOWW);
+    // the drift along the front of the porch (gap at the steps), and the three snowy shrubs beside it
+    for(const [xa, xb] of [[-5.35, -.35], [1.07, 2.75]]) m.hexa([P(xa, -5.52, -.4), P(xb, -5.52, -.4), P(xb, -4.6, -.4), P(xa, -4.6, -.4), P(xa + .3, -5.3, -.2), P(xb - .3, -5.3, -.2), P(xb - .1, -4.66, -.02), P(xa + .1, -4.66, -.02)], SNOWW);
+    for(const [cx, cy, rr, h] of [[-1.83, -5.49, .7, .5], [-1.33, -5.32, .5, .4], [-5.12, -5.4, .9, .6]]){ m.cone(cx, -.45, -cy, rr, rr * .8, h * .4, 7, [.16, .27, .24]); m.cone(cx, -.45 + h * .4, -cy, rr * .85, rr * .25, h * .6, 7, SUMMER ? [.2, .37, .16] : SNOWW, SUMMER ? [.24, .42, .18] : SNOWW); }
+    // split wood stacked on the porch east of the door, snowshoes hung on the wall above it, the lantern by the door
+    B(1.304, -3.11, ft, 2.424, -2.65, .76, DARK); for(let k = 0; k < 6; k++) for(let j = 0; j < 5; j++){ const x = 1.39 + k * .17 + (j % 2) * .08, z = ft + .09 + j * .155; if(x < 2.36) m.quad(P(x - .07, -3.115, z - .068), P(x + .07, -3.115, z - .068), P(x + .07, -3.115, z + .068), P(x - .07, -3.115, z + .068), ENDS, D(0, -1, 0)); }
+    for(const s of [-1, 1]){ const x = 1.85 + s * .1, y = C.yf - r - .03; m.quad(P(x - .1, y, 1.0), P(x + .1, y, 1.0), P(x + .12, y, 1.88), P(x - .12, y, 1.88), [.66, .5, .32], D(0, -1, 0)); } }
+  // the roof: boards in three planes (front slope, porch, back slope), fascia boards along the gables and the porch edge,
+  // then the snow, a thick blanket on every plane with its rim rounded over the edges; icicles along the porch eave
+  const edges = [[C.porchY, C.brk], [C.brk, 0], [0, C.back]];
+  for(const [a, c] of edges){ const za = cabRoofZ(a), zc = cabRoofZ(c);
+    m.hexa([P(C.rx0, a, za - C.board), P(C.rx1, a, za - C.board), P(C.rx1, c, zc - C.board), P(C.rx0, c, zc - C.board), P(C.rx0, a, za), P(C.rx1, a, za), P(C.rx1, c, zc), P(C.rx0, c, zc)], DARK);
+    for(const x of [C.rx0 - .03, C.rx1 + .03]) m.hexa([P(x - .035, a, za - .2), P(x + .035, a, za - .2), P(x + .035, c, zc - .2), P(x - .035, c, zc - .2), P(x - .035, a, za + .03), P(x + .035, a, za + .03), P(x + .035, c, zc + .03), P(x - .035, c, zc + .03)], MID); }
+  { const z = cabRoofZ(C.porchY); B(C.rx0 - .06, C.porchY - .05, z - .2, C.rx1 + .06, C.porchY + .02, z + .03, MID); }
+  const sx0 = C.rx0 - .1, sx1 = C.rx1 + .1, sz = y => (y > C.brk ? C.ridge - Math.sqrt(y * y + .03) * C.slope + .12 : cabRoofZ(y)) + .01;
+  const xs = [sx0, sx0 + .22, sx1 - .22, sx1], ys = [C.porchY - .12, C.porchY + .1, -3.7, C.brk, -1.2, -.25, 0, .25, 1.2, C.back - .1, C.back + .08], nx = xs.length - 1, ny = ys.length - 1;
+  const SP = (i, j, up = true) => P(xs[i], ys[j], sz(ys[j]) - .01 + (up ? (i % nx ? 1 : .45) * (j % ny ? 1 : .45) * C.snow : -.02));
+  for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++) m.quad(SP(i, j), SP(i + 1, j), SP(i + 1, j + 1), SP(i, j + 1), SNOWW, D(0, 0, 1));
+  for(let j = 0; j < ny; j++) for(const i of [0, nx]) m.quad(SP(i, j, false), SP(i, j + 1, false), SP(i, j + 1), SP(i, j), SNOWW, D(i ? 1 : -1, 0, 0));
+  for(let i = 0; i < nx; i++) for(const j of [0, ny]) m.quad(SP(i, j, false), SP(i + 1, j, false), SP(i + 1, j), SP(i, j), SNOWW, D(0, j ? 1 : -1, 0));
+  if(!SUMMER){ const z = cabRoofZ(C.porchY) - .2; for(let i = 0; i < 26; i++){ const x = C.rx0 + .15 + i * (C.rx1 - C.rx0 - .3) / 25 + (hash(i, 3) - .5) * .12, l = .12 + hash(i, 7) * .2, y = C.porchY - .06;
+    m.tri(P(x - .025, y, z), P(x + .025, y, z), P(x, y, z - l), [.86, .9, .95], D(0, -1, 0)); } }
+  // the stovepipe, on the back slope above the hearth, with a collar where it comes through and a cap on top
+  { const x = -.95, y = 1.7, zr = cabRoofZ(y), top = C.ridge + 1.15;
+    m.cone(x, zr - .1, -y, .1, .1, top - zr + .1, 8, PIPE); m.cone(x, top - .95 , -y, .112, .112, .03, 8, IRON); m.cone(x, top - .5, -y, .112, .112, .03, 8, IRON);
+    m.cone(x, top + .09, -y, .19, .02, .11, 8, PIPE); m.cone(x, zr + .05, -y, .2, .11, .2, 8, PIPE, SNOWW); }
+  // the porch lantern on its bracket by the door
+  { const [a, b] = WJ.boxes['Porch lantern body']; B(a[0], a[1], a[2], b[0], b[1], b[2], IRON); const [c, d] = WJ.boxes['Porch lantern glass']; B(c[0] - .01, c[1] - .01, c[2], d[0] + .01, d[1] + .01, d[2], WARM);
+    B(1.26, -2.73, 1.92, 1.28, C.yf - r, 1.99, IRON); }
+}
 function buildYard(){
   const m = new Mesh(), B = (x0, y0, z0, x1, y1, z1, col) => m.box(x0, z0, -y1, x1, z1, -y0, col);      // a box given on the cabin's map
   const bx = WJ.boxes, hit = (x0, y0, x1, y1) => BOXES.push([x0, -y1, x1, -y0]);
-  // the cabin: log walls in courses, with the log ends crossing at the corners
-  const wx0 = bx['Desk and stairs log wall'][0][0], wx1 = bx['Lounge and kitchen log wall'][1][0], wy0 = bx['Door log wall'][0][1], wy1 = -wy0, wallTop = 2.6, base = -.5;
-  const [[ox0, oy0], [ox1, oy1]] = WJ.cabin.walls, ridgeX = (wx0 + wx1) / 2;
-  for(let k = 0, z = base; z < wallTop - .01; k++, z += .26){
-    const c = k % 2 ? LOG : LOG2, t = .24;
-    B(wx0, wy0, z, wx1, wy0 + t, z + .26, c); B(wx0, wy1 - t, z, wx1, wy1, z + .26, c); B(wx0, wy0, z, wx0 + t, wy1, z + .26, c); B(wx1 - t, wy0, z, wx1, wy1, z + .26, c);
-    B(wx0 - .015, wy0 - .015, z + .23, wx1 + .015, wy1 + .015, z + .26, SEAM);
-    // the log ends crossing past each corner, alternate courses running the other way
-    for(const [x, y, X, Y] of [[ox0, wy0, wx0, wy0 + .24], [wx1, wy0, ox1, wy0 + .24], [ox0, wy1 - .24, wx0, wy1], [wx1, wy1 - .24, ox1, wy1]]) if(k % 2) B(x, y, z + .02, X, Y, z + .24, LOG2);
-    for(const [x, y, X, Y] of [[wx0, oy0, wx0 + .24, wy0], [wx1 - .24, oy0, wx1, wy0], [wx0, wy1, wx0 + .24, oy1], [wx1 - .24, wy1, wx1, oy1]]) if(!(k % 2)) B(x, y, z + .02, X, Y, z + .24, LOG);
-  }
-  hit(ox0, oy0, ox1, oy1);
-  // gable roof over cabin and porch, ridge running north-south, boards then a thick layer of snow
-  const [[rx0, ry0], [rx1, ry1]] = [WJ.boxes['Roof boards'][0], WJ.boxes['Roof boards'][1]], rTop = WJ.boxes['Roof boards'][1][2], rLow = WJ.boxes['Roof boards'][0][2];
-  const roofY = x => rLow + (1 - Math.abs(x - ridgeX) / ((rx1 - rx0) / 2)) * (rTop - rLow);
-  for(const [xa, xb] of [[rx0, ridgeX], [rx1, ridgeX]]){
-    for(const [lift, thick, col] of [[0, .12, BOARD], [.12, .26, SNOWW]]){
-      const P = (x, y, up) => [x, roofY(x) + lift + up, -y];
-      m.hexa([P(xa, ry0, 0), P(xb, ry0, 0), P(xb, ry1, 0), P(xa, ry1, 0), P(xa, ry0, thick), P(xb, ry0, thick), P(xb, ry1, thick), P(xa, ry1, thick)], col);
-    }
-  }
-  for(const y of [wy0, wy1]) m.tri([wx0, wallTop, -y], [wx1, wallTop, -y], [ridgeX, roofY(ridgeX) - .05, -y], LOG2, [ridgeX, 1, -(wy0 + wy1) / 2]);      // gable ends
-  // windows glowing warm from the fire inside, the door, the porch lantern, the stove pipe
-  const win = (x0, x1, y, side, z0 = .75, z1 = 1.65) => { const o = side * .02; B(x0 - .08, y + o - .015, z0 - .08, x1 + .08, y + o + .015, z1 + .08, SEAM); B(x0, y + side * .045 - .01, z0, x1, y + side * .045 + .01, z1, WARM); };
-  win(-3.6, -2.5, wy0, -1); win(-1.6, -.6, wy0, -1); win(-3.2, -1.9, wy1, 1); win(.2, 1.4, wy1, 1);
-  const winX = (y0, y1, x, side) => { const o = side * .02; B(x + o - .015, y0 - .08, .67, x + o + .015, y1 + .08, 1.73, SEAM); B(x + side * .045 - .01, y0, .75, x + side * .045 + .01, y1, 1.65, WARM); };
-  winX(-1.2, .2, wx0, -1); winX(-.6, .8, wx1, 1);
-  const [dx] = WJ.cabin.door; B(dx - .45, wy0 - .05, -.02, dx + .45, wy0 - .01, 2.0, [.32, .2, .12]); B(dx + .25, wy0 - .08, .95, dx + .33, wy0 - .05, 1.05, IRON);
-  { const [a, b] = bx['Porch lantern body']; B(a[0], a[1], a[2], b[0], b[1], b[2], IRON); const [c, d] = bx['Porch lantern glass']; B(c[0] - .01, c[1] - .01, c[2], d[0] + .01, d[1] + .01, d[2], WARM); }
+  // the cabin and its porch (buildCabin), and what you can hit of them: the walls with the log ends, the porch out to its steps
+  buildCabin(m, B); { const [[ox0, oy0], [ox1, oy1]] = WJ.cabin.walls, [[px0, py0], [px1]] = WJ.cabin.porch; hit(ox0, oy0, ox1, oy1); hit(px0, py0, px1, bx['Door log wall'][0][1]); }
   // firewood stacked against the back wall, between the splitting block and the sled
-  { const z0 = heightAt(-1.1, -2.8) - .05; for(let r = 0; r < 9; r++) B(-1.85, 2.56, z0 + r * .125, -.2, 3.05, z0 + (r + 1) * .125, r % 2 ? [.5, .38, .26] : [.42, .3, .2]);
-    B(-2.0, 2.56, z0 + 1.125, -.1, 3.1, z0 + 1.2, SNOWW); hit(-2.0, 2.5, -.1, 3.12); }
-  m.cone(-2.1, roofY(-2.1) - .2, -1.2, .1, .1, 5.5 - roofY(-2.1), 6, IRON); m.cone(-2.1, 5.3, -1.2, .16, .16, .15, 6, IRON, SNOWW);
-  // the porch: deck, posts, a rail, steps down at the door
-  const [[px0, py0], [px1, py1]] = WJ.cabin.porch, deck = .12;
-  B(px0, py0, -.45, px1, wy0, deck, WOOD); hit(px0, py0, px1, wy0);
-  for(let x = px0 + .12; x <= px1; x += (px1 - px0 - .24) / 3){ B(x - .1, py0 + .1, deck, x + .1, py0 + .3, roofY(x), LOG2); }
-  B(px0 + .1, py0 + .15, deck + .85, dx - .7, py0 + .25, deck + .95, LOG2); B(dx + .7, py0 + .15, deck + .85, px1 - .1, py0 + .25, deck + .95, LOG2);
-  B(dx - .6, py0 - .45, -.35, dx + .6, py0, -.12, WOOD); B(dx - .6, py0 - .9, -.55, dx + .6, py0 - .45, -.3, WOOD);
+  { const z0 = heightAt(-1.1, -2.8) - .05; B(-1.9, 2.58, z0, -.15, 3.04, .82, [.30, .21, .14]);      // in a rack: the split ends facing out, a post each side, a board on top
+    for(let r = 0; r < 7; r++) for(let k = 0; k < 10; k++){ const x = -1.83 + k * .17 + (r % 2) * .06, z = z0 + .1 + r * .155; if(x > -.2) continue; m.quad([x - .075, z - .07, -3.045], [x + .075, z - .07, -3.045], [x + .075, z + .07, -3.045], [x - .075, z + .07, -3.045], r * 7 + k * 3 & 4 ? [.70, .55, .36] : [.60, .46, .29], {dir:[0, 0, -1]}); }
+    for(const x of [-1.995, -.135]) B(x, 2.58, z0, x + .08, 3.06, .86, [.36, .23, .13]); B(-2.02, 2.56, .82, -.03, 3.1, .864, [.36, .23, .13]);
+    B(-2.02, 2.554, .864, -.026, 3.1, .948, SNOWW); hit(-2.02, 2.5, -.03, 3.12); }
   // fence: split rails running east from the porch corner, out toward the road
   { const f = bx.Fence, A = [f[0][0], f[0][1]], Bp = [f[1][0], f[1][1]], at = t => [mix(A[0], Bp[0], t), mix(A[1], Bp[1], t)], gy = p => heightAt(p[0], -p[1]);
     for(let k = 0; k <= 4; k++){ const p = at(k / 4), g = gy(p); B(p[0] - .07, p[1] - .07, g - .3, p[0] + .07, p[1] + .07, g + .95, LOG2); B(p[0] - .08, p[1] - .08, g + .95, p[0] + .08, p[1] + .08, g + 1.0, SNOWW);
@@ -503,10 +1802,10 @@ function buildYard(){
   { const s = bx['Splitting block'], cx = (s[0][0] + s[1][0]) / 2, cy = (s[0][1] + s[1][1]) / 2; m.cone(cx, s[0][2], -cy, .3, .28, .75, 8, LOG2, [.7, .58, .42]); m.cone(cx, s[0][2] + .75, -cy, .28, .25, .06, 8, SNOWW, SNOWW); hit(cx - .3, cy - .3, cx + .3, cy + .3); }
   // the outhouse and the mailbox down at the road end of the path
   { const [a, b] = bx.Outhouse, x0 = a[0] + .35, x1 = b[0] - .35, y0 = a[1] + .35, y1 = b[1] - .35;
-    B(x0, y0, a[2], x1, y1, b[2] - .35, BOARD); B(x1, (y0 + y1) / 2 - .4, a[2] + .3, x1 + .03, (y0 + y1) / 2 + .4, b[2] - .55, [.28, .2, .14]);
-    m.hexa([[x0 - .25, b[2] - .2, -y0 + .25], [x1 + .25, b[2] - .45, -y0 + .25], [x1 + .25, b[2] - .45, -y1 - .25], [x0 - .25, b[2] - .2, -y1 - .25], [x0 - .25, b[2] + .05, -y0 + .25], [x1 + .25, b[2] - .2, -y0 + .25], [x1 + .25, b[2] - .2, -y1 - .25], [x0 - .25, b[2] + .05, -y1 - .25]], SNOWW);
+    B(x0, y0, a[2], x1, y1, b[2] - .35, BOARD); B((x0 + x1) / 2 - .4, y0 - .03, a[2] + .3, (x0 + x1) / 2 + .4, y0, b[2] - .55, [.20, .37, .41]);      // its teal door faces south, as in the HD scene
+    m.hexa([[x0 - .25, b[2] - .2, -y0 + .25], [x1 + .25, b[2] - .45, -y0 + .25], [x1 + .25, b[2] - .45, -y1 - .25], [x0 - .25, b[2] - .2, -y1 - .25], [x0 - .25, b[2] + .05, -y0 + .25], [x1 + .25, b[2] - .2, -y0 + .25], [x1 + .25, b[2] - .2, -y1 - .25], [x0 - .25, b[2] + .05, -y1 - .25]], SUMMER ? [.3, .27, .25] : SNOWW);
     hit(x0, y0, x1, y1); }
-  { const [a, b] = bx.Mailbox, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2; B(cx - .05, cy - .05, a[2], cx + .05, cy + .05, b[2] - .25, LOG2); B(a[0], a[1], b[2] - .25, b[0], b[1], b[2] - .02, [.16, .2, .17]); B(a[0], a[1] + .02, b[2] - .04, b[0], b[1] - .02, b[2] + .03, SNOWW); }
+  { const [a, b] = bx.Mailbox, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2; B(cx - .05, cy - .05, a[2], cx + .05, cy + .05, b[2] - .25, LOG2); B(a[0], a[1], b[2] - .25, b[0], b[1], b[2] - .02, [.22, .42, .46]); B(a[0], a[1] + .02, b[2] - .04, b[0], b[1] - .02, b[2] + .03, SNOWW); }
   // orange markers along the trail up to the lookout, about every 70 m, on alternate sides
   { const p = VJ.routes.trail_to_lookout.points; let run = 0, side = 1;
     for(let i = 1; i < p.length; i++){ run += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if(run < 70) continue; run = 0; side = -side;
@@ -546,7 +1845,7 @@ function buildLookout(m, B, bx){
     B(cx + cw, cy - cw + .03, wz - .14, cx + cw + 1.3, cy - cw + sh - .03, wz - .06, GREEN); B(cx + cw + .1, cy - cw + .15, wz - .06, cx + cw + 1.2, cy - cw + sh - .15, wz - .01, SNOWW); }
   const ro = dk - .1, apex = P(0, 0, c[1][2]);
   for(let e = 0; e < 4; e++){ const [ax, ay] = legs[e], [bx2, by2] = legs[(e + 1) % 4];
-    m.tri(P(ax * ro, ay * ro, wz), P(bx2 * ro, by2 * ro, wz), apex, SNOWW, P(0, 0, wz - 9)); m.tri(P(ax * ro, ay * ro, wz - .02), apex, P(bx2 * ro, by2 * ro, wz - .02), BOARD, P(0, 0, wz + 9)); }
+    m.tri(P(ax * ro, ay * ro, wz), P(bx2 * ro, by2 * ro, wz), apex, SUMMER ? [.3, .27, .25] : SNOWW, P(0, 0, wz - 9)); m.tri(P(ax * ro, ay * ro, wz - .02), apex, P(bx2 * ro, by2 * ro, wz - .02), BOARD, P(0, 0, wz + 9)); }
   // a radio mast beside it
   { const M = bx['Lookout mast'], mx = (M[0][0] + M[1][0]) / 2, my = (M[0][1] + M[1][1]) / 2; m.beam([mx, heightAt(mx, -my) - .3, -my], [mx, M[1][2], -my], .12, .12, [.55, .55, .57]); }
   for(const [sx, sy] of legs){ const x = cx + sx * hb, y = cy + sy * hb; BOXES.push([x - .5, -y - .5, x + .5, -y + .5]); }
@@ -631,12 +1930,12 @@ const GRIP = {[POWDER]:[.75, .07], [TRAIL]:[.95, .028], [ICE]:[.16, .012], [WATE
 const sled = {p:[0, 0, 0], v:[0, 0, 0], q:[0, 0, 0, 1], w:[0, 0, 0], steer:0, lean:0, rpm:1600, comp:CONTACTS.map(() => 0), ground:0, hull:0, air:0, rev:false, upsideDown:0, speed:0, fwd:0, last:null};
 function placeAt(x, z, dx, dz){
   sled.p = [x, heightAt(x, z) + .55, z]; sled.v = [0, 0, 0]; sled.w = [0, 0, 0];
-  sled.q = qaxis([0, 1, 0], Math.atan2(dx, dz)); sled.rev = false; sled.air = 0; sled.upsideDown = 0; sled.last = null; sled.lean = 0; endFall();
+  sled.q = qaxis([0, 1, 0], Math.atan2(dx, dz)); sled.rev = false; sled.air = 0; sled.upsideDown = 0; sled.last = null; sled.lean = 0; endFall(); if(QUAD) quadReset();
 }
 function placeOnTrail(i){ const p = TRAILPTS[i], f = dot([p.dx, 0, p.dz], qrot(sled.q, [0, 0, 1])) < 0 ? -1 : 1; placeAt(p.x, p.z, p.dx * f, p.dz * f); }      // facing the way you were going
 // You start out front of the cabin, beside the path down from the porch steps, facing away down toward the road (cabin's map: x east, y north)
 const START = {at:[.6, -14], facing:[0, -1]};
-function placeAtStart(){ if(startAt === 'lookout'){ placeAtLookout(); snapCam(); return; } if(startAt === 'shack'){ placeAtShack(); snapCam(); return; } placeAt(START.at[0], -START.at[1], START.facing[0], -START.facing[1]); introT = 0; introOn = true; armed = false; lookArmed = true; }
+function placeAtStart(){ AT[startAt](); }      // where: the AT table, by the cabin's question further down
 const input = {throttle:0, brake:0, steer:0};
 const blowOff = v => 1.4 * Math.asinh(v / 1.4);      // a shock's valves open on a hard hit: damping eases off above about 1.4 m/s, so a big landing doesn't spike
 let landed = 0;      // how hard the last landing was, for the thump
@@ -656,7 +1955,7 @@ function step(dt){
   // rolling back without reverse picked: the brake holds; in reverse, letting go of the key lets the track drag you to a stop
   const braking = s.rev ? (input.brake ? 0 : .35) : input.brake;
   for(let n = 0; n < CONTACTS.length; n++){
-    const c = CONTACTS[n], a = add(add(add(s.p, mul(R, c.o[0])), mul(U, c.o[1])), mul(F, c.o[2])), sf = surfaceAt(a[0], a[2]), h = heightAt(a[0], a[2]) - (sf === POWDER ? POWDER_SINK : sf === WATER ? .55 : 0);      // powder gives under you; water lets you right in
+    const c = CONTACTS[n], a = add(add(add(s.p, mul(R, c.o[0])), mul(U, c.o[1])), mul(F, c.o[2])), sf = SUMMER ? wetSurface(a[0], a[2]) : surfaceAt(a[0], a[2]), h = heightAt(a[0], a[2]) - (sf === POWDER ? POWDER_SINK : sf === WATER ? .55 : 0);      // powder gives under you; water lets you right in
     const ng = normalAt(a[0], a[2]), up = dot(U, ng);      // springs only work when the sled is roughly on its bottom
     if(up < .35){ s.comp[n] = 0; continue; }
     const dist = (a[1] - h) / U[1]; s.comp[n] = Math.max(0, REST - dist); if(dist >= REST) continue;
@@ -674,7 +1973,7 @@ function step(dt){
   }
   // the snow under the hull is a deep cushion: a big landing pushes the sled in up to 25 cm before it firms up
   for(const o of HULL){      // the solid body against the snow
-    const a = add(add(add(s.p, mul(R, o[0])), mul(U, o[1])), mul(F, o[2])), sfh = surfaceAt(a[0], a[2]), soft = sfh === POWDER || sfh === WATER, h = heightAt(a[0], a[2]) - (sfh === WATER ? .7 : soft ? POWDER_SINK * 1.5 : 0); if(a[1] >= h) continue;
+    const a = add(add(add(s.p, mul(R, o[0])), mul(U, o[1])), mul(F, o[2])), sfh = SUMMER ? wetSurface(a[0], a[2]) : surfaceAt(a[0], a[2]), soft = sfh === POWDER || sfh === WATER, h = heightAt(a[0], a[2]) - (sfh === WATER ? .7 : soft ? POWDER_SINK * 1.5 : 0); if(a[1] >= h) continue;
     hull++; const ng = normalAt(a[0], a[2]), depth = (h - a[1]) * ng[1], r = sub(a, s.p), vc = add(s.v, cross(s.w, r)), vn = dot(vc, ng);
     const fn = Math.max(0, (soft ? 6000 : 9000) * depth + 60000 * Math.max(0, depth - .25) ** 1.5 * 10 - 2200 * blowOff(vn)), vt = sub(vc, mul(ng, vn)), vtl = len(vt), ft = vtl > 1e-4 ? mul(vt, -Math.min(1400 * vtl, .55 * fn) / vtl) : [0, 0, 0];
     const f = add(mul(ng, fn), ft); force = add(force, f); torque = add(torque, cross(r, f));
@@ -719,6 +2018,8 @@ function step(dt){
     const px = d > 1e-3 ? qx : nx ? (nx < 0 ? b[0] : b[2]) : s.p[0], pz = d > 1e-3 ? qz : nz ? (nz < 0 ? b[1] : b[3]) : s.p[2]; s.p[0] = px + nx * m; s.p[2] = pz + nz * m;
     const vn = s.v[0] * nx + s.v[2] * nz; if(vn < 0){ s.v[0] -= nx * vn * 1.4; s.v[2] -= nz * vn * 1.4; s.w = mul(s.w, .6); if(vn < -3) landed = Math.max(landed, -vn * .8); }
   }
+  creekSled(s);      // the gorge's rock walls and the boulders of the choke
+  pondSled(s);      // the pond: its snags, the lodge, the dam, the fallen trees and the deadfall
   s.p[0] = clamp(s.p[0], X0 + 20, X0 + (NC - 1) * CELL - 20); s.p[2] = clamp(s.p[2], Z0 + 20, Z0 + (NR - 1) * CELL - 20);
   const floor = heightAt(s.p[0], s.p[2]) - .3; if(s.p[1] < floor){ s.p[1] = floor; if(s.v[1] < 0) s.v[1] = 0; }      // a last safety net only
   // rolled over and stuck: set it back on its skis after a moment
@@ -729,6 +2030,261 @@ function step(dt){
   s.rpm += (want - s.rpm) * Math.min(1, dt * (want > s.rpm ? 5 : 2.2));
 }
 const add4 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3]];
+// ---- Summer: the quad (?season=summer), a 450 with rear-wheel drive and a solid rear axle, and you on it in the green jacket. Its own
+// rigid body on four wheels with real suspension travel (9 cm up, 7 cm down, S/quad/for_ride.md), tyres that grip by how fast they
+// slide (the sled's way) and share that grip between driving and turning, and one rear axle that spins as a whole: both rear wheels turn
+// together, so in a tight turn they scrub and it pushes straight on until throttle (or the brake) breaks the back loose. It moves `sled`
+// (where you are, how fast, which way up), so the camera, the map, the cabin's questions, the cliff and the park all work as they do.
+// Axes as on the sled: y up, z forward, +x the rider's left. Model origin: on the ground midway between the axles; the body's middle is
+// QD.cg above it. Every number the tuning panel moves is in QT, read every step.
+const QD = {mass:280, rider:80, I:[115, 100, 58], cg:[0, .5, 0], assist:1, up:.09, down:.07, lock:.593, rr:.255, axleI:1.3, fmax:2300,
+  kF:7000, kR:8500, cF:700, cR:850, rebound:3, roll:3000};      // 200 kg of quad and 80 of you; springs (N/m), dampers (N s/m), the rear axle's stiffness against rolling
+const QWH = [[.4, .268, .6, .268], [-.4, .268, .6, .268], [.405, .255, -.6, .255], [-.405, .255, -.6, .255]];      // FL, FR, RL, RR: hub x, y at rest, z, tyre radius
+QD.pre = (() => { const a = QD.cg[2] - QWH[2][2], b = QWH[0][2] - QD.cg[2], W = QD.mass * G; return [W * a / (a + b) / 2, W * b / (a + b) / 2]; })();      // each spring's share of the weight at rest
+// what can't go into the ground: skid plate, bumpers, fenders, bars, your head and shoulders, the tyres' outsides (a crash slides and settles)
+const QHULL = [[0, .2, .35], [0, .2, -.35], [.22, .36, .93], [-.22, .36, .93], [.3, .45, -.92], [-.3, .45, -.92], [.5, .72, .6], [-.5, .72, .6], [.5, .74, -.6], [-.5, .74, -.6],
+  [.42, 1.08, .32], [-.42, 1.08, .32], [0, 1.9, -.2], [.24, 1.55, -.15], [-.24, 1.55, -.15], [.56, .27, .6], [-.56, .27, .6], [.56, .27, -.6], [-.56, .27, -.6]].map(p => [p[0], p[1] - QD.cg[1], p[2] - QD.cg[2]]);
+// summer ground (the surface codes): grass and meadow, dirt trail, lake water, creek water: [grip, rolling drag]
+const QGRIP = {0:[.72, .035], 1:[.86, .022], 2:[.42, .3], 3:[.46, .28]};
+// The tuning (panel: ?debug=1 or ?tune=1). Each is a plain multiplier except power (kW at the rear wheels) and top speed (km/h)
+const QT_DEF = {power:22, top:75, gripF:1, gripR:1, slide:1, steer:1, stiff:1, damp:1, shift:1, jump:1, grav:1};
+const QT_UI = [['power', 'Power', 8, 45, 1, ' kW'], ['top', 'Top speed', 30, 120, 1, ' km/h'], ['gripF', 'Front grip', .4, 1.6, .05], ['gripR', 'Rear grip', .4, 1.6, .05],
+  ['slide', 'Slide', 0, 2, .05], ['steer', 'Steering', .4, 1.6, .05], ['stiff', 'Suspension stiffness', .5, 2, .05], ['damp', 'Damping', .3, 2.5, .05],
+  ['shift', 'Weight shift', 0, 2, .05], ['jump', 'Jump', .3, 2.5, .05], ['grav', 'Gravity feel', .5, 1.5, .05]];
+const QT = {...QT_DEF};
+try { const o = JSON.parse(localStorage.quadTune || '{}'); for(const [k, , a, b] of QT_UI) if(Number.isFinite(o[k])) QT[k] = clamp(o[k], a, b); } catch {}
+const quad = {rise:[0, 0, 0, 0], N:[0, 0, 0, 0], roll:[0, 0], spin:[0, 0], w:0, axle:0, shift:0, slip:0, depth:0, bog:0, dry:null, dryAt:-9};
+function quadReset(){ const q = quad; q.rise.fill(0); q.N.fill(0); q.spin.fill(0); q.w = 0; q.shift = 0; q.slip = 0; q.depth = 0; q.bog = 0; }
+// How deep the water is under a wheel: the summer world's depths (DEPTH, in cm per cell; waterDepth reads them a cell at a time), here
+// blended from cell to cell so a bank is a slope rather than a step. Nothing on a bridge or in the stunt park; the remote creek's gully its own.
+function quadDepth(x, z){
+  if(!DEPTH || BRCELL && bridgeAt(x, z) || STUNT && inStunt(x, z)) return 0;
+  if(CREEK && inCreek(x, z)) return CREEK.wd ? CREEK.wd[creekCell(x, z)] : 0;
+  if(POND?.wd && inPond(x, z)) return POND.wd[pondCell(x, z)];
+  const gx = clamp((x - X0) / CELL, 0, NC - 1.0001), gz = clamp((z - Z0) / CELL, 0, NR - 1.0001), i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j, k = j * NC + i;
+  return mix(mix(DEPTH[k], DEPTH[k + 1], fx), mix(DEPTH[k + NC], DEPTH[k + NC + 1], fx), fz) / 100;
+}
+const quadSink = (x, z) => POND?.wd && inPond(x, z) || CREEK?.wd && inCreek(x, z) ? 0 : quadDepth(x, z);      // how far the bed lies under what's drawn: the pond's mesh and the gully's are their beds already
+function quadStep(dt){
+  if(fall && fall.dunk) return;      // the lake has you: dunkTick moves the quad
+  const s = sled, q = quad, T = QT, R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]), g = G * T.grav, M = QD.mass, rr = QD.rr;
+  let force = [0, -g * M, 0], torque = [0, 0, 0], ground = 0, hull = 0;
+  const vf0 = dot(s.v, F), speed = Math.hypot(s.v[0], s.v[2]);
+  // steering: the full 34 degrees standing still, less as the speed builds
+  // and once the back steps out the bars follow it a little, the way your hands would (so a slide holds instead of spinning you round)
+  const vs0 = dot(s.v, R), slideA = speed > 3 && Math.abs(vf0) > .5 ? Math.atan2(vs0, Math.abs(vf0)) * Math.sign(vf0) : 0;
+  const target = clamp(-input.steer * QD.lock * Math.min(1, T.steer) / (1 + speed / (5 * T.steer)) + QD.assist * slideA * (.6 + .4 * input.throttle), -QD.lock, QD.lock);
+  s.steer += (target - s.steer) * Math.min(1, dt * 9);
+  // reverse, as on the sled: hold the brake when stopped; throttle takes it out again
+  if(input.brake > .5 && Math.abs(vf0) < .6 && input.throttle < .1) s.revTimer = (s.revTimer || 0) + dt; else s.revTimer = 0;
+  if(s.revTimer > .4) s.rev = true; if(input.throttle > .1) s.rev = false;
+  const braking = s.rev ? (input.brake ? 0 : .35) : input.brake;
+  q.shift += (clamp(input.lean || 0, -1, 1) - q.shift) * Math.min(1, dt * 7);      // your weight: back (+) or forward (-)
+  // the wheels: where each hub sits at rest, and how far the ground pushes it up from there
+  const C = [], fh = norm2([F[0], F[2]]);      // straight ahead, level
+  for(let n = 0; n < 4; n++){
+    const w = QWH[n], c = add(add(add(s.p, mul(R, w[0] - QD.cg[0])), mul(U, w[1] - QD.cg[1])), mul(F, w[2] - QD.cg[2]));
+    const sf = wetSurface(c[0], c[2]), dep = quadDepth(c[0], c[2]), h = heightAt(c[0], c[2]) - quadSink(c[0], c[2]);
+    let ng = normalAt(c[0], c[2]), dn = (c[1] - h) * ng[1];      // a round tyre: it touches when the hub is a radius off the ground, at any pitch
+    for(const o of [-.7, .7]){      // ...and in a dip or against a bank the nearest ground may be ahead or behind: then it pushes from there, out along the line to the hub
+      const ox = c[0] + fh[0] * o * w[3], oz = c[2] + fh[1] * o * w[3], d = [c[0] - ox, c[1] - heightAt(ox, oz) + quadSink(ox, oz), c[2] - oz], L = len(d);
+      if(L < dn - .005 && L > .05){ dn = L; ng = mul(d, 1 / L); } }
+    const up = dot(U, ng), x = (w[3] - dn) / Math.max(up, .3);      // the spring takes that along its own axis
+    C.push({n, c, sf, dep, ng, up, dn, x, fs:0}); q.rise[n] = clamp(x, -QD.down, QD.up);
+  }
+  const pre = [QD.pre[0] * T.grav, QD.pre[1] * T.grav], rear = [];
+  for(const c of C){
+    const n = c.n, fr = n < 2, x = c.x; if(c.up < .3 || x <= -QD.down) continue;
+    const pc = sub(c.c, mul(c.ng, Math.min(c.dn, QWH[n][3]))), r = sub(pc, s.p), vc = add(s.v, cross(s.w, r)), vn = dot(vc, c.ng) / Math.max(c.up, .3), xs = Math.min(x, QD.up), cd = (fr ? QD.cF : QD.cR) * T.damp;      // vn: how fast the spring extends (- closing), against the ground, not the air: riding along nose-high isn't a compression
+    let fs = pre[fr ? 0 : 1] + (fr ? QD.kF : QD.kR) * T.stiff * xs;
+    if(x > .06) fs += 6.5e6 * (xs - .06) ** 2 * (vn < 0 ? 1 : .3);      // the bump rubber, the last 3 cm: it soaks a hit up and gives little of it back
+    if(x > QD.up) fs += (40000 * (x - QD.up) - 2000 * Math.min(0, vn)) * (vn < 0 ? 1 : .3);      // past it the frame and the tyre: hard, but damped (and the hull takes the rest)
+    if(!fr) fs += QD.roll * T.stiff * (xs - clamp(C[n ^ 1].x, -QD.down, QD.up));      // one solid axle: the other rear wheel's travel is this one's too
+    fs -= vn > 0 ? cd * QD.rebound / T.jump * vn : cd * blowOff(vn);      // more damping out than in; Jump lets the springs give back more
+    fs = clamp(fs, 0, 9000) * smooth(.3, .6, c.up) / Math.max(c.up, .3); if(fs <= 0) continue;      // the ground pushes square to itself (a bank's push isn't along the spring): as hard as it takes to give the spring its share
+    const [mu0, drag] = QGRIP[c.sf] || QGRIP[0], mu = mu0 * (fr ? .9 * T.gripF : T.gripR);      // the front a little less: at the limit it pushes
+    const dirF = fr ? add(mul(F, Math.cos(s.steer)), mul(R, Math.sin(s.steer))) : F, fwd = norm(sub(dirF, mul(c.ng, dot(dirF, c.ng)))), side = cross(c.ng, fwd), vf = dot(vc, fwd), vs = dot(vc, side);
+    Object.assign(c, {fs, pc, r, fwd, side, vf, vs, mu, drag, Fy:-vs * Math.min(4000, (fr ? 9 : 11) * fs / Math.max(Math.abs(vf), 2.5))});      // sideways: by slip angle, firm at walking pace
+    if(fr){ c.Fx = -fs * drag * vf / (Math.abs(vf) + .4) - vf * 2; if(braking) c.Fx -= clamp(vf * 1500, -mu * fs * .8 * braking, mu * fs * .8 * braking); }      // rolling free; the front brakes
+    else { c.C = Math.min(5000, 11 * fs / Math.max(Math.abs(vf), 2.5)); rear.push(c); }
+    ground++;
+  }
+  // the rear axle: the engine turns it, the brake holds it, the two tyres drag it toward the ground's speed. Solved implicitly (a hard
+  // landing can't make it ring); a tyre that's already sliding pulls with what it has
+  const vmax = T.top / 3.6, wr = q.w * rr, I = QD.axleI;
+  let Td = s.rev ? -input.brake * 300 * clamp(3 + wr, 0, 1) : input.throttle * Math.min(QD.fmax * rr, T.power * 1000 / Math.max(Math.abs(q.w), 1)) * clamp((vmax - wr) / 1.5, 0, 1);
+  if(rear.length && Td > 0){ const vg = rear.reduce((a, c) => a + c.vf, 0) / rear.length, free = 1.2 * (.4 + .6 * T.slide); Td *= clamp(1 - (wr - vg - free) / 2, 0, 1); }      // the belt slips once the tyres spin well past the ground (more with Slide), so full throttle roosts and slides but doesn't just burn out
+  if(q.bog > 0) Td *= .15;      // drowning
+  const flying = !rear.length; if(flying) Td *= .5;      // off the ground the engine hits its limiter sooner: half the shove into the axle
+  const nR = norm(add(C[2].ng, C[3].ng)), relP = Math.asin(clamp(dot(F, nR), -1, 1)), tgt = .45 * Math.min(1.3, T.shift);      // nose up against the ground under the back wheels; the wheelie you aim for (26 degrees)
+  if(q.shift > 0 && relP > tgt) Td *= clamp(1 - (relP - tgt) / .2, .1, 1);      // past it you ease off the gas, as anyone would
+  if(!s.rev && input.throttle < .05 && wr > 1.5) Td -= Math.min(45, q.w * .7);      // engine braking, once the clutch is in
+  const Tb = braking * 700, cap = (c, sl) => c.mu * c.fs * (1 - .2 * T.slide * (.3 + .7 * input.throttle) * smooth(.4, 2.5, Math.hypot(c.vs, sl)) * smooth(1.5, 5, Math.abs(c.vf)));      // grip once it's sliding (most on the throttle): Slide is how much it lets go. Crawling up a bank it digs in instead
+  const sat = new Set(); let wN = q.w;
+  for(let pass = 0; pass < 2; pass++){
+    let A = I / dt, B = I / dt * q.w + Td;
+    for(const c of rear) if(sat.has(c)) B -= rr * c.Fx; else { A += rr * rr * c.C; B += rr * c.C * c.vf; }
+    wN = B / A; if(Tb){ if(Math.abs(wN) * A <= Tb) wN = 0; else wN -= Math.sign(wN) * Tb / A; }
+    if(pass) break;
+    for(const c of rear){ const sl = wN * rr - c.vf, Fx = c.C * sl, m = Math.hypot(Fx, c.Fy), k = cap(c, sl); if(m > k){ sat.add(c); c.Fx = Fx * k / m; } }
+    if(!sat.size) break;
+  }
+  q.slip = 0;
+  for(const c of rear){ const sl = wN * rr - c.vf; let Fx = c.C * sl, Fy = c.Fy; const m = Math.hypot(Fx, Fy), k = cap(c, sl); if(m > k){ Fx *= k / m; Fy *= k / m; }
+    c.Fx = Fx - c.fs * c.drag * c.vf / (Math.abs(c.vf) + .4); c.Fy = Fy; q.slip = Math.max(q.slip, Math.hypot(c.vs, sl)); }
+  for(const c of C) if(c.fs && c.n < 2){ const m = Math.hypot(c.Fx, c.Fy), k = c.mu * c.fs; if(m > k){ c.Fx *= k / m; c.Fy *= k / m; } }
+  for(const c of C){ q.N[c.n] = c.fs; if(!c.fs) continue; const f = add(add(mul(c.ng, c.fs), mul(c.side, c.Fy)), mul(c.fwd, c.Fx)); force = add(force, f); torque = add(torque, cross(c.r, f));
+    if(c.n < 2) q.spin[c.n] = c.vf; }
+  torque = madd(torque, R, -I * (wN - q.w) / dt * (flying ? .35 : 1)); q.w = wN; q.axle += q.w * dt;      // what spins the axle up turns the body the other way: throttle in the air lifts the nose, the brake drops it
+  for(let n = 0; n < 2; n++){ q.roll[n] += q.spin[n] * dt; if(!C[n].fs) q.spin[n] *= 1 - dt * .4; }
+  // the solid body against the ground
+  for(const o of QHULL){
+    const a = add(add(add(s.p, mul(R, o[0])), mul(U, o[1])), mul(F, o[2])), h = heightAt(a[0], a[2]) - quadSink(a[0], a[2]); if(a[1] >= h) continue;
+    hull++; const ng = normalAt(a[0], a[2]), depth = (h - a[1]) * ng[1], r = sub(a, s.p), vc = add(s.v, cross(s.w, r)), vn = dot(vc, ng);
+    const fn = Math.max(0, 9000 * depth + 600000 * Math.max(0, depth - .2) ** 1.5 - 2200 * blowOff(vn)), vt = sub(vc, mul(ng, vn)), vtl = len(vt), ft = vtl > 1e-4 ? mul(vt, -Math.min(1400 * vtl, .55 * fn) / vtl) : [0, 0, 0];
+    const f = add(mul(ng, fn), ft); force = add(force, f); torque = add(torque, cross(r, f)); if(vn < -4) landed = Math.max(landed, -vn * .7);
+  }
+  // you: your weight back or forward over the axles; leaning back on the throttle you pull the front up and hold it there with the
+  // throttle, as a rider does (let go of either and it comes down); in a turn you lean in, as on the sled
+  const pitch = Math.asin(clamp(F[1], -1, 1));
+  if(ground){ torque = madd(torque, R, -QD.rider * g * .2 * T.shift * q.shift);
+    if(q.shift > 0 && !s.rev && (C[2].fs || C[3].fs)){ const up = -dot(s.w, R);      // a wheelie: you pull it up and ride the throttle to hold it near tgt (26 degrees)
+      const hold = .7 * M * g * Math.max(0, -QWH[2][2] * Math.cos(pitch) - (QD.cg[1] - QWH[2][1]) * Math.sin(pitch));      // what the weight ahead of the rear axle pulls down with: you carry that, the throttle balances the rest
+      torque = madd(torque, R, clamp(-hold + 3000 * (relP - tgt) + 1300 * up, -2400, 2400) * q.shift * input.throttle * Math.min(1, T.shift)); } }
+  else if(!hull) torque = madd(torque, R, -130 * T.shift * q.shift);
+  if(ground >= 2){ const pull = dot(cross(s.w, s.v), R) / 6; s.leanWant = clamp(Math.abs(pull) > Math.abs(input.steer) * .8 ? pull : -input.steer * .8 * Math.min(1, s.speed / 6), -1, 1); } else s.leanWant = 0;
+  s.lean += ((s.leanWant || 0) - s.lean) * Math.min(1, dt * 5);
+  if(ground >= 2){ torque = madd(torque, F, -s.lean * 450 * T.shift); torque = madd(torque, F, -dot(s.w, F) * 60); }
+  if(ground && ground < 4 && !hull){ torque = madd(torque, R, -dot(s.w, R) * 160 * (1 - Math.min(1, Math.abs(q.shift)))); torque = madd(torque, F, -dot(s.w, F) * 220); }      // landing on two wheels, your arms and legs soak up the slap down onto the other two
+  if(ground || hull){      // and when it's going over, you throw your weight against it: back when the nose digs in, forward when it rears up past
+    const nG = normalAt(s.p[0], s.p[2]), rp = Math.asin(clamp(dot(F, nG), -1, 1)), rl = Math.asin(clamp(dot(R, nG), -1, 1));      // a wheelie (unless you're leaning back), to the high side when it tips onto two wheels
+    if(rp < -.3 && q.shift > -.3) torque = madd(torque, R, (rp + .3) * 2500);
+    if(rp > .75 && q.shift < .5) torque = madd(torque, R, (rp - .75) * 2500);
+    if(Math.abs(rl) > .35) torque = madd(torque, F, dot(cross(U, nG), F) * 2000 * smooth(.35, .7, Math.abs(rl))); }
+  force = madd(force, s.v, -.45 * len(s.v));      // air
+  if(!ground && !hull){      // in the air: steering tips you a little, and the nose follows the arc a little, so a clean jump lands clean
+    s.air += dt; torque = madd(torque, F, input.steer * 40);
+    const vl = len(s.v); if(vl > 4){ const ax = cross(F, mul(s.v, 1 / vl)); torque = madd(torque, R, dot(ax, R) * 300 * Math.min(1, vl / 12)); torque = madd(torque, R, -dot(s.w, R) * 80); }
+    // and it rights itself a little toward the ground it's about to land on (less the more you throw your weight about), so a whoop
+    // that kicks the back up doesn't land it on its nose
+    const ah = [s.p[0] + s.v[0] * .25, s.p[2] + s.v[2] * .25], nl = norm(add(normalAt(s.p[0], s.p[2]), normalAt(ah[0], ah[1]))), er = cross(U, nl), kr = 420 * (1 - .8 * Math.min(1, Math.abs(q.shift))) * Math.min(1, s.air / .15);
+    torque = madd(torque, R, dot(er, R) * kr); torque = madd(torque, F, dot(er, F) * kr * .6);
+  } else { if(s.air > .35) landed = Math.max(landed, -s.lastVy || 0); s.air = 0; }
+  // water: it drags, and past the hubs it bogs down (checkWater puts you back on dry ground). Shallow, it hardly drags at all: up to
+  // 12 cm about a fifth of what it did, rising to all of it by 27 cm, where the hubs go under
+  q.depth = quadDepth(s.p[0], s.p[2]);
+  if(q.depth > .02 && ground){ force = madd(force, [s.v[0], 0, s.v[2]], -(250 + 3000 * q.depth) * mix(.22, 1, smooth(.12, .27, q.depth))); }
+  q.bog = q.depth > .27 && ground >= 2 ? q.bog + dt : Math.max(0, q.bog - dt * 2);
+  const shallow = POND?.wd && inPond(s.p[0], s.p[2]) ? .2 : 0;      // round the pond the creek runs shallow all the way: there that counts as the shore
+  if(ground >= 3 && C.every(c => c.dep <= shallow) && clock - q.dryAt > .2){ q.dryAt = clock; q.dry = [s.p[0], s.p[2]]; }
+  s.lastVy = s.v[1]; s.ground = ground; s.hull = hull; s.speed = speed; s.fwd = vf0;
+  s.v = madd(s.v, force, dt / M); s.p = madd(s.p, s.v, dt);
+  const tb = [dot(torque, R) / QD.I[0], dot(torque, U) / QD.I[1], dot(torque, F) / QD.I[2]];
+  s.w = madd(s.w, add(add(mul(R, tb[0]), mul(U, tb[1])), mul(F, tb[2])), dt); s.w = mul(s.w, 1 - dt * (hull ? 2.5 : ground ? .5 : .2));
+  s.q = qnorm(add4(s.q, qmul([...mul(s.w, .5 * dt), 0], s.q)));
+  // trees, the yard's boxes and the gully's rock, as for the sled
+  for(const o of hitList(s.p[0], s.p[2])){
+    const dx = s.p[0] - o.x, dz = s.p[2] - o.z; if(Math.abs(dx) > 3 || Math.abs(dz) > 3) continue; const d = Math.hypot(dx, dz), m = o.r + .8;
+    if(d < m && d > 1e-3){ const nx = dx / d, nz = dz / d; s.p[0] = o.x + nx * m; s.p[2] = o.z + nz * m; const vn = s.v[0] * nx + s.v[2] * nz;
+      if(vn < 0){ s.v[0] -= nx * vn * 1.4; s.v[2] -= nz * vn * 1.4; s.w = mul(s.w, .6); if(vn < -3) landed = Math.max(landed, -vn * .8); } }
+  }
+  for(const b of BOXES){
+    const qx = clamp(s.p[0], b[0], b[2]), qz = clamp(s.p[2], b[1], b[3]), dx = s.p[0] - qx, dz = s.p[2] - qz, d = Math.hypot(dx, dz), m = .8; if(d >= m) continue;
+    let nx, nz; if(d > 1e-3){ nx = dx / d; nz = dz / d; } else { const e = [s.p[0] - b[0], b[2] - s.p[0], s.p[2] - b[1], b[3] - s.p[2]], k = e.indexOf(Math.min(...e)); nx = [-1, 1, 0, 0][k]; nz = [0, 0, -1, 1][k]; }
+    const px = d > 1e-3 ? qx : nx ? (nx < 0 ? b[0] : b[2]) : s.p[0], pz = d > 1e-3 ? qz : nz ? (nz < 0 ? b[1] : b[3]) : s.p[2]; s.p[0] = px + nx * m; s.p[2] = pz + nz * m;
+    const vn = s.v[0] * nx + s.v[2] * nz; if(vn < 0){ s.v[0] -= nx * vn * 1.4; s.v[2] -= nz * vn * 1.4; s.w = mul(s.w, .6); if(vn < -3) landed = Math.max(landed, -vn * .8); }
+  }
+  creekSled(s);
+  s.p[0] = clamp(s.p[0], X0 + 20, X0 + (NC - 1) * CELL - 20); s.p[2] = clamp(s.p[2], Z0 + 20, Z0 + (NR - 1) * CELL - 20);
+  const floor = heightAt(s.p[0], s.p[2]) - .3; if(s.p[1] < floor){ s.p[1] = floor; if(s.v[1] < 0) s.v[1] = 0; }
+  if(U[1] < .3 && speed < 2.5) s.upsideDown += dt; else s.upsideDown = 0;      // rolled over: back on its wheels after a moment
+  if(s.upsideDown > 1.2){ const yaw = Math.atan2(F[0], F[2]); s.q = qaxis([0, 1, 0], yaw); s.p[1] = heightAt(s.p[0], s.p[2]) + .65; s.v = [0, 0, 0]; s.w = [0, 0, 0]; s.upsideDown = 0; quadReset(); }
+  // the engine: a centrifugal clutch and a belt, so the revs jump with the throttle and climb with the axle's speed (spinning the
+  // wheels or in the air they run up); bogging in deep water it struggles
+  const vr = clamp(Math.abs(q.w) * rr / vmax, 0, 1.15);
+  const want = s.rev ? 1340 + input.brake * 1400 : 1340 + input.throttle * (1500 + 2900 * vr) * (q.bog > 0 ? .45 : 1) + (1 - input.throttle) * (ground ? 1500 * Math.min(vr, 1) : 0);
+  s.rpm += (want - s.rpm) * Math.min(1, dt * (want > s.rpm ? 6 : 2.5));
+}
+// in the water past the hubs: it won't go, and after a moment you're back on the last dry ground, facing away from the water
+function quadWater(){
+  if(!fall && quad.depth > (POND?.wd && inPond(sled.p[0], sled.p[2]) ? .26 : .3) && surfaceAt(sled.p[0], sled.p[2]) === ICE) return startDunk();      // the lake is over the hubs at its edge: in you go (the pond shelves in gently over soft mud, so there as soon as it's over the hubs)
+  if(quad.bog < .9) return; const d = quad.dry;
+  if(d && Math.hypot(d[0] - sled.p[0], d[1] - sled.p[2]) < 60){ const dx = d[0] - sled.p[0], dz = d[1] - sled.p[2], l = Math.hypot(dx, dz) || 1; placeAt(d[0], d[1], dx / l, dz / l); }
+  else placeOnTrail(nearTrail(sled.p[0], sled.p[2]).i);
+  snapCam(); toast = {text:"Over the hubs. That's as deep as the quad goes.", until:clock + 3};
+}
+function quadTracks(){      // four tyre lines; the rear ones dig in when they spin
+  const s = sled, q = quad; followMarks(s.p[0], s.p[2]); if(!s.ground) return;
+  if(s.last && Math.hypot(s.p[0] - s.last[0], s.p[2] - s.last[2]) < .12) return; s.last = s.p.slice();
+  const R = qrot(s.q, [1, 0, 0]), F = qrot(s.q, [0, 0, 1]);
+  for(let n = 0; n < 4; n++) if(q.N[n] > 0){ const w = QWH[n], p = add(add(s.p, mul(R, w[0])), mul(F, w[2] - QD.cg[2])); press(p[0], p[2], .11, n < 2 ? 140 : 170 + Math.min(70, q.slip * 35)); }
+}
+const dustCol = () => { sprayCol = [.8, .87, .9]; };      // water
+function throwDust(dt){      // dust off the rear tyres when they spin or slide (bits of grass, a splash in the water), instead of the sled's snow; colours from summerSpray
+  const s = sled, q = quad, R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]), wet = q.depth > .03, kind = summerSpray(s.p[0], s.p[2]);
+  if(drip > 0 || fall && fall.dunk || wet) dustCol(); if(drip > 0) drip -= dt;
+  const on = (q.N[2] > 0 || q.N[3] > 0) && !skier.on, rate = on ? (Math.min(q.slip, 6) * 30 + input.throttle * Math.min(1, s.speed / 4) * 10 + (wet ? s.speed * 30 : 0)) * kind : 0;
+  if(drip > 0) for(let k = drip * 14 * dt + Math.random(); k >= 1 && spray.length < SPRAY; k--)      // back on the shore, both of you dripping
+    spray.push({p:add(add(add(s.p, mul(R, (Math.random() - .5) * 1.1)), mul(F, (Math.random() - .5) * 1.6)), mul(U, .1 + Math.random() * .9)), v:[0, -.3, 0], g:9, drag:0, life:.35 + Math.random() * .3, size:.5 + Math.random() * .5});
+  for(let k = rate * dt + Math.random(); k >= 1 && spray.length < SPRAY; k--){
+    const side = Math.random() < .5 ? -1 : 1, p = add(add(add(s.p, mul(F, -.85)), mul(R, side * .4)), mul(U, -.45));
+    const wv = wet ? 1 + Math.min(1.5, s.speed / 5) : 0;      // in the water: up higher and out wider, the faster the more
+    spray.push({p, v:add(add(mul(F, -(1 + Math.abs(s.fwd) * .25) * Math.random()), mul(U, .6 + Math.random() * 1.4 + wv * (1 + Math.random() * 1.6))), mul(R, side * Math.random() * (1.2 + wv * 1.3) + dot(s.v, R) * -.3)), life:.4 + Math.random() * .7 + wv * .25, size:1 + Math.random() * 1.6 + wv * .9});
+  }
+  if(wet && on && s.speed > 1.5) for(let k = s.speed * 14 * dt + Math.random(); k >= 1 && spray.length < SPRAY; k--){ const side = Math.random() < .5 ? -1 : 1;      // the bow wave off the front wheels, out to the sides
+    spray.push({p:add(add(add(s.p, mul(F, .75)), mul(R, side * .5)), mul(U, -.42)), v:add(add(mul(R, side * (1.2 + Math.random() * 1.8) * Math.min(1.6, s.speed / 4)), mul(U, .9 + Math.random() * 1.6)), mul(F, s.fwd * .35)), life:.45 + Math.random() * .4, size:1.1 + Math.random() * 1.4}); }
+  for(let i = spray.length - 1; i >= 0; i--){ const o = spray[i]; o.life -= dt; if(o.life <= 0){ spray.splice(i, 1); continue; } o.v[1] -= (o.g ?? (wet ? 6 : 1.5)) * dt; o.v = mul(o.v, 1 - (o.drag ?? 2.2) * dt); o.p = madd(o.p, o.v, dt); }
+}
+
+// ---- Into the lake on the quad: the cliff gag's timing, wet. It noses in with a splash and goes under while the camera stays at the
+// surface; the engine drowns, a scream glugs up from under the water, a big bubble, a pause, one last small one, and he's back on the
+// shore, facing away, dripping. Any key or tap skips it. Fords and creeks keep their bog-down; this is only the lake, over the hubs at its
+// edge. The sounds are the owner's picks (sounds/README.md), timed as in their reference mix from the splash on; nothing is synthesised
+const DUNK_LINES = ["Turns out the quad doesn't float.", 'Lake 1, quad 0.', "I'll be picking pondweed out of this toque for a week."];
+const DUNK_CUES = [[0, 'splash'], [.18, 'engine-drown'], [.6, 'scream-under'], [.6, 'glug'], [3.35, 'bubble-big'], [4.25, 'bubble-last']];      // [seconds after the splash, sound]
+const DUNK_BURSTS = [[.9, 2, .45], [1.45, 1, .4], [1.95, 2, .5], [2.55, 1, .4], [3.05, 1, .45], [3.35, 4, 1.2], [4.25, 1, .55]];      // [when, how many bubbles, how big]: glugs, the big one, a pause, the last small one
+const DUNK_END = 4.6, DUNK_SOUNDS = DUNK_CUES.map(c => c[1]);
+let drip = 0;
+function startDunk(){
+  const s = sled, F = qrot(s.q, [0, 0, 1]), d = norm2([F[0], F[2]]), lvl = heightAt(s.p[0], s.p[2]) + (POND?.wd && inPond(s.p[0], s.p[2]) ? quadDepth(s.p[0], s.p[2]) : 0), sp = Math.max(2, Math.min(8, Math.hypot(s.v[0], s.v[2])));
+  const spot = [s.p[0] + d[0] * sp * .45, lvl, s.p[2] + d[1] * sp * .45];
+  fall = {t:0, scream:null, ledge:null, dunk:{p0:[...s.p], d, sp, spot, yaw:Math.atan2(F[0], F[2]), next:0, cue:0, skip:false, snd:[]}};
+  if(camMode){ const eye = [spot[0] - d[0] * 5, lvl + 1.4, spot[2] - d[1] * 5]; cam.p = eye; }      // from his eyes: step back to the bank and watch
+  cam.look = [spot[0], lvl + .3, spot[2]];
+  for(let i = 0; i < 90 && spray.length < SPRAY; i++){ const a = Math.random() * Math.PI * 2, r = Math.random();      // the splash
+    spray.push({p:[s.p[0] + d[0] * .9 + Math.cos(a) * r * .6, lvl + .1, s.p[2] + d[1] * .9 + Math.sin(a) * r * .6], v:[Math.cos(a) * (1 + r * 2.5) + d[0] * sp * .3, 2.5 + Math.random() * 4.5, Math.sin(a) * (1 + r * 2.5) + d[1] * sp * .3], g:9, drag:.6, life:.7 + Math.random() * .6, size:1.2 + Math.random() * 1.8}); }
+  dunkRings(spot, 1.4, 1.2);
+}
+// if scream-under.wav is ever missing: the ride's own scream, slowed, low-passed and wobbling. Still the real recording, nothing made up
+function muffled(n, dur){
+  if(!SND[n]) return null; const src = ears.createBufferSource(), lp = ears.createBiquadFilter(), g = ears.createGain(), T = ears.currentTime, N = 48, rate = new Float32Array(N), gain = new Float32Array(N);
+  for(let i = 0; i < N; i++){ const x = i / (N - 1) * dur; rate[i] = .6 + .07 * Math.sin(x * 8.5) + .03 * Math.sin(x * 21); gain[i] = SND[n].vol * (.8 + .2 * Math.sin(x * 15)) * clamp((dur - x) / .9, 0, 1); }
+  src.buffer = SND[n].buf; lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 5; src.connect(lp); lp.connect(g); g.connect(master);
+  src.playbackRate.setValueCurveAtTime(rate, T, dur); g.gain.setValueCurveAtTime(gain, T, dur); src.start(T, .1); src.stop(T + dur); return src;
+}
+function dunkRings(c, r0, k){ for(let i = 0; i < 26 && spray.length < SPRAY; i++){ const a = i / 26 * Math.PI * 2; spray.push({p:[c[0] + Math.cos(a) * r0 * .3, c[1] + .03, c[2] + Math.sin(a) * r0 * .3], v:[Math.cos(a) * 1.3 * k, 0, Math.sin(a) * 1.3 * k], g:0, drag:1.4, life:1.1, size:.7}); } }
+function dunkTick(dt){
+  const f = fall, D = f.dunk, s = sled; f.t += dt; const t = f.t;
+  // under it goes: a short glide, nose first, and down out of sight below the surface
+  const glide = D.sp * .45 * (1 - Math.exp(-t * 2.5)), down = 1.9 * smooth(0, 1.2, t);
+  s.p = [D.p0[0] + D.d[0] * glide, D.p0[1] - down, D.p0[2] + D.d[1] * glide]; s.v = [0, 0, 0]; s.w = [0, 0, 0];
+  s.q = qmul(qaxis([0, 1, 0], D.yaw), qaxis([1, 0, 0], .75 * smooth(0, .7, t))); quad.w *= Math.exp(-dt * 4);
+  while(D.cue < DUNK_CUES.length && t >= DUNK_CUES[D.cue][0]){ const n = DUNK_CUES[D.cue++][1];      // the sounds, on the game's clock
+    if(!ears) continue; if(n === 'scream-under' && !SND[n]) fall.scream = muffled('scream', 2.7); else D.snd.push(playOnce(n, 1)); }
+  while(D.next < DUNK_BURSTS.length && t >= DUNK_BURSTS[D.next][0]){ const [, n, b] = DUNK_BURSTS[D.next++];
+    for(let i = 0; i < n && spray.length < SPRAY; i++) spray.push({p:[D.spot[0] + (Math.random() - .5) * .9, D.spot[1] + .02, D.spot[2] + (Math.random() - .5) * .9], v:[0, .5 + Math.random() * .6, 0], g:2.2, drag:1, life:.28 + Math.random() * .15, size:1.6 * b + Math.random() * b});
+    dunkRings(D.spot, .5 + b * .4, .45 + b * .35); }
+  if(!D.skip){ const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; if(t > .4 && pads.some(p => p.buttons.some(b => b.pressed))) D.skip = true; }
+  if(D.skip && t > .4 || t >= DUNK_END) endDunk();
+}
+// back on the shore: where you were last on dry ground (or the nearest trail), turned away from the water, on the quad, dripping
+function endDunk(){
+  const D = fall.dunk; for(const n of D.snd) try { n?.stop(); } catch {} endFall();
+  const d = quad.dry; if(d && Math.hypot(d[0] - D.p0[0], d[1] - D.p0[2]) < 60){ const dx = d[0] - D.p0[0], dz = d[1] - D.p0[2], l = Math.hypot(dx, dz) || 1; placeAt(d[0], d[1], dx / l, dz / l); }
+  else placeOnTrail(nearTrail(D.p0[0], D.p0[2]).i);
+  snapCam(); drip = 3; toast = {text:DUNK_LINES[Math.floor(Math.random() * DUNK_LINES.length)], until:clock + 3};
+}
+for(const ev of ['keydown', 'pointerdown']) addEventListener(ev, () => { if(fall && fall.dunk) fall.dunk.skip = true; });
 
 // ---- Track marks: a 256 m square of texture around you that the skis and track press into. When you near its edge it moves
 // along by 64 m, keeping what's still inside, so the marks behind you stay for a while.
@@ -755,6 +2311,7 @@ function flushMarks(){
   gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0); gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
 }
 function leaveTracks(){
+  if(QUAD) return quadTracks();
   const s = sled; followMarks(s.p[0], s.p[2]); if(!s.ground) return; const R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]);
   if(s.last && Math.hypot(s.p[0] - s.last[0], s.p[2] - s.last[2]) < .15) return; s.last = s.p.slice();
   const at = (x, z) => add(add(s.p, mul(R, x)), mul(F, z));
@@ -771,9 +2328,12 @@ const FLAKES = 900; let flakeVao; {
 const SPRAY = 400, spray = []; const sprayData = new Float32Array(SPRAY * 4), sprayVao = gl.createVertexArray(), sprayBuf = gl.createBuffer();
 gl.bindVertexArray(sprayVao); gl.bindBuffer(gl.ARRAY_BUFFER, sprayBuf); gl.bufferData(gl.ARRAY_BUFFER, sprayData.byteLength, gl.DYNAMIC_DRAW);
 gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 16, 12); gl.bindVertexArray(null);
+let sprayCol = [.6, .52, .4];
+function summerSpray(x, z){ const sf = wetSurface(x, z); sprayCol = sf === WATER ? [.8, .87, .9] : sf === POWDER ? [.4, .44, .27] : [.62, .53, .4]; return sf === WATER ? 1.3 : sf === POWDER ? .45 : 1.3; }      // dust off the dirt, bits of grass, spray off the water
 function throwSnow(dt){
+  if(QUAD) return throwDust(dt);
   const s = sled, R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]);
-  const rear = s.comp[4] > 0 || s.comp[5] > 0, deep = surfaceAt(s.p[0], s.p[2]) === POWDER ? 1.8 : surfaceAt(s.p[0], s.p[2]) === ICE ? .2 : 1;
+  const rear = s.comp[4] > 0 || s.comp[5] > 0, deep = SUMMER ? summerSpray(s.p[0], s.p[2]) : surfaceAt(s.p[0], s.p[2]) === POWDER ? 1.8 : surfaceAt(s.p[0], s.p[2]) === ICE ? .2 : 1;
   const sideways = Math.abs(dot(s.v, R)), rate = rear && !skier.on ? (input.throttle * 70 + sideways * 14 + (input.brake && s.speed > 3 ? 40 : 0)) * deep : 0;
   for(let k = rate * dt + Math.random(); k >= 1 && spray.length < SPRAY; k--){
     const p = add(add(s.p, mul(F, -1.45)), mul(R, (Math.random() - .5) * .5));
@@ -783,21 +2343,28 @@ function throwSnow(dt){
 }
 
 // ---- Sound: real recordings only (sounds/README.md). The engine is three loops crossfaded and pitched by the revs ------
-let ears, master, SND = {}, engine = [], windLoop;
-const SOUND_FILES = ['idle', 'mid', 'high', 'land-1', 'land-2', 'wind', 'scream', 'thud'];
+let ears, master, SND = {}, engine = [], windLoop, fallsLoop = null;
+const ENGINE = QUAD ? ['quad/loop_idle', 'quad/loop_low', 'quad/loop_mid', 'quad/loop_high'] : ['idle', 'mid', 'high'];      // summer: the quad's single, the owner's plain tone
+const SOUND_FILES = [...ENGINE, 'land-1', 'land-2', 'wind', 'scream', 'thud'];
 async function startSound(){
   if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
-  const info = await (await fetch('sounds/sounds.json?v=a2238f17')).json();
-  await Promise.all(SOUND_FILES.map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=a2238f17`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
+  const info = await (await fetch('sounds/sounds.json?v=135dcee2')).json();
+  // the lake gag's sounds (the quad only; each loads if sounds.json lists it)
+  await Promise.all([...SOUND_FILES, ...(QUAD ? DUNK_SOUNDS.filter(n => info[n]) : []), ...(CREEK?.flow && Array.isArray(info.falls) ? ['falls'] : [])].map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=135dcee2`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
   const loop = n => { const src = ears.createBufferSource(), g = ears.createGain(); src.buffer = SND[n].buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * SND[n].buf.duration); return {src, g, n}; };
-  engine = ['idle', 'mid', 'high'].map(loop); windLoop = loop('wind');
+  engine = ENGINE.map(loop); windLoop = loop('wind'); if(SND.falls) fallsLoop = loop('falls');      // the falls in summer: only if the owner has picked a recording for the slot
 }
 function playOnce(n, v, rate = 1){ if(!SND[n]) return null; const s = ears.createBufferSource(), g = ears.createGain(); s.buffer = SND[n].buf; s.playbackRate.value = rate; g.gain.value = v * SND[n].vol; s.connect(g); g.connect(master); s.start(); return s; }
 function sound(){
   if(!engine.length) return; const t = ears.currentTime, r = sled.rpm;
   const w = [clamp(1 - (r - 1700) / 1900, 0, 1), clamp(Math.min((r - 2200) / 2400, (7900 - r) / 2200), 0, 1), clamp((r - 5000) / 2300, 0, 1)], sum = w[0] + w[1] + w[2] || 1;
+  if(QUAD){      // the quad: each loop strongest at the revs it was recorded at, faded across to its neighbours; quieter at idle
+    const at = engine.map(e => SND[e.n].rpm), w = at.map((a, i) => { const lo = at[i - 1], hi = at[i + 1]; return clamp(r <= a ? (lo === undefined ? 1 : (r - lo) / (a - lo)) : (hi === undefined ? 1 : (hi - r) / (hi - a)), 0, 1); }), sum = w.reduce((a, b) => a + b, 0) || 1, loud = (.6 + .4 * Math.max(input.throttle, clamp((r - 1500) / 2500, 0, 1))) * (fall && fall.dunk ? 0 : 1);      // drowned in the lake
+    engine.forEach((e, i) => { e.src.playbackRate.setTargetAtTime(clamp(r / SND[e.n].rpm, .6, 1.5), t, .04); e.g.gain.setTargetAtTime(Math.sqrt(w[i] / sum) * SND[e.n].vol * loud, t, .05); });
+  } else
   engine.forEach((e, i) => { e.src.playbackRate.setTargetAtTime(clamp(r / SND[e.n].rpm, .6, 1.5), t, .04); e.g.gain.setTargetAtTime(Math.sqrt(w[i] / sum) * SND[e.n].vol * (.75 + .25 * input.throttle), t, .05); });
   const v = len(skier.on ? skier.v : sled.v); windLoop.g.gain.setTargetAtTime(clamp(v / 30, 0, 1) ** 1.5 * SND.wind.vol * .9, t, .2); windLoop.src.playbackRate.setTargetAtTime(.85 + clamp(v / 40, 0, .4), t, .3);
+  if(fallsLoop){ const p = skier.on ? skier.p : sled.p, a = CREEK.flow.at; fallsLoop.g.gain.setTargetAtTime(SND.falls.vol * clamp(1 - Math.hypot(p[0] - a[0], p[1] - a[1], p[2] - a[2]) / 90, 0, 1) ** 2, t, .3); }      // louder as you get near
   if(landed > 2.5 && !fall){ playOnce(Math.random() < .5 ? 'land-1' : 'land-2', clamp(landed / 9, .25, 1)); } landed = 0;
 }
 let muted = false; try { muted = localStorage.snowMuted === '1'; } catch {}
@@ -810,7 +2377,7 @@ addEventListener('keydown', e => {
   keys.add(e.code); if(e.code === 'KeyR') placeOnTrail(nearTrail(sled.p[0], sled.p[2]).i); if(e.code === 'KeyC') camMode = (camMode + 1) % 2; if(e.code === 'KeyN') toggleMute(); if(e.code === 'KeyP') dither = !dither;
   if(e.code === 'KeyM' && running) openMap(); if(['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
-const touch = {left:0, right:0, gas:0, brake:0};
+const touch = {left:0, right:0, gas:0, brake:0, lean:0};
 for(const b of document.querySelectorAll('[data-touch]')){
   const k = b.dataset.touch, on = e => { e.preventDefault(); touch[k] = 1; b.classList.add('on'); }, off = e => { e.preventDefault(); touch[k] = 0; b.classList.remove('on'); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
@@ -822,10 +2389,13 @@ function readInput(){
     if(pad.buttons[3]?.pressed && !readInput.y) placeOnTrail(nearTrail(sled.p[0], sled.p[2]).i); readInput.y = pad.buttons[3]?.pressed;
     if(pad.buttons[8]?.pressed && !readInput.back) openMap(); readInput.back = pad.buttons[8]?.pressed; }
   input.throttle = thr; input.brake = brk; input.steer = clamp(st, -1, 1);
+  input.lean = Math.max(k('ShiftLeft'), k('ShiftRight'), k('KeyQ'), touch.lean) - k('KeyE');      // the quad: lean back (+) or forward
+  if(pad){ const ay = pad.axes[1] || 0; if(Math.abs(ay) > .25) input.lean = clamp(ay, -1, 1); if(pad.buttons[2]?.pressed) input.lean = 1; }
 }
 
 // ---- Drawing ------------------------------------------------------------------------------------------------------
-const SUN = norm([-.47, .58, .67]), FOG = [.84, .88, .93], TOP = [.5, .66, .86], FOGR = [70, 3200];      // the sun where it is in the cabin's pictures
+const SUN = norm([-.47, .58, .67]), FOG = SUMMER ? [.82, .85, .84] : [.84, .88, .93], TOP = SUMMER ? [.36, .57, .86] : [.5, .66, .86], FOGR = [70, 3200];      // the sun where it is in the cabin's pictures
+const SUMMER_LIGHT = {sun:[.6, .53, .4], amb:[.6, .63, .66]};      // a warm summer sun
 let W = 320, H = 240, scale = 1, offX = 0, offY = 0, fbo, sceneTex, depthRb, hud = document.createElement('canvas').getContext('2d'), hudTex = texture(1, 1, new Uint8Array(4), gl.NEAREST), camMode = 0, dither = true;
 function resize(){
   const dpr = devicePixelRatio || 1, cw = Math.round(innerWidth * dpr), ch = Math.round(innerHeight * dpr); canvas.width = cw; canvas.height = ch;
@@ -837,13 +2407,29 @@ function resize(){
 }
 addEventListener('resize', resize);
 // a soft snow texture for the ground, blurry like the N64's
-const SNOWTEX = (() => { const n = 32, d = new Uint8Array(n * n * 4); for(let j = 0; j < n; j++) for(let i = 0; i < n; i++){ const v = 228 + 27 * (fbm(i / 5, j / 5, 3) * .7 + hash(i, j) * .3); d.set([v, v, v, 255], (j * n + i) * 4); } const t = texture(n, n, d, gl.LINEAR, gl.RGBA, gl.RGBA8, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return t; })();
+const SNOWTEX = (() => { const n = 32, d = new Uint8Array(n * n * 4); for(let j = 0; j < n; j++) for(let i = 0; i < n; i++){ const v = SUMMER ? 168 + 87 * (fbm(i / 4, j / 4, 3) * .45 + hash(i, j) * .55) : 228 + 27 * (fbm(i / 5, j / 5, 3) * .7 + hash(i, j) * .3); d.set([v, v, v, 255], (j * n + i) * 4); } const t = texture(n, n, d, gl.LINEAR, gl.RGBA, gl.RGBA8, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return t; })();
+// The gully's rock: shale in long beds of uneven thickness that wander a little and pinch out, dark gaps between them where the bed
+// above overhangs, its top edge catching the light and here and there a dusting of snow on it (the green channel). It wraps both ways.
+const ROCKTEX = (() => { const n = 64, d = new Uint8Array(n * n * 4), B = [], TAU = 2 * Math.PI;
+  const wav = (i, k, f) => Math.sin(TAU * f * i / n + k * 2.3) * .5 + Math.sin(TAU * (f + 1) * i / n + k * 5.1) * .5;      // smooth, and repeats every 64
+  for(let y = 0; y < n;){ const t = 3 + Math.floor(hash(y, 4.4) ** 1.4 * 9); B.push(y); y += t; }
+  const edge = (k, i) => B[k] + 1.3 * wav(i, k, 1) + .6 * wav(i, k + 9, 3);
+  for(let i = 0; i < n; i++){ const E = B.map((_, k) => edge(k, i)).concat([edge(0, i) + n]); for(let k = 1; k < E.length; k++) E[k] = Math.max(E[k], E[k - 1] + 1.6);
+    for(let j = 0; j < n; j++){ let k = 0, jj = j < E[0] ? j + n : j; while(k + 1 < E.length && jj >= E[k + 1]) k++;
+      const lo = E[k], hi = E[k + 1], bk = k % B.length, tone = .28 + .34 * hash(bk, 2.7), gap = wav(i, bk + 4, 2) > -.35, dust = wav(i, bk + 17, 1) > .78 && hash(bk, 8.1) < .3;
+      let v = tone + .2 * (fbm(i / 13 + bk * 3, jj / 1.7, 3) - .5) + .1 * (hash(i, j) - .5), g = 0;
+      if(jj - lo < 1.5 && gap) v *= .3;      // the dark gap under the bed above, broken now and then
+      else if(hi - jj < 1.2){ v *= 1.2; if(dust) g = .55; }      // the bed's top edge, lit, sometimes snow on it
+      else if(jj - lo < 2) v *= .85;
+      d.set([clamp(v, 0, 1) * 255, g * 255, 0, 255], (j * n + i) * 4); } }
+  const t = texture(n, n, d, gl.NEAREST, gl.RGBA, gl.RGBA8, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return t; })();
 // name, left and right edge in trees.png, width and height in metres (tools/pack_cards.py prints these)
-const CARDS = [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med', 0.10156, 0.19922, 2.47, 6.36], ['spruce_small', 0.20312, 0.30859, 1.58, 3.75], ['spruce_large', 0.3125, 0.41602, 4.41, 10.69], ['birch_a', 0.41992, 0.50586, 2.89, 8.47], ['birch_b', 0.50977, 0.60938, 2.24, 5.58]];
+const CARDS = SUMMER ? [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med', 0.10156, 0.19727, 2.45, 6.36], ['spruce_small', 0.20117, 0.30664, 1.58, 3.75], ['spruce_large', 0.31055, 0.41406, 4.41, 10.69], ['poplar_a', 0.41797, 0.51172, 3.25, 8.61], ['poplar_b', 0.51562, 0.63086, 2.64, 5.73], ['fireweed', 0.63477, 0.74805, 0.55, 1.22], ['arnica', 0.75195, 0.95508, 0.41, 0.5]]      // summer_trees.png (tools/render_summer_cards.py)
+  : [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med', 0.10156, 0.19922, 2.47, 6.36], ['spruce_small', 0.20312, 0.30859, 1.58, 3.75], ['spruce_large', 0.3125, 0.41602, 4.41, 10.69], ['birch_a', 0.41992, 0.50586, 2.89, 8.47], ['birch_b', 0.50977, 0.60938, 2.24, 5.58]];
 const mip = {bias:-.8, keep:.5};      // tree mipmaps: picked by eye with sliders, sharp enough without flicker, solid far off
 let treeTex = null; { const im = new Image(); im.onload = () => { treeTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = 'trees.png?v=a2238f17'; }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = SUMMER ? 'summer_trees.png' : 'trees.png?v=135dcee2'; }
 // ---- The snowmobile model (models/snowmobile.glb): an orange vintage sled. Read straight from the file, then split into its parts
 // so the skis can steer and ride the bumps and the bars can turn. It is scaled up a little and set so its skis sit on the physics' ski springs.
 const SM = {scale:1.25, at:[0, -.42, .25], skiPivot:[.29, 0, .58], barPivot:[0, .76, .07]};
@@ -882,7 +2468,60 @@ async function loadSledModel(url){
   out.rider = buildRider(-.21, .23, [.02, -.28]);      // boots on the running boards
   MODEL = out;
 }
-loadSledModel('models/snowmobile.glb?v=a2238f17').catch(e => console.warn('sled model', e));
+if(QUAD) loadQuadModel('models/quad.glb?v=135dcee2').catch(e => console.warn('quad model', e)); else loadSledModel('models/snowmobile.glb?v=135dcee2').catch(e => console.warn('sled model', e));
+// ---- The quad's model (models/quad.glb, summer only): 14 parts in a tree, each with its origin where it turns (for_ride.md). Read the
+// tree as it is (translations only), then every frame each part's joint is set from the ride: the bars and hubs steer, the wheels roll,
+// the front arms and springs follow each wheel's travel, the swingarm the rear axle's, and the axle turns both rear wheels as one.
+let QMODEL = null;
+async function loadQuadModel(url){
+  const buf = await (await fetch(url)).arrayBuffer(), dv = new DataView(buf), jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 20 + jl + 8;
+  const acc = i => { const a = J.accessors[i], v = J.bufferViews[a.bufferView], o = bin + (v.byteOffset || 0) + (a.byteOffset || 0), n = a.count * {SCALAR:1, VEC2:2, VEC3:3}[a.type];
+    return a.componentType === 5126 ? new Float32Array(buf.slice(o, o + n * 4)) : a.componentType === 5123 ? new Uint16Array(buf.slice(o, o + n * 2)) : new Uint32Array(buf.slice(o, o + n * 4)); };
+  const nodes = J.nodes.map(nd => {
+    const o = {name:nd.name, t:nd.translation || [0, 0, 0], kids:nd.children || [], m:null}; if(nd.mesh === undefined) return o;
+    const pr = J.meshes[nd.mesh].primitives[0], P = acc(pr.attributes.POSITION), N = acc(pr.attributes.NORMAL), T = acc(pr.attributes.TEXCOORD_0), I = acc(pr.indices), d = new Float32Array(I.length * 8);
+    I.forEach((i, k) => d.set([P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], T[i * 2], T[i * 2 + 1]], k * 8));
+    const vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 32, 24);
+    gl.bindVertexArray(null); o.m = {vao, n:I.length}; return o; });
+  const im = J.images[0], v = J.bufferViews[im.bufferView], bmp = await createImageBitmap(new Blob([new Uint8Array(buf, bin + (v.byteOffset || 0), v.byteLength)], {type:im.mimeType}));
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  QMODEL = {nodes, root:J.scenes[0].nodes[0], tex};
+}
+function trs(t, ax = null, a = 0, sy = 1){      // translate, then turn by a about the unit axis ax, then stretch along y: column-major 4x4
+  const [x, y, z] = ax || [1, 0, 0], c = Math.cos(a), s = Math.sin(a), k = 1 - c;
+  return new Float32Array([c + x * x * k, y * x * k + z * s, z * x * k - y * s, 0, (x * y * k - z * s) * sy, (c + y * y * k) * sy, (z * y * k + x * s) * sy, 0, x * z * k + y * s, y * z * k - x * s, c + z * z * k, 0, t[0], t[1], t[2], 1]);
+}
+const QSTEM = norm([0, .954, -.30]), armAngle = rise => Math.asin(clamp((rise - .121) / .271, -1, 1)) + .463;
+function quadJoint(nd){
+  const q = quad, st = sled.steer, t = nd.t, r = q.rise;
+  switch(nd.name){
+    case 'bars': return trs(t, QSTEM, st * .59);      // 20 degrees at full lock, as far as the sled's bars go, so the rider's gloves (posed for those) stay on the grips
+    case 'hub_FL': return trs([t[0], t[1] + r[0], t[2]], [0, 1, 0], st);
+    case 'hub_FR': return trs([t[0], t[1] + r[1], t[2]], [0, 1, 0], st);
+    case 'wheel_FL': return trs(t, [1, 0, 0], q.roll[0] / .268);
+    case 'wheel_FR': return trs(t, [1, 0, 0], q.roll[1] / .268);
+    case 'arm_L': return trs(t, [0, 0, 1], armAngle(r[0]));
+    case 'arm_R': return trs(t, [0, 0, 1], -armAngle(r[1]));
+    case 'spring_FL': return trs(t, null, 0, 1 - 1.02 * r[0] / .391);
+    case 'spring_FR': return trs(t, null, 0, 1 - 1.02 * r[1] / .391);
+    case 'swingarm': return trs(t, [1, 0, 0], Math.asin(clamp(((r[2] + r[3]) / 2 - .053) / .473, -1, 1)) + .112);
+    case 'axle_R': return trs(t, [1, 0, 0], q.axle);
+    default: return trs(t);
+  }
+}
+function quadNode(i, PM){ const nd = QMODEL.nodes[i], M = mmul(PM, quadJoint(nd)); if(nd.m) drawMesh(nd.m, M, {map:1, col:[1, 1, 1]}); for(const k of nd.kids) quadNode(k, M); }
+function drawQuad(u, R, U, F){      // the quad, and you on it (rider_quad.glb, with the sled rider's poses) unless you've stepped off
+  const s = sled, o = sub(sub(s.p, mul(U, QD.cg[1])), mul(F, QD.cg[2])), Mb = basis(R, U, F, o);
+  gl.activeTexture(gl.TEXTURE2); gl.uniform1i(u.uPaint, 2);
+  if(YOU && !skier.on){ const b = clamp(s.steer / QD.lock, -1, 1), l = clamp(s.lean, -1, 1), w = {barLeft:Math.max(0, b), barRight:Math.max(0, -b), leanLeft:Math.max(0, l), leanRight:Math.max(0, -l)};
+    const back = -.16 * clamp(quad.shift, -1, 1) * Math.min(1.5, QT.shift), M = mmul(Mb, mmul(trs([0, .52 + .42, -.06 - .35], [1, 0, 0], back), trs([0, -.42, .35])));      // leaning back (or forward) about the seat
+    pose(YOU, w); gl.bindTexture(gl.TEXTURE_2D, YOU.tex); drawMesh(YOU, M, {map:1, col:[1, 1, 1]});
+    if(HELMET && wearingHelmet()){ pose(HELMET, w); gl.bindTexture(gl.TEXTURE_2D, HELMET.tex); drawMesh(HELMET, M, {map:1, col:[1, 1, 1]}); } }
+  if(QMODEL){ gl.disable(gl.CULL_FACE); gl.bindTexture(gl.TEXTURE_2D, QMODEL.tex); quadNode(QMODEL.root, Mb); gl.enable(gl.CULL_FACE); }
+  gl.activeTexture(gl.TEXTURE0);
+}
 // ---- You (models/rider.glb): the player's own model, already seated in the sled's space, boots on the footboards and gloves on the grips.
 // Until it loads, or if it can't, the box-built rider above stands in.
 async function loadPart(url){
@@ -908,10 +2547,214 @@ function pose(m, w){      // blend the baked poses, w = {name: weight}; only res
   for(const [name, k] of Object.entries(w)){ const e = m.poses[name]; if(!e || Math.abs(k) < .01) continue; for(let i = 0; i < o.length; i++) o[i] += e[i] * k; }
   gl.bindBuffer(gl.ARRAY_BUFFER, m.pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, o);
 }
+// ---- On foot the rider is skinned, not morphed (models/rider_foot.glb: 15 bones, up to 4 weights a vertex, clips stored as bone
+// rotations): arms and legs turn about their joints instead of sliding in straight lines and shrinking the way blended morph
+// targets do. The helmet, snowshoes and skates are rigid and ride on a bone (head, footL, footR). See rig/foot2 for the build.
+async function loadRig(url){
+  const buf = await (await fetch(url)).arrayBuffer(), dv = new DataView(buf), jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 20 + jl + 8;
+  const acc = i => { const a = J.accessors[i], v = J.bufferViews[a.bufferView], o = bin + (v.byteOffset || 0) + (a.byteOffset || 0), n = a.count * {SCALAR:1, VEC2:2, VEC3:3, VEC4:4}[a.type];
+    const T = {5126:Float32Array, 5123:Uint16Array, 5125:Uint32Array, 5121:Uint8Array, 5122:Int16Array}[a.componentType], x = new T(buf.slice(o, o + n * T.BYTES_PER_ELEMENT));
+    if(!a.normalized) return x; const s = {5121:255, 5122:32767, 5123:65535}[a.componentType]; return Float32Array.from(x, e => Math.max(-1, e / s)); };
+  const me = J.meshes[0], pr = me.primitives[0], ex = me.extras || {}, P = acc(pr.attributes.POSITION), N = acc(pr.attributes.NORMAL), T = acc(pr.attributes.TEXCOORD_0), I = acc(pr.indices), n = I.length;
+  const im = J.images[J.textures[J.materials[pr.material].pbrMetallicRoughness.baseColorTexture.index].source], iv = J.bufferViews[im.bufferView];
+  const bmp = await createImageBitmap(new Blob([new Uint8Array(buf, bin + (iv.byteOffset || 0), iv.byteLength)], {type:im.mimeType}));
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const m = {tex, n};
+  if(ex.rig){      // the body: bind-pose mesh, skinned on the CPU into a buffer of positions + normals per drawn vertex
+    const rg = ex.rig, nb = rg.bones.length, clips = {}, uv = new Float32Array(n * 2);
+    for(const [k, c] of Object.entries(ex.clips)) clips[k] = {n:c.n, grid:c.grid, nb, q:acc(c.rot), p:acc(c.pos), lw:c.lw, hp:c.hp};
+    I.forEach((i, k) => { uv[k * 2] = T[i * 2]; uv[k * 2 + 1] = T[i * 2 + 1]; });
+    m.vao = gl.createVertexArray(); m.pb = gl.createBuffer(); m.out = new Float32Array(n * 6); const ub = gl.createBuffer(); gl.bindVertexArray(m.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.pb); gl.bufferData(gl.ARRAY_BUFFER, m.out, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+    gl.bindBuffer(gl.ARRAY_BUFFER, ub); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 8, 0);
+    let lie = 9; for(let f = 0; f < clips.faceplant.n; f++) lie = Math.min(lie, clips.faceplant.p[f * 3 + 1]);
+    Object.assign(m, {rig:{bones:rg.bones, parent:rg.parent, head:Float32Array.from(rg.head), blade:Object.entries(rg.blade).map(([bn, pts]) => [rg.bones.indexOf(bn) * 12, pts]), snow:rg.snow, lie, stand:clips.rest.p[1]}, clips, P, N, I, J:acc(pr.attributes.JOINTS_0), W:acc(pr.attributes.WEIGHTS_0),
+      vp:new Float32Array(P.length), vn:new Float32Array(N.length), R:new Float32Array(nb * 9), H:new Float32Array(nb * 3), S:new Float32Array(nb * 12), key:new Float32Array(nb * 4 + 3).fill(9)});
+  } else {      // a rigid prop: one draw per part, each with its bone's matrix (skis_rig.glb also brings the skier's poses)
+    if(ex.clips){ m.clips = {}; for(const [k, c] of Object.entries(ex.clips)) m.clips[k] = {n:c.n, grid:c.grid, q:acc(c.rot), p:acc(c.pos)}; m.ik = ex.ik; }
+    const d = new Float32Array(n * 8), b = gl.createBuffer(); I.forEach((i, k) => d.set([P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], T[i * 2], T[i * 2 + 1]], k * 8));
+    gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+    m.parts = (ex.parts || [{bone:'pelvis', first:0, count:n}]).map(pt => { const vao = gl.createVertexArray(), o = pt.first * 32; gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, o); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, o + 12); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 32, o + 24);
+      return {vao, n:pt.count, bone:pt.bone, bi:-1}; });
+  }
+  gl.bindVertexArray(null); return m;
+}
+// poses: {q: a quaternion (x, y, z, w) per bone, local to its parent; p: the root (pelvis) position}
+const rigPose = nb => ({q:new Float32Array(nb * 4), p:new Float32Array(3)});
+function qslerp(a, ai, b, bi, t, o, oi){
+  const ax = a[ai], ay = a[ai + 1], az = a[ai + 2], aw = a[ai + 3]; let bx = b[bi], by = b[bi + 1], bz = b[bi + 2], bw = b[bi + 3], d = ax * bx + ay * by + az * bz + aw * bw;
+  if(d < 0){ d = -d; bx = -bx; by = -by; bz = -bz; bw = -bw; }
+  let wa = 1 - t, wb = t; if(d < .9995){ const th = Math.acos(d), s = Math.sin(th); wa = Math.sin(wa * th) / s; wb = Math.sin(t * th) / s; }
+  const x = wa * ax + wb * bx, y = wa * ay + wb * by, z = wa * az + wb * bz, w = wa * aw + wb * bw, l = 1 / Math.hypot(x, y, z, w); o[oi] = x * l; o[oi + 1] = y * l; o[oi + 2] = z * l; o[oi + 3] = w * l;
+}
+function poseMix(A, B, t, O){ for(let i = 0; i < A.q.length; i += 4) qslerp(A.q, i, B.q, i, t, O.q, i); for(let k = 0; k < 3; k++) O.p[k] = A.p[k] + (B.p[k] - A.p[k]) * t; }
+function clipMix(c, i, j, t, O){      // between frames i and j of a clip
+  for(let b = 0; b < c.nb; b++) qslerp(c.q, (i * c.nb + b) * 4, c.q, (j * c.nb + b) * 4, t, O.q, b * 4); for(let k = 0; k < 3; k++) O.p[k] = c.p[i * 3 + k] + (c.p[j * 3 + k] - c.p[i * 3 + k]) * t;
+}
+function clipAt(c, u, O){ const f = clamp(u, 0, 1) * (c.n - 1), i = Math.min(Math.max(c.n - 2, 0), Math.floor(f)); clipMix(c, i, Math.min(i + 1, c.n - 1), f - i, O); }      // u: 0..1 through the clip
+function gridAt(c, s, t, O, T1, T2){      // the skating grid: push s (-1 right .. +1 left) across, hockey stop t down
+  const [nc, nr] = c.grid, x = (clamp(s, -1, 1) + 1) / 2 * (nc - 1), y = clamp(t, 0, 1) * (nr - 1), i = Math.min(nc - 2, Math.floor(x)), k = Math.min(nr - 2, Math.floor(y));
+  clipMix(c, k * nc + i, k * nc + i + 1, x - i, T1); clipMix(c, (k + 1) * nc + i, (k + 1) * nc + i + 1, x - i, T2); poseMix(T1, T2, y - k, O);
+}
+function skinRig(m, A){      // bone matrices from the pose (always), then the vertices (only when the pose has moved)
+  const rg = m.rig, nb = rg.bones.length, R = m.R, H = m.H, S = m.S, hb = rg.head, q = A.q;
+  for(let b = 0; b < nb; b++){
+    const x = q[b * 4], y = q[b * 4 + 1], z = q[b * 4 + 2], w = q[b * 4 + 3], l00 = 1 - 2 * (y * y + z * z), l01 = 2 * (x * y - z * w), l02 = 2 * (x * z + y * w), l10 = 2 * (x * y + z * w), l11 = 1 - 2 * (x * x + z * z), l12 = 2 * (y * z - x * w), l20 = 2 * (x * z - y * w), l21 = 2 * (y * z + x * w), l22 = 1 - 2 * (x * x + y * y);
+    const p = rg.parent[b], o = b * 9;
+    if(p < 0){ R.set([l00, l01, l02, l10, l11, l12, l20, l21, l22], o); H[b * 3] = A.p[0]; H[b * 3 + 1] = A.p[1]; H[b * 3 + 2] = A.p[2]; }
+    else { const r = p * 9; for(let i = 0; i < 3; i++){ const a0 = R[r + i * 3], a1 = R[r + i * 3 + 1], a2 = R[r + i * 3 + 2]; R[o + i * 3] = a0 * l00 + a1 * l10 + a2 * l20; R[o + i * 3 + 1] = a0 * l01 + a1 * l11 + a2 * l21; R[o + i * 3 + 2] = a0 * l02 + a1 * l12 + a2 * l22; }
+      const dx = hb[b * 3] - hb[p * 3], dy = hb[b * 3 + 1] - hb[p * 3 + 1], dz = hb[b * 3 + 2] - hb[p * 3 + 2];
+      for(let i = 0; i < 3; i++) H[b * 3 + i] = H[p * 3 + i] + R[r + i * 3] * dx + R[r + i * 3 + 1] * dy + R[r + i * 3 + 2] * dz; }
+    for(let i = 0; i < 3; i++){ const s = b * 12 + i * 4; S[s] = R[o + i * 3]; S[s + 1] = R[o + i * 3 + 1]; S[s + 2] = R[o + i * 3 + 2]; S[s + 3] = H[b * 3 + i] - S[s] * hb[b * 3] - S[s + 1] * hb[b * 3 + 1] - S[s + 2] * hb[b * 3 + 2]; }
+  }
+  const K = m.key; let moved = false; for(let i = 0; i < q.length; i++) if(Math.abs(K[i] - q[i]) > 1e-5){ moved = true; break; }
+  for(let k = 0; k < 3; k++) if(Math.abs(K[q.length + k] - A.p[k]) > 1e-5) moved = true;
+  if(!moved) return; K.set(q); K.set(A.p, q.length);
+  const P = m.P, N = m.N, Jn = m.J, W = m.W, vp = m.vp, vn = m.vn, nv = P.length / 3;
+  for(let v = 0; v < nv; v++){
+    const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2], a = N[v * 3], c = N[v * 3 + 1], e = N[v * 3 + 2]; let px = 0, py = 0, pz = 0, nx = 0, ny = 0, nz = 0;
+    for(let j = 0; j < 4; j++){ const w = W[v * 4 + j]; if(!w) continue; const s = Jn[v * 4 + j] * 12;
+      px += w * (S[s] * x + S[s + 1] * y + S[s + 2] * z + S[s + 3]); py += w * (S[s + 4] * x + S[s + 5] * y + S[s + 6] * z + S[s + 7]); pz += w * (S[s + 8] * x + S[s + 9] * y + S[s + 10] * z + S[s + 11]);
+      nx += w * (S[s] * a + S[s + 1] * c + S[s + 2] * e); ny += w * (S[s + 4] * a + S[s + 5] * c + S[s + 6] * e); nz += w * (S[s + 8] * a + S[s + 9] * c + S[s + 10] * e); }
+    const l = 1 / (Math.hypot(nx, ny, nz) || 1); vp[v * 3] = px; vp[v * 3 + 1] = py; vp[v * 3 + 2] = pz; vn[v * 3] = nx * l; vn[v * 3 + 1] = ny * l; vn[v * 3 + 2] = nz * l;
+  }
+  const I = m.I, out = m.out; for(let k = 0; k < I.length; k++){ const i = I[k] * 3, o = k * 6; out[o] = vp[i]; out[o + 1] = vp[i + 1]; out[o + 2] = vp[i + 2]; out[o + 3] = vn[i]; out[o + 4] = vn[i + 1]; out[o + 5] = vn[i + 2]; }
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, out);
+}
+function boneMat(m, b, M, o){      // o = M * (bone b's skinning transform), column-major 4x4
+  const S = m.S, s = b * 12;
+  for(let c = 0; c < 4; c++) for(let r = 0; r < 4; r++){ const B0 = c < 3 ? S[s + c] : S[s + 3], B1 = c < 3 ? S[s + 4 + c] : S[s + 7], B2 = c < 3 ? S[s + 8 + c] : S[s + 11], B3 = c < 3 ? 0 : 1;
+    o[c * 4 + r] = M[r] * B0 + M[4 + r] * B1 + M[8 + r] * B2 + M[12 + r] * B3; }
+}
+// what the on-foot animation remembers between frames: when the stumble or the fall started (they play from their start each time),
+// which leg went through, and the walk's amplitude eased rather than snapping when the speed jumps
+const FOOTANIM = {fl0:0, flPrev:0, side:'stumbleL', dn0:0, dnPrev:0, mv:0, A:null, B:null, C:null, D:null, M4:new Float32Array(16)};
+function drawFootRig(u, dt){
+  const k = skier, m = FOOT, A0 = FOOTANIM, nb = m.rig.bones.length, onIce = surfaceAt(k.p[0], k.p[2]) === ICE, skating = k.mode === 'skate' && onIce;
+  let lift = skating ? FOOT_LIFT.skate : k.mode === 'shoe' ? FOOT_LIFT.shoe : 0;
+  if(!A0.A){ A0.A = rigPose(nb); A0.B = rigPose(nb); A0.C = rigPose(nb); A0.D = rigPose(nb); if(DEBUG) window.__foot = A0; }
+  const {A, B, C, D} = A0;
+  A0.mv += (k.moving - A0.mv) * (1 - Math.exp(-dt * 6));
+  if(skating && m.clips.skateloop){
+    // Tripo's skating stroke (skateloop: 2 strokes, stroke 0..1 the left push, on the ice for its first 0.6 like the physics' push,
+    // 1..2 the right), played at the physics' own phase k.stroke, so it keeps SKATE.period's pace. How hard you push sets how much of
+    // it shows: full strokes pushing from slow, narrower ones and quieter arms at speed, and over about 0.2 s into the plain glide
+    // (skatestop at 0) when you stop pushing; the hockey stop is skatestop toward 1. The legs are then put back on where the blend of
+    // the two poses puts the feet (two-bone IK), so a blade that is down in both stays flat on the ice
+    const rg = m.rig, hv = Math.hypot(k.v[0], k.v[2]), on = input.throttle > .1 && !k.slip, K = A0.K || (A0.K = {on:0, eff:0, tq:new Float32Array(8), tp:new Float32Array(6),
+      ch:['L', 'R'].map(n => ['thigh', 'shin', 'foot'].map(b => rg.bones.indexOf(b + n))), arm:rg.bones.map(b => /^(uarm|farm|hand)/.test(b))});
+    K.on += ((on ? 1 : 0) - K.on) * (1 - Math.exp(-dt * 10)); K.eff += ((on ? clamp(input.throttle, 0, 1) * (1 - .7 * smooth(1.5, SKATE.top, hv)) : 0) - K.eff) * (1 - Math.exp(-dt * 3));
+    const w = K.on * (.45 + .55 * K.eff) * (1 - k.stop), wa = w * (.35 + .65 * K.eff);
+    clipAt(m.clips.skateloop, (k.stroke % 2) / 2, B); clipAt(m.clips.skatestop, k.stop, A);
+    K.ch.forEach((ch, ci) => { const [Wl, Hl] = boneWorld(rg, B.q, B.p, ch[2]), [Wc, Hc] = boneWorld(rg, A.q, A.p, ch[2]); qslerp(Wc, 0, Wl, 0, w, K.tq, ci * 4); K.tp.set(mix3(Hc, Hl, w), ci * 3); });
+    for(let b = 0; b < nb; b++) qslerp(A.q, b * 4, B.q, b * 4, K.arm[b] ? wa : w, A.q, b * 4);
+    for(let i = 0; i < 3; i++) A.p[i] += (B.p[i] - A.p[i]) * w;
+    if(w > .001) K.ch.forEach((ch, ci) => limbIK(rg, A, K, ci, ch, [0, 0, 0]));
+    const rest = (1 - w) * (1 - k.moving) * (1 - k.stop); if(rest > .005){ clipAt(m.clips.rest, 0, B); poseMix(A, B, rest, A); }
+  } else if(skating){      // (the old 9 x 3 grid, for a rider_foot.glb without the clips above) push strokes, glide and the hockey stop; standing still mixes in the plain stance
+    const st = Math.max(0, Math.sin((k.stroke % 1) * Math.PI)), on = input.throttle > .1, push = on ? ((k.stroke % 2) < 1 ? st : -st) : 0;
+    gridAt(m.clips.skate, push, k.stop, A, C, D); const rest = (1 - Math.abs(push)) * (1 - k.moving) * (1 - k.stop);
+    if(rest > .005){ clipAt(m.clips.rest, 0, B); poseMix(A, B, rest, A); }
+  } else clipAt(m.clips.walk, (Math.sin(k.phase) * A0.mv + 1) / 2, A);      // the step cycle: stepR .. stance .. stepL
+  // stuck in deep snow: the stumble plays from its start each time it triggers, stretched to the flounder timer; the leg in front goes through
+  if(k.flounder > A0.flPrev + .05){ A0.fl0 = k.flounder; A0.side = Math.sin(k.phase) >= 0 ? 'stumbleL' : 'stumbleR'; }
+  A0.flPrev = k.flounder;
+  if(k.flounder > 0 && A0.fl0 > 0){ const s = clamp(1 - k.flounder / A0.fl0, 0, 1); clipAt(m.clips[A0.side], s, B); poseMix(A, B, smooth(0, .1, s) * (1 - smooth(.9, 1, s)), A); }
+  // face first (or a slip on the ice): the fall plays across the down timer. It is made for lying on deep powder (the model sunk by
+  // rig.snow); on harder ground the body is lowered by the difference as it goes down
+  let drop = 0;
+  if(k.down > A0.dnPrev + .05) A0.dn0 = k.down;
+  A0.dnPrev = k.down;
+  if(k.down > 0 && A0.dn0 > 0){ const s = clamp(1 - k.down / A0.dn0, 0, 1), c = smooth(0, .05, s) * (1 - smooth(.95, 1, s)); clipAt(m.clips.faceplant, s, B); poseMix(A, B, c, A);
+    drop = Math.max(0, m.rig.snow - k.sink) * clamp((m.rig.stand - A.p[1]) / (m.rig.stand - m.rig.lie), 0, 1); }
+  // over a fallen tree (skier.climb = {t, dur, a, b, yaw}, set by the creek): the climb clip at s = t / dur, blended in from whatever
+  // was showing over the first 0.15 s and out into the stand / walk over the last. The clip's root motion carries the body 0.9 m on,
+  // over the trunk, while skier.p stays at a, so in its second half the walk pose it blends out into is moved on by the same amount
+  // (p goes to b as it ends). It is made with the soles on the ground and the trunk 0.85 m up: no sinking into the snow while
+  // climbing; the skates' and snowshoes' lift is kept while a foot is on the ground and let go once both are off (clip.lw), and
+  // while the gloves are on the bark with the lift still on (clip.hp) the arms reach down that much further, so they stay on it
+  const cl = k.climb && m.clips.climb ? k.climb : null; let wc = 0;
+  if(cl){ const c = m.clips.climb, s = clamp(cl.t / cl.dur, 0, 1), f = s * (c.n - 1), i = Math.min(c.n - 2, Math.floor(f)), at = a => a[i] + (a[i + 1] - a[i]) * (f - i);
+    wc = smooth(0, .15, cl.t) * (1 - smooth(cl.dur - .15, cl.dur, cl.t)); if(s > .5) A.p[2] += c.p[(c.n - 1) * 3 + 2] - c.p[2];
+    clipAt(c, s, B); poseMix(A, B, wc, A); lift *= 1 - wc * (1 - at(c.lw));
+    const down = lift * at(c.hp) * wc;
+    if(down > .001){ const rg = m.rig, O = A0.O || (A0.O = {tq:new Float32Array(8), tp:new Float32Array(6), ch:['L', 'R'].map(n => ['uarm', 'farm', 'hand'].map(b => rg.bones.indexOf(b + n)))});
+      O.ch.forEach((ch, ci) => { const [W, H] = boneWorld(rg, A.q, A.p, ch[2]); O.tq.set(W, ci * 4); O.tp.set([H[0], H[1] - down, H[2]], ci * 3); limbIK(rg, A, O, ci, ch, [0, 0, 0]); }); } }
+  skinRig(m, A);
+  // on the ice, stand the lower blade on it (blends with the plain stance can leave it a little under or over)
+  let snap = 0;
+  if(skating && !cl){ let lo = 9; for(const [s, pts] of m.rig.blade){ const S = m.S; for(let i = 0; i < pts.length; i += 3) lo = Math.min(lo, S[s + 4] * pts[i] + S[s + 5] * pts[i + 1] + S[s + 6] * pts[i + 2] + S[s + 7]); }
+    snap = clamp(-FOOT_LIFT.skate - lo, -.05, .05); }
+  const d0 = k.down; k.down = 0; const {R:kr, U:ku, F:kf} = footBasis(); k.down = d0;      // the fall is in the animation now, not a tipped body
+  const tilt = k.mode === 'shoe' ? .32 * Math.tan(Math.acos(normalAt(k.p[0], k.p[2])[1]) / 2) : 0, M = basis(kr, ku, kf, madd(add(k.p, [0, lift + tilt - k.sink * (1 - wc) - drop, 0]), ku, snap));
+  gl.activeTexture(gl.TEXTURE2); gl.uniform1i(u.uPaint, 2); gl.bindTexture(gl.TEXTURE_2D, m.tex); drawMesh(m, M, {map:1, col:[1, 1, 1]});
+  for(const p of [k.mode === 'shoe' ? SHOES : k.mode === 'skate' ? SKATES : null, wearingHelmet() ? FOOTHELM : null]) if(p){ gl.bindTexture(gl.TEXTURE_2D, p.tex);
+    for(const pt of p.parts){ if(pt.bi < 0) pt.bi = Math.max(0, m.rig.bones.indexOf(pt.bone)); boneMat(m, pt.bi, M, A0.M4); drawMesh(pt, A0.M4, {map:1, col:[1, 1, 1]}); } }
+  gl.activeTexture(gl.TEXTURE0);
+}
+// ---- The skier is the on-foot rider's own skinned body (rider_foot.glb, helmet_foot.glb: the same 15 bones), not a morphed copy:
+// the tuck used to slide every vertex in a straight line to the crouch and folded the body up on the way. models/skis_rig.glb holds
+// the skis (rigid on footL/R), the poles (on handL/R) and the poses: rig/ski2 mixes the five ski poses (stance, carving either way,
+// tuck, snowplough) with the game's own weights on a grid of edge x tuck x brake and solves each sample by IK. Here the bones are
+// slerped between the 8 samples round the blend, then each leg and arm is put back on its interpolated contact point (the binding,
+// the pole grip) by two-bone IK, so the skis stay flat on the snow and the fists on the grips in every blend.
+let SKIRIG = null, SKIFAIL = false, SKILOAD = false, FOOTP = null;
+const SKIANIM = {A:null, O:null, key:'', M4:new Float32Array(16), T:new Float32Array(24)};
+function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=135dcee2').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=135dcee2').then(m => { FOOTHELM = m; })])); }
+function boneWorld(rg, q, root, b){      // bone b's world rotation and head, from local rotations q and the root position
+  const path = []; for(let i = b; i >= 0; i = rg.parent[i]) path.push(i); const hb = rg.head; let W = [0, 0, 0, 1], H = [root[0], root[1], root[2]], prev = -1;
+  for(let k = path.length - 1; k >= 0; k--){ const i = path[k]; if(prev >= 0) H = add(H, qrot(W, [hb[i * 3] - hb[prev * 3], hb[i * 3 + 1] - hb[prev * 3 + 1], hb[i * 3 + 2] - hb[prev * 3 + 2]])); W = qmul(W, [q[i * 4], q[i * 4 + 1], q[i * 4 + 2], q[i * 4 + 3]]); prev = i; }
+  return [W, H];
+}
+function qfromto(a, b){ a = norm(a); b = norm(b); const c = cross(a, b), d = dot(a, b); return d < -.999999 ? [1, 0, 0, 0] : qnorm([c[0], c[1], c[2], 1 + d]); }
+function skiSetup(c, rg){      // once: chains as bone indices, and each grid sample's contact points (end bone's rotation, foot / fist position)
+  const nb = rg.bones.length, ik = SKIRIG.ik; c.nb = nb; c.ch = ik.chains.map(ch => ch.slice(1).map(b => rg.bones.indexOf(b))); c.off = ik.chains.map(ch => ik.ends[ch[3]]);
+  c.tq = new Float32Array(c.n * 16); c.tp = new Float32Array(c.n * 12);
+  for(let f = 0; f < c.n; f++){ const q = c.q.subarray(f * nb * 4, (f + 1) * nb * 4), p = c.p.subarray(f * 3, f * 3 + 3);
+    c.ch.forEach((ch, i) => { const [W, H] = boneWorld(rg, q, p, ch[2]); c.tq.set(W, (f * 4 + i) * 4); c.tp.set(add(H, qrot(W, c.off[i])), (f * 4 + i) * 3); }); }
+}
+function skiGridAt(c, e, tw, b, O, T){      // trilinear over (edge -1..1, tuck weight 0..1, brake 0..1): slerp for rotations, lerp for positions
+  const [ne, nt, nk] = c.grid, x = (clamp(e, -1, 1) + 1) / 2 * (ne - 1), y = clamp(tw, 0, 1) * (nt - 1), z = clamp(b, 0, 1) * (nk - 1);
+  const i = Math.min(ne - 2, Math.floor(x)), k = Math.min(nt - 2, Math.floor(y)), l = Math.min(nk - 2, Math.floor(z)), fx = x - i, fy = y - k, fz = z - l;
+  const f = [0, 1, 2, 3, 4, 5, 6, 7].map(n => ((l + (n >> 2)) * nt + k + (n >> 1 & 1)) * ne + i + (n & 1));
+  for(const [Q, P, OQ, OP, nq] of [[c.q, c.p, O.q, O.p, c.nb], [c.tq, c.tp, O.tq, O.tp, 4]]){
+    for(let j = 0; j < nq; j++){ const o = n => (f[n] * nq + j) * 4;
+      qslerp(Q, o(0), Q, o(1), fx, T, 0); qslerp(Q, o(2), Q, o(3), fx, T, 4); qslerp(T, 0, T, 4, fy, T, 8);
+      qslerp(Q, o(4), Q, o(5), fx, T, 12); qslerp(Q, o(6), Q, o(7), fx, T, 16); qslerp(T, 12, T, 16, fy, T, 20); qslerp(T, 8, T, 20, fz, OQ, j * 4); }
+    for(let j = 0; j < OP.length; j++){ let s = 0; for(let n = 0; n < 8; n++) s += P[f[n] * OP.length + j] * (n & 1 ? fx : 1 - fx) * (n & 2 ? fy : 1 - fy) * (n & 4 ? fz : 1 - fz); OP[j] = s; }
+  }
+}
+function limbIK(rg, A, O, ci, [i1, i2, i3], off){      // two-bone IK: the limb's end onto its contact point, bending the way the blend bent it
+  const hb = rg.head, q = A.q, hv = (a, b) => [hb[b * 3] - hb[a * 3], hb[b * 3 + 1] - hb[a * 3 + 1], hb[b * 3 + 2] - hb[a * 3 + 2]], Wt = Array.from(O.tq.subarray(ci * 4, ci * 4 + 4));
+  const [Wp] = boneWorld(rg, q, A.p, rg.parent[i1]), [W1, h1] = boneWorld(rg, q, A.p, i1), tp = sub(Array.from(O.tp.subarray(ci * 3, ci * 3 + 3)), qrot(Wt, off));
+  const u = qrot(W1, hv(i1, i2)), l1 = len(hv(i1, i2)), l2 = len(hv(i2, i3)), d = sub(tp, h1), dl = len(d), t = mul(d, 1 / dl), a = Math.min(dl, (l1 + l2) * .999);
+  let pp = sub(u, mul(t, dot(u, t))); if(len(pp) < 1e-6) return; pp = norm(pp);
+  const ca = clamp((l1 * l1 + a * a - l2 * l2) / (2 * l1 * a), -1, 1), sa = Math.sqrt(1 - ca * ca), knee = add(h1, add(mul(t, l1 * ca), mul(pp, l1 * sa))), end = madd(h1, t, a);
+  const W1n = qmul(qfromto(u, sub(knee, h1)), W1), W2 = qmul(W1n, [q[i2 * 4], q[i2 * 4 + 1], q[i2 * 4 + 2], q[i2 * 4 + 3]]), W2n = qmul(qfromto(qrot(W2, hv(i2, i3)), sub(end, knee)), W2);
+  const cj = w => [-w[0], -w[1], -w[2], w[3]]; q.set(qmul(cj(Wp), W1n), i1 * 4); q.set(qmul(cj(W1n), W2n), i2 * 4); q.set(qmul(cj(W2n), Wt), i3 * 4);
+}
+function skiPose(e, tk, br){      // the skier's bones from skier.edge / .tuck / .brake, with the game's weights; only worked out again when one moves
+  const m = FOOT, c = SKIRIG.clips.ski, Z = SKIANIM, rg = m.rig, key = `${e},${tk},${br}`;
+  if(!Z.A){ skiSetup(c, rg); Z.A = rigPose(rg.bones.length); Z.O = {q:Z.A.q, p:Z.A.p, tq:new Float32Array(16), tp:new Float32Array(12)}; if(DEBUG) window.__ski = Z; }
+  if(key === Z.key) return Z.A; Z.key = key;
+  skiGridAt(c, e, tk * (1 - br), br, Z.O, Z.T); for(let i = 0; i < 4; i++) limbIK(rg, Z.A, Z.O, i, c.ch[i], c.off[i]);
+  return Z.A;
+}
+function drawSkiRig(u){
+  const m = FOOT, Z = SKIANIM, st = v => Math.round(v * 50) / 50;      // the old morphs' 1/50 steps: between them the body isn't skinned again
+  skinRig(m, skiPose(st(clamp(skier.edge, -1, 1)), st(skier.tuck), st(skier.brake)));
+  const {R:kr, U:ku, F:kf} = skierBasis(), M = basis(kr, ku, kf, madd(skier.p, ku, .035));      // the model's origin is at the boot soles, 3.5 cm above the ski bases
+  gl.activeTexture(gl.TEXTURE2); gl.uniform1i(u.uPaint, 2); gl.bindTexture(gl.TEXTURE_2D, m.tex); drawMesh(m, M, {map:1, col:[1, 1, 1]});
+  for(const p of [SKIRIG, wearingHelmet() ? FOOTHELM : null]) if(p){ gl.bindTexture(gl.TEXTURE_2D, p.tex);
+    for(const pt of p.parts){ if(pt.bi < 0) pt.bi = Math.max(0, m.rig.bones.indexOf(pt.bone)); boneMat(m, pt.bi, M, Z.M4); drawMesh(pt, Z.M4, {map:1, col:[1, 1, 1]}); } }
+  gl.activeTexture(gl.TEXTURE0);
+}
 let YOU = null, HELMET = null;
-loadPart('models/rider.glb?v=a2238f17').then(m => { YOU = m; }, e => console.warn('rider model', e));
+loadPart(QUAD ? 'models/rider_quad.glb?v=135dcee2' : 'models/rider.glb?v=135dcee2').then(m => { YOU = m; }, e => console.warn('rider model', e));
 // The helmet (models/helmet.glb, fitted to your head): you wear it once it's in your bag in the cabin (?helmet=1 to try it on).
-loadPart('models/helmet.glb?v=a2238f17').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
+loadPart('models/helmet.glb?v=135dcee2').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
 let helmetAt = -9, helmetOn = false;
 function wearingHelmet(){
   const now = performance.now(); if(now - helmetAt < 1000) return helmetOn; helmetAt = now;
@@ -932,7 +2775,7 @@ function drawHud(t){
   const sh = (s, x, y, c = '#ffe6a0') => { g.fillStyle = '#000'; g.fillText(s, x + 1, y + 1); g.fillStyle = c; g.fillText(s, x, y); };
   g.textAlign = 'right'; sh(txt, W - 6, TOUCH ? 6 : H - 16); g.textAlign = 'left';
   const y0 = 6 + Math.ceil(48 * (devicePixelRatio || 1) / scale);      // below the buttons at the top
-  if(t < 14 && !TOUCH){ sh('W/S: go, brake, reverse   A/D: steer', 6, y0, '#fff'); sh('R: back on a trail   C: camera   M: map   N: sound', 6, y0 + 12, '#fff'); if(window.parent !== window) sh('Esc: back to the cabin', 6, y0 + 24, '#fff'); }
+  if(t < 14 && !TOUCH){ sh('W/S: go, brake, reverse   A/D: steer' + (QUAD ? '   Shift: lean back' : ''), 6, y0, '#fff'); sh('R: back on a trail   C: camera   M: map   N: sound', 6, y0 + 12, '#fff'); if(window.parent !== window) sh('Esc: back to the cabin', 6, y0 + 24, '#fff'); }
   if(lap.on && hasStopwatch()){ g.textAlign = 'center'; sh(fmtLap(clock - lap.t0) + (lap.ok ? '' : '  off track'), W / 2, y0, lap.ok ? '#fff' : '#f99'); g.textAlign = 'left'; }
   if(lap.shown && clock < lap.shown.until){ g.textAlign = 'center'; sh(`Lap ${fmtLap(lap.shown.t)}   ${lap.shown.nb ? 'new best!' : 'best ' + fmtLap(lap.shown.best)}`, W / 2, y0 + 12, '#ffe6a0'); g.textAlign = 'left'; }
   if(toast && clock < toast.until){ g.textAlign = 'center'; sh(toast.text, W / 2, Math.round(H * .3), '#fff'); g.textAlign = 'left'; }
@@ -953,14 +2796,16 @@ function render(t, dt){
     // behind you along the way you're going (not the way the skis point, which swings about in a turn), and kept well up off the
     // slope, which behind a skier is usually uphill
     const hv = Math.hypot(skier.v[0], skier.v[2]), sk = [Math.sin(skier.yaw), 0, Math.cos(skier.yaw)], kf = hv > 2 ? norm(add(mul(sk, .4), mul([skier.v[0], 0, skier.v[2]], .6 / hv))) : sk;
-    const fw = skier.mode === 'walk' || skier.mode === 'shoe', want = add(skier.p, add(mul(kf, fw ? -3.6 : -4.6), [0, fw ? 1.7 : 1.9, 0])); want[1] = Math.max(want[1], heightAt(want[0], want[2]) + (fw ? 1.3 : 1.5)); cam.p = add(cam.p, mul(sub(want, cam.p), 1 - Math.exp(-dt * 3.5)));
+    const kp = skier.climb ? climbAt(skier.climb) : skier.p;      // over the fallen tree: eased across from one side to the other
+    const fw = skier.mode === 'walk' || skier.mode === 'shoe', want = add(kp, add(mul(kf, fw ? -3.6 : -4.6), [0, fw ? 1.7 : 1.9, 0])); want[1] = Math.max(want[1], heightAt(want[0], want[2]) + (fw ? 1.3 : 1.5)); cam.p = add(cam.p, mul(sub(want, cam.p), 1 - Math.exp(-dt * 3.5)));
     const gy = heightAt(cam.p[0], cam.p[2]) + 1.3; if(cam.p[1] < gy) cam.p[1] = gy;
-    cam.look = add(cam.look, mul(sub(add(add(skier.p, mul(kf, 1.5)), [0, .7, 0]), cam.look), 1 - Math.exp(-dt * 8)));
+    cam.look = add(cam.look, mul(sub(add(add(kp, mul(kf, 1.5)), [0, .7, 0]), cam.look), 1 - Math.exp(-dt * 8)));
   } else if(camMode === 0){
     const want = add(add(s.p, mul(flat, -6.2)), [0, 2.5, 0]); cam.p = add(cam.p, mul(sub(want, cam.p), 1 - Math.exp(-dt * 4.5)));
     const gy = heightAt(cam.p[0], cam.p[2]) + 1.1; if(cam.p[1] < gy) cam.p[1] = gy;
     cam.look = add(cam.look, mul(sub(add(add(s.p, mul(flat, 2.5)), [0, .9, 0]), cam.look), 1 - Math.exp(-dt * 9)));
-  } else { cam.p = add(add(s.p, mul(U, 1.45)), mul(F, -.55)); cam.look = add(cam.p, add(mul(F, 10), mul(U, -.8))); }
+  } else { cam.p = QUAD ? add(add(s.p, mul(U, 1.3)), mul(F, -.12)) : add(add(s.p, mul(U, 1.45)), mul(F, -.55)); cam.look = add(cam.p, add(mul(F, 10), mul(U, -.8))); }
+  if(CREEK && !fall){ const h = creekPush(cam.p[0], cam.p[2], .5, false, true); if(h){ cam.p[0] += h[0] * h[2]; cam.p[2] += h[1] * h[2]; } }      // the camera stays out of the gorge's rock and boulders
   if(window.__camAt){ const o = window.__camAt; cam.p = add(add(add(s.p, mul(R, o[0])), mul(U, o[1])), mul(F, o[2])); cam.look = add(s.p, mul(U, .3)); }      // debug: look at the sled from a set spot
   if(window.__view){ cam.p = window.__view[0]; cam.look = window.__view[1]; }      // debug: a camera at a set place, looking at a set point (game axes)
   const P = perspective(62 * Math.PI / 180, W / H, .25, 7000), jolt = shake > 0 ? [0, 1, 2].map(() => (Math.random() - .5) * shake * .9) : [0, 0, 0], Vw = lookAt(add(cam.p, jolt), add(cam.look, mul(jolt, 2.5)), camMode && !fall ? U : [0, 1, 0]), VP = mmul(P, Vw);
@@ -968,35 +2813,43 @@ function render(t, dt){
   gl.useProgram(SKY.p); gl.uniformMatrix4fv(SKY.u.uInv, false, invert(VP)); gl.uniform3fv(SKY.u.uCam, cam.p); gl.uniform3fv(SKY.u.uFogCol, FOG); gl.uniform3fv(SKY.u.uTop, TOP);
   gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
   gl.useProgram(SOLID.p); const u = SOLID.u;
-  gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uSun, SUN); gl.uniform3fv(u.uSunCol, [.42, .4, .34]); gl.uniform3fv(u.uAmb, [.74, .77, .84]); gl.uniform3fv(u.uCam, cam.p);
+  gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uSun, SUN); gl.uniform3fv(u.uSunCol, SUMMER ? SUMMER_LIGHT.sun : [.42, .4, .34]); gl.uniform3fv(u.uAmb, SUMMER ? SUMMER_LIGHT.amb : [.74, .77, .84]); gl.uniform3fv(u.uCam, cam.p);
   gl.uniform2f(u.uFog, ...FOGR); gl.uniform3fv(u.uFogCol, FOG); gl.uniform3f(u.uMarkW, markO[0], markO[1], MS); gl.uniform1f(u.uTreeFar, TREE_R);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SNOWTEX); gl.uniform1i(u.uSnow, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, MARKS); gl.uniform1i(u.uMarks, 1);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SNOWTEX); gl.uniform1i(u.uSnow, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, MARKS); gl.uniform1i(u.uMarks, 1); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, ROCKTEX); gl.uniform1i(u.uRockT, 3);
   const I = basis([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0]);
   // the valley: ground chunks near to far, the packed trails on the near ones, then the yard and the lookout
   const drawn = planChunks(VP, cam.p); drawn.sort((a, b) => a.d - b.d); gl.disable(gl.CULL_FACE);
   gl.uniformMatrix4fv(u.uM, false, I); gl.uniform1f(u.uTex, 1); gl.uniform1f(u.uMap, 0); gl.uniform1f(u.uFogScale, .92); gl.uniform1f(u.uAlpha, 1);
   for(const {L} of drawn){ gl.bindVertexArray(L.vao); gl.drawElements(gl.TRIANGLES, L.n, gl.UNSIGNED_SHORT, 0); }
+  if(CREEK?.mesh && frustum(VP).every(p => p[0] * CREEK.mesh.c[0] + p[1] * CREEK.mesh.c[1] + p[2] * CREEK.mesh.c[2] + p[3] > -CREEK.mesh.r)){ gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4); gl.vertexAttrib2f(3, 0, 0); gl.bindVertexArray(CREEK.mesh.vao); gl.drawElements(gl.TRIANGLES, CREEK.mesh.n, CREEK.mesh.type, 0); }
+  if(POND?.mesh && frustum(VP).every(p => p[0] * POND.mesh.c[0] + p[1] * POND.mesh.c[1] + p[2] * POND.mesh.c[2] + p[3] > -POND.mesh.r)){ gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4); gl.vertexAttrib2f(3, 0, 0); gl.bindVertexArray(POND.mesh.vao); gl.drawElements(gl.TRIANGLES, POND.mesh.n, POND.mesh.type, 0); }      // the pond, its banks and the frozen creek up to it
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); gl.vertexAttrib2f(3, 0, 0);
   for(const {ch, near} of drawn) if(near && ch.ribbon){ gl.bindVertexArray(ch.ribbon.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.ribbon.n); }
+  if(SUMMER) for(const {ch, near} of drawn) if(near && ch.water){ gl.bindVertexArray(ch.water.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.water.n); }      // the creeks' running water
   if(STUNT?.mesh){ gl.polygonOffset(-2, -4); gl.bindVertexArray(STUNT.mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, STUNT.mesh.n); }
   gl.disable(gl.POLYGON_OFFSET_FILL); gl.vertexAttrib2f(3, 0, 0);
-  gl.enable(gl.CULL_FACE); if(YARD) drawMesh(YARD, I); if(STUNT?.props) drawMesh(STUNT.props, I); if(SHACKM) drawMesh(SHACKM, I); if(BRIDGEM) drawMesh(BRIDGEM, I);
-  if(skier.on && skier.mode !== 'ski'){ const k = skier, {R:kr, U:ku, F:kf} = footBasis(), onIce = surfaceAt(k.p[0], k.p[2]) === ICE, skating = k.mode === 'skate' && onIce, lift = skating ? FOOT_LIFT.skate : k.mode === 'shoe' ? FOOT_LIFT.shoe : 0;
+  gl.enable(gl.CULL_FACE); if(YARD) drawMesh(YARD, I); if(LAKEM) drawMesh(LAKEM, I); if(POND?.water){ gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-3, -6); drawMesh(POND.water, I); gl.disable(gl.POLYGON_OFFSET_FILL); }      // pulled forward past the pond's bed (drawn pulled forward itself) where it's shallow if(STUNT?.props) drawMesh(STUNT.props, I); if(SHACKM) drawMesh(SHACKM, I); if(BRIDGEM) drawMesh(BRIDGEM, I);
+  const climbKeep = climbLift();      // over the fallen tree, until the clip's in
+  if(skier.on && skier.mode !== 'ski' && FOOT?.rig) drawFootRig(u, dt);
+  else if(skier.on && skier.mode !== 'ski'){ const k = skier, {R:kr, U:ku, F:kf} = footBasis(), onIce = surfaceAt(k.p[0], k.p[2]) === ICE, skating = k.mode === 'skate' && onIce, lift = skating ? FOOT_LIFT.skate : k.mode === 'shoe' ? FOOT_LIFT.shoe : 0;
     const tilt = k.mode === 'shoe' ? .32 * Math.tan(Math.acos(normalAt(k.p[0], k.p[2])[1]) / 2) : 0, M = basis(kr, ku, kf, add(k.p, [0, lift + tilt - k.sink + (k.down > 0 ? .25 : 0), 0])), sw = Math.sin(k.phase) * k.moving, fl = clamp(k.flounder, 0, 1);
     const st = Math.max(0, Math.sin((k.stroke % 1) * Math.PI)), on = skating && input.throttle > .1, pushL = on && (k.stroke % 2) < 1 ? st : 0, pushR = on && (k.stroke % 2) >= 1 ? st : 0;
     const w = skating ? {stepL:0, stepR:0, flounder:0, skateL:pushL * (1 - k.stop), skateR:pushR * (1 - k.stop), skateGlide:(1 - pushL - pushR) * k.moving * (1 - k.stop), stop:k.stop}
       : {stepL:Math.max(0, sw) * (1 - fl), stepR:Math.max(0, -sw) * (1 - fl), flounder:fl, skateL:0, skateR:0, skateGlide:0, stop:0};
-    const body = FOOT || SKIER, parts = [body, k.mode === 'shoe' ? SHOES : k.mode === 'skate' ? SKATES : null, wearingHelmet() ? (FOOT ? FOOTHELM : SKIHELM) : null];
+    const body = SKIER, parts = [body, null, wearingHelmet() ? SKIHELM : null];      // the skinned walker isn't in yet: the skier stands in
     if(body){ for(const m of parts) if(m) pose(m, FOOT ? w : {}); gl.activeTexture(gl.TEXTURE2); gl.uniform1i(u.uPaint, 2); for(const m of parts) if(m){ gl.bindTexture(gl.TEXTURE_2D, m.tex); drawMesh(m, M, {map:1, col:[1, 1, 1]}); } gl.activeTexture(gl.TEXTURE0); }
     else { if(!SKIM) SKIM = buildSkierStandIn(); drawMesh(SKIM, M); } }
-  else if(skier.on){ const {R:kr, U:ku, F:kf} = skierBasis(), M = basis(kr, ku, kf, madd(skier.p, ku, .035));      // the model's origin is at the boot soles, 3.5 cm above the ski bases
+  else if(skier.on && SKIRIG && FOOT?.rig && FOOTHELM && !SKIFAIL) drawSkiRig(u);
+  else if(skier.on){ const {R:kr, U:ku, F:kf} = skierBasis(), M = basis(kr, ku, kf, madd(skier.p, ku, .035));      // the old morph skier: only if the bone version didn't load
     if(SKIER){ const e = clamp(skier.edge, -1, 1), w = {carveLeft:Math.max(0, e), carveRight:Math.max(0, -e), tuck:skier.tuck * (1 - skier.brake), brake:skier.brake};
       pose(SKIER, w); if(SKIHELM) pose(SKIHELM, w); if(SKIPOLES) pose(SKIPOLES, w); gl.activeTexture(gl.TEXTURE2); gl.uniform1i(u.uPaint, 2);
       for(const m of [SKIER, SKIPOLES, wearingHelmet() ? SKIHELM : null]) if(m){ gl.bindTexture(gl.TEXTURE_2D, m.tex); drawMesh(m, M, {map:1, col:[1, 1, 1]}); } gl.activeTexture(gl.TEXTURE0); }
     else { if(!SKIM) SKIM = buildSkierStandIn(); drawMesh(SKIM, M); } }
+  if(climbKeep) skier.p = climbKeep;
   // the sled: body, then skis on their springs and steering, then the handlebars
   const body = basis(R, U, F, s.p);
-  if(MODEL){
+  if(QUAD) drawQuad(u, R, U, F);
+  else if(MODEL){
     const K = SM.scale, X = SM.skiPivot[0] * K, Z = SM.skiPivot[2] * K + SM.at[2], BY = SM.barPivot[1] * K + SM.at[1], BZ = SM.barPivot[2] * K + SM.at[2];
     if(skier.on){}      // off the sled, skiing
     else if(YOU){ const b = clamp(s.steer / .5, -1, 1), l = clamp(s.lean, -1, 1), w = {barLeft:Math.max(0, b), barRight:Math.max(0, -b), leanLeft:Math.max(0, l), leanRight:Math.max(0, -l)};
@@ -1019,24 +2872,33 @@ function render(t, dt){
   }
   { const sr = Math.cos(s.steer * .7), si = Math.sin(s.steer * .7), Fb = add(mul(F, sr), mul(R, si)), Rb = sub(mul(R, sr), mul(F, si)); drawMesh(SLED.bars, basis(Rb, U, Fb, add(add(s.p, mul(U, .86)), mul(F, .06)))); }
   }
+  if(CREEK?.props) drawMesh(CREEK.props, I);      // the frozen creek: rock walls, the frozen falls, boulders, the log
+  if(POND?.props && Math.hypot(cam.p[0] - POND.props.c[0], cam.p[2] - POND.props.c[2]) < TREE_R + POND.props.r && frustum(VP).every(p => p[0] * POND.props.c[0] + p[1] * POND.props.c[1] + p[2] * POND.props.c[2] + p[3] > -POND.props.r)) drawMesh(POND.props, I);      // the pond's snags, fallen trees, deadfall, lodge and dam
+  if(CREEK?.leanM){ const cf = gl.isEnabled(gl.CULL_FACE); gl.disable(gl.CULL_FACE); gl.uniform1f(SOLID.u.uNear, 1); drawMesh(CREEK.leanM, I); gl.uniform1f(SOLID.u.uNear, 0); if(cf) gl.enable(gl.CULL_FACE); }      // trees going over the edge, and the earth they're tearing out
   // the trees: cards turned to face the camera
   if(treeTex){ gl.disable(gl.CULL_FACE); gl.useProgram(CARD.p); const c = CARD.u, fwd = sub(cam.look, cam.p), rt = norm([fwd[2], 0, -fwd[0]]);
     gl.uniformMatrix4fv(c.uVP, false, VP); gl.uniform3fv(c.uCam, cam.p); gl.uniform3fv(c.uRight, mul(rt, -1)); gl.uniform2f(c.uFog, ...FOGR); gl.uniform3fv(c.uFogCol, FOG); gl.uniform1f(c.uBias, mip.bias); gl.uniform1f(c.uKeep, mip.keep); gl.uniform1f(c.uFar, TREE_R);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.uniform1i(c.uTrees, 0);
     for(const {ch, d} of drawn) if(ch.cards && d < TREE_R){ gl.bindVertexArray(ch.cards.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.cards.n); }
+    if(CREEK?.leanC){ gl.uniform3f(c.uRight, 0, 0, 0); gl.bindVertexArray(CREEK.leanC.vao); gl.drawArrays(gl.TRIANGLES, 0, CREEK.leanC.n); }      // the leaning trees' needles: laid out in place, not turned
+    if(CREEK?.deadC){ gl.bindTexture(gl.TEXTURE_2D, CREEK.deadC.tex); gl.bindVertexArray(CREEK.deadC.vao); gl.drawArrays(gl.TRIANGLES, 0, CREEK.deadC.n); gl.bindTexture(gl.TEXTURE_2D, treeTex); }      // and the dead and dying ones' bare branches
     gl.useProgram(SOLID.p); gl.enable(gl.CULL_FACE); }
+  if(CREEK?.flow && frustum(VP).every(p => p[0] * CREEK.mesh.c[0] + p[1] * CREEK.mesh.c[1] + p[2] * CREEK.mesh.c[2] + p[3] > -CREEK.mesh.r)){      // summer: the gully's running water, see-through, last of the solid world
+    gl.useProgram(FLOW.p); const fu = FLOW.u, L = SUMMER_LIGHT; gl.uniformMatrix4fv(fu.uVP, false, VP); gl.uniform3fv(fu.uCam, cam.p); gl.uniform2f(fu.uFog, ...FOGR); gl.uniform3fv(fu.uFogCol, FOG); gl.uniform1f(fu.uTime, t % 1000);
+    gl.uniform3fv(fu.uLight, [0, 1, 2].map(i => L.amb[i] + L.sun[i] * Math.max(0, SUN[1]) * .8)); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-3, -6); gl.bindVertexArray(CREEK.flow.vao); gl.drawElements(gl.TRIANGLES, CREEK.flow.n, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.useProgram(SOLID.p); }
   // a soft shadow on the snow under you
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4);
-  const gh = heightAt(s.p[0], s.p[2]), ng = normalAt(s.p[0], s.p[2]), fs = norm(sub(flat, mul(ng, dot(flat, ng)))), k = clamp(1 - (s.p[1] - gh) / 8, 0, 1);
+  const gh = heightAt(s.p[0], s.p[2]), ng = normalAt(s.p[0], s.p[2]), fs = norm(sub(flat, mul(ng, dot(flat, ng)))), k = clamp(1 - (s.p[1] - gh) / 8, 0, 1) * (fall && fall.dunk ? 0 : 1);
   drawMesh(shadowMesh, basis(mul(cross(ng, fs), k), ng, mul(fs, k), [s.p[0], gh + .03, s.p[2]]), {alpha:.32 * k});
   gl.disable(gl.POLYGON_OFFSET_FILL);
   if(MODEL){ const g = MODEL.glassCol; gl.disable(gl.CULL_FACE); drawMesh(MODEL.glass, body, {col:g.slice(0, 3), alpha:g[3]}); }
   gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.CULL_FACE);
   // snow in the air
   gl.useProgram(POINTS.p); const pu = POINTS.u; gl.uniformMatrix4fv(pu.uVP, false, VP); gl.uniform3fv(pu.uCam, cam.p); gl.uniform1f(pu.uTime, t); gl.uniform1f(pu.uH, H / 22); gl.uniform2f(pu.uFog, 10, 60); gl.uniform3fv(pu.uFogCol, FOG);
-  gl.uniform3fv(pu.uCol, [.97, .98, 1]); gl.uniform1f(pu.uFall, 2.2); gl.bindVertexArray(flakeVao); gl.drawArrays(gl.POINTS, 0, FLAKES);
+  if(!SUMMER){ gl.uniform3fv(pu.uCol, [.97, .98, 1]); gl.uniform1f(pu.uFall, 2.2); gl.bindVertexArray(flakeVao); gl.drawArrays(gl.POINTS, 0, FLAKES); }      // summer: nothing falling
   if(spray.length){ spray.forEach((o, i) => sprayData.set([...o.p, o.size * Math.min(1, o.life * 2) * 2.2], i * 4)); gl.bindBuffer(gl.ARRAY_BUFFER, sprayBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sprayData, 0, spray.length * 4);
-    gl.uniform1f(pu.uFall, 0); gl.uniform1f(pu.uH, H / 14); gl.uniform2f(pu.uFog, ...FOGR); gl.uniform3fv(pu.uCol, [.93, .95, 1]); gl.bindVertexArray(sprayVao); gl.drawArrays(gl.POINTS, 0, spray.length); }
+    gl.uniform1f(pu.uFall, 0); gl.uniform1f(pu.uH, H / 14); gl.uniform2f(pu.uFog, ...FOGR); gl.uniform3fv(pu.uCol, SUMMER ? sprayCol : [.93, .95, 1]); gl.bindVertexArray(sprayVao); gl.drawArrays(gl.POINTS, 0, spray.length); }
   // to the screen, dithered
   drawHud(t);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.DEPTH_TEST); gl.useProgram(POST.p); const q = POST.u;
@@ -1051,7 +2913,7 @@ function render(t, dt){
 const HOME = {x0:-4.8, x1:2.9, y0:-5.18, y1:2.72, ask:8, arm:12};
 let armed = false, asking = false, askYes = true, padReady = false, padStick = 0;
 const askBox = document.getElementById('ask'), yesBtn = document.getElementById('askyes'), noBtn = document.getElementById('askno');
-function homeNear(){ const x = sled.p[0], y = -sled.p[2], qx = clamp(x, HOME.x0, HOME.x1), qy = clamp(y, HOME.y0, HOME.y1); return {d:Math.hypot(x - qx, y - qy), ax:x - qx, ay:y - qy}; }
+function homeNear(p = skier.on ? skier.p : sled.p){ const x = p[0], y = -p[2], qx = clamp(x, HOME.x0, HOME.x1), qy = clamp(y, HOME.y0, HOME.y1); return {d:Math.hypot(x - qx, y - qy), ax:x - qx, ay:y - qy}; }
 function checkHome(){ const {d} = homeNear(); if(!armed){ if(d > HOME.arm) armed = true; return; } if(d < HOME.ask){ armed = false; openAsk(); } }
 let askFor = 'home';      // which question is up: going back into the cabin, or climbing the lookout
 // The fire lookout on the summit (the cabin's map, x east, y north): ride up to it and slow right down or stop within LOOK.ask metres
@@ -1069,7 +2931,45 @@ function checkLookout(dt){
 function climbLookout(){ if(window.parent === window){ const i = location.pathname.indexOf('/games/'); location.href = i >= 0 ? location.origin + location.pathname.slice(0, i + 1) + '#tower' : new URL('../#tower', location.href).href; return; } leave('lookout'); }
 // parked beside the tower at the end of the trail, facing back down it (?at=lookout, or coming back from the lookout)
 function placeAtLookout(){ const pts = TRAILPTS.filter(p => p.name === 'trail_to_lookout'), p = pts[pts.length - 1]; placeAt(p.x, p.z, -p.dx, -p.dz); introOn = false; lookArmed = false; lookSlow = 0; armed = true; }
-let startAt = ['lookout', 'shack'].includes(new URLSearchParams(location.search).get('at')) ? new URLSearchParams(location.search).get('at') : 'cabin';
+// ---- Front or back of the cabin, and where the ride starts ---------------------------------------------------------------
+// The cabin has two ways in: the porch out front (south; the site's #outside picture looks north at it) and the clearing behind
+// (north, the woodpile; #yard looks south at the back). Yes to "Head back to the cabin?" picks one: north of the back wall it's the
+// back, south of the front wall (the porch side) the front. Beside a gable end it's the side you came round from, told by your heading:
+// heading north you came from the front (and #outside looks north, the way you were going), heading south the back; heading nearly
+// straight east or west, the half you're in. Heading is the way you face, turned round if you're backing up (not the raw velocity,
+// which a knock off the fence can flip for a moment). On foot it goes by you, not the sled.
+// Each side's spot (cabin map): out back it's on the packed trail 14 m past the back wall, nose 50 degrees east of north up the
+// trail. Nearer the cabin the yard's spruces and birches stand right where the follow camera sits; from here the line back to the
+// camera is clear and the trail ahead is open (full throttle runs 26 m without touching a tree)
+const SIDE = {front:START, back:{at:[-3, 17], facing:[.766, .643]}};
+let parked = (() => { try { return JSON.parse(sessionStorage.getItem('ride.parked')) || {}; } catch { return {}; } })();      // {side: [x, y]}: where you left the sled
+function homeSide(){
+  const k = skier.on && skier, y = -(k || sled).p[2], v = (k || sled).v, F = k ? [Math.sin(k.yaw), -Math.cos(k.yaw)] : (f => [f[0], -f[2]])(qrot(sled.q, [0, 0, 1]));
+  if(Math.hypot(v[0], v[2]) > 1 && v[0] * F[0] - v[2] * F[1] < 0){ F[0] = -F[0]; F[1] = -F[1]; }      // reversing
+  if(y > CAB.endY) return 'back'; if(y < -CAB.endY) return 'front';
+  return Math.abs(F[1]) > .3 ? (F[1] > 0 ? 'front' : 'back') : (y < 0 ? 'front' : 'back');
+}
+const siteHref = hash => { const i = location.pathname.indexOf('/games/'); return i >= 0 ? location.origin + location.pathname.slice(0, i + 1) + hash : new URL('../' + hash, location.href).href; };
+// Yes: the site shows that side's picture ({snowmobile:'exit', side}); on its own page the game goes to the site's #outside or #yard.
+// The sled is remembered where it stands if it's out on that side, so coming back out that way you find it there.
+function goHome(){
+  const side = homeSide(), x = sled.p[0], y = -sled.p[2];
+  parked = (side === 'back' ? y > CAB.endY : y < -CAB.endY) && homeNear(sled.p).d < HOME.arm ? {[side]:[x, y]} : {};
+  try { sessionStorage.setItem('ride.parked', JSON.stringify(parked)); } catch {}
+  if(window.parent === window){ location.href = siteHref(side === 'back' ? '#yard' : '#outside'); return; }
+  leave('exit', side);
+}
+// out on that side, on the sled where you left it (or the side's spot), facing away from the cabin; it won't ask until you've been away
+function placeAtSide(side){
+  const p = parked[side], q = p && homeNear([p[0], 0, -p[1]]), at = p || SIDE[side].at, f = !p ? SIDE[side].facing : q.d > .1 ? [q.ax / q.d, q.ay / q.d] : [0, side === 'back' ? 1 : -1];
+  skisOff(); placeAt(at[0], -at[1], f[0], -f[1]); armed = false; lookArmed = true;
+  if(p){ introOn = false; snapCam(); } else { introT = 0; introOn = true; }      // the opening shot looks back at the sled and the cabin
+  parked = {}; try { sessionStorage.removeItem('ride.parked'); } catch {}
+}
+// ?at=... in the address, or the site's {snowmobile:'resume', at:...}: each place by name, and how to put you there ('cabin' is the front, as it always was)
+const AT = {cabin:() => placeAtSide('front'), front:() => placeAtSide('front'), back:() => placeAtSide('back'),
+  lookout:() => { placeAtLookout(); snapCam(); }, shack:() => { placeAtShack(); snapCam(); }, waterfall:() => linkArrive()};      // waterfall: back from the hybrid falls (LINK)
+let startAt = (q => Object.hasOwn(AT, q) ? q : 'cabin')(new URLSearchParams(location.search).get('at'));
 function openAsk(what = 'home'){
   askFor = what; askBox.querySelector('p').textContent = {lookout:'Climb the lookout?', shack:'Go into the club shack?'}[what] || 'Head back to the cabin?'; noBtn.textContent = what === 'home' ? 'No' : 'Not now';
   asking = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0; document.querySelectorAll('.pad button').forEach(b => b.classList.remove('on'));
@@ -1081,11 +2981,11 @@ function answerAsk(yes){
   closeAsk();
   if(askFor === 'lookout'){ if(yes) climbLookout(); return; }
   if(askFor === 'shack'){ if(yes) enterShack(); return; }      // Not now: carry on; it asks again once you've ridden away and come back
-  if(yes && window.parent !== window){ leave(); return; }      // on its own page there's no cabin to go to, so Yes does what No does
-  // No: turn the sled to face away from the cabin and set it a little further out, so you ride off rather than straight back in
-  const {d, ax, ay} = homeNear(), cx = (HOME.x0 + HOME.x1) / 2, cy = (HOME.y0 + HOME.y1) / 2, x = sled.p[0], y = -sled.p[2];
+  if(yes){ goHome(); return; }      // in by the front or the back, whichever side you're on
+  // No: turn the sled (or you, on foot) to face away from the cabin and set it a little further out, so you ride off rather than straight back in
+  const me = skier.on ? skier.p : sled.p, {d, ax, ay} = homeNear(), cx = (HOME.x0 + HOME.x1) / 2, cy = (HOME.y0 + HOME.y1) / 2, x = me[0], y = -me[2];
   let fx = d > .1 ? ax / d : x - cx, fy = d > .1 ? ay / d : y - cy; const l = Math.hypot(fx, fy) || 1; fx /= l; fy /= l;
-  placeAt(x + fx * 1.5, -(y + fy * 1.5), fx, -fy);
+  if(skier.on) skiPlace(x + fx * 1.5, -(y + fy * 1.5), Math.atan2(fx, -fy)); else placeAt(x + fx * 1.5, -(y + fy * 1.5), fx, -fy);
 }
 function askKey(e){
   e.handledHere = true; if(e.repeat) return; const c = e.code;
@@ -1128,7 +3028,7 @@ function placeSheet(){
 function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
 function openMap(){
   if(mapOpen || asking || !running || fall) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
-  if(!mapImg.src) mapImg.src = 'world/map.webp?v=a2238f17';      // loaded the first time it's opened, not at the start
+  if(!mapImg.src) mapImg.src = 'world/map.webp?v=135dcee2';      // loaded the first time it's opened, not at the start
   const [px, py] = toMap(sled.p[0], -sled.p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
   mapEl.hidden = false; placeSheet();
 }
@@ -1173,10 +3073,11 @@ let fall = null, shake = 0, ledge = null, ledgeAt = 0;
 // ---- Into the creek: sit in open water for a moment and you're put back on the nearest trail
 let wet = 0;
 function checkWater(dt){
-  const inWater = skier.on ? surfaceAt(skier.p[0], skier.p[2]) === WATER && !skier.air : sled.ground >= 2 && surfaceAt(sled.p[0], sled.p[2]) === WATER;
-  wet = inWater ? wet + dt : 0; if(wet < 1.1) return; wet = 0;
+  if(QUAD && !skier.on) return quadWater();
+  const sAt = SUMMER ? wetSurface : surfaceAt, inWater = skier.on ? sAt(skier.p[0], skier.p[2]) === WATER && !skier.air : sled.ground >= 2 && sAt(sled.p[0], sled.p[2]) === WATER;
+  wet = inWater ? wet + dt : 0; if(wet < 1.1) return; wet = 0; const lake = SUMMER && (skier.on ? surfaceAt(skier.p[0], skier.p[2]) : surfaceAt(sled.p[0], sled.p[2])) === ICE;
   if(skier.on){ const n = nearTrail(skier.p[0], skier.p[2]), p = TRAILPTS[n.i]; skiPlace(p.x, p.z, Math.atan2(p.dx, p.dz)); } else placeOnTrail(nearTrail(sled.p[0], sled.p[2]).i);
-  snapCam(); toast = {text:'Soaked. That creek needs a bridge.', until:clock + 3};
+  snapCam(); toast = {text:lake ? 'Soaked. The lake is too deep to ride.' : 'Soaked. That creek needs a bridge.', until:clock + 3};
 }
 function checkCliff(dt){
   const s = sled, h = heightAt(s.p[0], s.p[2]);
@@ -1185,7 +3086,7 @@ function checkCliff(dt){
   // just left the snow: if the way you're flying puts you 7 m up off the ground in under a second and 12 m in a second and a half,
   // there's nothing under you. That's no jump (the stunt park's biggest gap peaks under 3 m)
   const up = t => s.p[1] + s.v[1] * t - G / 2 * t * t - heightAt(s.p[0] + s.v[0] * t, s.p[2] + s.v[2] * t);
-  if(s.air > .12 && ledge && up(.8) > 7 && up(1.5) > 12) startFall();
+  if(s.air > .12 && ledge && up(.8) > 7 && up(1.5) > 12 && !(CREEK && creekPush(s.p[0], s.p[2], 2.5))) startFall();      // not by the frozen creek's rock
 }
 const norm2 = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
 function startFall(){
@@ -1195,6 +3096,7 @@ function startFall(){
   fall = {t:0, scream, thudAt:(SND.scream ? SND.scream.buf.duration : 4.25) - .05, thud:false, ledge};
 }
 function fallTick(dt){
+  if(fall.dunk) return dunkTick(dt);      // the quad in the lake
   fall.t += dt;
   if(!fall.thud && fall.t >= fall.thudAt){ fall.thud = true; if(ears) playOnce('thud', 1, .62); shake = 1; }
   if(fall.thud && fall.t >= fall.thudAt + 1.1) respawnTop(fall.ledge);
@@ -1319,17 +3221,21 @@ function checkLap(dt){
 const SKI = {sidecut:12, maxEdge:.95, grip:9, mu:{[POWDER]:.11, [TRAIL]:.05, [ICE]:.025}, drag:.0038, tuckDrag:.0017, r:.45};
 const skier = {on:false, mode:'ski', p:[0, 0, 0], v:[0, 0, 0], yaw:0, edge:0, lean:0, tuck:0, brake:0, air:0, down:0, last:null, phase:0, sink:0, flounder:0, stroke:0, stop:0, moving:0};
 let SKIM = null, SKIER = null, SKIHELM = null, SKIPOLES = null;
-function skiPlace(x, z, yaw){ skier.p = [x, heightAt(x, z), z]; skier.v = [0, 0, 0]; skier.yaw = yaw; skier.edge = 0; skier.lean = 0; skier.flounder = 0; skier.stop = 0; skier.air = 0; skier.down = 0; skier.last = null; }
+function skiPlace(x, z, yaw){ skier.slip = false; skier.climb = null; skier.p = [x, heightAt(x, z), z]; skier.v = [0, 0, 0]; skier.yaw = yaw; skier.edge = 0; skier.lean = 0; skier.flounder = 0; skier.stop = 0; skier.air = 0; skier.down = 0; skier.last = null; }
 function skisOn(){      // step off to the left of the sled, facing the way it faces (the skier's models load the first time, not before)
-  if(!SKIER){ loadPart('models/rider_ski.glb?v=a2238f17').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=a2238f17').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=a2238f17').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e)); }
+  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=135dcee2').then(m => { SKIRIG = m; }, skiFallback); }
   const F = qrot(sled.q, [0, 0, 1]), R = qrot(sled.q, [1, 0, 0]), yaw = Math.atan2(F[0], F[2]); skiPlace(sled.p[0] + R[0] * 1.6, sled.p[2] + R[2] * 1.6, yaw); skier.on = true; introOn = false; sled.v = [0, 0, 0]; sled.w = [0, 0, 0]; cam.p = add(skier.p, [-Math.sin(yaw) * 5.6, 2.6, -Math.cos(yaw) * 5.6]); cam.look = add(skier.p, [0, .7, 0]);
+}
+function skiFallback(e){      // the bone version didn't load: the old morph-target skier instead
+  console.warn('skier rig', e); if(SKIFAIL) return; SKIFAIL = true;
+  loadPart('models/rider_ski.glb?v=135dcee2').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=135dcee2').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=135dcee2').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
 }
 function skisOff(){ skier.on = false; }
 // the debug menu's gear: skis, snowshoes, plain boots or skates. Already off the sled, you change gear where you stand
 function gearOn(mode){
-  if(mode !== 'ski' && !FOOT){ loadPart('models/rider_foot.glb?v=a2238f17').then(m => { FOOT = m; }, e => console.warn('walker model', e)); loadPart('models/helmet_foot.glb?v=a2238f17').then(m => { FOOTHELM = m; }, e => console.warn('walker helmet', e)); }
-  if(mode === 'shoe' && !SHOES) loadPart('models/snowshoes.glb?v=a2238f17').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
-  if(mode === 'skate' && !SKATES) loadPart('models/skates.glb?v=a2238f17').then(m => { SKATES = m; }, e => console.warn('skates model', e));
+  if(mode !== 'ski' && !FOOT) loadFoot().catch(e => console.warn('walker model', e));
+  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=135dcee2').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
+  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=135dcee2').then(m => { SKATES = m; }, e => console.warn('skates model', e));
   if(!skier.on){ skisOn(); } skier.mode = mode; skier.v = [0, 0, 0]; skier.down = 0; skier.flounder = 0;
 }
 
@@ -1342,48 +3248,94 @@ const FOOT_GEAR = {
         climb:{[TRAIL]:.95, [POWDER]:.9, [ICE]:.15, [WATER]:.1}, stride:.62, r:.4},
   skate: {speed:{[TRAIL]:.55, [POWDER]:.22, [ICE]:0, [WATER]:.3}, sink:{[TRAIL]:.04, [POWDER]:.42, [ICE]:0, [WATER]:.5}, climb:{[TRAIL]:.3, [POWDER]:.2, [ICE]:.12, [WATER]:.1}, stride:.4, r:.3},
 };
-const SKATE = {push:3.4, top:8.5, mu:.007, drag:.0025, grip:12, stopDecel:7, period:.8};
+const SKATE = {push:3.4, top:8.5, mu:.007, drag:.0025, grip:12, stopDecel:7, period:.8, pushGrade:.2, slipGrade:.15, slipSpeed:1, holdGrade:.07};      // pushGrade: no push left going up this steep; slower than slipSpeed on slipGrade and the blades lose their bite
 let FOOT = null, FOOTHELM = null, SHOES = null, SKATES = null, footSaid = {};
 const FOOT_LIFT = {shoe:.03, skate:.08};      // how far below the boot soles the snowshoe decking and the skate blades reach (from the models)
 function footSay(key, text){ if(footSaid[key]) return; footSaid[key] = true; toast = {text, until:clock + 3}; }
 function footStep(dt){
   const k = skier, G0 = FOOT_GEAR[k.mode], sf = surfaceAt(k.p[0], k.p[2]);
+  if(k.climb){ const c = k.climb; c.t += dt; k.v = [0, 0, 0]; k.moving = 0; k.flounder = 0; k.slip = false; k.down = 0; k.yaw = c.yaw;      // over the fallen tree: no steering, no going, nothing else
+    if(c.t >= c.dur){ k.p = c.b.slice(); k.climb = null; } else k.p = c.a.slice(); return; }
   k.sink += ((G0.sink[sf] ?? 0) - k.sink) * Math.min(1, dt * 4); k.stop = Math.max(0, k.stop - dt * 3);
   if(k.down > 0){ k.down -= dt; k.v = mul(k.v, Math.exp(-dt * 5)); k.p = madd(k.p, k.v, dt); k.p[1] = heightAt(k.p[0], k.p[2]); footCollide(k, G0.r); return; }      // down in the snow for a moment
   const want = input.throttle - .5 * input.brake, hv = Math.hypot(k.v[0], k.v[2]);
+  if(sf !== ICE) k.slip = false;
   if(k.mode === 'skate' && sf === ICE){
     // on the ice: the blades hold their line (velocity swings round with them, like a carve), W pushes off one leg then the other,
     // S is a hockey stop. Almost nothing slows you down
     const rate = input.steer * -(1.1 + 1.4 * clamp(1 - hv / 6, 0, 1)); k.yaw += rate * dt; const F = [Math.sin(k.yaw), 0, Math.cos(k.yaw)], S = [F[2], 0, -F[0]];
-    let vf = dot(k.v, F), vs = dot(k.v, S); const kept = vs * Math.exp(-SKATE.grip * (input.brake > .3 ? .25 : 1) * dt); vf = (vf < 0 ? -1 : 1) * Math.sqrt(vf * vf + (vs * vs - kept * kept) * .96); vs = kept;
+    // on a slope gravity pulls you down it; pushing gets you less and less going up, and slow on steep ice the blades lose their bite
+    // and you slide back down, unhurt, until it levels off enough for them to hold again
+    const n = normalAt(k.p[0], k.p[2]), grav = [G * n[1] * n[0], 0, G * n[1] * n[2]], steep = Math.hypot(n[0], n[2]) / n[1], up = -(n[0] * F[0] + n[2] * F[2]) / n[1];
+    if(!k.slip && steep > SKATE.slipGrade && hv < SKATE.slipSpeed){ k.slip = true; if(CREEK && inCreek(k.p[0], k.p[2])){ const cs = creekSD(CREEK.C, k.p[0], -k.p[2])[0];      // above the chute it's the frozen fall itself you're sliding off
+      if(cs < FALLS.sTop - 1) footSay('fallice', "That's a frozen waterfall. Not climbing that on skates."); else footSay('skateslow', 'Not enough speed. Back down for a longer run at it.'); } }
+    if(k.slip){ if(steep < SKATE.holdGrade) k.slip = false; else { k.v = madd(k.v, grav, dt); k.v = mul(k.v, 1 - SKATE.mu * 2 * dt); k.v[1] = 0; k.stroke = 0; k.moving = Math.min(1, hv / 2); k.lean *= Math.exp(-dt * 6); } }
+  }
+  if(k.mode === 'skate' && sf === ICE && !k.slip){
+    const hv2 = hv, rate = input.steer * -(1.1 + 1.4 * clamp(1 - hv2 / 6, 0, 1)), F = [Math.sin(k.yaw), 0, Math.cos(k.yaw)], S = [F[2], 0, -F[0]], n = normalAt(k.p[0], k.p[2]), grav = [G * n[1] * n[0], 0, G * n[1] * n[2]], up = -(n[0] * F[0] + n[2] * F[2]) / n[1];
+    let vf = dot(k.v, F) + dot(grav, F) * dt, vs = dot(k.v, S) + dot(grav, S) * dt; const kept = vs * Math.exp(-SKATE.grip * (input.brake > .3 ? .25 : 1) * dt); vf = (vf < 0 ? -1 : 1) * Math.sqrt(vf * vf + (vs * vs - kept * kept) * .96); vs = kept;
     k.stroke = input.throttle > .1 ? (k.stroke + dt / SKATE.period) % 2 : k.stroke; const pushing = input.throttle > .1 && (k.stroke % 1) < .6;
-    if(pushing && vf < SKATE.top) vf += SKATE.push * input.throttle * (1 - vf / SKATE.top * .7) * dt;
+    if(pushing && vf < SKATE.top) vf += SKATE.push * input.throttle * (1 - vf / SKATE.top * .7) * clamp(1 - Math.max(0, up) / SKATE.pushGrade, 0, 1) * dt;
     if(input.brake > .3){ vf -= Math.sign(vf) * Math.min(Math.abs(vf), SKATE.stopDecel * input.brake * dt); vs *= Math.exp(-6 * dt); k.stop = Math.min(1, k.stop + dt * 9); }
     vf -= Math.sign(vf) * Math.min(Math.abs(vf), (SKATE.mu * G + SKATE.drag * vf * vf) * dt);
-    k.v = add(mul(F, vf), mul(S, vs)); k.lean += (Math.atan2(-rate * vf, G) * .8 - k.lean) * Math.min(1, dt * 6);
+    k.v = add(mul(F, vf), mul(S, vs)); k.lean += (Math.atan2(rate * vf, G) * .8 - k.lean) * Math.min(1, dt * 6);      // into the turn: the heading turns by rate, so its centre is on that side
     k.moving = Math.min(1, Math.abs(vf) / 2); k.phase = 0; k.flounder = Math.max(0, k.flounder - dt);
-  } else {
+  } else if(!(k.mode === 'skate' && sf === ICE)){
     // walking: you turn on the spot; how fast you go is the gear on this surface, cut by the climb ahead
     k.yaw -= input.steer * 2.3 * dt; const F = [Math.sin(k.yaw), 0, Math.cos(k.yaw)], dir = Math.sign(want || 1);
     const grade = (heightAt(k.p[0] + F[0] * .6 * dir, k.p[2] + F[2] * .6 * dir) - heightAt(k.p[0], k.p[2])) / .6, climb = G0.climb[sf] ?? .3;
     let sp = want * (G0.speed[sf] ?? .5) * clamp(1 - Math.max(0, grade) / (climb * 1.5), 0, 1) * (1 + .3 * clamp(-grade, 0, .5));
-    if(grade > climb){ sp *= .1; if(Math.abs(want) > .1) footSay('steep' + k.mode, k.mode === 'shoe' ? 'Too steep, even on snowshoes.' : 'Too steep to get up here on foot.'); }
+    if(grade > climb){ sp *= .1; if(Math.abs(want) > .1 && !(sf === ICE && CREEK && inCreek(k.p[0], k.p[2]))) footSay('steep' + k.mode, k.mode === 'shoe' ? 'Too steep, even on snowshoes.' : 'Too steep to get up here on foot.'); }
     // plain boots (or skates) in powder: you keep getting stuck, and now and then you go face first
     if(k.mode !== 'shoe' && sf === POWDER && Math.abs(want) > .1){
       if(k.flounder <= 0 && Math.random() < dt * (k.mode === 'skate' ? .9 : .45)){ k.flounder = 1.1 + Math.random() * .6; footSay('deep' + k.mode, k.mode === 'skate' ? 'Skates in deep snow. Hopeless.' : 'Up to my knees. This is hard going.'); if(Math.random() < .14){ k.down = 1.7; k.flounder = 0; landed = 3; footSay('faceplant', 'Face first into the powder.'); } }
     }
     if(k.flounder > 0){ k.flounder -= dt; sp *= .12; }
+    sp *= pondSlow(k);      // the thick spruce round the pond, and the deadfall
+    if(CREEK?.ss && inCreek(k.p[0], k.p[2])){ const q = creekCell(k.p[0], k.p[2]), cs = CREEK.S[q];      // summer, the gully: wading's slow, and the chute's a scramble up wet rock through fast water
+      if(CREEK.wd[q] > .05){ sp *= .72; if(Math.abs(want) > .1) footSay('wade', 'Ice cold. Only ankle deep, though.'); }
+      if(cs > FALLS.sTop - 1 && cs < FALLS.sRun + 1 && CREEK.E[q] < 1.5){ sp *= .6; if(Math.abs(want) > .1) footSay('scramble', 'Wet rock and fast water. One step at a time.'); } }
     const target = mul(F, sp), slide = grade > climb + .15 ? mul(F, -.6 * dir) : [0, 0, 0];      // too steep: you slide back a little
     const r = sf === ICE ? 1.2 : 7; k.v = add(k.v, mul(sub(add(target, slide), [k.v[0], 0, k.v[2]]), Math.min(1, dt * r))); k.v[1] = 0;      // on the ice your feet take a while to get going, and to stop
+    if(sf !== ICE && CREEK && inCreek(k.p[0], k.p[2])){ const n = normalAt(k.p[0], k.p[2]), steep = Math.hypot(n[0], n[2]) / n[1];      // the creek's valley: its sides are too steep to stand on, whichever way you face, and you slide down them
+      if(steep > (k.mode === 'shoe' ? 1 : .8)){ k.v = madd(k.v, [G * n[1] * n[0], 0, G * n[1] * n[2]], dt * 2.5); if(Math.abs(want) > .1) footSay('steepside' + k.mode, 'Too steep to stand on here.'); } }
+    if(sf === ICE){ const n = normalAt(k.p[0], k.p[2]), steep = Math.hypot(n[0], n[2]) / n[1];      // boots and snowshoes can't stand on sloping ice: you slide down it
+      if(steep > .14){ k.v = madd(k.v, [G * n[1] * n[0], 0, G * n[1] * n[2]], dt * .9); if(Math.abs(want) > .1) footSay('iceslope' + k.mode, k.mode === 'shoe' ? "Snowshoes just skid on bare ice. I'd need skates." : "Bare ice. I'd need skates for this."); } }
     if(sf === ICE && k.mode === 'walk' && hv > 1 && Math.abs(input.steer) > .5 && Math.random() < dt * .8){ k.down = 1.5; landed = 3; footSay('slip', 'Whoa. Ice.'); }
     k.moving = clamp(Math.abs(sp) / .5, 0, 1); k.phase += Math.abs(sp) * dt / G0.stride * Math.PI; k.lean *= Math.exp(-dt * 6);
   }
+  if(CREEK?.ss){ const np = madd(k.p, k.v, dt); if(inCreek(np[0], np[2]) && CREEK.ss[creekCell(np[0], np[2])] === WATER && surfaceAt(k.p[0], k.p[2]) !== WATER){ k.v = [0, 0, 0]; footSay('pool', "Too deep to wade, that pool. It's over my waist."); } }
   k.p = madd(k.p, k.v, dt); k.p[1] = heightAt(k.p[0], k.p[2]); k.air = 0; footCollide(k, G0.r);
   k.p[0] = clamp(k.p[0], X0 + 20, X0 + (NC - 1) * CELL - 20); k.p[2] = clamp(k.p[2], Z0 + 20, Z0 + (NR - 1) * CELL - 20);
 }
 function footCollide(k, rad){      // trees and the solid things in the yard push you out (on foot nothing is hard enough to knock you down)
+  if(CREEK){ const hv0 = Math.hypot(k.v[0], k.v[2]), h = creekKeepOut(k.p, k.v, rad, 1, true); if(h){ k.p[1] = heightAt(k.p[0], k.p[2]); if(h.what === 'tree') climbStart(k, hv0); } }
+  if(POND && pondKeepOut(k.p, k.v, rad, 1, true)) k.p[1] = heightAt(k.p[0], k.p[2]);
   for(const o of hitList(k.p[0], k.p[2])){ const dx = k.p[0] - o.x, dz = k.p[2] - o.z, d = Math.hypot(dx, dz), m = o.r + rad; if(d < m && d > 1e-3){ const nx = dx / d, nz = dz / d, vn = k.v[0] * nx + k.v[2] * nz; k.p[0] = o.x + nx * m; k.p[2] = o.z + nz * m; if(vn < 0){ k.v[0] -= nx * vn; k.v[2] -= nz * vn; } } }
   for(const b of BOXES){ const qx = clamp(k.p[0], b[0], b[2]), qz = clamp(k.p[2], b[1], b[3]), dx = k.p[0] - qx, dz = k.p[2] - qz, d = Math.hypot(dx, dz); if(d >= rad || d < 1e-3) continue; const nx = dx / d, nz = dz / d, vn = k.v[0] * nx + k.v[2] * nz; k.p[0] = qx + nx * rad; k.p[2] = qz + nz * rad; if(vn < 0){ k.v[0] -= nx * vn; k.v[2] -= nz * vn; } }
+}
+// ---- Over the fallen tree on foot: walk into it square (within 50 degrees) and slowly, and you climb over. skier.climb = {t, dur, a, b,
+// yaw}: a and b are where your feet are .45 m either side of the trunk's middle, square across it; you stay at a while t runs up to dur
+// (the climb clip's own root motion carries the body over), then you're put at b. Until the clip's in, the body is lifted over here
+let CLIMB_CLIP = false;      // set once drawFootRig plays the climb clip from skier.climb
+function climbStart(k, hv0){
+  const T = CREEK.tree; if(!T || k.climb || hv0 > 2.6 || input.throttle < .1) return;
+  const rx = k.p[0] - T.c[0], rz = k.p[2] - T.c[2], side = Math.sign(rx * T.n[0] + rz * T.n[1]) || 1, to = [-side * T.n[0], -side * T.n[1]], F = [Math.sin(k.yaw), Math.cos(k.yaw)];
+  if(F[0] * to[0] + F[1] * to[1] < Math.cos(50 * Math.PI / 180)) return;
+  const al = rx * T.ax[0] + rz * T.ax[1]; if(Math.abs(al) > T.w - .45) return;      // only where it lies level over the floor
+  const cx = T.c[0] + T.ax[0] * al, cz = T.c[2] + T.ax[1] * al, a = [cx - to[0] * .45, 0, cz - to[1] * .45], b = [cx + to[0] * .45, 0, cz + to[1] * .45];
+  a[1] = heightAt(a[0], a[2]); b[1] = heightAt(b[0], b[2]);
+  k.climb = {t:0, dur:2.0, a, b, yaw:Math.atan2(to[0], to[1])}; k.yaw = k.climb.yaw; k.v = [0, 0, 0]; k.p = a.slice();
+}
+function climbAt(c){ return mix3(c.a, c.b, smooth(0, 1, c.t / c.dur)); }      // the camera follows this, not the feet, so it doesn't jump
+function climbLift(){      // the stand-in for the clip: the body lifted smoothly up over the trunk and down the far side. Returns where to put it back
+  const c = skier.climb; if(!c || CLIMB_CLIP) return null; const keep = skier.p, u = smooth(0, 1, c.t / c.dur), p = climbAt(c);
+  p[1] += (CREEK.tree.top + .1 - Math.max(c.a[1], c.b[1])) * Math.sin(Math.PI * u) ** .5; skier.p = p; return keep;
+}
+function creekTreeSki(){      // on skis the trunk just stops you
+  const T = CREEK?.tree, k = skier; if(!T || !k.on || k.mode !== 'ski') return;
+  const rx = k.p[0] - T.c[0], rz = k.p[2] - T.c[2], al = rx * T.ax[0] + rz * T.ax[1], ac = rx * T.n[0] + rz * T.n[1];
+  if(Math.abs(al) < T.w + 1 && Math.abs(ac) < T.r + SKI.r + .15) footSay('treeski', 'Not climbing over that with skis on.');
 }
 function footTracks(){      // boot prints (deep holes in powder), wide snowshoe prints, or a thin line scratched by a blade on the ice
   const k = skier; followMarks(k.p[0], k.p[2]); if(k.down > 0) return; const rx = Math.cos(k.yaw), rz = -Math.sin(k.yaw), sf = surfaceAt(k.p[0], k.p[2]);
@@ -1420,6 +3372,10 @@ function skiStep(dt){
   k.p = madd(k.p, k.v, dt); const g2 = heightAt(k.p[0], k.p[2]); if(k.p[1] < g2) k.p[1] = g2;      // the ground falling away under you leaves you in the air
   // trees and the solid things in the yard
   for(const o of hitList(k.p[0], k.p[2])){ const dx = k.p[0] - o.x, dz = k.p[2] - o.z, d = Math.hypot(dx, dz), m = o.r + SKI.r; if(d < m && d > 1e-3){ const nx = dx / d, nz = dz / d, vn = k.v[0] * nx + k.v[2] * nz; k.p[0] = o.x + nx * m; k.p[2] = o.z + nz * m; if(vn < 0){ if(vn < -7){ k.down = 1.6; landed = 8; } k.v[0] -= nx * vn * 1.3; k.v[2] -= nz * vn * 1.3; } } }
+  if(CREEK){ const h = creekKeepOut(k.p, k.v, SKI.r, 1.3); if(h){ const g3 = heightAt(k.p[0], k.p[2]); if(k.p[1] < g3) k.p[1] = g3; if(h.what === 'rim') footSay('rim', "That's a sheer drop. No way down from here."); } }
+  if(POND){ const h = pondKeepOut(k.p, k.v, SKI.r, 1.3); if(h){ const g3 = heightAt(k.p[0], k.p[2]); if(k.p[1] < g3) k.p[1] = g3; }
+    const f = pondSlow(k); if(f < 1){ const sp = Math.hypot(k.v[0], k.v[2]), cap = 1.3 * f; if(sp > cap){ k.v[0] *= cap / sp; k.v[2] *= cap / sp; } } }      // skis are no help in the thick spruce round the pond: it's side-stepping, a ski length at a time
+  if(CREEK && sf === ICE && inCreek(k.p[0], k.p[2]) && (1 - n[1] * n[1]) ** .5 / n[1] > .14) footSay('skiice', "Skis just slide back on bare ice. I'd need skates.");
   for(const b of BOXES){ const qx = clamp(k.p[0], b[0], b[2]), qz = clamp(k.p[2], b[1], b[3]), dx = k.p[0] - qx, dz = k.p[2] - qz, d = Math.hypot(dx, dz); if(d >= SKI.r || d < 1e-3) continue; const nx = dx / d, nz = dz / d, vn = k.v[0] * nx + k.v[2] * nz; k.p[0] = qx + nx * SKI.r; k.p[2] = qz + nz * SKI.r; if(vn < 0){ k.v[0] -= nx * vn * 1.3; k.v[2] -= nz * vn * 1.3; } }
   k.p[0] = clamp(k.p[0], X0 + 20, X0 + (NC - 1) * CELL - 20); k.p[2] = clamp(k.p[2], Z0 + 20, Z0 + (NR - 1) * CELL - 20);
 }
@@ -1428,7 +3384,7 @@ function skiTracks(){      // two thin lines pressed into the snow
   const rx = Math.cos(k.yaw), rz = -Math.sin(k.yaw); for(const sd of [-.13, .13]) press(k.p[0] + rx * sd, k.p[2] + rz * sd, .07, 150);
 }
 function footBasis(){      // on foot: straight up, tipped into a skating turn; down, flat on your face
-  const k = skier, side0 = [Math.cos(k.yaw), 0, -Math.sin(k.yaw)], a = clamp(k.lean, -.5, .5);
+  const k = skier, side0 = [Math.cos(k.yaw), 0, -Math.sin(k.yaw)], a = k.climb ? 0 : clamp(k.lean, -.5, .5);
   // on snowshoes you stand halfway between straight up and square to the slope, so the long shoes don't dig into it
   const up = k.mode === 'shoe' ? norm(add(normalAt(k.p[0], k.p[2]), [0, 1, 0])) : [0, 1, 0], f = norm(cross(side0, up)), side = cross(up, f);
   let U = norm(add(mul(up, Math.cos(a)), mul(side, Math.sin(a)))); if(k.down > 0) U = norm(add(mul(U, .25), mul(f, 1)));
@@ -1459,34 +3415,136 @@ const PLACES = [
   ['Stunt park, on the lane in', () => [[-14, -168], [1, 0]]],
   ['Track club shack, parked', () => [SHACK.park, [1, 0]]],
   ['Whiskeyjack Lake, on the shore', () => [[4, 3], [1, 0]]],      // on level ground, 18 m back from where it drops away
+  ['Frozen creek, the bottom', () => creekSpot(CREEK.sIce - 22, CREEK.sIce - 15)],      // on the ice at the foot of the old trail's way down, skates on, the sled parked behind you
+  ['Frozen creek, foot of the climb', () => creekSpot(FALLS.sChoke - 4, FALLS.slot.s + 4)],      // just through the choke, the whole run-up ahead, the sled left at the tree
+  ['Summer, the quad', () => { if(!QUAD){ const q = new URLSearchParams(location.search); q.set('season', 'summer'); q.delete('ride'); location.search = q; } return [START.at, START.facing]; }],      // out front of the cabin, facing down the spur
+  ['Summer, the snowmobile', () => { if(!SUMMER || QUAD){ const q = new URLSearchParams(location.search); q.set('season', 'summer'); q.set('ride', 'sled'); location.search = q; } return [START.at, START.facing]; }],      // summer rides the quad; the sled only from here
+  ['The pond', () => pondSpotTP()],      // out on the ice, facing the dam
+  ['The pond, creek mouth', () => { const L = PONDP.leg1; return [L[0].slice(0, 2), norm2([L[1][0] - L[0][0], L[1][1] - L[0][1]])]; }],      // down off the old trail onto creek 0, facing up it
+  ['Old trail to the falls, the start', () => [FALLS_TRAIL[0], norm2([FALLS_TRAIL[2][0] - FALLS_TRAIL[0][0], FALLS_TRAIL[2][1] - FALLS_TRAIL[0][1]])]],      // on the lookout trail, facing into the gap
 ];
+function creekSpot(s, sl, down = false){      // [sled at, sled facing, skater at and facing] on the cabin's map: both on the ice facing up the creek (down: you facing down it)
+  const C = CREEK.C, [x, y] = creekPoint(C, s, 0), t = CREEK.tanAt(s), u = CREEK.tanAt(sl), b = down ? 1 : -1;
+  return [creekPoint(C, sl, 0), [-u[3], -u[4]], [x, y, b * t[3], b * t[4]]];
+}
 function cliffSpot(){      // on the lookout trail where the ground drops away on its south-east side, heading up the trail
   const pts = TRAILPTS.filter(p => p.name === 'trail_to_lookout'); let b = pts[0]; for(const p of pts) if(Math.hypot(p.x + 339, p.z + 2417) < Math.hypot(b.x + 339, b.z + 2417)) b = p; return [[b.x, -b.z], [b.dx, -b.dz]];
 }
 function along(name, k, f){ const pts = TRAILPTS.filter(p => p.name === name), p = pts[k < 0 ? pts.length + k : k]; return [[p.x, -p.z], [p.dx * f, -p.dz * f]]; }
-function teleport(i){
-  if(!ready) return; closeAsk(); closeMap(); const [at, fc] = PLACES[i][1]();
+function teleport(i){ if(ready) putAt(PLACES[i][1]()); }
+function putAt([at, fc, foot]){
+  closeAsk(); closeMap();
   placeAt(at[0], -at[1], fc[0], -fc[1]); introOn = false; armed = false; fresh = false; snapCam(); followMarks(sled.p[0], sled.p[2]);
+  if(foot){ gearOn(SUMMER ? 'walk' : 'skate'); skiPlace(foot[0], -foot[1], Math.atan2(foot[2], -foot[3])); const f = [foot[2], 0, -foot[3]]; cam.p = add(skier.p, add(mul(f, -4.6), [0, 1.9, 0])); cam.look = add(skier.p, [0, .7, 0]); followMarks(skier.p[0], skier.p[2]); }      // skates on, out on the ice (in summer boots, in the creek)
 }
 { const tp = document.getElementById('tp'); if(!DEBUG) tp?.remove();      // gone, not just hidden, so the keyboard can't reach it either
-  if(tp && DEBUG){ PLACES.forEach(([n], i) => tp.add(new Option(n, i))); for(const [n, v] of [['On foot: skis', 'ski'], ['On foot: snowshoes', 'shoe'], ['On foot: boots, walking', 'walk'], ['On foot: skates', 'skate'], ['Back on the sled', 'sled']]) tp.add(new Option(n, 'gear:' + v));
-    tp.addEventListener('change', () => { if(tp.value.startsWith('gear:')){ const g = tp.value.slice(5); if(g === 'sled') skisOff(); else gearOn(g); } else if(tp.value !== '') { skisOff(); teleport(+tp.value); } tp.value = ''; tp.blur(); if(!running) begin(); });
+  if(tp && DEBUG){ PLACES.forEach(([n], i) => tp.add(new Option(n, i))); for(const [n, v] of [['On foot: skis', 'ski'], ['On foot: snowshoes', 'shoe'], ['On foot: boots, walking', 'walk'], ['On foot: skates', 'skate'], ['Back on the sled', 'sled']]) tp.add(new Option(n, 'gear:' + v)); tp.add(new Option('Falls: link to the hybrid scene on/off', 'link'));
+    tp.add(new Option('Summer, the cabin', 'season:summer')); if(SUMMER) tp.add(new Option('Winter, the cabin', 'season:winter'));      // the other season reloads the page
+    tp.addEventListener('change', () => { if(tp.value.startsWith('season:')){ const want = tp.value.slice(7); if(want !== SEASON){ const q = new URLSearchParams(location.search); if(want === 'summer') q.set('season', 'summer'); else q.delete('season'); location.search = q.toString(); return; } skisOff(); teleport(0); } else if(tp.value.startsWith('gear:')){ const g = tp.value.slice(5); if(g === 'sled') skisOff(); else gearOn(g); } else if(tp.value === 'link'){ LINK.on = !LINK.on; toast = {text:'Falls link to the hybrid scene: ' + (LINK.on ? 'on' : 'off'), until:clock + 2.5}; } else if(tp.value !== '') { skisOff(); teleport(+tp.value); } tp.value = ''; tp.blur(); if(!running) begin(); });
     for(const ev of ['pointerdown', 'keydown']) tp.addEventListener(ev, e => e.stopPropagation()); } }
+
+// ---- Summer on the quad: how to lean back, a touch button for it, and the tuning panel (?debug=1 or ?tune=1): a slider for each number
+// in QT, kept on this device. Reset puts them back, Copy puts a short JSON of them on the clipboard. Big enough for a thumb, it folds
+// away, and it stays clear of the touch pads at the bottom.
+if(QUAD){
+  const keysEl = document.getElementById('keys'); if(keysEl) keysEl.insertAdjacentHTML('beforeend', '<br>Shift / Q: lean back, for a wheelie &nbsp; E: lean forward');
+  const padEl = [...document.querySelectorAll('#start p')].find(p => p.textContent.startsWith('Gamepad')); if(padEl) padEl.textContent += '; stick back or X to lean back';
+  const css = document.createElement('style'); css.textContent = `
+  #leanpad { right: 18px; bottom: 108px; } #leanpad button { width: 64px; height: 64px; font-size: 13px; }
+  #qtune { position: fixed; z-index: 6; top: 50px; left: 50%; transform: translateX(-50%); width: min(620px, calc(100vw - 16px)); max-height: calc(100vh - 236px); max-height: calc(100dvh - 236px);      /* ends above the lean pad (bottom 108 + 64 px) */ overflow-y: auto; box-sizing: border-box;
+    padding: 8px 12px 10px; border: 2px solid rgb(255 255 255 / .5); border-radius: 8px; background: rgb(10 14 20 / .84); color: #fff; font: bold 13px monospace; touch-action: pan-y; overscroll-behavior: contain; }
+  #qtune[hidden] { display: none; }
+  #qtune .hd { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; } #qtune .hd b { flex: 1; color: #ffc56a; font-size: 14px; } #qtune .hd .btn { padding: 10px 12px; min-width: 64px; }
+  #qtune .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 16px; }
+  #qtune label { display: block; padding-top: 4px; line-height: 1.3; } #qtune .v { float: right; color: #ffe6a0; }
+  #qtune input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 36px; margin: 0; background: transparent; touch-action: none; }
+  #qtune input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgb(255 255 255 / .35); }
+  #qtune input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: rgb(255 255 255 / .35); }
+  #qtune input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; border: 2px solid #000; background: #ffc56a; }
+  #qtune input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #000; background: #ffc56a; }
+  #qtune input[type=range]:focus-visible { outline: 2px solid #ffe6a0; }`;
+  document.head.append(css);
+  // touch: one more button above GO, held to lean back
+  const lp = document.createElement('div'); lp.className = 'pad'; lp.id = 'leanpad'; lp.innerHTML = '<button aria-label="Lean back">LEAN</button>'; document.body.append(lp);
+  const lb = lp.firstChild, lon = e => { e.preventDefault(); touch.lean = 1; lb.classList.add('on'); }, loff = e => { e.preventDefault(); touch.lean = 0; lb.classList.remove('on'); };
+  lb.addEventListener('pointerdown', lon); for(const ev of ['pointerup', 'pointercancel', 'pointerleave']) lb.addEventListener(ev, loff);
+  if(DEBUG || new URLSearchParams(location.search).get('tune') === '1'){
+    const bar = document.getElementById('bar'), tb = document.createElement('button'); tb.className = 'btn'; tb.id = 'tunebtn'; tb.textContent = 'Tune'; bar.append(tb);
+    const box = document.createElement('div'); box.id = 'qtune'; box.innerHTML = '<div class="hd"><b>Quad tuning</b><button class="btn" data-q="reset">Reset</button><button class="btn" data-q="copy">Copy settings</button><button class="btn" data-q="hide">Hide</button></div><div class="grid"></div>';
+    document.body.append(box); const grid = box.querySelector('.grid'), rows = {};
+    const show = k => { const [, , , , st, unit] = QT_UI.find(r => r[0] === k); rows[k].v.textContent = unit ? Math.round(QT[k]) + unit : '\u00d7' + QT[k].toFixed(st < .1 ? 2 : 1); rows[k].i.value = QT[k]; };
+    const save = () => { try { localStorage.quadTune = JSON.stringify(QT); } catch {} };
+    for(const [k, name, a, b, st] of QT_UI){ const l = document.createElement('label'), i = document.createElement('input'), v = document.createElement('span');
+      v.className = 'v'; l.append(name, v); Object.assign(i, {type:'range', min:a, max:b, step:st}); i.setAttribute('aria-label', name); l.append(i); grid.append(l); rows[k] = {i, v};
+      i.addEventListener('input', () => { QT[k] = +i.value; show(k); save(); }); i.addEventListener('change', () => i.blur()); show(k); }
+    const open = v => { box.hidden = !v; tb.classList.toggle('sel', v); try { localStorage.quadTuneOpen = v ? '1' : '0'; } catch {} };
+    let was = null; try { was = localStorage.quadTuneOpen; } catch {} open(was === '1' && Math.min(innerWidth, innerHeight) >= 600);      // starts closed behind the Tune button; on a phone always, since it covers most of the picture
+    tb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); tb.blur(); open(box.hidden); });
+    box.addEventListener('click', e => { const w = e.target.dataset?.q; if(!w) return; e.preventDefault(); e.target.blur();
+      if(w === 'hide') open(false);
+      if(w === 'reset'){ Object.assign(QT, QT_DEF); for(const k in rows) show(k); save(); }
+      if(w === 'copy'){ const txt = JSON.stringify(Object.fromEntries(QT_UI.map(([k, , , , st]) => [k, +QT[k].toFixed(st < 1 ? 2 : 0)]))), b = e.target, done = ok => { b.textContent = ok ? 'Copied' : 'Copy failed'; b.dataset.copied = txt; setTimeout(() => { b.textContent = 'Copy settings'; }, 1600); };
+        const old = () => { const t = document.createElement('textarea'); t.value = txt; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); done(ok); };
+        if(navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(() => done(true), old); else old(); } });
+    for(const el of [box, tb]) for(const ev of ['pointerdown', 'keydown', 'keyup']) el.addEventListener(ev, e => e.stopPropagation());      // the game neither starts nor steers from here
+  }
+}
+
+// ---- LINK: from the retro bowl to the hybrid waterfall scene and back. The contract with the site, all of it here so it's easy to change:
+// skating in over the bowl's threshold (the top of the chute, into the amphitheatre) fades to black over 0.4 s, then in the cabin's frame
+// it posts {snowmobile:'waterfall'} to the parent (which answers with any other {snowmobile:...} message, or just puts the ride away);
+// on its own page it checks the scene is there (a HEAD) and goes to /experiments/waterfall-walk/?from=creek&back=<this page's path with
+// at=waterfall, and its other options>. Back here (?at=waterfall, or {snowmobile:'resume', at:'waterfall'}) it fades in at the bowl's mouth,
+// on skates facing down the creek, the sled at the fallen tree, no question (the AT table's 'waterfall'); the threshold waits till you've
+// been back down the chute.
+// No answer or no scene within about 4 s: it fades back in at the mouth with a line. ?nolink=1, or the debug menu, keeps you in the bowl.
+const LINK = {on:new URLSearchParams(location.search).get('nolink') !== '1', armed:true, busy:false, timer:0, el:null};
+const linkPath = p => typeof p === 'string' && p.startsWith('/') && !p.startsWith('//') && !p.includes('\\');      // only a path on this site
+function linkBack(){ const q = new URLSearchParams(location.search); q.set('at', 'waterfall'); return location.pathname + '?' + q.toString(); }
+function linkUrl(){ return '/experiments/waterfall-walk/?from=creek&back=' + encodeURIComponent(linkBack()); }
+function linkFade(o, now = false){      // now: straight to it, no fade
+  if(!LINK.el){ LINK.el = Object.assign(document.body.appendChild(document.createElement('div')), {id:'linkfade'}); LINK.el.style.cssText = 'position:fixed;inset:0;z-index:20;background:#000;pointer-events:none;transition:opacity .4s linear;opacity:0'; LINK.el.getBoundingClientRect(); }
+  if(now){ LINK.el.style.transitionDuration = '0s'; LINK.el.style.opacity = o; LINK.el.getBoundingClientRect(); LINK.el.style.transitionDuration = '.4s'; } else LINK.el.style.opacity = o;
+}
+function linkTick(){      // called every frame you're on foot: in over the threshold on skates (in summer on foot, any way but skis), and it goes
+  if(!LINK.on || LINK.busy || !CREEK || (SUMMER ? skier.mode === 'ski' : skier.mode !== 'skate') || !inCreek(skier.p[0], skier.p[2])) return;
+  const [s, d] = creekSD(CREEK.C, skier.p[0], -skier.p[2]); if(Math.abs(d) > FALLS.bowl.R + 4) return;
+  if(s > FALLS.sTop + 3) LINK.armed = true; else if(LINK.armed && s < FALLS.sTop - 1.5) linkGo();
+}
+function linkGo(){
+  LINK.busy = true; LINK.armed = false; linkFade(1);
+  const fail = () => { if(!LINK.busy) return; LINK.busy = false; linkArrive(); toast = {text:'The falls are out of reach right now.', until:clock + 4}; };
+  setTimeout(() => {
+    if(!LINK.busy) return; LINK.timer = setTimeout(fail, 3600);
+    if(window.parent !== window){ window.parent.postMessage({snowmobile:'waterfall'}, location.origin); return; }
+    const url = linkUrl(); if(!linkPath(url)) return;
+    fetch(url, {method:'HEAD', cache:'no-store'}).then(r => { if(r.ok && LINK.busy) location.href = url; }).catch(() => {});
+  }, 400);
+}
+function linkAway(){ clearTimeout(LINK.timer); LINK.busy = false; running = false; away = true; startBox.hidden = false; closeMap(); closeAsk(); keys.clear(); for(const k in touch) touch[k] = 0; if(ears) ears.suspend(); }      // the site has the falls up: wait here, out of sight
+function linkArrive(){      // at the bowl's mouth, faded in from black
+  clearTimeout(LINK.timer); LINK.busy = false; LINK.armed = false; if(!CREEK) return; skisOff();
+  const spot = creekSpot(FALLS.sTop - 2.5, FALLS.slot.s + 4, true); putAt(spot); introOn = false; armed = false; linkFade(1, true);
+  requestAnimationFrame(() => requestAnimationFrame(() => { if(skier.on){ const f = [spot[2][2], 0, -spot[2][3]]; cam.p = add(skier.p, add(mul(f, -4.6), [0, 1.9, 0])); cam.look = add(skier.p, [0, .7, 0]); } linkFade(0); }));      // the camera behind you, whatever set it since
+}
+addEventListener('message', e => { if(e.origin !== location.origin || e.source !== window.parent || typeof e.data?.snowmobile !== 'string') return;
+  if(e.data.snowmobile !== 'resume' && LINK.busy) linkAway(); });      // coming back is the AT table's 'waterfall'
 
 // ---- Run ------------------------------------------------------------------------------------------------------------
 let lastT = performance.now() / 1000, acc = 0, running = false, ready = false, away = false, clock = 0, introT = 0, introOn = true, fresh = false;
 let fpsNow = 0, fpsN = 0, fpsT = 0;
 // one 1/240 s step: the sled, or (on skis) the skier, with the sled left parked where you stepped off it
 function physStep(n){
-  if(!skier.on){ step(1 / 240); if(n % 2) leaveTracks(); return; }
-  const keep = {...input}; input.throttle = input.brake = input.steer = 0; step(1 / 240);
+  const ride = QUAD ? quadStep : step;
+  if(!skier.on){ ride(1 / 240); if(n % 2) leaveTracks(); return; }
+  const keep = {...input}; input.throttle = input.brake = input.steer = 0; ride(1 / 240);
   // parked: it stays put on a slope while you're off it
   if(sled.ground >= 3){ sled.v[0] *= .9; sled.v[2] *= .9; }
   Object.assign(input, keep); if(skier.mode === 'ski'){ skiStep(1 / 240); if(n % 2) skiTracks(); } else { footStep(1 / 240); if(n % 2) footTracks(); }
 }
 function frame(){
   const now = performance.now() / 1000, dt = Math.min(.1, now - lastT); lastT = now; fpsN++; if(now - fpsT > 1){ fpsNow = fpsN / (now - fpsT); fpsN = 0; fpsT = now; }
-  if(running && !asking && !mapOpen){ readInput(); if(fall) input.throttle = input.brake = input.steer = 0; acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ physStep(n); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; introT += dt; if(fall) fallTick(dt); else if(skier.on){} else { checkHome(); checkLookout(dt); checkShack(dt); checkCliff(dt); checkPark(); checkLap(dt); } if(!fall) checkWater(dt); }
+  if(running && !asking && !mapOpen){ readInput(); if(fall) input.throttle = input.brake = input.steer = 0; acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ physStep(n); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; introT += dt; if(fall) fallTick(dt); else if(skier.on){ checkHome(); } else { checkHome(); checkLookout(dt); checkShack(dt); checkCliff(dt); checkPark(); checkLap(dt); } if(!fall){ checkWater(dt); creekTreeSki(); if(skier.on) linkTick(); } }
   else if(running){ acc = 0; padWhilePaused(dt); sled.rpm += (1600 - sled.rpm) * Math.min(1, dt * 3); input.throttle = input.brake = 0; sound(); clock += dt; }      // paused for the question or the map: idle
   showCoords(now);      // TEMPORARY
   shake = Math.max(0, shake - dt * 1.6);
@@ -1496,25 +3554,26 @@ const startBox = document.getElementById('start'), startGo = startBox.querySelec
 function begin(e){ if(running || !ready) return; e?.preventDefault?.(); if(fresh){ placeAtStart(); fresh = false; } running = true; away = false; startBox.hidden = true; if(ears) ears.resume(); startSound().catch(err => console.warn('sound', err)); }
 startBox.addEventListener('pointerdown', begin); addEventListener('keydown', e => { if(!running && !['KeyN', 'KeyP', 'Escape'].includes(e.code)) begin(); });
 // Back to the cabin: the site that opened this in a frame closes it. On its own page the game just carries on.
-function leave(why = 'exit'){
+function leave(why = 'exit', side){      // side: 'front' or 'back', when it's the cabin's question that sent you in
   if(window.parent === window) return; running = false; away = true; fresh = true; startBox.hidden = false; closeMap(); closeAsk(); keys.clear(); for(const k in touch) touch[k] = 0; if(ears) ears.suspend();      // the start box waits for you to come back
-  startAt = why === 'lookout' || why === 'shack' ? why : 'cabin'; window.parent.postMessage({snowmobile:why}, location.origin);
+  startAt = why === 'lookout' || why === 'shack' ? why : side || 'cabin'; window.parent.postMessage(side ? {snowmobile:why, side} : {snowmobile:why}, location.origin);
 }
 addEventListener('keydown', e => { if(e.code === 'Escape' && !asking && !mapOpen && !e.handledHere){ e.preventDefault(); leave(); } });
 for(const b of document.querySelectorAll('[data-exit]')) b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); leave(); });
 for(const b of document.querySelectorAll('[data-exit]')) b.addEventListener('pointerdown', e => e.stopPropagation());
 if(window.parent === window) document.body.classList.add('alone');
 // when the site shows it again after you've left, wait for a click so the sound can start again
-addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'resume'){ away = false; startBox.hidden = false; if(['lookout', 'cabin', 'shack'].includes(e.data.at)){ startAt = e.data.at; fresh = true; } if(fresh){ placeAtStart(); fresh = false; } if(ears) ears.resume(); } });
+addEventListener('message', e => { if(e.origin === location.origin && e.data?.snowmobile === 'resume'){ away = false; startBox.hidden = false; if(Object.hasOwn(AT, e.data.at ?? '')){ startAt = e.data.at; fresh = true; } if(fresh){ placeAtStart(); fresh = false; } if(ears) ears.resume(); } });
 startBox.addEventListener('pointerdown', () => { if(ears && ears.state === 'suspended') ears.resume(); });
 (async () => {
   try {
     startGo.textContent = 'Loading the valley...';
-    await loadWorld(); loadBridges(); loadClearings(); loadRoutes(); buildStunt(); buildShack(); buildBridges(); makeChunks(); placeExactTrees(); buildRibbons(); YARD = buildYard();
+    await loadWorld(); fallsTrail(); loadBridges(); loadClearings(); if(SUMMER) loadWater(); loadRoutes(); buildStunt(); buildShack(); buildCreek(); if(SUMMER) shapeFords(); buildPond(); buildBridges(); makeChunks(); placeExactTrees(); creekTrees(); pondTrees(); buildRibbons(); if(SUMMER) buildSummerWater(); YARD = buildYard();
     resize(); placeAtStart(); const F = qrot(sled.q, [0, 0, 1]); cam.p = add(sled.p, add(mul(F, -6.2), [0, 2.5, 0])); cam.look = add(sled.p, mul(F, 2.5)); followMarks(sled.p[0], sled.p[2]);
     budget = 400; render(0, 0); ready = true; startGo.textContent = 'Click, tap or press a key to start';
     requestAnimationFrame(frame);
   } catch(err){ console.error(err); startGo.textContent = 'The valley did not load. Try again in a moment.'; }
 })();
-window.__game = {gearOn, footStep, get FOOT(){ return FOOT; }, get BRIDGES(){ return BRIDGES; }, bridgeAt:(x, z) => BRCELL && bridgeAt(x, z), onClearing, skierDbg:() => ({air:skier.air, down:skier.down, g:heightAt(skier.p[0], skier.p[2]), y:skier.p[1], tilt:Math.acos(skierBasis().U[1]) * 57.3, slope:Math.acos(normalAt(skier.p[0], skier.p[2])[1]) * 57.3}), skier, skisOn, skisOff, skiStep, get STUNT(){ return STUNT; }, get lap(){ return lap; }, LAP, sled, input, place:placeOnTrail, start:placeAtStart, at:placeAt, sim:(sec, inp) => { for(let i = 0; i < sec * 240; i++){ Object.assign(input, inp); step(1 / 240); if(i % 2) leaveTracks(); } flushMarks(); },
-  fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, openAsk, openMap, closeMap, get asking(){ return asking; }, get mapOpen(){ return mapOpen; }, intro:t => { if(t !== undefined){ introT = t; introOn = true; } return [introOn, introT]; }, dropped:() => droppedTrees, teleport, debug:DEBUG, run:(sec, inp) => { for(let f = 0; f < sec * 60; f++){ Object.assign(input, fall ? {throttle:0, brake:0, steer:0} : inp); for(let i = 0; i < 4; i++) physStep(i); clock += 1 / 60; if(fall) fallTick(1 / 60); else if(skier.on){} else { checkHome(); checkLookout(1 / 60); checkShack(1 / 60); checkCliff(1 / 60); checkPark(); checkLap(1 / 60); } if(!fall) checkWater(1 / 60); if(asking) break; shake = Math.max(0, shake - 1 / 60 * 1.6); } flushMarks(); return {fall:fall && {t:+fall.t.toFixed(2), thud:fall.thud}, p:sled.p.map(v => +v.toFixed(1)), shake:+shake.toFixed(2)}; }, PLACES, get fall(){ return fall; }, climbLookout, lookNear, get lookArmed(){ return lookArmed; }, get startAt(){ return startAt; }, get shake(){ return shake; }, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};
+window.__game = {link:LINK, linkUrl, linkPath, linkGo, valleyAt, valleyRockAt, normalAt, SEASON, waterDepth, wetSurface, FORDS, get DEPTH(){ return DEPTH; }, get LAKEM(){ return LAKEM; }, get CREEK(){ return CREEK; }, get POND(){ return POND; }, PONDP, PONDSET, pondE, pondPush, get toast(){ return toast; }, get fall(){ return fall; }, get cam(){ return cam; }, climbAt, set climbClip(v){ CLIMB_CLIP = v; }, FALLS, creekPush, fenceSD, gearOn, footStep, get FOOT(){ return FOOT; }, get SKIRIG(){ return SKIRIG; }, skiPose, skinRig, get BRIDGES(){ return BRIDGES; }, bridgeAt:(x, z) => BRCELL && bridgeAt(x, z), onClearing, skierDbg:() => ({air:skier.air, down:skier.down, g:heightAt(skier.p[0], skier.p[2]), y:skier.p[1], tilt:Math.acos(skierBasis().U[1]) * 57.3, slope:Math.acos(normalAt(skier.p[0], skier.p[2])[1]) * 57.3}), skier, skisOn, skisOff, skiStep, get STUNT(){ return STUNT; }, get lap(){ return lap; }, LAP, sled, input, place:placeOnTrail, start:placeAtStart, at:placeAt, sim:(sec, inp) => { for(let i = 0; i < sec * 240; i++){ Object.assign(input, inp); step(1 / 240); if(i % 2) leaveTracks(); } flushMarks(); },
+  fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, openAsk, openMap, closeMap, get asking(){ return asking; }, get mapOpen(){ return mapOpen; }, intro:t => { if(t !== undefined){ introT = t; introOn = true; } return [introOn, introT]; }, dropped:() => droppedTrees, teleport, debug:DEBUG, run:(sec, inp) => { for(let f = 0; f < sec * 60; f++){ Object.assign(input, fall ? {throttle:0, brake:0, steer:0} : inp); for(let i = 0; i < 4; i++) physStep(i); clock += 1 / 60; if(fall) fallTick(1 / 60); else if(skier.on){} else { checkHome(); checkLookout(1 / 60); checkShack(1 / 60); checkCliff(1 / 60); checkPark(); checkLap(1 / 60); } if(!fall){ checkWater(1 / 60); creekTreeSki(); } if(asking) break; shake = Math.max(0, shake - 1 / 60 * 1.6); } flushMarks(); return {fall:fall && {t:+fall.t.toFixed(2), thud:fall.thud}, p:sled.p.map(v => +v.toFixed(1)), shake:+shake.toFixed(2)}; }, PLACES, get fall(){ return fall; }, climbLookout, lookNear, get lookArmed(){ return lookArmed; }, get startAt(){ return startAt; }, get shake(){ return shake; }, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};
+Object.assign(window.__game, {QT, QT_DEF, QT_UI, quad, QD, quadDepth}); Object.defineProperty(window.__game, 'QMODEL', {get:() => QMODEL});
