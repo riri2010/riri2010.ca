@@ -70,8 +70,8 @@ function engrave(from, count){      // thin strips, never thinner than a point o
 function wipe(){ gl.bindFramebuffer(gl.FRAMEBUFFER, LAY.f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); } function relay(){ wipe(); fresh = 0; engrave(Math.max(0, nseg - MOST), Math.min(nseg, MOST)); }
 
 // ---- the frames: each has a zone; he stays in the one he's in until he's well out of it, or it can't see him
-let since = 9, cutAt = 0; function direct(dt){ since += dt; if(since < .9) return; let best = name; const at = SC.order.filter(k => CAMS[k] && inside(SC.cams[k].zone, me.x, me.z) && sees(CAMS[k], 24)); if(!at.length){ if(!sees(cam, 2)) best = SC.order.find(k => CAMS[k] && sees(CAMS[k], 10)) || name; } else if(!at.includes(name)) best = at[0];
-  if(best !== name && !(inside(SC.cams[name].keep, me.x, me.z) && sees(cam, 24))){ name = best; cam = CAMS[k_(best)]; since = 0; cutAt = clock; relay(); if(hold){ hold.latched = hold.dir; hold.from = hold.at; } follow(true); } } const k_ = k => k;
+let since = 9, cutAt = 0; function direct(dt){ since += dt; if(since < .9) return; let best = name; const at = SC.order.filter(k => CAMS[k] && inside(SC.cams[k].zone, me.x, me.z) && sees(CAMS[k], 24)); if(!at.length){ if(!sees(cam, 2)) best = SC.order.find(k => CAMS[k] && sees(CAMS[k], 10)) || name; } else if(!at.includes(name) || SC.order.indexOf(at[0]) < SC.order.indexOf(name)) best = at[0];      // the frame named first wins as soon as he's in its zone
+  if(best !== name && (SC.order.indexOf(best) < SC.order.indexOf(name) || !(inside(SC.cams[name].keep, me.x, me.z) && sees(cam, 24)))){ name = best; cam = CAMS[k_(best)]; since = 0; cutAt = clock; relay(); if(hold){ hold.latched = hold.dir; hold.from = hold.at; } follow(true); } } const k_ = k => k;
 
 // ---- steering
 const keys = new Set(); let hold = null, clock = 0, tapAt = -9, brake = 0; const me = Skate.make({});
