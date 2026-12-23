@@ -104,6 +104,19 @@ void main(){ float sd = fract(52.983 * fract(dot(gl_FragCoord.xy, vec2(.06711, .
   vec2 t = vUv * vec2(textureSize(uTrees, 0)); float lod = log2(max(length(dFdx(t)), length(dFdy(t)))) + uBias;
   vec4 c = texture(uTrees, vUv, uBias); c.a *= 1. + max(lod, 0.) * uKeep;      // smaller mipmaps average the edges away; this puts the thickness back
   if(c.a < .38) discard; o = vec4(mix(c.rgb * vTint, uFogCol, vFog), 1.); }`);
+// The remote creek's running water in summer (creekSummer): see-through, with streaks of foam that run along with it, down the falls,
+// and up in their spray. aUv: across and along it (metres); aSfa: how fast it runs (m/s), how much foam, how see-through. Summer only
+const FLOW = SUMMER ? program(`
+layout(location=0) in vec3 aPos; layout(location=1) in vec2 aUv; layout(location=2) in vec3 aSfa;
+uniform mat4 uVP; uniform vec3 uCam; uniform vec2 uFog; out vec2 vUv; out vec3 vSfa; out float vFog;
+void main(){ vUv = aUv; vSfa = aSfa; vFog = clamp((distance(aPos, uCam) - uFog.x) / (uFog.y - uFog.x), 0., 1.); gl_Position = uVP * vec4(aPos, 1.); }`, `
+in vec2 vUv; in vec3 vSfa; in float vFog; uniform float uTime; uniform vec3 uLight, uFogCol; out vec4 o;
+float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1., 0.)), f.x), mix(h1(i + vec2(0., 1.)), h1(i + vec2(1., 1.)), f.x), f.y); }
+void main(){ vec2 p = vec2(vUv.x * 2., (vUv.y - uTime * vSfa.x) * .3); float fm = vSfa.y;
+  float a = n2(p) * .5 + n2(p * vec2(2.3, 2.9) + vec2(5.2, 1.3)) * .32 + n2(p * vec2(5.1, 6.3) + vec2(1.7, 8.1)) * .18, f = clamp(smoothstep(.66 - .4 * fm, .9 - .25 * fm, a) * (.35 + .65 * fm) + fm * .25, 0., 1.);
+  vec3 c = mix(vec3(.14, .22, .23), vec3(.8, .86, .85), f) * uLight;
+  o = vec4(mix(c, uFogCol, vFog), clamp(vSfa.z * (.7 + .45 * f), 0., 1.)); }`) : null;
 // Last of all: the cabin site's dithering. Each low-res pixel is nudged by an 8x8 ordered pattern into 32 steps per channel,
 // looked up in a table of two palette colours and a mix amount, and the pattern picks one of the two. Then it is scaled up whole.
 const POST = program(`
@@ -189,7 +202,7 @@ async function pixels(url){
   return g.getImageData(0, 0, c.width, c.height).data;
 }
 async function loadWorld(){
-  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=2e28261a').then(r => r.json()), fetch('world/world.json?v=2e28261a').then(r => r.json()), pixels('world/valley.png?v=2e28261a'), pixels('world/forest.png?v=2e28261a')]);
+  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=4a5d3c9d').then(r => r.json()), fetch('world/world.json?v=4a5d3c9d').then(r => r.json()), pixels('world/valley.png?v=4a5d3c9d'), pixels('world/forest.png?v=4a5d3c9d')]);
   VJ = vj; WJ = wj; CELL = vj.cell; NC = vj.columns; NR = vj.rows; X0 = vj.x0; Z0 = -vj.y1;
   const n = NC * NR, Q = new Int32Array(n); HT = new Float32Array(n); SURF = new Uint8Array(n); FOREST = new Uint8Array(n);
   for(let j = 0, k = 0; j < NR; j++) for(let i = 0; i < NC; i++, k++){      // each height is stored as its change from what its neighbours predict
@@ -237,7 +250,7 @@ function baseNormal(x, z){
   const [fx, fz, k] = cellAt(x, z), h00 = HT[k], h10 = HT[k + 1], h01 = HT[k + NC], h11 = HT[k + NC + 1];
   return fx > fz ? norm([-(h10 - h00), CELL, -(h11 - h10)]) : norm([-(h11 - h01), CELL, -(h01 - h00)]);
 }
-const surfaceAt = (x, z) => BRCELL && bridgeAt(x, z) ? TRAIL : CREEK && inCreek(x, z) ? CREEK.surf[creekCell(x, z)] : POND && inPond(x, z) ? POND.surf[pondCell(x, z)] : STUNT && inStunt(x, z) ? STUNT.surf[stuntCell(x, z)] : SURF[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)];
+const surfaceAt = (x, z) => BRCELL && bridgeAt(x, z) ? TRAIL : CREEK && inCreek(x, z) ? (CREEK.ss || CREEK.surf)[creekCell(x, z)] : POND && inPond(x, z) ? POND.surf[pondCell(x, z)] : STUNT && inStunt(x, z) ? STUNT.surf[stuntCell(x, z)] : SURF[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)];
 
 // ---- Summer water (?season=summer): the lake (surface 2) is open water as well as the creeks (3). DEPTH holds how deep the water is in each
 // cell, in cm: the creeks by how wide they are (35-90 cm), the lake shelving from 60 cm at its edge to 2.5 m, and a gravel ford, 15 cm deep,
@@ -256,9 +269,10 @@ function loadWater(){
         for(const o of [0, 1, -1, NC, -NC]) if(SURF[k + o] === WATER) DEPTH[k + o] = 15;
         if(!last || Math.hypot(x - last[0], y - last[1]) > 30){ FORDS.push({name:l.name, x:Math.round(x), y:Math.round(y)}); last = [x, y]; } } } }
 }
-function waterDepth(x, z){      // metres of water at a point (summer): 0 on dry ground, on a bridge, and in the frozen creek's gully (not made for summer yet)
-  if(!DEPTH || BRCELL && bridgeAt(x, z) || CREEK && inCreek(x, z) || STUNT && inStunt(x, z)) return 0;
-  if(POND?.wd && inPond(x, z)) return POND.wd[pondCell(x, z)];      // the hidden pond's own water (the remote creek's gully: summer still to do)
+function waterDepth(x, z){      // metres of water at a point (summer): 0 on dry ground and on a bridge
+  if(!DEPTH || BRCELL && bridgeAt(x, z) || STUNT && inStunt(x, z)) return 0;
+  if(CREEK && inCreek(x, z)) return CREEK.wd ? CREEK.wd[creekCell(x, z)] : 0;      // the remote creek's gully: its own (creekSummer)
+  if(POND?.wd && inPond(x, z)) return POND.wd[pondCell(x, z)];      // the hidden pond's own water
   return DEPTH[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)] / 100;
 }
 // the surface for riding in summer: water too deep to drive through reads as WATER (the lake too), a ford's gravel bar as TRAIL
@@ -405,7 +419,7 @@ function nearTrail(x, z){ let best = 1e18, bi = 0; TRAILPTS.forEach((p, i) => { 
 // (map axes), e how far outside the floor. The floor's heights are above its height at the choke (set from the creek's bed when built).
 const FALLS = {near:[1975.2, 2742.5], sChoke:338, sRun:296, sTop:285, fChoke:0, fRun:.4, fTop:2.8, bowl:{s:270.5, R:11.5}, pool:{s:265.5, R:5.2},
   wA:2.6, wChoke:2.4, wRun:3.5, wChute:2.4, eI:1.6, hI:.9, up:.62, slot:{s:337, d:.25, w:1}, fine:.25,
-  cut:3, wander:2.4, sIce:490, bankK:1.2, ramp:{m:[1465, 2688], b:[1503, 2711.3]}};
+  cut:3, wander:2.4, sIce:490, bankK:1.2, ramp:{m:[1465, 2688], b:[1503, 2711.3]}, deep:1.25, fordK:.2};      // summer: the pool's extra depth, the slope of the ford's far bank
 // The old trail to the falls (map axes, every 10 m): off the lookout trail and away north-east through the timber, a narrow gap half grown
 // in, over two little creeks on the snow and on to the top of the bench down to the ice (FALLS.ramp). Unpacked; trees are kept off it like
 // the other old trails, and where it crosses the creeks they're snowed over
@@ -453,7 +467,7 @@ function buildCreek(){
   const C = creekLine(P), tanAt = s => C[clamp(Math.round(s / .5), 0, C.length - 1)];
   { const C0 = creekLine(cr.points), sB = C0[clamp(Math.round(cr.points.slice(0, i0 + 1).reduce((a, p, i, A) => i ? a + Math.hypot(p[0] - A[i - 1][0], p[1] - A[i - 1][1]) : 0, 0) / .5), 0, C0.length - 1)][0] + F.bowl.s;
     let ax = 1e9, bx = -1e9, ay = 1e9, by = -1e9; for(const c of C0) if(c[0] < sB){ ax = Math.min(ax, c[1]); bx = Math.max(bx, c[1]); ay = Math.min(ay, c[2]); by = Math.max(by, c[2]); }      // above the falls the creek is frozen and snowed over, right up to its source
-    for(let J = 0; J < NR; J++){ const y = -(Z0 + J * CELL); if(y < ay - 12 || y > by + 12) continue; for(let I = 0; I < NC; I++){ const q = J * NC + I, x = X0 + I * CELL; if(SURF[q] !== WATER || x < ax - 12 || x > bx + 12) continue; const [s, d] = creekSD(C0, x, y); if(s < sB - 1 && Math.abs(d) < 9) SURF[q] = POWDER; } } }
+    for(let J = 0; J < NR; J++){ const y = -(Z0 + J * CELL); if(y < ay - 12 || y > by + 12) continue; for(let I = 0; I < NC; I++){ const q = J * NC + I, x = X0 + I * CELL; if(SURF[q] !== WATER || x < ax - 12 || x > bx + 12) continue; const [s, d] = creekSD(C0, x, y); if(!SUMMER && s < sB - 1 && Math.abs(d) < 9) SURF[q] = POWDER; } } }      // (in summer it runs, on into the falls)
   const bedAt = s => { let a = 0; for(let i = 0; i + 1 < P.length; i++){ const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); if(s <= a + L) return mix(P[i][2], P[i + 1][2], (s - a) / L); a += L; } return P.at(-1)[2]; };
   { const dz = bedAt(F.sChoke) - F.cut - F.fChoke; F.fChoke += dz; F.fRun += dz; F.fTop += dz; }      // the floor let down into the bed: `cut` at the choke, more up the run-up
   const sIce = F.sIce;      // the ice runs on down past the foot of the old trail's way down
@@ -468,9 +482,14 @@ function buildCreek(){
   { const [sb] = creekSD(C, ...F.ramp.b), l1 = Math.hypot(PP[1][0] - PP[0][0], PP[1][1] - PP[0][1]), l2 = Math.hypot(PP[2][0] - PP[1][0], PP[2][1] - PP[1][1]); PH[2] = floorAt(sb) + .02; PH[1] = mix(PH[0], PH[2], l1 / (l1 + l2)); }
   const onPath = (x, y) => { let best = [1e9, 0]; for(let i = 0; i + 1 < PP.length; i++){ const [ax, ay] = PP[i], dx = PP[i + 1][0] - ax, dy = PP[i + 1][1] - ay, l2 = dx * dx + dy * dy, t = clamp(((x - ax) * dx + (y - ay) * dy) / l2, 0, 1), d = Math.hypot(ax + dx * t - x, ay + dy * t - y); if(d < best[0]) best = [d, mix(PH[i], PH[i + 1], t)]; } return best; };
   const ramp = (o, x, y) => { const [dp, ph] = onPath(x, y);
-    if(o.sf !== ICE && dp < 4.5){ o.H = mix(ph, o.H, smooth(1.7, 4.5, dp)); if(o.sf < 0) o.sf = POWDER; o.clear = true; }      // flat across where you ride, cut into the bank above and built out below
+    if((o.sf !== ICE || SUMMER) && dp < 4.5){ const hm = mix(ph, o.H, smooth(1.7, 4.5, dp)); o.H = o.sf === ICE ? Math.max(o.H, hm) : hm; if(o.sf < 0) o.sf = POWDER; o.clear = true; }      // flat across where you ride, cut into the bank above and built out below (in summer out over the bed too, as a gravel bar)
     if(dp < 5.5) o.clear = true;
     return o; };
+  // summer: the ford at the ramp's foot (FORDS: 'Old trail to the falls'). Straight on across the creek from the ramp the far (north) bank
+  // is let down to about 11 degrees and rounded into the ground, fading back to the steep bank 5 to 10 m either side of the line
+  const FD = (() => { const [ax, ay] = F.ramp.m, [qx, qy] = F.ramp.b, l = Math.hypot(qx - ax, qy - ay); return [qx, qy, (qx - ax) / l, (qy - ay) / l]; })();
+  const fordW = (x, y, d) => { if(d >= 0) return 0; const dx = x - FD[0], dy = y - FD[1]; return smooth(10, 5, Math.abs(dx * FD[3] - dy * FD[2])) * smooth(-4, 0, dx * FD[2] + dy * FD[3]); };
+  const smin = (a, b, k) => { const q = clamp(.5 + .5 * (b - a) / k, 0, 1); return mix(b, a, q) - k * q * (1 - q); };
   // how deep the gully is (to the ground 9 m out from the floor's edge) on each side, a metre at a time and smoothed; round the bowl by angle
   const s0 = Math.floor(F.bowl.s - F.bowl.R - 8), s1 = Math.ceil(F.sChoke + 12);
   const DEP = [1, -1].map(sg => { const raw = []; for(let s = s0; s <= s1; s++){ const [x, y] = creekPoint(C, s, sg * (wAt(s) + 9)); raw.push(baseHeight(x, -y) - floorAt(s)); }
@@ -503,6 +522,7 @@ function buildCreek(){
       if(inBowl){      // in the bowl: the pool and the ice coming in from the chute, snow banked up round them
         const dp = Math.hypot(x - px, y - py), iceD = Math.min(dp - F.pool.R, s >= F.pool.s && s <= F.sTop + 1 ? ad - F.wChute : 1e9);
         fl = F.fTop + smooth(0, 1.8, iceD) * (.3 + .55 * smooth(F.bowl.R - 4, F.bowl.R, db));
+        if(SUMMER && dp < F.pool.R) fl -= F.deep * smooth(0, 2.8, F.pool.R - dp);      // summer: the pool open, and over a metre deep
         if(e <= 0){ o.sf = iceD < 0 ? ICE : POWDER; o.kind = iceD < 0 ? (dp < F.pool.R ? 3 : 2) : 0; }
       } else { fl = floorAt(s); if(e <= 0){ o.sf = ICE; o.kind = s < F.sRun ? 2 : 1; } }
       const P = prm(s, d, eS, eB, th); o.eI = P.eI; o.eL = P.eI + P.wR; o.wR = P.wR; o.hR = P.hR; o.hI = P.hI; o.back = P.back; o.fl = fl;
@@ -513,7 +533,9 @@ function buildCreek(){
     };
     if(s <= F.sChoke){ o.H = gorge(); o.clear = e < o.eL + 1.2; return o; }
     // below the fallen tree: a long ribbon of ice between banks too steep to get up, the gully dying out into it; far down the ice fades out
-    const f = floorAt(s), u = smooth(sIce + .5, sIce + 5, s); let h = mix(Math.min(N, f + F.bankK * Math.max(0, ad - F.wA - .9)), N, u) + .02;
+    const f = floorAt(s), u = smooth(sIce + .5, sIce + 5, s), fw = SUMMER ? fordW(x, y, d) : 0;
+    let h = mix(fw > 0 ? smin(N, f + mix(F.bankK, F.fordK, fw) * Math.max(0, ad - F.wA - .9), .9 * fw * smooth(0, 1.5, ad - F.wA - .9) + 1e-3) : Math.min(N, f + F.bankK * Math.max(0, ad - F.wA - .9)), N, u) + .02;
+    if(SUMMER){ const w = Math.sin((s - F.sChoke) / 13); h += .11 * Math.abs(w) * smooth(1.5, 0, Math.abs(d - F.wA * .55 * Math.sign(w))) * smooth(F.sChoke + 4, F.sChoke + 10, s) * smooth(sIce - 2, sIce - 8, s); }      // summer: gravel bars, one side then the other, the water over them shallow
     if(s < F.sChoke + 6){ const g = gorge(); h = mix(g, h, smooth(F.sChoke, F.sChoke + 6, s)); }
     o.H = h; o.sf = ad < F.wA + .2 && s <= sIce ? ICE : ad < F.wA + 6 && u < 1 ? POWDER : -1; o.kind = o.sf === ICE ? 1 : 0;
     o.clear = ad < F.wA + 5 || (s < F.sChoke + 6 && e < o.eL + 1.2); return ramp(o, x, y);
@@ -528,7 +550,7 @@ function buildCreek(){
   for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++){ const x = x0 + i, y = y0 + j, q = j * nx + i, o = spot(x, y);
     H[q] = o.H; N0[q] = o.N; E[q] = o.e; S[q] = o.s; EI[q] = o.eI; EL[q] = o.eL; HR[q] = o.hR; kind[q] = o.kind; clear[q] = o.clear ? 1 : 0; foot[q] = o.foot ? 1 : 0;
     surf[q] = o.sf >= 0 ? o.sf : SURF[clamp(Math.round((-y - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)]; }
-  CREEK = {C, x0, y0, nx, ny, H, N0, E, S, EI, EL, HR, surf, kind, clear, foot, sIce, fIce, path:PP, floorAt, wAt, bx, by, px, py, back, bowlR, spot, tanAt, rocks:[], said:{}};
+  CREEK = {C, x0, y0, nx, ny, H, N0, E, S, EI, EL, HR, surf, kind, clear, foot, sIce, fIce, path:PP, floorAt, wAt, bx, by, px, py, back, bowlR, spot, tanAt, bedAt, P, rocks:[], said:{}};
   // the lines the mesh follows exactly, each a run of points: up each side and round the bowl the floor's edge, the top of the ice, the foot,
   // middle and lip of the rock, the snow on the lip and a line up the bank; the pool's edge; the ice and its banks below the tree; the footpath
   const FL = [], TAGS = [['edge', P => 0], ['ice', P => P.eI - .3], ['foot', P => P.eI], ['rock', (P, h) => P.eI + P.wR * (.17 + .14 * h)], ['rock2', (P, h) => P.eI + P.wR * (.44 + .12 * h)], ['rock3', (P, h) => P.eI + P.wR * (.7 + .12 * h)], ['lip', P => P.eI + P.wR], ['snow', P => P.eI + P.wR + .45], ['bank', P => P.eI + P.wR + 3.2]];
@@ -556,7 +578,69 @@ function buildCreek(){
   for(const off of [1.7, 3.2]) for(const sg of [1, -1]) for(let i = 0; i + 1 < PP.length; i++){ const [ax, ay] = PP[i], [qx, qy] = PP[i + 1], L = Math.hypot(qx - ax, qy - ay), ux = (qx - ax) / L, uy = (qy - ay) / L, cur = [];
     for(let t = 0; t <= L; t += Math.min(1.5, L / 2)) cur.push({x:ax + ux * t - uy * off * sg, y:ay + uy * t + ux * off * sg, dh:0}); keepRun('path', cur); }
   CREEK.feat = FL;
-  creekValley(); creekFence(); creekLeanSites(); buildGully(FL); creekRocks(); creekLean(); CREEK.props = buildCreekProps();
+  creekValley(); creekFence(); creekLeanSites(); buildGully(FL); creekRocks(); creekLean(); CREEK.props = buildCreekProps(); if(SUMMER) creekSummer();
+}
+// ---- The gully in summer (all of it behind SUMMER: winter is as it was). No ice, no snow: the creek runs open over a bed of stones, about
+// 17 cm deep on the gentle floor (the quad fords it; on foot it's a wade), shallow and white down the chute, and it pours off the back of
+// the bowl into a pool over a metre deep. On the gully's 1 m grid: how deep the water is (CREEK.wd, metres) and what's underfoot (the bed
+// gravel, the pool water: CREEK.ss, put in place once the trees are in). And what's drawn: one small mesh of moving water (CREEK.flow,
+// the FLOW program) for the creek's surface, the pool, the falls and the splash at their foot. Map axes unless it says game.
+function creekSummer(){
+  const c = CREEK, F = FALLS, C = c.C, n = c.nx * c.ny, lvP = F.fTop + .06;
+  const Hg = (x, y) => { const gx = clamp(x - c.x0, 0, c.nx - 1.001), gy = clamp(y - c.y0, 0, c.ny - 1.001), i = Math.floor(gx), j = Math.floor(gy), u = gx - i, v = gy - j, q = j * c.nx + i; return mix(mix(c.H[q], c.H[q + 1], u), mix(c.H[q + c.nx], c.H[q + c.nx + 1], u), v); };
+  const out = p => !inCreek(p[0], -p[1]), iOut = c.P.findIndex((p, i) => i && out(p) && !out(c.P[i - 1])), iIn = c.P.findIndex((p, i) => i + 1 < c.P.length && out(p) && !out(c.P[i + 1]));
+  const sEnd = iOut > 0 ? creekSD(C, c.P[iOut][0], c.P[iOut][1])[0] + .5 : c.sIce + 30, sUp = iIn >= 0 ? creekSD(C, c.P[iIn][0], c.P[iIn][1])[0] - .5 : F.bowl.s - F.bowl.R - 40;      // on out to the valley's own water either end
+  // the water's level down the creek: just over the bowl's floor, shallow down the chute, 17 cm on the run and below the tree, then the valley's own
+  const dep = s => s < F.sTop ? .06 : s < F.sRun ? mix(.06, .11, smooth(F.sTop, F.sTop + 2, s)) : s <= F.sChoke ? mix(.11, .17, smooth(F.sRun, F.sRun + 4, s)) : .19;
+  const lev = s => { if(s <= c.sIce) return c.floorAt(s) + dep(s); const [x, y] = creekPoint(C, s, 0); return mix(c.floorAt(c.sIce) + .19, Math.max(c.bedAt(s) + .3, Hg(x, y) + .06), smooth(c.sIce, c.sIce + 8, s)); };
+  const spd = s => s < F.sTop ? .35 : s < F.sRun ? 2.4 : s <= F.sChoke ? 1.1 : s <= c.sIce ? .8 : .6;      // how fast it runs (m/s), and how white
+  const foam = s => s < F.sTop - 1 ? .12 : s < F.sRun ? .55 : Math.max(mix(.6, .16, smooth(F.sRun, F.sRun + 6, s)), .5 * smooth(F.sChoke - 3, F.sChoke - .5, s) * smooth(F.sChoke + 4, F.sChoke + .5, s));
+  const VB = [], IB = [], vert = (x, h, y, u, v, sp, fm, al) => { VB.push(x, h, -y, u, v, sp, fm, al); return VB.length / 8 - 1; };
+  // the surface: a strip down the creek a row every .75 m, out each side to where the bank comes up through it
+  const edge = (s, sg, L, emax) => { let e = 0; for(; e < emax; e += .2){ const [x, y] = creekPoint(C, s, sg * e); if(Hg(x, y) > L + .01) break; } return Math.min(emax, e + .15); };
+  const alpha = s => s < F.sTop ? .72 : s < F.sRun ? .7 : .58, ribbon = (s0, s1, L, emax, sp, fm) => { let prev = null;
+    for(let s = s0; s <= s1 + 1e-6; s += .75){ const l = L(s), row = [];
+      for(const sg of [-1, 1]){ const e = edge(s, sg, l, emax(s)), [x, y] = creekPoint(C, s, sg * e); row[sg < 0 ? 0 : 2] = vert(x, l, y, sg * e, s, sp(s), fm(s), alpha(s)); }
+      { const [x, y] = creekPoint(C, s, 0); row[1] = vert(x, l, y, 0, s, sp(s), fm(s), alpha(s) + .03); }
+      if(prev) for(let k = 0; k < 2; k++) IB.push(prev[k], row[k], row[k + 1], prev[k], row[k + 1], prev[k + 1]);
+      prev = row; } };
+  ribbon(F.pool.s + F.pool.R + .8, sEnd, lev, s => s <= F.sChoke ? c.wAt(s) + 3 : s <= c.sIce - 25 ? F.wA + 3 : 9, spd, foam);      // (wider at the ford, where the ramp runs in under it)
+  { let sLip = F.bowl.s - F.bowl.R; for(let s = sUp; s < F.bowl.s; s += .25){ const [x, y] = creekPoint(C, s, 0), q = creekCell(x, -y); if(c.EL[q] > 0 && c.E[q] < c.EL[q] + .25){ sLip = s; break; } }      // above the falls, to the lip
+    const Lu = s => { let a = 0; for(const o of [-1.5, 0, 1.5]){ const [x, y] = creekPoint(C, Math.min(sLip, s + o), 0); a += Hg(x, y); } return a / 3 + .08; };
+    if(sLip > sUp + 2) ribbon(sUp, sLip, Lu, () => 5, () => .9, () => .22); }
+  // the pool: out from its middle to where the bed comes up through it; foam where the falls come in
+  const mains = c.cols.filter(k => k.frac === 1), feet = mains.map(k => [c.bx + k.o[0] * (k.r0 - 1.5), c.by + k.o[1] * (k.r0 - 1.5)]);
+  { const NA = 40, ctr = vert(c.px, lvP, c.py, 0, 0, .06, .1, .9), ring = [], fmAt = (x, y) => .1 + .6 * Math.max(0, ...feet.map(f => smooth(4.5, .5, Math.hypot(x - f[0], y - f[1]))));
+    for(let i = 0; i < NA; i++){ const a = 2 * Math.PI * i / NA, dx = Math.cos(a), dy = Math.sin(a); let r = 0; for(; r < F.pool.R + 1; r += .15) if(Hg(c.px + dx * r, c.py + dy * r) > lvP + .01) break;
+      r = Math.min(F.pool.R + 1, r + .15); const x = c.px + dx * r, y = c.py + dy * r; ring.push(vert(x, lvP, y, x - c.px, y - c.py, .06, fmAt(x, y), .88)); }
+    for(let i = 0; i < NA; i++) IB.push(ctr, ring[i], ring[(i + 1) % NA]); }
+  // the falls, where the frozen columns stand in winter: the two big ones and the two thinner ones either side, each a sheet over the lip,
+  // down the face of the rock a little out from it, then over the wet rock at its foot into the pool, widening as it goes; spray at the foot
+  for(const k of c.cols){ if(k.frac < .5) continue;
+    const T = [-k.o[1], k.o[0]], main = k.frac === 1, hw = k.hw * (main ? .95 : .8), at = (e, a) => [c.bx + k.o[0] * (k.r0 + e) + T[0] * a, c.by + k.o[1] * (k.r0 + e) + T[1] * a];
+    const P = [[k.eI + k.wR + .35, k.top + .03], [k.eI + k.wR - .15, k.top - .25]];
+    for(let y = k.top - 1.1; y > k.base + .3; y -= 1.1) P.push([k.eI + (y - k.base) / Math.max(1, k.top - k.base) * k.wR - .2, y]);
+    for(let e = k.eI - .2; e > -1.7; e -= .35){ const [x, y] = at(e, 0); P.push([e, Math.max(lvP + .02, Hg(x, y) + .08)]); }
+    let v = 0; const rows = P.map(([e, y], i) => { if(i) v += Math.hypot(e - P[i - 1][0], y - P[i - 1][1]); const w = hw * (1 + .3 * i / (P.length - 1)), fm = mix(.78, 1, smooth(k.base + 1.5, k.base - .2, y));
+      return [-1, -.5, 0, .5, 1].map((a, j) => { const [x, yy] = at(e, a * w); return vert(x, y, yy, a * w, v, main ? 4.2 : 3.6, fm, [0, .8, .95, .8, 0][j] * (main ? 1 : .8)); }); });
+    for(let i = 0; i + 1 < rows.length; i++) for(let j = 0; j < 4; j++) IB.push(rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j], rows[i + 1][j + 1], rows[i][j + 1]);
+    if(!main) continue;
+    const [fx, fy] = at(-1.5, 0), r = hw * 1.5, NA = 14, cc = vert(fx, lvP + .02, fy, 0, 0, .5, 1, .9), rg = [];      // the churned water at its foot, spreading out
+    for(let i = 0; i <= NA; i++){ const a = 2 * Math.PI * i / NA; rg.push(vert(fx + Math.cos(a) * r, lvP + .02, fy + Math.sin(a) * r, i / NA * 2 * Math.PI * r / 3, r, .5, .45, 0)); }
+    for(let i = 0; i < NA; i++) IB.push(cc, rg[i], rg[i + 1]);
+    for(const dir of [T, k.o]){ const q = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([a, b]) => vert(fx + dir[0] * a * r, lvP - .1 + b * 1.8, fy + dir[1] * a * r, a * r, b * 1.8, .9, .6, b ? 0 : .3)); IB.push(q[0], q[1], q[2], q[0], q[2], q[3]); }      // and the spray off it, drifting up
+  }
+  const vao = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(VB), gl.STATIC_DRAW);
+  for(const [loc, size, off] of [[0, 3, 0], [1, 2, 12], [2, 3, 20]]){ gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 32, off); }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(IB), gl.STATIC_DRAW); gl.bindVertexArray(null);
+  c.flow = {vao, n:IB.length, verts:VB.length / 8, at:[feet[0][0], lvP + 2, -feet[0][1]]};
+  // how deep, and what's underfoot: the pool and the creek down to where it leaves the gully
+  const wd = new Float32Array(n), ss = new Uint8Array(n);
+  for(let j = 0; j < c.ny; j++) for(let i = 0; i < c.nx; i++){ const q = j * c.nx + i, x = c.x0 + i, y = c.y0 + j, s = c.S[q];
+    let L = -1e9; if(Math.hypot(x - c.px, y - c.py) < F.pool.R + 1.2) L = lvP; else if(c.E[q] < 8 && s > F.bowl.s - F.bowl.R - 2 && s < sEnd) L = lev(s);
+    wd[q] = Math.max(0, L - c.H[q]); const sf = c.surf[q];
+    ss[q] = wd[q] > .3 ? WATER : sf === ICE || sf === WATER || (c.E[q] <= 0 && s <= c.sIce + 6) ? TRAIL : sf; }
+  c.wd = wd; c.ssP = ss;
 }
 // Delaunay triangles of a handful of points (Bowyer-Watson): a flat array of index triples
 function delaunay(X, Z){
@@ -640,12 +724,15 @@ function buildGully(FL){
       if(tag === 'foot' || tag.startsWith('rock') || tag === 'lip' || (o.eL > 0 && o.e > o.eI + .1 && o.e < o.eL - .1 && o.sf !== ICE)){      // rock in layers, each corner its own shade, glazed at its foot
         const Lr = Math.floor((h - 30) / 1.1 + .8 * vnoise(x / 5, y / 5)), r = ROCKS[Math.floor(hash(Lr, 1.1) * 6)], t = .88 + .18 * hash(x * 3.1, y * 1.7) * (.6 + .4 * vnoise(x / 1.6 + Lr, y / 1.6)), wet = tag === 'foot' ? .22 : 0;
         const sn = tag === 'foot' ? 0 : clamp(smooth(.42, .66, ny + .34 * (vnoise(x / 3.3, y / 3.3) - .5)) + (o.e < o.eI + 1.9 ? .55 * smooth(.3, .5, ny) : 0), 0, 1);      // snow lying on the ledges and between the rocks, drifted against the foot
-        gc = [mix(mix(r[0] * t, .48, wet), SNOWC[0] + .03 * v, sn), mix(mix(r[1] * t, .56, wet), SNOWC[1] + .03 * v, sn), mix(mix(r[2] * t, .64, wet), SNOWC[2] + .02 * v, sn)]; rk = 1 - sn; }
+        gc = [mix(mix(r[0] * t, .48, wet), SNOWC[0] + .03 * v, sn), mix(mix(r[1] * t, .56, wet), SNOWC[1] + .03 * v, sn), mix(mix(r[2] * t, .64, wet), SNOWC[2] + .02 * v, sn)]; rk = 1 - sn;
+        if(SUMMER){ const ms = sn * .4, dk = tag === 'foot' ? .6 : .8; gc = [mix(r[0] * t * dk, .2, ms), mix(r[1] * t * dk, .25, ms), mix(r[2] * t * dk, .13, ms)]; rk = 1 - ms; } }      // summer: wet and dark, moss where the snow would lie
+      else if(o.sf === ICE && SUMMER){ const pb = .82 + .3 * hash(x * 2.3, y * 2.9); rk = o.e > .05 ? .6 : 0;      // summer: the ice ramps wet rock, the bed stones, the pool dark
+        gc = o.e > .05 ? [.21 * pb, .2 * pb, .19 * pb] : o.kind === 3 ? [.12 + .03 * v, .14 + .03 * v, .13 + .03 * v] : [(.3 + .05 * st) * pb, (.27 + .04 * st) * pb, (.22 + .03 * st) * pb]; }
       else if(o.sf === ICE){ const K = o.kind; gc = K === 3 ? [.4 + .04 * v, .55 + .05 * v, .64 + .04 * v] : K === 2 ? [.52 + .08 * st, .74 + .07 * st, .8 + .05 * st] : [.6 + .05 * v, .73 + .05 * v, .84 + .03 * v]; }
       else if(o.sf === TRAIL && o.foot){ const t = vnoise(x * 1.9, y * 1.9) - .5; gc = [.71 + .07 * t, .72 + .07 * t, .78 + .06 * t]; }      // the footpath: tramped, greyer than the snow
       else if(o.sf === TRAIL) gc = PACKEDC; else if(o.sf === WATER) gc = WATERC;
       else { const rock = Math.max(smooth(.8, .6, ny), tag === 'snow' ? 0 : smooth(.66, .8, vnoise(x / 7, y / 7)) * smooth(.95, .84, ny)) * (tag === 'snow' ? .3 : 1) * (o.eL > 0 ? smooth(o.eL + 5, o.eL + 1.5, o.e) : .5);      // snow, with rock showing on the steep and here and there up the bank
-        gc = [mix(SNOWC[0], ROCKC[0], rock) + .03 * v, mix(SNOWC[1], ROCKC[1], rock) + .03 * v, mix(SNOWC[2], ROCKC[2], rock) + .02 * v]; rk = rock; }
+        gc = SUMMER ? mix3(g.col, [.3, .3, .29], rock) : [mix(SNOWC[0], ROCKC[0], rock) + .03 * v, mix(SNOWC[1], ROCKC[1], rock) + .03 * v, mix(SNOWC[2], ROCKC[2], rock) + .02 * v]; rk = rock; }
       if(o.eL > 0 && o.sf !== ICE) for(const S of c.slump){ if(Math.sign(o.d) !== S.sg || o.s < S.a - 1 || o.s > S.b + 1) continue;      // dark earth slumped down the bank under the trees going over
         const w = clamp(smooth(S.len + 1, S.len * .4, Math.abs(o.s - S.s)) * smooth(o.eI + .9, o.eI + 1.6, o.e) * smooth(o.eL + 1.4, o.eL + .2, o.e) * (.5 + 1.2 * (vnoise(x / 1.2, y / 1.2) - .35)), 0, .92);
         gc = [mix(gc[0], EARTHC[0] * (1 + v), w), mix(gc[1], EARTHC[1] * (1 + v), w), mix(gc[2], EARTHC[2] * (1 + v), w)]; rk *= 1 - w; }
@@ -746,7 +833,7 @@ function creekSled(s){
   if(!CREEK || fall || !inCreek(s.p[0], s.p[2])) return; const F = qrot(s.q, [0, 0, 1]), f = norm2([F[0], F[2]]);
   for(const o of [1.05, .1, -.85]){ const c = [s.p[0] + f[0] * o, 0, s.p[2] + f[1] * o], c0 = c.slice(), h = creekKeepOut(c, s.v, .6, 1.3);
     if(h){ s.p[0] += c[0] - c0[0]; s.p[2] += c[2] - c0[2]; s.w = mul(s.w, .7); if(h.vn < -3) landed = Math.max(landed, -h.vn * .8);
-      if(h.what === 'tree') creekSay('sledtree', "A tree's down across the creek. On foot from here."); } }
+      if(h.what === 'tree') creekSay('sledtree', QUAD ? "A tree's down across the creek. No getting the quad past that. On foot from here." : "A tree's down across the creek. On foot from here."); } }
 }
 // the round solid things: the fallen tree, boulders in the bowl, the fallen log, the feet of the frozen falls
 // ---- Trees going over the edge: the ground is wearing away under the lip. A few clusters where the bank has given way, quiet stretches
@@ -804,7 +891,7 @@ function creekLean(){
       return [...Array(6)].map((_, q) => { const an = 2 * Math.PI * q / 6, v = add(p, add(mul(a, Math.cos(an) * R[i]), mul(b, Math.sin(an) * R[i]))); v.bq = q; v.bi = i; return v; }); });
     const sd = P[0][0] * .37, bark = v => cols[0].map(x => x * (.78 + .34 * hash(v.bq, sd)) * (.9 + .2 * vnoise(v.bi * .45 + sd, v.bq * 1.7)));      // one bark all along it: its grain in streaks down the trunk
     for(let i = 0; i + 1 < N; i++) for(let q = 0; q < 6; q++){ const A = rings[i], B = rings[i + 1], ctr = mul(add(P[i], P[i + 1]), .5), f = sub(mul(add(A[q], A[(q + 1) % 6]), .5), P[i]), up = f[1] / (Math.hypot(...f) || 1);
-      m.quad(A[q], A[(q + 1) % 6], B[(q + 1) % 6], B[q], lean && up > .55 ? SNOWL : bark, ctr); }
+      m.quad(A[q], A[(q + 1) % 6], B[(q + 1) % 6], B[q], lean && up > .55 && !SUMMER ? SNOWL : bark, ctr); }
     const e = P[N - 1], B = rings[N - 1]; for(let q = 0; q < 6; q++) m.tri(B[q], B[(q + 1) % 6], add(e, mul(norm(sub(e, P[N - 2])), .15)), cols[0], P[N - 2]); };
   // the needles: two cards crossed along the trunk, bending with it; the upper edge lighter where the snow lies, the under side dark
   const cardsAlong = (P, side, card, half, tint, out = cd) => { const [, u0, u1, cw, ch] = typeof card === 'number' ? CARDS[card] : card, N = P.length; let len = 0; for(let i = 1; i < N; i++) len += Math.hypot(...sub(P[i], P[i - 1]));
@@ -820,7 +907,7 @@ function creekLean(){
     const PL = [...Array(12)].map((_, q) => { const an = 2 * Math.PI * q / 12, rr = r * (.75 + .4 * hash(q, seed)); return add(mul(a, Math.cos(an) * rr), mul(b, Math.sin(an) * rr)); });
     const pt = (q, off) => add(add(pc, mul(t, off)), PL[q % 12]);
     for(let q = 0; q < 12; q++){ m.tri(pt(q, .12), pt(q + 1, .12), add(pc, mul(t, .12)), EARTH, add(pc, mul(t, -1))); m.tri(pt(q, -.32), pt(q + 1, -.32), add(pc, mul(t, -.5)), EARTH2, add(pc, mul(t, 1)));
-      m.quad(pt(q, .12), pt(q + 1, .12), pt(q + 1, -.32), pt(q, -.32), PL[q][1] > r * .45 ? SNOWL : (q % 2 ? EARTH2 : EARTH), pc); }
+      m.quad(pt(q, .12), pt(q + 1, .12), pt(q + 1, -.32), pt(q, -.32), PL[q][1] > r * .45 && !SUMMER ? SNOWL : (q % 2 ? EARTH2 : EARTH), pc); }
     for(let q = 0; q < 8; q++){ const an = 2 * Math.PI * (q + hash(q, seed * 1.3)) / 8, p0 = add(pc, add(mul(a, Math.cos(an) * r * .8), mul(b, Math.sin(an) * r * .8))); if(p0[1] > pc[1] + r * .3) continue;
       const len = .5 + 1.1 * hash(q, seed * 2.1); m.beam(p0, add(p0, [(hash(q, 3.3) - .5) * .5, -len, (hash(q, 4.4) - .5) * .5]), .06, .06, ROOT); } };
   const pit = (x, y, r, seed) => { const P = [...Array(10)].map((_, q) => { const an = 2 * Math.PI * q / 10, rr = r * (.75 + .4 * hash(q, seed)), px = x + Math.cos(an) * rr, py = y + Math.sin(an) * rr; return G(px, py, H(px, py) + .07); });
@@ -862,16 +949,16 @@ function creekLean(){
     for(let s = S.a; s < S.b; s += .7){ const s2 = Math.min(S.b, s + .7), mk = s => { const eL = eAt(s, sg, 'eL'), [x, y] = ptAt(s, eL, sg), g = H(x, y), d = inDir(s, sg), j = .15 * vnoise(s * 1.7, sg * 3);
         const at = (o, dy) => G(x + d[0] * o, y + d[1] * o, g + dy); return {top:at(-.2, .3 + j), out:at(.95 + j * 2, .1 + j), und:at(.75 + j, -.08), ftop:at(.3, -.04), fbot:at(.58, -1.25 - j * 3), back:at(-1.5, -1)}; };
       const A = mk(s), B = mk(s2);
-      m.quad(A.top, B.top, B.out, A.out, SNOWL, {dir:[0, 1, 0]}); m.quad(A.out, B.out, B.und, A.und, [.78, .82, .88], A.back); m.quad(A.und, B.und, B.ftop, A.ftop, [.66, .7, .78], A.back);
+      m.quad(A.top, B.top, B.out, A.out, SUMMER ? [.3, .36, .18] : SNOWL, {dir:[0, 1, 0]}); m.quad(A.out, B.out, B.und, A.und, SUMMER ? [.26, .26, .17] : [.78, .82, .88], A.back); m.quad(A.und, B.und, B.ftop, A.ftop, SUMMER ? [.22, .19, .15] : [.66, .7, .78], A.back);      // summer: sod hanging over, not snow
       m.quad(A.ftop, B.ftop, B.fbot, A.fbot, p => { const k = .75 + .5 * vnoise(p[0] * 1.7, p[2] * 1.7); return (p[1] > A.ftop[1] - .3 ? EARTH : EARTH2).map(v => v * k); }, A.back);
       if(hash(s * 1.9, sg + 2) < .7){ const p0 = mix3(A.ftop, A.fbot, .25 + .4 * hash(s, 9.1)); m.beam(p0, add(p0, [(hash(s, 1.4) - .5) * .4, -.5 - .9 * hash(s, 2.8), (hash(s, 3.7) - .5) * .4]), .05, .05, ROOT); } }
     for(let k = 0; k < (S.fallen ? 3 : 6); k++){ const s = mix(S.a, S.b, hash(k, S.s)), eI = eAt(s, sg, 'eI'), eL = eAt(s, sg, 'eL'), e = mix(eI + 1.3, eL - .6, hash(k, S.s * 1.7)), [x, y] = ptAt(s, e, sg), r = .2 + .22 * hash(k, 5.5), g = H(x, y);      // clods of earth, snow on some
-      const V6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((v, q) => G(x + v[0] * r * (.8 + .4 * hash(q, k)), y + v[2] * r * (.8 + .4 * hash(q, k + 3)), g + v[1] * r * .7 * (.8 + .4 * hash(q, k + 5)))), ctr = G(x, y, g), top = hash(k, 7.7) < .5 ? SNOWL : EARTH;
+      const V6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((v, q) => G(x + v[0] * r * (.8 + .4 * hash(q, k)), y + v[2] * r * (.8 + .4 * hash(q, k + 3)), g + v[1] * r * .7 * (.8 + .4 * hash(q, k + 5)))), ctr = G(x, y, g), top = hash(k, 7.7) < .5 && !SUMMER ? SNOWL : EARTH;
       for(const [i0, i1] of [[0, 4], [4, 1], [1, 5], [5, 0]]) for(const v of [2, 3]) m.tri(V6[i0], V6[i1], V6[v], v === 2 ? top : EARTH2, ctr); }
   }
   // broken branches and small deadfall: on the banks round the slumps, and lying at the edges of the ice all the way up
   const stick = (x, y, len, an, k) => { const ax = Math.cos(an) * len / 2, ay = Math.sin(an) * len / 2, a = G(x - ax, y - ay, H(x - ax, y - ay) + .05), b = G(x + ax, y + ay, H(x + ax, y + ay) + .05), th = len > 1.8 ? .14 : .07;
-    m.beam(a, b, th, th * .85, STICK[k % 3]); if(hash(k, 4.1) < .5) m.beam(add(a, [0, th * .6, 0]), add(b, [0, th * .6, 0]), th * .7, .03, SNOWL);
+    m.beam(a, b, th, th * .85, STICK[k % 3]); if(hash(k, 4.1) < .5 && !SUMMER) m.beam(add(a, [0, th * .6, 0]), add(b, [0, th * .6, 0]), th * .7, .03, SNOWL);
     for(let j = 0; j < 2; j++){ const p = mix3(a, b, .3 + .4 * hash(k, j)), sd = j ? 1 : -1, q = add(p, [Math.cos(an + sd * .9) * .45, .12, -Math.sin(an + sd * .9) * .45]); m.beam(p, q, .035, .035, STICK[(k + 1) % 3]); } };
   let ns = 0;
   for(const S of c.slump){ for(let k = 0; k < 4; k++){ const s = mix(S.a - 2, S.b + 2, hash(k, S.s * 3.3)), up = hash(k, S.s * 4.4) < .5, e = up ? eAt(s, S.sg, 'eL') + 1 + 4 * hash(k, 1.9) : eAt(s, S.sg, 'eI') + 1 + .6 * hash(k, 2.9), [x, y] = ptAt(s, e, S.sg);
@@ -917,7 +1004,7 @@ function creekRocks(){
     const t = c.back + off / F.bowl.R, o = dir(t), [ex, ey] = wallAt(t, .05), P = c.spot(ex, ey), r0 = c.bowlR(t), base = P.fl + P.hI;
     const [tx, ty] = wallAt(t, P.eL + .3), top = creekHeight(tx, -ty) + .12, [gx, gy] = wallAt(t, -1.6), floor = creekHeight(gx, -gy), [fx, fy] = wallAt(t, P.eI);
     c.cols.push({t, fx, fy, o, hw, dd, frac, top, floor, r0, eI:P.eI, wR:P.eL - P.eI, base});
-    if(frac === 1) for(const sd of [-.5, .5]) put(fx - o[0] * .55 + -o[1] * sd * hw, fy - o[1] * .55 + o[0] * sd * hw, Math.min(1.05, hw * .7), 0, 'ice');
+    if(frac === 1 && !SUMMER) for(const sd of [-.5, .5]) put(fx - o[0] * .55 + -o[1] * sd * hw, fy - o[1] * .55 + o[0] * sd * hw, Math.min(1.05, hw * .7), 0, 'ice');
   }
 }
 // everything solid that's not the ground: the frozen falls, the cornice along the lip and its icicles, the fallen tree, boulders, the log, stakes
@@ -925,7 +1012,7 @@ function buildCreekProps(){
   const c = CREEK, F = FALLS, C = c.C, m = new Mesh(), H = (x, y) => creekHeight(x, -y), G = (x, y, h) => [x, h, -y];
   const SNOWL = [.9, .92, .96], ICEC2 = [[.5, .76, .78], [.64, .85, .86], [.38, .66, .7], [.78, .92, .92], [.45, .72, .75]];
   // the cornice: snow blown out over the lip of the rock, its underside shadowed, icicles off it here and there; over the falls just icicles
-  for(const {tag, pts} of c.feat) if(tag === 'lip') for(let i = 0; i + 1 < pts.length; i++){ const p = pts[i], q = pts[i + 1]; if(Math.hypot(q.x - p.x, q.y - p.y) > 2.6) continue;
+  for(const {tag, pts} of c.feat) if(tag === 'lip' && !SUMMER) for(let i = 0; i + 1 < pts.length; i++){ const p = pts[i], q = pts[i + 1]; if(Math.hypot(q.x - p.x, q.y - p.y) > 2.6) continue;
     if(p.back <= .5){ const [ps, pd] = creekSD(C, p.x, p.y); if(c.slump.some(S => Math.sign(pd) === S.sg && ps > S.a - .4 && ps < S.b + .4)) continue; }      // where the bank's given way the slump has its own
     if(p.back > .5){ if(hash(p.x * 1.7, p.y) < .75){ const len = .4 + 2.4 * hash(p.x, 5.5) ** 2, g = H(p.x, p.y); m.cone(p.x - p.ox * .15, g - len, -(p.y - p.oy * .15), 0, .06 + .1 * hash(p.y, 2.2), len, 5, ICEC2[i % 5]); } continue; }
     if(p.hR < 2.8) continue;
@@ -937,7 +1024,7 @@ function buildCreekProps(){
   // the falls: each column a stack of rings up the sheer rock at the back, fluted top to bottom so it catches the light in long streaks,
   // blue-green in the grooves and pale on the ridges, bulging and running together at the foot, icicles all down its edges
   const ICED = [.13, .42, .46], ICEP = [.76, .93, .9], vc = p => p.c || ICED;
-  c.cols.forEach((k, ci) => {
+  if(!SUMMER) c.cols.forEach((k, ci) => {
     const T = [-k.o[1], k.o[0]], bot = k.frac === 1 ? k.floor - .3 : k.top - k.frac * (k.top - k.floor), nl = Math.max(3, Math.ceil((k.top - bot) / .9)), rings = [], NQ = 12, FQ = [...Array(NQ)].map((_, q) => hash(q, ci * 2.3 + .7));
     for(let l = 0; l <= nl; l++){ const y = mix(bot, k.top, l / nl), u = l / nl;
       let hw = k.hw * (1 + .1 * Math.sin(y * 1.3 + ci * 9) + .3 * (vnoise(y * .5, ci * 3.1) - .5) + .28 * (vnoise(y * 1.4 + 7, ci * 5.3) - .5)), dd = k.dd * (.78 + .16 * Math.sin(y * 1.1 + ci * 5) + .2 * (vnoise(y * .4 + 4, ci) - .5));
@@ -959,18 +1046,18 @@ function buildCreekProps(){
     const bark = v => BARK[0].map(x => x * (.8 + .3 * hash(v.bq, 3.3)) * (.9 + .2 * vnoise(v.bd * .5, v.bq * 1.3)));      // one bark the length of it, its grain running along
     const D = []; for(let d = T.root; d < T.tip; d += .8) D.push(d); D.push(T.tip);
     for(let i = 0; i + 1 < D.length; i++){ const A = ring(D[i], rad(D[i])), B = ring(D[i + 1], rad(D[i + 1])), mid = at((D[i] + D[i + 1]) / 2);
-      for(let q = 0; q < 7; q++){ const up = Math.sin(2 * Math.PI * (q + .5) / 7 + .2); m.quad(A[q], A[(q + 1) % 7], B[(q + 1) % 7], B[q], up > .75 ? SNOWL : bark, mid); } }
+      for(let q = 0; q < 7; q++){ const up = Math.sin(2 * Math.PI * (q + .5) / 7 + .2); m.quad(A[q], A[(q + 1) % 7], B[(q + 1) % 7], B[q], up > .75 && !SUMMER ? SNOWL : bark, mid); } }
     { const B = ring(T.tip, rad(T.tip)), e = at(T.tip); for(let q = 0; q < 7; q++) m.tri(B[q], B[(q + 1) % 7], e, [.6, .48, .32], at(T.tip - 1)); }
     // the root plate: a ragged disc of earth and roots on edge, its back to the rock, snow along its top
     const pc = at(T.root - .25, .25), PL = [...Array(12)].map((_, q) => { const a = 2 * Math.PI * q / 12, r = .95 + .45 * hash(q, 3.7); return [Math.cos(a) * r, Math.sin(a) * r * .85]; });
     const pt = (q, off) => add(add(pc, mul(A3, off)), add(mul(S3, PL[q % 12][0]), [0, PL[q % 12][1], 0])), EARTH = [.36, .29, .22], EARTH2 = [.29, .24, .19];
     for(let q = 0; q < 12; q++){ m.tri(pt(q, .25), pt(q + 1, .25), add(pc, mul(A3, .25)), EARTH, add(pc, mul(A3, -1))); m.tri(pt(q, -.3), pt(q + 1, -.3), add(pc, mul(A3, -.45)), EARTH2, add(pc, mul(A3, 1)));
-      m.quad(pt(q, .25), pt(q + 1, .25), pt(q + 1, -.3), pt(q, -.3), PL[q][1] > .4 ? SNOWL : EARTH2, pc); }
+      m.quad(pt(q, .25), pt(q + 1, .25), pt(q + 1, -.3), pt(q, -.3), PL[q][1] > .4 && !SUMMER ? SNOWL : EARTH2, pc); }
     for(let q = 0; q < 9; q++){ const a = 2 * Math.PI * (q + hash(q, 1.9)) / 9, r = 1 + .3 * hash(q, 4.4), p0 = add(pc, add(mul(S3, Math.cos(a) * r * .8), [0, Math.sin(a) * r * .8, 0])), p1 = add(add(p0, mul(A3, -.7 - .6 * hash(q, 2.6))), add(mul(S3, Math.cos(a) * .5), [0, Math.sin(a) * .5 - .2, 0])); m.beam(p0, p1, .09, .09, LOG2); }
     // the branches: snapped stubs along the trunk away from the crossing, and the top's boughs lying up the bank, snow on them
     for(const [d, a] of [[T.root + 1.2, 1.2], [T.root + 1.7, -1], [T.tip - 1.6, .6]]){ const p = at(d, rad(d) * .6), dir = add(mul(S3, Math.cos(a)), [0, Math.sin(a) * .8 + .3, 0]); m.beam(p, add(p, mul(dir, .45)), .07, .07, LOG2); }
     for(let i = 0; i < 9; i++){ const d = T.tip - 1.3 + .45 * i, sg = i % 2 ? 1 : -1, len = 1.3 + 1.2 * hash(i, 8.1), p = at(Math.min(d, T.tip), .05), dir = norm(add(add(mul(S3, sg * (.6 + .4 * hash(i, 2))), mul(A3, .7)), [0, .45, 0]));
-      const e = add(p, mul(dir, len)); e[1] = Math.max(e[1], creekHeight(e[0], e[2]) + .12); const DB = [[.45, .41, .37], [.39, .36, .33]][i % 2]; m.beam(p, e, .09, .08, DB); if(i % 3 === 0) m.beam(add(p, [0, .06, 0]), add(mix3(p, e, .6), [0, .06, 0]), .07, .03, SNOWL);      // bare and grey: it's long dead
+      const e = add(p, mul(dir, len)); e[1] = Math.max(e[1], creekHeight(e[0], e[2]) + .12); const DB = [[.45, .41, .37], [.39, .36, .33]][i % 2]; m.beam(p, e, .09, .08, DB); if(i % 3 === 0 && !SUMMER) m.beam(add(p, [0, .06, 0]), add(mix3(p, e, .6), [0, .06, 0]), .07, .03, SNOWL);      // bare and grey: it's long dead
       for(let j = 0; j < 2; j++){ const q = mix3(p, e, .35 + .3 * j), tw = add(q, mul(norm(add(mul(S3, (j ? 1 : -1) * .7), [0, .5, 0])), .35 + .3 * hash(i, j))); m.beam(q, tw, .04, .04, DB); } } }
   // boulders: a lumpy twenty-sided stone, snow on whatever faces up
   const PHI = 1.618, IV = [[-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0], [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI], [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]].map(norm);
@@ -978,12 +1065,12 @@ function buildCreekProps(){
   for(const r of c.rocks){ if(r.skip || r.what === 'ice') continue; const cy = r.g + r.h * .3, ctr = [r.x, cy, r.z], sd = r.seed;
     const V = IV.map((v, i) => { const j = .88 + .24 * hash(i + sd, sd * 3.1); return [r.x + v[0] * r.vr * j, cy + v[1] * r.h * .62 * j, r.z + v[2] * r.vr * j]; });
     for(const f of IF){ const a = V[f[0]], b = V[f[1]], cc = V[f[2]], nn = norm(cross(sub(b, a), sub(cc, a))), up = nn[1] * (dot(nn, sub(a, ctr)) > 0 ? 1 : -1);
-      m.tri(a, b, cc, up > .5 ? SNOWL : [.3, .29, .3].map(v => v * (.85 + .3 * hash(f[0] + sd, f[1]))), ctr); } }
+      m.tri(a, b, cc, up > .5 ? (SUMMER ? [.26, .29, .21] : SNOWL) : [.3, .29, .3].map(v => v * (.85 + .3 * hash(f[0] + sd, f[1]))), ctr); } }
   // the log: a six-sided trunk with snow along its top and a few snapped-off branches
   if(c.log){ const {a, b} = c.log, ax = norm(sub(b, a)), s1 = norm(cross(ax, [0, 1, 0])), s2 = cross(s1, ax), R0 = .24, ring = (p, r) => [...Array(6)].map((_, q) => add(p, add(mul(s1, Math.cos(q * Math.PI / 3) * r), mul(s2, Math.sin(q * Math.PI / 3) * r))));
     const A = ring(a, R0 * 1.15), B = ring(b, R0 * .8); for(let q = 0; q < 6; q++) m.quad(A[q], A[(q + 1) % 6], B[(q + 1) % 6], B[q], q % 2 ? LOG : LOG2, mul(add(a, b), .5));
     for(const [P0, Q] of [[A, a], [B, b]]) for(let q = 0; q < 6; q++) m.tri(P0[q], P0[(q + 1) % 6], Q, [.6, .48, .32], mul(add(a, b), .5));
-    m.beam(add(a, mul(s2, R0 * .95)), add(b, mul(s2, R0 * .7)), .3, .1, SNOWL);
+    if(!SUMMER) m.beam(add(a, mul(s2, R0 * .95)), add(b, mul(s2, R0 * .7)), .3, .1, SNOWL);
     for(const [u, dir] of [[.35, 1], [.55, -1], [.75, 1]]){ const p = add(mix3(a, b, u), mul(s1, R0 * .8 * dir)); m.beam(p, add(p, add(mul(s1, .7 * dir), [0, .35, 0])), .08, .08, LOG2); } }
   return m.upload();
 }
@@ -1013,7 +1100,7 @@ function creekTrees(){
     if(u < 3.2){ if(r > (low ? .85 : .3)) continue; const kind = hash(px2, py2 * 1.7) < .45 ? 'birch' : 'spruce'; chunkAt(px2, -py2).exact.push(treeFor(px2, -py2, kind, (kind === 'birch' ? 2.2 : 1.3) + 1.8 * h, h)); b++; continue; }      // brush along the lip
     if(r > (low && u < 6 ? .8 : (nearBowl ? .5 : .3) * (1 - u / 26))) continue;
     chunkAt(px2, -py2).exact.push(treeFor(px2, -py2, 'spruce', 6 + 9 * h, h)); n++; }
-  c.trees = n; c.brush = b; creekHedge();
+  c.trees = n; c.brush = b; creekHedge(); if(c.ssP) c.ss = c.ssP;      // summer: what's underfoot in the gully, once every tree's in
 }
 // the hedge: young spruce standing as close as they grow in a thicket, a band of them all round a few metres back from the lip and right
 // over the creek above the falls, down past the tree to where the banks below it are too steep to get up, and across to them there.
@@ -1030,7 +1117,7 @@ function creekHedge(){
   let n = 0;
   for(let j = 0, y = c.y0 + 1; y < c.y0 + c.ny - 1; y += SP * .866, j++) for(let x = c.x0 + 1 + (j % 2) * SP / 2; x < c.x0 + c.nx - 1; x += SP){
     const px2 = x + (hash(x, y * 1.3) - .5) * .2, py2 = y + (hash(y, x * 1.7) - .5) * .2; if(!inHedge(px2, py2)) continue;
-    const h = hash(px2 * .7, py2 * .3), T = treeFor(px2, -py2, 'spruce', 3.2 + 5.5 * h ** 1.5, h); T.r = Math.max(T.r, .28); chunkAt(px2, -py2).exact.push(T); n++; }
+    const h = hash(px2 * .7, py2 * .3), T = SUMMER ? treeFor(px2, -py2, 'birch', 2.6 + 2.8 * h, h) : treeFor(px2, -py2, 'spruce', 3.2 + 5.5 * h ** 1.5, h); T.r = Math.max(T.r, .28); chunkAt(px2, -py2).exact.push(T); n++; }
   for(let y = c.y0 + 2; y < c.y0 + c.ny - 2; y += 3) for(let x = c.x0 + 2; x < c.x0 + c.nx - 2; x += 3){      // and the timber, thinning out up the steep sides behind it
     const px2 = x + (hash(x * 1.1, y) - .5) * 2.6, py2 = y + (hash(y * 1.3, x) - .5) * 2.6, q = creekCell(px2, -py2), s = c.S[q], gorge = c.EL[q] > 0, u = gorge ? c.E[q] - c.EL[q] : c.E[q] - 6;
     if((!gorge && (s <= F.sChoke || s > F.sIce - 25)) || u < 9.2 || u > 42 || c.clear[q] || c.surf[q] === ICE || inHedge(px2, py2) || hash(px2 * .21, py2 * .37) > (gorge ? .8 : .55) * smooth(42, 10, u)) continue;
@@ -1964,14 +2051,15 @@ try { const o = JSON.parse(localStorage.quadTune || '{}'); for(const [k, , a, b]
 const quad = {rise:[0, 0, 0, 0], N:[0, 0, 0, 0], roll:[0, 0], spin:[0, 0], w:0, axle:0, shift:0, slip:0, depth:0, bog:0, dry:null, dryAt:-9};
 function quadReset(){ const q = quad; q.rise.fill(0); q.N.fill(0); q.spin.fill(0); q.w = 0; q.shift = 0; q.slip = 0; q.depth = 0; q.bog = 0; }
 // How deep the water is under a wheel: the summer world's depths (DEPTH, in cm per cell; waterDepth reads them a cell at a time), here
-// blended from cell to cell so a bank is a slope rather than a step. Nothing on a bridge, in the frozen creek's gully or in the stunt park.
+// blended from cell to cell so a bank is a slope rather than a step. Nothing on a bridge or in the stunt park; the remote creek's gully its own.
 function quadDepth(x, z){
-  if(!DEPTH || BRCELL && bridgeAt(x, z) || CREEK && inCreek(x, z) || STUNT && inStunt(x, z)) return 0;
+  if(!DEPTH || BRCELL && bridgeAt(x, z) || STUNT && inStunt(x, z)) return 0;
+  if(CREEK && inCreek(x, z)) return CREEK.wd ? CREEK.wd[creekCell(x, z)] : 0;
   if(POND?.wd && inPond(x, z)) return POND.wd[pondCell(x, z)];
   const gx = clamp((x - X0) / CELL, 0, NC - 1.0001), gz = clamp((z - Z0) / CELL, 0, NR - 1.0001), i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j, k = j * NC + i;
   return mix(mix(DEPTH[k], DEPTH[k + 1], fx), mix(DEPTH[k + NC], DEPTH[k + NC + 1], fx), fz) / 100;
 }
-const quadSink = (x, z) => POND?.wd && inPond(x, z) ? 0 : quadDepth(x, z);      // how far the bed lies under what's drawn: the pond's mesh is its bed already
+const quadSink = (x, z) => POND?.wd && inPond(x, z) || CREEK?.wd && inCreek(x, z) ? 0 : quadDepth(x, z);      // how far the bed lies under what's drawn: the pond's mesh and the gully's are their beds already
 function quadStep(dt){
   if(fall && fall.dunk) return;      // the lake has you: dunkTick moves the quad
   const s = sled, q = quad, T = QT, R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]), g = G * T.grav, M = QD.mass, rr = QD.rr;
@@ -2246,16 +2334,16 @@ function throwSnow(dt){
 }
 
 // ---- Sound: real recordings only (sounds/README.md). The engine is three loops crossfaded and pitched by the revs ------
-let ears, master, SND = {}, engine = [], windLoop;
+let ears, master, SND = {}, engine = [], windLoop, fallsLoop = null;
 const ENGINE = QUAD ? ['quad/loop_idle', 'quad/loop_low', 'quad/loop_mid', 'quad/loop_high'] : ['idle', 'mid', 'high'];      // summer: the quad's single, the owner's plain tone
 const SOUND_FILES = [...ENGINE, 'land-1', 'land-2', 'wind', 'scream', 'thud'];
 async function startSound(){
   if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
-  const info = await (await fetch('sounds/sounds.json?v=2e28261a')).json();
+  const info = await (await fetch('sounds/sounds.json?v=4a5d3c9d')).json();
   // the lake gag's sounds (the quad only; each loads if sounds.json lists it)
-  await Promise.all([...SOUND_FILES, ...(QUAD ? DUNK_SOUNDS.filter(n => info[n]) : [])].map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=2e28261a`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
+  await Promise.all([...SOUND_FILES, ...(QUAD ? DUNK_SOUNDS.filter(n => info[n]) : []), ...(CREEK?.flow && Array.isArray(info.falls) ? ['falls'] : [])].map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=4a5d3c9d`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
   const loop = n => { const src = ears.createBufferSource(), g = ears.createGain(); src.buffer = SND[n].buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * SND[n].buf.duration); return {src, g, n}; };
-  engine = ENGINE.map(loop); windLoop = loop('wind');
+  engine = ENGINE.map(loop); windLoop = loop('wind'); if(SND.falls) fallsLoop = loop('falls');      // the falls in summer: only if the owner has picked a recording for the slot
 }
 function playOnce(n, v, rate = 1){ if(!SND[n]) return null; const s = ears.createBufferSource(), g = ears.createGain(); s.buffer = SND[n].buf; s.playbackRate.value = rate; g.gain.value = v * SND[n].vol; s.connect(g); g.connect(master); s.start(); return s; }
 function sound(){
@@ -2267,6 +2355,7 @@ function sound(){
   } else
   engine.forEach((e, i) => { e.src.playbackRate.setTargetAtTime(clamp(r / SND[e.n].rpm, .6, 1.5), t, .04); e.g.gain.setTargetAtTime(Math.sqrt(w[i] / sum) * SND[e.n].vol * (.75 + .25 * input.throttle), t, .05); });
   const v = len(skier.on ? skier.v : sled.v); windLoop.g.gain.setTargetAtTime(clamp(v / 30, 0, 1) ** 1.5 * SND.wind.vol * .9, t, .2); windLoop.src.playbackRate.setTargetAtTime(.85 + clamp(v / 40, 0, .4), t, .3);
+  if(fallsLoop){ const p = skier.on ? skier.p : sled.p, a = CREEK.flow.at; fallsLoop.g.gain.setTargetAtTime(SND.falls.vol * clamp(1 - Math.hypot(p[0] - a[0], p[1] - a[1], p[2] - a[2]) / 90, 0, 1) ** 2, t, .3); }      // louder as you get near
   if(landed > 2.5 && !fall){ playOnce(Math.random() < .5 ? 'land-1' : 'land-2', clamp(landed / 9, .25, 1)); } landed = 0;
 }
 let muted = false; try { muted = localStorage.snowMuted === '1'; } catch {}
@@ -2331,7 +2420,7 @@ const CARDS = SUMMER ? [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med'
 const mip = {bias:-.8, keep:.5};      // tree mipmaps: picked by eye with sliders, sharp enough without flicker, solid far off
 let treeTex = null; { const im = new Image(); im.onload = () => { treeTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = SUMMER ? 'summer_trees.png' : 'trees.png?v=2e28261a'; }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = SUMMER ? 'summer_trees.png' : 'trees.png?v=4a5d3c9d'; }
 // ---- The snowmobile model (models/snowmobile.glb): an orange vintage sled. Read straight from the file, then split into its parts
 // so the skis can steer and ride the bumps and the bars can turn. It is scaled up a little and set so its skis sit on the physics' ski springs.
 const SM = {scale:1.25, at:[0, -.42, .25], skiPivot:[.29, 0, .58], barPivot:[0, .76, .07]};
@@ -2370,7 +2459,7 @@ async function loadSledModel(url){
   out.rider = buildRider(-.21, .23, [.02, -.28]);      // boots on the running boards
   MODEL = out;
 }
-if(QUAD) loadQuadModel('models/quad.glb?v=2e28261a').catch(e => console.warn('quad model', e)); else loadSledModel('models/snowmobile.glb?v=2e28261a').catch(e => console.warn('sled model', e));
+if(QUAD) loadQuadModel('models/quad.glb?v=4a5d3c9d').catch(e => console.warn('quad model', e)); else loadSledModel('models/snowmobile.glb?v=4a5d3c9d').catch(e => console.warn('sled model', e));
 // ---- The quad's model (models/quad.glb, summer only): 14 parts in a tree, each with its origin where it turns (for_ride.md). Read the
 // tree as it is (translations only), then every frame each part's joint is set from the ride: the bars and hubs steer, the wheels roll,
 // the front arms and springs follow each wheel's travel, the swingarm the rear axle's, and the axle turns both rear wheels as one.
@@ -2604,7 +2693,7 @@ function drawFootRig(u, dt){
 // the pole grip) by two-bone IK, so the skis stay flat on the snow and the fists on the grips in every blend.
 let SKIRIG = null, SKIFAIL = false, SKILOAD = false, FOOTP = null;
 const SKIANIM = {A:null, O:null, key:'', M4:new Float32Array(16), T:new Float32Array(24)};
-function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=2e28261a').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=2e28261a').then(m => { FOOTHELM = m; })])); }
+function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=4a5d3c9d').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=4a5d3c9d').then(m => { FOOTHELM = m; })])); }
 function boneWorld(rg, q, root, b){      // bone b's world rotation and head, from local rotations q and the root position
   const path = []; for(let i = b; i >= 0; i = rg.parent[i]) path.push(i); const hb = rg.head; let W = [0, 0, 0, 1], H = [root[0], root[1], root[2]], prev = -1;
   for(let k = path.length - 1; k >= 0; k--){ const i = path[k]; if(prev >= 0) H = add(H, qrot(W, [hb[i * 3] - hb[prev * 3], hb[i * 3 + 1] - hb[prev * 3 + 1], hb[i * 3 + 2] - hb[prev * 3 + 2]])); W = qmul(W, [q[i * 4], q[i * 4 + 1], q[i * 4 + 2], q[i * 4 + 3]]); prev = i; }
@@ -2654,9 +2743,9 @@ function drawSkiRig(u){
   gl.activeTexture(gl.TEXTURE0);
 }
 let YOU = null, HELMET = null;
-loadPart(QUAD ? 'models/rider_quad.glb?v=2e28261a' : 'models/rider.glb?v=2e28261a').then(m => { YOU = m; }, e => console.warn('rider model', e));
+loadPart(QUAD ? 'models/rider_quad.glb?v=4a5d3c9d' : 'models/rider.glb?v=4a5d3c9d').then(m => { YOU = m; }, e => console.warn('rider model', e));
 // The helmet (models/helmet.glb, fitted to your head): you wear it once it's in your bag in the cabin (?helmet=1 to try it on).
-loadPart('models/helmet.glb?v=2e28261a').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
+loadPart('models/helmet.glb?v=4a5d3c9d').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
 let helmetAt = -9, helmetOn = false;
 function wearingHelmet(){
   const now = performance.now(); if(now - helmetAt < 1000) return helmetOn; helmetAt = now;
@@ -2785,6 +2874,10 @@ function render(t, dt){
     if(CREEK?.leanC){ gl.uniform3f(c.uRight, 0, 0, 0); gl.bindVertexArray(CREEK.leanC.vao); gl.drawArrays(gl.TRIANGLES, 0, CREEK.leanC.n); }      // the leaning trees' needles: laid out in place, not turned
     if(CREEK?.deadC){ gl.bindTexture(gl.TEXTURE_2D, CREEK.deadC.tex); gl.bindVertexArray(CREEK.deadC.vao); gl.drawArrays(gl.TRIANGLES, 0, CREEK.deadC.n); gl.bindTexture(gl.TEXTURE_2D, treeTex); }      // and the dead and dying ones' bare branches
     gl.useProgram(SOLID.p); gl.enable(gl.CULL_FACE); }
+  if(CREEK?.flow && frustum(VP).every(p => p[0] * CREEK.mesh.c[0] + p[1] * CREEK.mesh.c[1] + p[2] * CREEK.mesh.c[2] + p[3] > -CREEK.mesh.r)){      // summer: the gully's running water, see-through, last of the solid world
+    gl.useProgram(FLOW.p); const fu = FLOW.u, L = SUMMER_LIGHT; gl.uniformMatrix4fv(fu.uVP, false, VP); gl.uniform3fv(fu.uCam, cam.p); gl.uniform2f(fu.uFog, ...FOGR); gl.uniform3fv(fu.uFogCol, FOG); gl.uniform1f(fu.uTime, t % 1000);
+    gl.uniform3fv(fu.uLight, [0, 1, 2].map(i => L.amb[i] + L.sun[i] * Math.max(0, SUN[1]) * .8)); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-3, -6); gl.bindVertexArray(CREEK.flow.vao); gl.drawElements(gl.TRIANGLES, CREEK.flow.n, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.useProgram(SOLID.p); }
   // a soft shadow on the snow under you
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4);
   const gh = heightAt(s.p[0], s.p[2]), ng = normalAt(s.p[0], s.p[2]), fs = norm(sub(flat, mul(ng, dot(flat, ng)))), k = clamp(1 - (s.p[1] - gh) / 8, 0, 1) * (fall && fall.dunk ? 0 : 1);
@@ -2926,7 +3019,7 @@ function placeSheet(){
 function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
 function openMap(){
   if(mapOpen || asking || !running || fall) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
-  if(!mapImg.src) mapImg.src = 'world/map.webp?v=2e28261a';      // loaded the first time it's opened, not at the start
+  if(!mapImg.src) mapImg.src = 'world/map.webp?v=4a5d3c9d';      // loaded the first time it's opened, not at the start
   const [px, py] = toMap(sled.p[0], -sled.p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
   mapEl.hidden = false; placeSheet();
 }
@@ -3121,19 +3214,19 @@ const skier = {on:false, mode:'ski', p:[0, 0, 0], v:[0, 0, 0], yaw:0, edge:0, le
 let SKIM = null, SKIER = null, SKIHELM = null, SKIPOLES = null;
 function skiPlace(x, z, yaw){ skier.slip = false; skier.climb = null; skier.p = [x, heightAt(x, z), z]; skier.v = [0, 0, 0]; skier.yaw = yaw; skier.edge = 0; skier.lean = 0; skier.flounder = 0; skier.stop = 0; skier.air = 0; skier.down = 0; skier.last = null; }
 function skisOn(){      // step off to the left of the sled, facing the way it faces (the skier's models load the first time, not before)
-  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=2e28261a').then(m => { SKIRIG = m; }, skiFallback); }
+  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=4a5d3c9d').then(m => { SKIRIG = m; }, skiFallback); }
   const F = qrot(sled.q, [0, 0, 1]), R = qrot(sled.q, [1, 0, 0]), yaw = Math.atan2(F[0], F[2]); skiPlace(sled.p[0] + R[0] * 1.6, sled.p[2] + R[2] * 1.6, yaw); skier.on = true; introOn = false; sled.v = [0, 0, 0]; sled.w = [0, 0, 0]; cam.p = add(skier.p, [-Math.sin(yaw) * 5.6, 2.6, -Math.cos(yaw) * 5.6]); cam.look = add(skier.p, [0, .7, 0]);
 }
 function skiFallback(e){      // the bone version didn't load: the old morph-target skier instead
   console.warn('skier rig', e); if(SKIFAIL) return; SKIFAIL = true;
-  loadPart('models/rider_ski.glb?v=2e28261a').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=2e28261a').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=2e28261a').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
+  loadPart('models/rider_ski.glb?v=4a5d3c9d').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=4a5d3c9d').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=4a5d3c9d').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
 }
 function skisOff(){ skier.on = false; }
 // the debug menu's gear: skis, snowshoes, plain boots or skates. Already off the sled, you change gear where you stand
 function gearOn(mode){
   if(mode !== 'ski' && !FOOT) loadFoot().catch(e => console.warn('walker model', e));
-  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=2e28261a').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
-  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=2e28261a').then(m => { SKATES = m; }, e => console.warn('skates model', e));
+  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=4a5d3c9d').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
+  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=4a5d3c9d').then(m => { SKATES = m; }, e => console.warn('skates model', e));
   if(!skier.on){ skisOn(); } skier.mode = mode; skier.v = [0, 0, 0]; skier.down = 0; skier.flounder = 0;
 }
 
@@ -3190,6 +3283,9 @@ function footStep(dt){
     }
     if(k.flounder > 0){ k.flounder -= dt; sp *= .12; }
     sp *= pondSlow(k);      // the thick spruce round the pond, and the deadfall
+    if(CREEK?.ss && inCreek(k.p[0], k.p[2])){ const q = creekCell(k.p[0], k.p[2]), cs = CREEK.S[q];      // summer, the gully: wading's slow, and the chute's a scramble up wet rock through fast water
+      if(CREEK.wd[q] > .05){ sp *= .72; if(Math.abs(want) > .1) footSay('wade', 'Ice cold. Only ankle deep, though.'); }
+      if(cs > FALLS.sTop - 1 && cs < FALLS.sRun + 1 && CREEK.E[q] < 1.5){ sp *= .6; if(Math.abs(want) > .1) footSay('scramble', 'Wet rock and fast water. One step at a time.'); } }
     const target = mul(F, sp), slide = grade > climb + .15 ? mul(F, -.6 * dir) : [0, 0, 0];      // too steep: you slide back a little
     const r = sf === ICE ? 1.2 : 7; k.v = add(k.v, mul(sub(add(target, slide), [k.v[0], 0, k.v[2]]), Math.min(1, dt * r))); k.v[1] = 0;      // on the ice your feet take a while to get going, and to stop
     if(sf !== ICE && CREEK && inCreek(k.p[0], k.p[2])){ const n = normalAt(k.p[0], k.p[2]), steep = Math.hypot(n[0], n[2]) / n[1];      // the creek's valley: its sides are too steep to stand on, whichever way you face, and you slide down them
@@ -3199,6 +3295,7 @@ function footStep(dt){
     if(sf === ICE && k.mode === 'walk' && hv > 1 && Math.abs(input.steer) > .5 && Math.random() < dt * .8){ k.down = 1.5; landed = 3; footSay('slip', 'Whoa. Ice.'); }
     k.moving = clamp(Math.abs(sp) / .5, 0, 1); k.phase += Math.abs(sp) * dt / G0.stride * Math.PI; k.lean *= Math.exp(-dt * 6);
   }
+  if(CREEK?.ss){ const np = madd(k.p, k.v, dt); if(inCreek(np[0], np[2]) && CREEK.ss[creekCell(np[0], np[2])] === WATER && surfaceAt(k.p[0], k.p[2]) !== WATER){ k.v = [0, 0, 0]; footSay('pool', "Too deep to wade, that pool. It's over my waist."); } }
   k.p = madd(k.p, k.v, dt); k.p[1] = heightAt(k.p[0], k.p[2]); k.air = 0; footCollide(k, G0.r);
   k.p[0] = clamp(k.p[0], X0 + 20, X0 + (NC - 1) * CELL - 20); k.p[2] = clamp(k.p[2], Z0 + 20, Z0 + (NR - 1) * CELL - 20);
 }
@@ -3329,7 +3426,7 @@ function teleport(i){ if(ready) putAt(PLACES[i][1]()); }
 function putAt([at, fc, foot]){
   closeAsk(); closeMap();
   placeAt(at[0], -at[1], fc[0], -fc[1]); introOn = false; armed = false; fresh = false; snapCam(); followMarks(sled.p[0], sled.p[2]);
-  if(foot){ gearOn('skate'); skiPlace(foot[0], -foot[1], Math.atan2(foot[2], -foot[3])); const f = [foot[2], 0, -foot[3]]; cam.p = add(skier.p, add(mul(f, -4.6), [0, 1.9, 0])); cam.look = add(skier.p, [0, .7, 0]); followMarks(skier.p[0], skier.p[2]); }      // skates on, out on the ice
+  if(foot){ gearOn(SUMMER ? 'walk' : 'skate'); skiPlace(foot[0], -foot[1], Math.atan2(foot[2], -foot[3])); const f = [foot[2], 0, -foot[3]]; cam.p = add(skier.p, add(mul(f, -4.6), [0, 1.9, 0])); cam.look = add(skier.p, [0, .7, 0]); followMarks(skier.p[0], skier.p[2]); }      // skates on, out on the ice (in summer boots, in the creek)
 }
 { const tp = document.getElementById('tp'); if(!DEBUG) tp?.remove();      // gone, not just hidden, so the keyboard can't reach it either
   if(tp && DEBUG){ PLACES.forEach(([n], i) => tp.add(new Option(n, i))); for(const [n, v] of [['On foot: skis', 'ski'], ['On foot: snowshoes', 'shoe'], ['On foot: boots, walking', 'walk'], ['On foot: skates', 'skate'], ['Back on the sled', 'sled']]) tp.add(new Option(n, 'gear:' + v)); tp.add(new Option('Falls: link to the hybrid scene on/off', 'link'));
@@ -3400,8 +3497,8 @@ function linkFade(o, now = false){      // now: straight to it, no fade
   if(!LINK.el){ LINK.el = Object.assign(document.body.appendChild(document.createElement('div')), {id:'linkfade'}); LINK.el.style.cssText = 'position:fixed;inset:0;z-index:20;background:#000;pointer-events:none;transition:opacity .4s linear;opacity:0'; LINK.el.getBoundingClientRect(); }
   if(now){ LINK.el.style.transitionDuration = '0s'; LINK.el.style.opacity = o; LINK.el.getBoundingClientRect(); LINK.el.style.transitionDuration = '.4s'; } else LINK.el.style.opacity = o;
 }
-function linkTick(){      // called every frame you're on foot: in over the threshold on skates, and it goes
-  if(!LINK.on || LINK.busy || !CREEK || skier.mode !== 'skate' || !inCreek(skier.p[0], skier.p[2])) return;
+function linkTick(){      // called every frame you're on foot: in over the threshold on skates (in summer on foot, any way but skis), and it goes
+  if(!LINK.on || LINK.busy || !CREEK || (SUMMER ? skier.mode === 'ski' : skier.mode !== 'skate') || !inCreek(skier.p[0], skier.p[2])) return;
   const [s, d] = creekSD(CREEK.C, skier.p[0], -skier.p[2]); if(Math.abs(d) > FALLS.bowl.R + 4) return;
   if(s > FALLS.sTop + 3) LINK.armed = true; else if(LINK.armed && s < FALLS.sTop - 1.5) linkGo();
 }

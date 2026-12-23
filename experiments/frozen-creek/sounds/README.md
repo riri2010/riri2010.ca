@@ -23,3 +23,5 @@ All are CC0 (public domain) except the scream (CC BY 3.0), the lake's bubbles (C
 Also downloaded for later, not used yet: snowmobile pull up stop engine shut off, by [kyles](https://freesound.org/people/kyles/sounds/450943/).
 
 The quad's four loops (both recordings CC0) were cut, levelled and toned for the owner, who chose the plain tone, then made 11 kHz 8-bit here like the rest. The lake gag's six pieces (`splash`, `engine-drown`, `scream-under`, `glug`, `bubble-big`, `bubble-last`) were picked by the owner on 22 December 2026, cut, filtered and levelled from those four recordings (nothing synthesised), and timed in the ride to the owner's reference mix. They load only in summer on the quad. (`tools/sounds.py` rewrites `sounds.json` from scratch, so add the quad and lake entries back if it is rerun.)
+
+One slot is left open: `falls`, a loop for the remote creek's waterfall in summer (it plays louder the nearer you are to the falls). It is `null` in `sounds.json` until the owner picks a recording; then put `falls.wav` here and give the slot its `[length, volume, 0]` like the others, and the game loads it. Nothing has been chosen or made for it.
