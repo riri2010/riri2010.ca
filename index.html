@@ -544,8 +544,8 @@ const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
 // picture back means waiting for the chip, every frame. Phones feel that most.
 const layer = (w, h, o = {willReadFrequently:true}) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = 'b1e1ce16';
-const PAGE = '463048f4';
+const PICS = '344b5209';
+const PAGE = 'f5119c7f';
 fetch('version.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : null).then(v => {
   v = v?.trim(); if(!v || v === PAGE) return;
   try { if(sessionStorage.reloadedFor === v) return; sessionStorage.reloadedFor = v; } catch { return; }
