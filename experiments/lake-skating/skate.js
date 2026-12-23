@@ -4,6 +4,7 @@
 //        {cap, back}   with dir: how fast to go at most (a near finger means tight, slow turns), and whether a hockey stop is wanted when it's far behind him
 //        {steer:-1..1, push:0..1, stop:0..1}   the ride's keys: lean left (-1) or right (+1), push off, hockey stop. Either kind, or both
 // world: {kind(x, z)}   0 can't go there, 1 a drift or a bank, 2 bare ice, 3 ice with a skin of snow     {deep(x, z)} how deep the snow is, metres (optional)
+//        {room}   optional: how far the middle of this ice is from its edge, metres; he keeps his speed to suit it (3 m: about 10 km/h; over 8 m: no limit)
 //        {edge(x, z)}   optional: [metres to the edge of the ice, and the way to it (dx, dz)]. Near it he leans away and follows it round by himself, and never runs into it fast. Small loose drifts shouldn't count: those may catch a blade
 // What comes out, in k: x z yaw vx vz v; for the body: lean (radians, + right), push (-1 right leg .. +1 left leg), stop (0..1), glide (0 standing .. 1), down (s left of a fall), stumble (s left), crouch (0..1)
 //   k.cuts: what the blades did this step, for whoever draws: [x0, z0, x1, z1, how hard 0..1, 'line' | 'scrape']; k.spray: [x, z, vx, vz, how much] or null; k.event: 'push' | 'stop' | 'catch' | 'fall' | 'drift' | 'shore' | null
@@ -27,6 +28,7 @@ function step(k, dt, inp, world){
   }
   if(steer) rate = -steer * Math.min(P.quick * .8, P.edge / Math.max(v, 1.3));
   if(k.brace > 0) k.brace -= dt;
+  if(world.room && v > world.room * .95) push = 0;      // on a small pond nobody goes flat out
   let near = 0; if(world.edge && kind !== 1 && k.down <= 0 && v > .3){      // the edge ahead: just enough of a curve to come out alongside it, and some speed off if that's not enough
     const [d, ex, ez] = world.edge(k.x, k.z), into = clamp((k.vx * ex + k.vz * ez) / v, 0, 1), need = v * v * (1 - Math.sqrt(1 - into * into)) / Math.max(.12, d - .8);
     if(need > .9 || (d < .8 && into > .02)){ if(!k.round){ const t = turn(k.yaw, Math.atan2(ez, -ex)); k.round = Math.abs(turn(k.yaw, Math.atan2(-ez, ex))) < Math.abs(t) ? Math.sign(turn(k.yaw, Math.atan2(-ez, ex))) : Math.sign(t); }
