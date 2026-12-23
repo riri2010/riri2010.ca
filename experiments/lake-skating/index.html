@@ -1,17 +1,24 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The frozen lake</title>
-<style>
-html,body{margin:0;height:100%;background:#0b0f14;color:#c9d2da;font:14px/1.4 system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
-#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#pic{position:absolute;left:0;top:0;max-width:100vw;image-rendering:pixelated;touch-action:none;display:block;cursor:crosshair;user-select:none;-webkit-user-select:none}
-#plan{position:absolute;right:8px;top:8px;width:min(38vw,250px);image-rendering:auto;border:1px solid #33414d;background:#1a232b;pointer-events:none}
-#bar{position:absolute;left:8px;top:8px;display:flex;gap:6px}
-button{font:inherit;color:inherit;background:#17202acc;border:1px solid #3a4a58;border-radius:4px;padding:6px 10px;min-height:36px}
-button:focus-visible{outline:2px solid #ffc56a}
-#line{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;text-shadow:0 1px 3px #000;transition:opacity 1.2s;padding:0 12px}
-#num{position:absolute;left:10px;top:52px;opacity:.75;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 1px 3px #000}
-#line.gone{opacity:0}
-[hidden]{display:none!important}
-</style></head><body><div id="stage"><canvas id="pic" width="320" height="350" aria-label="A frozen lake, and you on skates"></canvas></div>
-<canvas id="plan" hidden></canvas><div id="bar" hidden><button id="bplan">Plan</button><button id="bclear">Clean ice</button></div><div id="num" hidden></div>
-<div id="line">Hold where you want to go. Lift to glide.</div>
-<script src="skate.js?v=09718c9e"></script><script src="proto.js?v=09718c9e"></script><a href="/#desk" style="position:absolute;left:8px;top:8px;z-index:5;color:#f4ecd8;background:#17202acc;border:1px solid #855733;border-radius:4px;padding:8px 14px;text-decoration:none">Cabin</a></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The frozen lake</title>
+<meta name="theme-color" content="#2c190d">
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#140c08;color:#f4ecd8}footer{visibility:hidden}</style>
+</head>
+<body>
+<main id="stage"><canvas id="pic" width="640" height="350" role="img" aria-label="A frozen lake under snowy mountains, a rink cleared on it, and you on skates, in a green jacket and a black toque."></canvas><div id="map" role="group" aria-label="Things you can click"></div><div id="nav"><button id="left" type="button" aria-label="Turn left" hidden><img alt=""></button><button id="right" type="button" aria-label="Turn right" hidden><img alt=""></button><button id="back" type="button" aria-label="Go back" hidden><img alt=""></button></div></main>
+<footer><a id="home" href="../../#desk" target="_top">Cabin</a><p id="line" aria-live="polite">Hold where you want to go. Lift to glide.</p><button id="spots" type="button" aria-pressed="false" aria-label="Show clickable spots"><img alt=""></button><button id="sound" type="button" aria-pressed="true" aria-label="Sound"><img alt=""></button></footer>
+<noscript><p>This one needs JavaScript.</p></noscript>
+<script>
+// now.json, asked for fresh every time, says which engine and which data belong together. Both are folders named after their contents, so old and new files can never mix.
+(async () => {
+  let n; try { n = await (await fetch('now.json', {cache:'no-cache'})).json(); } catch { n = {engine:'9fc3770b', data:'fab81113'}; }
+  window.SCENE_AT = n.data + '/'; const s = document.createElement('script'); s.src = `../hybrid/${n.engine}/hybrid.js`; document.body.append(s);
+})();
+</script>
+</body>
+</html>
