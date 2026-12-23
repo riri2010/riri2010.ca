@@ -17,7 +17,7 @@ Pictures go in this same folder on GitHub. HOWTO.md has the steps.
 ## I Live at Santa's House!
 
 Facts: AHA! Software, Windows, 1990s
-Picture: lit-windows.png, Placeholder: the cabin's back windows at dusk.
+Picture: Santa's House.png, Placeholder: the cabin's back windows at dusk.
 See it: [Family Games, the makers' page](https://familygames.com/classic)
 
 An activity game for ages three to seven, in which you play an elf who wakes up in Santa's house and goes from room to room baking cookies, testing toys and decorating the tree.
