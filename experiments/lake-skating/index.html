@@ -16,8 +16,8 @@
 <script>
 // now.json, asked for fresh every time, says which engine and which data belong together. Both are folders named after their contents, so old and new files can never mix.
 (async () => {
-  let n; try { n = await (await fetch('now.json', {cache:'no-cache'})).json(); } catch { n = {engine:'b142383f', data:'dbc11261', looks:[]}; }
-  window.SCENE_AT = n.data + '/'; window.SCENE_LOOKS = n.looks; const s = document.createElement('script'); s.src = `../hybrid/${n.engine}/hybrid.js`; document.body.append(s);
+  let n; try { n = await (await fetch('now.json', {cache:'no-cache'})).json(); } catch { n = {engine:'730aaf8c', data:'dbc11261', looks:[], rooms:false}; }
+  window.SCENE_AT = n.data + '/'; window.SCENE_LOOKS = n.looks; window.SCENE_ROOMS = n.rooms; const s = document.createElement('script'); s.src = `../hybrid/${n.engine}/hybrid.js`; document.body.append(s);
 })();
 </script>
 </body>
