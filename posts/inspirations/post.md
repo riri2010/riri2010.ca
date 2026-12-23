@@ -17,7 +17,7 @@ Pictures go in this same folder on GitHub. HOWTO.md has the steps.
 ## I Live at Santa's House!
 
 Facts: AHA! Software, Windows, 1990s
-Picture: Santa's House.png, Placeholder: the cabin's back windows at dusk.
+Picture: Santa's House.png, Cropped screenshot from one of the games 4 rooms.
 See it: [Family Games, the makers' page](https://familygames.com/classic)
 
 An activity game for ages three to seven, in which you play an elf who wakes up in Santa's house and goes from room to room baking cookies, testing toys and decorating the tree.
@@ -37,7 +37,7 @@ Point-and-click adventures for children, beginning with Putt-Putt Joins the Para
 ## Far Cry 4: Valley of the Yetis
 
 Facts: Ubisoft, 2015
-Picture: ridge.png, Placeholder: the mountains from the fire lookout, at sunset.
+Picture: FarCry4.jpg, Main DLC artwork.
 See it: [Ubisoft](https://www.ubisoft.com/en-gb/games/far-cry-4/dlcs/valley-of-the-yetis)
 
 An expansion for Far Cry 4 that adds a separate snowbound region of the Himalayas with its own story, playable alone or with a second player.
