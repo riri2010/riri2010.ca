@@ -15,15 +15,14 @@
 <meta name="theme-color" content="#2c190d">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:dark;--ink:#140c08;--cream:#f4ecd8;--glow:#ffc56a;--head:1px;--icon:2px}
+:root{color-scheme:dark;--ink:#140c08;--cream:#f4ecd8;--glow:#ffc56a;--sign:1px;--icon:2px}
 *{box-sizing:border-box}
 body{cursor:url(ui/cursor-arrow.png) 0 0,auto}a,button{cursor:url(ui/cursor-hand.png) 10 1,pointer}
 html,body{margin:0;height:100%}
 body{height:100vh;height:100svh;background:var(--ink);color:var(--cream);font:17px/1.35 Arimo,Arial,"Liberation Sans",sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header,footer{flex:none;position:relative;z-index:1;background:#3a2213 url(ui/header.png) top/calc(960*var(--head)) calc(52*var(--head)) repeat-x;image-rendering:pixelated;box-shadow:0 0 14px rgb(0 0 0/.7)}
-header{height:calc(52*var(--head));display:flex;align-items:center;justify-content:center}
-h1{margin:0;height:100%}h1 a,h1 img{display:block;width:auto;height:100%}
-h1 a:focus-visible{outline:3px solid var(--glow);outline-offset:-4px}
+footer{flex:none;position:relative;z-index:1;image-rendering:pixelated;box-shadow:0 0 14px rgb(0 0 0/.7)}
+#name{flex:none;align-self:stretch;margin:0;font-size:1rem}#name a{display:flex;align-items:center;justify-content:center;height:100%;padding:0 calc(5*var(--sign));background:#8a5630 url(ui/header.png) calc(-180*var(--sign)) 40%/calc(960*var(--sign)) auto;border:2px solid;border-color:#c08050 #4a2a14 #2a170b #a86c40;border-radius:4px}
+#name img{display:block;width:calc(138*var(--sign));height:auto}#name a:hover{border-color:var(--glow)}#name a:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--ink)}
 #view{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#24160e;--px:2px;touch-action:manipulation}
 #pic{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
@@ -41,12 +40,17 @@ button:focus-visible,.nav:focus-visible{outline:3px solid var(--glow);outline-of
 #left:hover img{transform:translateX(calc(-2*var(--px)))}#right:hover img{transform:translateX(calc(2*var(--px)))}#back:hover img{transform:translateX(calc(-2*var(--px)))}
 #back{left:calc(50% - 17*var(--px));bottom:calc(var(--low) - 2*var(--px))}
 footer{background:#3a2213 url(ui/footer.png) top/calc(480*var(--icon)) calc(40*var(--icon));padding:10px 16px;display:flex;align-items:center;gap:12px 16px}
-#line{margin:0;flex:1;min-height:48px;display:flex;align-items:center;padding:6px 14px}
+#line{margin:0;flex:1;min-width:0;height:48px;display:flex;align-items:center;padding:0 14px;line-height:1.2}
 #line,#bag li,#spots{background:rgb(14 7 3/.66);border:2px solid;border-color:#1a0d06 #855733 #9a6740 #2a170b;border-radius:4px}
 #tray{flex:none;display:flex;gap:6px}#bag{margin:0;padding:0;display:flex;gap:6px;list-style:none}
 #bag li{width:48px;height:48px;display:flex}
 #bag button{flex:1;padding:0;border:0;background:none}
 #bag button[aria-pressed=true]{outline:2px solid var(--glow);outline-offset:-2px;background:rgb(255 200 120/.15)}
+.nav{transition:opacity .3s}body.edges .nav:is(#left,#right,#back,.page){opacity:0;pointer-events:none}body.edges:is(.hint,.lit) .nav:is(#left,#right,#back,.page),body.edges .nav:is(#left,#right,#back,.page):focus-visible{opacity:1}
+body.edges .nav.to:is(#left,#right,#back,.page){pointer-events:auto;z-index:2;transition:none}.nav.to::before{content:'';position:absolute;inset:-5000px}
+#left.to,#prev.to,#stage[data-to=left]{cursor:url(ui/cursor-left.png) 0 13,w-resize}#right.to,#next.to,#stage[data-to=right]{cursor:url(ui/cursor-right.png) 31 13,e-resize}#back.to,#shut.to,#stage[data-to=back]{cursor:url(ui/cursor-back.png) 16 24,s-resize}
+body.calm:not(.edges) .nav:is(#left,#right,#back,.page):not(:active,:focus-visible){opacity:.6}
+@media(prefers-reduced-motion:reduce){.nav{transition:none}}
 body.aiming #view{cursor:crosshair}body.xmaspoint #view{cursor:url(ui/cursor-hand.png) 10 1,pointer}body.xmasslim #back{left:auto;right:calc(var(--side) - 2*var(--px))}body.xmasin #back{clip-path:inset(calc(5*var(--px)) calc(5*var(--px)) 0)}body.xmasin #view{touch-action:none!important}#xmaskeys button{position:absolute;left:50%;top:50%;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none;outline:none}
 #bag button{display:flex;align-items:center;justify-content:center}#bag img{width:calc(20*var(--icon));max-width:100%;height:auto;display:block;image-rendering:pixelated}
 #player{position:absolute;z-index:5;right:10px;bottom:calc(100% + 10px);width:clamp(280px,30vw,420px);border:2px solid rgb(244 236 216/.4);border-radius:8px;overflow:hidden;background:var(--ink)}
@@ -58,7 +62,8 @@ body.aiming #view{cursor:crosshair}body.xmaspoint #view{cursor:url(ui/cursor-han
 #screen{aspect-ratio:16/9;min-height:200px;width:100%;background:#000}
 #screen iframe{width:100%;height:100%;border:0;display:block}
 #note{position:absolute;display:flex;flex-direction:column;transform:rotate(1.6deg);color:#1f2238;pointer-events:none}#note[hidden]{display:none}
-#note h2,#note ul{margin:0;padding:0;list-style:none;font:inherit}#note h2{flex:none;display:flex;align-items:center}#notes{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#8a7a5c transparent;pointer-events:auto}
+#note h2,#note ul{margin:0;padding:0;list-style:none;font:inherit}#note h2{flex:none;display:flex;align-items:center}#notes{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#8a7a5c transparent;pointer-events:auto;scroll-padding:26px 0}
+#notes.long{mask-image:linear-gradient(transparent,#000 var(--over,0px),#000 calc(100% - var(--under,0px)),transparent)}
 #note svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 #notes a{display:flex;align-items:center;height:100%;padding:0 .4em;color:inherit;text-decoration:none;border-radius:4px;-webkit-tap-highlight-color:transparent}
 #notes a:hover,#notes a:focus-visible,#notes a:active{color:#8a2412;background:rgb(255 197 106/.5)}#notes a:focus-visible{outline:2px solid #8a2412;outline-offset:-2px}#notes .plain{font:italic 1em Georgia,"Times New Roman",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -105,13 +110,14 @@ body.bookopen #back{display:none}
 #spots{flex:none;width:48px;height:48px;padding:0;display:flex;align-items:center;justify-content:center}#spots img{width:calc(16*var(--icon));max-width:80%;height:auto;display:block;image-rendering:pixelated}
 #spots:hover{border-color:var(--glow)}#spots[aria-pressed=true]{background:#a8641c;border-color:var(--glow);outline:2px solid var(--glow);outline-offset:1px}
 noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
-@media(max-width:860px){footer{flex-wrap:wrap;padding:8px 10px}#line{flex-basis:60%}#tray{order:3;width:100%;justify-content:center}#bag{flex:0 1 426px}#bag li{width:auto;max-width:48px;flex:1;aspect-ratio:1;height:auto}#spots{width:calc((100% - 48px)/9);max-width:48px;height:auto;aspect-ratio:1}}
-@media(max-width:600px){body{font-size:16px}}
-@media(max-height:480px){footer{padding:5px 10px;flex-wrap:nowrap}#line{flex-basis:0;min-height:40px}#tray{order:0;width:auto}#bag{flex:none}#bag li,#spots{width:34px;height:34px;flex:none}}
+@media(max-width:1200px){#bag li,#spots{width:42px;height:42px}#tray{gap:5px}#bag{gap:5px}}
+@media(max-width:860px){footer{flex-wrap:wrap;padding:8px 10px;gap:8px}#line{flex-basis:0;min-width:0}#tray{order:3;width:100%;justify-content:center}#bag{flex:0 1 426px}#bag li{width:auto;max-width:48px;flex:1;aspect-ratio:1;height:auto}#spots{width:calc((100% - 48px)/9);max-width:48px;height:auto;aspect-ratio:1}}
+@media(max-width:600px){body{font-size:16px}#line{height:66px;padding:0 9px}#name img{width:calc(70*var(--sign))}#name a{background-position:calc(-180*var(--sign)) 45%}}
+@media(max-height:480px){footer{padding:5px 10px;flex-wrap:nowrap}#line{flex-basis:0}#tray{order:0;width:auto}#bag{flex:none}#bag li,#spots{width:34px;height:34px;flex:none}#line{height:42px;padding:0 10px}#sound{min-height:42px}}
+@media(max-height:480px) and (max-width:860px){#bag li:not(:has(button)){display:none}}
 </style>
 </head>
 <body>
-<header><h1><a href="#outside"><img src="ui/name.png" width="223" height="52" alt="Riri2010.ca"></a></h1></header>
 <main id="stage">
   <div id="view">
     <canvas id="pic" width="640" height="350" role="img"></canvas>
@@ -123,9 +129,9 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
     <nav id="note" aria-labelledby="notename" hidden><h2 id="notename"></h2><ul id="notes"></ul></nav>
   </div>
   <div id="book" hidden><canvas id="leafdesk"></canvas><div id="leaves"><div id="words" class="words"></div></div><canvas id="sheet"></canvas>
-    <button class="nav" id="prev" type="button" aria-label="Turn back a page" data-quiet hidden><img src="ui/left.png" alt=""></button>
-    <a class="nav" id="shut"><img src="ui/back.png" alt=""></a>
-    <button class="nav" id="next" type="button" aria-label="Turn the page" data-quiet hidden><img src="ui/right.png" alt=""></button></div>
+    <button class="nav page" id="prev" type="button" aria-label="Turn back a page" data-quiet hidden><img src="ui/left.png" alt=""></button>
+    <a class="nav page" id="shut"><img src="ui/back.png" alt=""></a>
+    <button class="nav page" id="next" type="button" aria-label="Turn the page" data-quiet hidden><img src="ui/right.png" alt=""></button></div>
   <section id="ride" aria-label="Out on the snowmobile" hidden><iframe id="rideframe" title="Out on the snowmobile" allow="autoplay; fullscreen; gamepad"></iframe></section>
   <section id="mapview" aria-label="Trail map" hidden>
   <div id="mapbar"><h2>Trail map</h2><button id="mapout" type="button" aria-label="Zoom out">&minus;</button><button id="mapin" type="button" aria-label="Zoom in">+</button><button id="mapclose" type="button">Fold it up</button></div>
@@ -137,6 +143,7 @@ noscript p{margin:0;padding:14px}noscript a{color:var(--glow)}
 </section>
 </main>
 <footer>
+  <h1 id="name"><a href="#outside"><picture><source media="(max-width:600px)" srcset="ui/sign-two.png" width="70" height="45"><img src="ui/sign.png" width="138" height="31" alt="Riri2010.ca"></picture></a></h1>
   <p id="line" aria-live="polite"></p>
   <div id="tray"><ul id="bag" aria-label="Inventory"></ul>
   <button id="spots" type="button" aria-pressed="false" aria-label="Show clickable spots"><img src="ui/look.png" alt=""></button></div>
@@ -539,13 +546,13 @@ addEventListener('click', e => { const b = e.target.closest('button'); if(b && b
 // To animate a room, add a function here. It draws one frame; 0,0 to 400,250 is the middle part of the picture and t is in seconds:
 //   EFFECTS.outside = (g, t) => { g.fillStyle = '#fff'; g.fillRect(50, t * 20 % 250, 1, 1); };
 const EFFECTS = {}, FPS = 15, still = matchMedia('(prefers-reduced-motion: reduce)');
-const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 225], rooms = {};
+const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 260], rooms = {};
 // Every canvas here is dueSoon to stay in ordinary memory: once one that lives on the graphics chip is drawn into the picture, reading the
 // picture back means waiting for the chip, every frame. Phones feel that most.
 const layer = (w, h, o = {willReadFrequently:true}) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
 const PICS = '344b5209';
-const PAGE = 'f5119c7f';
+const PAGE = 'b408112b';
 fetch('version.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : null).then(v => {
   v = v?.trim(); if(!v || v === PAGE) return;
   try { if(sessionStorage.reloadedFor === v) return; sessionStorage.reloadedFor = v; } catch { return; }
@@ -623,11 +630,11 @@ let PW, PH, LEFT, TOP, X0, Y0, DOT = 1, SPOT, NUDGE, done, dots, last, lastRoom,
 // The wooden bars and icons keep whole pixels too.
 function trim(){
   const d = devicePixelRatio, set = (k, v) => document.documentElement.style.setProperty(k, v / d + 'px');
-  set('--head', Math.max(1, Math.round(innerHeight * d / 700))); set('--icon', Math.max(1, Math.round(2 * d)));
+  const two = innerWidth <= 600; set('--sign', Math.max(1, Math.floor((two ? 54 : innerHeight <= 480 ? 30 : 42) * d / (two ? 45 : 31)))); set('--icon', Math.max(1, Math.round(2 * d)));
 }
-// Fit the picture to the space between the header and the footer, measured in real screen dots.
+// Fit the picture to the space above the footer, measured in real screen dots.
 function fit(){
-  trim();
+  trim(); tuck();
   const d = devicePixelRatio, box = $('stage').getBoundingClientRect(), sx = Math.round(box.left * d), sy = Math.round(box.top * d), W = Math.round(box.right * d) - sx, H = Math.round(box.bottom * d) - sy;
   const most = Math.max(1, Math.floor(Math.min(W / LEAST[0], H / LEAST[1]))), n = shown === 'xmastree' ? Math.min(most, Math.max(1, Math.ceil(Math.max(W / FULL[0], H / FULL[1]) - .02))) : most, w = Math.max(1, Math.min(FULL[0], Math.ceil(W / n))), h = Math.max(1, Math.min(FULL[1], Math.ceil(H / n)));
   const px = n / d, ox = Math.floor((W - w * n) / 2), oy = Math.floor((H - h * n) / 2), view = $('view').style;
@@ -1211,7 +1218,7 @@ async function paint(name){
   const arrived = shown !== name; if(arrived && swing.room === name && swing.dir < 0 && secs() - from > OUT + .1) swing.at = secs();      // it was slow to load: the door still closes behind you
   shown = name; pocket(room); mend(room, name); lampLight(room, name); if(XMAS && name !== 'xmastree') window.XT?.trim(room, name); rooms.now = room; onStage = {room, name}; lastRoom = null; costs = []; fit(); leaf(); if(XMAS && arrived) window.XT?.[name === 'xmastree' ? 'enter' : 'leave'](); $('book').style.visibility = $('note').style.visibility = ''; if(nightfall) darken(false); if(SCENES[name].book) window.Book?.arrive();
   repaint = () => { stale = true; ask(); };
-  frame(); $('pic').dataset.room = name; hurry(); $('view').style.touchAction = GLASS[name] ? 'pinch-zoom' : ''; glaze(name);      // a finger on the glass draws, it doesn't scroll
+  frame(); $('pic').dataset.room = name; steady(arrived); hurry(); $('view').style.touchAction = GLASS[name] ? 'pinch-zoom' : ''; glaze(name);      // a finger on the glass draws, it doesn't scroll
   if(arrived && document.readyState === 'complete') setTimeout(ready, 450);
 }
 // ?perf=1 : a small readout, for trying the page on a real phone
@@ -1643,16 +1650,24 @@ function written(text, salt){
   const {d, wide} = ink(t, salt), box = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   box.setAttribute('viewBox', `0 -.1 ${wide} 1.5`); box.setAttribute('aria-hidden', true); box.dataset.wide = wide; line.setAttribute('d', d); box.append(line); return box;
 }
+const FINGER = matchMedia('(pointer:coarse)');
+function fade(){      // the list goes on above or below: the writing fades out on that side
+  const u = $('notes'), below = u.scrollHeight - u.clientHeight - u.scrollTop; u.classList.toggle('long', u.scrollHeight > u.clientHeight + 1);
+  u.style.setProperty('--over', Math.min(26, Math.max(0, u.scrollTop)) + 'px'); u.style.setProperty('--under', Math.min(26, Math.max(0, below)) + 'px');
+}
+$('notes').addEventListener('scroll', fade, {passive:true});
 function jot(){      // fits the writing to the part of the sheet that shows, whatever the window
   const n = $('note'), b = $('back').style; if(n.hidden || X0 === undefined || shown !== here){ if(shown !== 'experiments') b.left = ''; return; }
   const [mx, my, w, ht] = PAPER, x = mx - w / 2, top = Math.max(my - ht / 2 + 24, Y0 + 7), low = Math.min(my + ht / 2 - 9, Y0 + PH - 6), W = (w - 28) * DOT, H = (low - top) * DOT, rows = [...$('notes').children], many = Math.max(1, rows.length);
   Object.assign(n.style, {left:(x + 14 - X0) * DOT + 'px', top:(top - Y0) * DOT + 'px', width:W + 'px', height:H + 'px', transformOrigin:`50% ${(my - top) * DOT}px`});
   const pen = (box, cap, room) => { if(!box) return; if(!box.dataset.wide){ box.style.fontSize = cap * 1.25 + 'px'; return; } const c = Math.min(cap, room / box.dataset.wide); box.style.width = box.dataset.wide * c + 'px'; box.style.height = 1.5 * c + 'px'; box.firstChild.style.strokeWidth = Math.max(.1, 1.3 / c); };
   // a long list on a phone needs the title's room
-  const head = many > 7 && H < 400 ? 38 : Math.max(38, Math.min(H * .16, 40 * DOT)); $('notename').style.height = head + 'px'; pen($('notename').firstElementChild, head * .52, W - 8);
-  const row = Math.max(26, Math.min((H - head) / many, Math.max(48, 30 * DOT))), cap = Math.min(row * .44, 15 * DOT);
+  const head = many > (FINGER.matches ? 5 : 7) && H < 400 ? 38 : Math.max(38, Math.min(H * .16, 40 * DOT)); $('notename').style.height = head + 'px'; pen($('notename').firstElementChild, head * .52, W - 8);
+  const all = (H - head) / many, long = FINGER.matches && all < 44;      // long: they don't all fit at a finger's size, so whole lines and a half one show
+  const row = long ? (H - head) / (Math.max(1, Math.floor((H - head) / 44 - .5)) + .5) : Math.max(26, Math.min(all, Math.max(48, 30 * DOT))), cap = Math.min(row * .44, 15 * DOT);
   $('notename').style.paddingLeft = cap * .4 + 'px';
   for(const r of rows){ r.style.height = row + 'px'; r.firstChild.style.fontSize = cap + 'px'; pen(r.firstChild.lastElementChild, cap, W - cap); }
+  fade();
   b.left = Math.max(-3 * DOT, (x - X0) * DOT - $('back').offsetWidth + 2 * DOT) + 'px';      // the arrow stands beside the sheet, not on the last line
 }
 async function openNote(){
@@ -1703,11 +1718,15 @@ function showBag(){
   }));
 }
 
-const say = t => { $('line').textContent = t; };
+const say = t => { $('line').textContent = t; tuck(); }, words_ = document.createRange();
+function tuck(){
+  const L = $('line'); L.style.fontSize = ''; if(L.textContent.length < 24) return; words_.selectNodeContents(L); const tall = () => words_.getBoundingClientRect().height > L.clientHeight;
+  for(let s = parseFloat(getComputedStyle(L).fontSize) - 1; s >= 11 && tall(); s--) L.style.fontSize = s + 'px';
+}
 function link(el, to, label){
   el.hidden = !to; if(!to) return;
   el.href = '#'+to; el.setAttribute('aria-label', label);
-  el.onpointerenter = e => { if(e.pointerType === 'mouse') say(label); }; el.onpointerleave = e => { if(e.pointerType === 'mouse') say(idle()); };
+  el.onpointerenter = e => { if(e.pointerType === 'mouse' && !edges()) say(label); }; el.onpointerleave = e => { if(e.pointerType === 'mouse' && !edges()) say(idle()); };
 }
 const idle = () => aiming ? 'Use the binoculars on what?' : playing ? `${PROGRAMS[playing][0]} is running. Close its window to come back to the cabin.` : here === 'bed' && tv.on ? 'The TV is on.' : now.line;   // what the text box says when nothing is pointed at
 const labelOf = k => { if(aiming) return AIMS[here + '.' + k] ?? 'Use the binoculars on this'; const l = now.spots[k][0]; return typeof l === 'function' ? l() : l; };
@@ -1751,7 +1770,7 @@ function show(){
     return el;
   }));
   (atTower(name) ? towerData().then(t => t.spots) : atShack(name) ? shackData().then(t => t.spots) : shapes).then(all => { for(const el of $('map').children){ const b = all[name]?.[el.dataset.spot]; if(b) for(const [k, i, n] of [['left', 0, 640], ['top', 1, 350], ['width', 2, 640], ['height', 3, 350]]) el.style[k] = b[i] / n * 100 + '%'; } }).catch(() => {});
-  say(idle());
+  say(idle()); steady(from !== name && shown === name);
   if(name === 'guestbook') writeVisits();
 }
 function point(key, mouse){
@@ -1760,14 +1779,61 @@ function point(key, mouse){
   if(mouse) say(key ? labelOf(key) : idle());
   repaint?.();
 }
-const aim = e => { const arrow = e.target.closest('.nav'); point(arrow ? null : hit(e), !arrow && e.pointerType === 'mouse'); };
+const aim = e => {
+  if(!edges() || e.pointerType !== 'mouse'){ const arrow = e.target.closest('.nav'); point(arrow ? null : hit(e), !arrow && e.pointerType === 'mouse'); return; }
+  lastAt = [e.clientX, e.clientY]; const k = e.target.closest('#note') ? null : hit(e); const way = k || e.target.closest('#note a') ? null : wayAt(...lastAt);
+  if(k){ steer(null, true); point(k, true); } else { point(null, true); steer(way); }      // whichever is under the pointer now has the last word in the text box
+};
+// ---- With a mouse, the edges of the picture are the way out of it, and the pointer says so. (Decorating the tree needs the whole picture, so there the arrow stays; so it does while aiming the binoculars.)
+let mouse = matchMedia('(hover:hover) and (pointer:fine)').matches, toward = null, lastAt = null, hinting = 0, learned = 0; try { learned = +localStorage.edges || 0; } catch {}
+const edges = () => mouse && !aiming && here !== 'xmastree';
+const reading = () => !!window.Book?.G && document.body.classList.contains('bookopen') && !!now.book, ways = () => reading() ? {left:$('prev'), right:$('next'), back:$('shut')} : {left:$('left'), right:$('right'), back:$('back')};
+// Which way this point of the screen leads, if any: the bottom first, then the sides. The dark bars beside a narrow picture belong to its edges.
+function wayAt(x, y){
+  const s = $('stage').getBoundingClientRect(), v = $('view').getBoundingClientRect(), {left, right, back} = ways(), yes = el => el.hidden ? null : el, G = reading() && window.Book.G; if(x < s.left || x > s.right || y < s.top || y > s.bottom) return null;
+  if(G){ if(G.single) return y > s.bottom - G.bar ? yes(x < s.left + G.W / 3 ? left : x > s.right - G.W / 3 ? right : back) : null; if(y > s.top + G.foot + 2) return yes(back); return x < s.left + G.lx - 14 ? yes(left) : x > s.left + G.W - G.lx + 14 ? yes(right) : null; }
+  const L = Math.max(s.left, v.left), R = Math.min(s.right, v.right), B = Math.min(s.bottom, v.bottom), T = Math.max(s.top, v.top), size = (k, all) => Math.max(zone(k, all), wide[k] * all);
+  if(GLASS[here] && !back.hidden){ const [gx, gy, gw, gh] = GLASS[here], px = (x - v.left) / DOT + X0, py = (y - v.top) / DOT + Y0; return px > gx && px < gx + gw && py > gy && py < gy + gh && y < B - 34 ? null : back; }      // the glass is for drawing on: the way back is the wall round it
+  if(shown === here) for(let k = 0; k < 8; k++) if(hit({clientX:x + Math.cos(k * .785) * 5 * DOT, clientY:y + Math.sin(k * .785) * 5 * DOT, pointerType:'mouse'})) return null;      // the slits between a railing's bars belong to the railing
+  return y > B - size('back', B - T) && yes(back) || (x < L + size('left', R - L) ? yes(left) : x > R - size('right', R - L) ? yes(right) : null);
+}
+// Where things to click crowd an edge, its zone reaches further in, until there's enough of it left over to find by accident.
+const zone = (k, all) => k === 'back' ? Math.min(110, Math.max(48, all * .15)) : Math.min(230, Math.max(64, all * .14));      // how deep an edge is, in CSS pixels, when nothing crowds it
+let wide = {left:0, right:0, back:0};
+function makeRoom(){
+  wide = {left:0, right:0, back:0}; const room = rooms.now, W = ways(); if(!room || reading() || GLASS[here]) return; const on = Object.entries(room.spots).filter(([k]) => Object.hasOwn(now.spots, k)).map(([, s]) => s.on);
+  for(const k in W) if(!W[k].hidden){ const all_ = (k === 'back' ? PH : PW) * DOT, from = zone(k, all_) / all_; for(let f = from; f <= .37; f += .03){
+    let free = 0, all = 0; const w = Math.round(k === 'back' ? PW : PW * f), h = Math.round(k === 'back' ? PH * f : PH), x0 = X0 + (k === 'right' ? PW - w : 0), y0 = Y0 + (k === 'back' ? PH - h : 0);
+    for(let y = y0 + 2; y < y0 + h; y += 5) for(let x = x0 + 2; x < x0 + w; x += 5){ all++; const i = y * FULL[0] + x; if(!on.some(o => o[i])) free++; }
+    if(f > from) wide[k] = f; if(free / all * f >= .07) break;
+  } }
+}
+function steer(el, quiet){
+  const key = el && Object.keys(ways()).find(k => ways()[k] === el); $('stage').dataset.to = key ?? ''; if(el === toward) return; toward?.classList.remove('to'); toward = el; el?.classList.add('to'); if(!quiet) say(el ? el.getAttribute('aria-label') : idle());
+}
+// After a change of scene, or of what's in charge: the pointer is right without having to be moved. The first few times, the arrows show themselves for a moment.
+function steady(arrived){
+  document.body.classList.toggle('edges', edges()); document.body.classList.toggle('calm', learned > 1 && !mouse);
+  if(!edges()){ steer(null, true); return; } const el = lastAt && document.elementFromPoint(...lastAt); if(lastAt) steer(!el || !$('stage').contains(el) || shown === here && hit({clientX:lastAt[0], clientY:lastAt[1], pointerType:'mouse'}) ? null : wayAt(...lastAt), true);
+  if(arrived) makeRoom();
+  if(arrived && learned < 3 && Object.values(ways()).some(e => !e.hidden)){ clearTimeout(hinting); document.body.classList.add('hint'); hinting = setTimeout(() => document.body.classList.remove('hint'), 2600); }
+}
+for(const n of ['pointermove', 'pointerdown']) addEventListener(n, e => { if((e.pointerType === 'mouse') !== mouse){ mouse = !mouse; steady(); } }, {capture:true, passive:true});
+$('stage').addEventListener('click', e => {
+  const a = e.target.closest?.('.nav:is(#left,#right,#back,.page)'); if(a && e.isTrusted && learned < 3){ learned++; try { localStorage.edges = learned; } catch {} if(learned > 2) document.body.classList.remove('hint'); steady(); }
+  // on the dark bar beside the picture, or a click from a mouse that hadn't moved yet
+  if(!a && edges() && e.isTrusted && !e.defaultPrevented && e.pointerType !== 'touch' && !e.target.closest?.('a,button,#note,#words') && !(e.target.closest?.('#view') && hit(e))) wayAt(e.clientX, e.clientY)?.click();
+});
+$('stage').addEventListener('pointermove', e => { if(edges() && e.pointerType === 'mouse' && (e.target === $('stage') || e.target.closest?.('#book'))){ lastAt = [e.clientX, e.clientY]; steer(e.target.closest('#words a') ? null : wayAt(...lastAt)); } });
+$('stage').addEventListener('pointerleave', e => { if(e.pointerType === 'mouse'){ lastAt = null; steer(null); } });
+new MutationObserver(() => document.body.classList.toggle('lit', spotsOn())).observe($('spots'), {attributes:true, attributeFilter:['aria-pressed']});      // the magnifying glass shows the arrows too
 $('view').onpointermove = aim; let pressed = null;      // the scene on screen when the button or finger went down, and where a click there leads if that scene is already on its way out
 $('view').onpointerdown = e => { const old = SCENES[shown]; pressed = {on:shown, to:shown !== here && old && gloom() < .8 ? old.spots[hit(e, old.spots)]?.[1] : null}; aim(e); };
 $('view').addEventListener('click', e => {      // a click that began on the scene you're leaving belongs to that scene, never to the one that comes up under it
   const p = pressed; pressed = null; if(!p || !e.detail || p.on === here || e.target.closest('.nav, #book, #note')) return;
   e.preventDefault(); e.stopImmediatePropagation(); if(typeof p.to === 'string' && p.to[0] === '#') location.hash = p.to;
 }, true);
-$('view').onpointerleave = e => point(null, e.pointerType === 'mouse');
+$('view').onpointerleave = e => point(null, e.pointerType === 'mouse' && !toward);
 $('view').onclick = e => { if(e.target === $('pic') || e.target === $('map') || e.target === $('view')){ const k = hit(e); if(k) $('map').querySelector(`[data-spot=${k}]`).click(); } };   // a tap that landed before its link was in place
 $('stop').onclick = stop;
 if(has('binoculars')) delete SCENES.hearth.spots.binoculars;
