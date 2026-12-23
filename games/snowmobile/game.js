@@ -187,7 +187,7 @@ class Mesh {
   upload(){
     const a = new Float32Array(this.d), vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
     for(let i = 0; i < 3; i++){ gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
-    gl.bindVertexArray(null); return {vao, n:a.length / 9};
+    gl.bindVertexArray(null); return {vao, n:a.length / 9, buf:b};
   }
 }
 
@@ -204,7 +204,7 @@ async function pixels(url){
   return g.getImageData(0, 0, c.width, c.height).data;
 }
 async function loadWorld(){
-  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=404f4c91').then(r => r.json()), fetch('world/world.json?v=404f4c91').then(r => r.json()), pixels('world/valley.png?v=404f4c91'), pixels('world/forest.png?v=404f4c91')]);
+  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=eccdbf24').then(r => r.json()), fetch('world/world.json?v=eccdbf24').then(r => r.json()), pixels('world/valley.png?v=eccdbf24'), pixels('world/forest.png?v=eccdbf24')]);
   VJ = vj; WJ = wj; CELL = vj.cell; NC = vj.columns; NR = vj.rows; X0 = vj.x0; Z0 = -vj.y1;
   const n = NC * NR, Q = new Int32Array(n); HT = new Float32Array(n); SURF = new Uint8Array(n); FOREST = new Uint8Array(n);
   for(let j = 0, k = 0; j < NR; j++) for(let i = 0; i < NC; i++, k++){      // each height is stored as its change from what its neighbours predict
@@ -2028,6 +2028,7 @@ const input = {throttle:0, brake:0, steer:0};
 const blowOff = v => 1.4 * Math.asinh(v / 1.4);      // a shock's valves open on a hard hit: damping eases off above about 1.4 m/s, so a big landing doesn't spike
 let landed = 0;      // how hard the last landing was, for the thump
 function step(dt){
+  if(fall && fall.gag) return;      // a crash gag has you: the sled stays where it stopped
   const s = sled, R = qrot(s.q, [1, 0, 0]), U = qrot(s.q, [0, 1, 0]), F = qrot(s.q, [0, 0, 1]);
   let force = [0, -G * MASS, 0], torque = [0, 0, 0], ground = 0, skiGrip = 0, fwdSpeed = 0, hull = 0;
   const vf0 = dot(s.v, F), speed = Math.hypot(s.v[0], s.v[2]);
@@ -2098,6 +2099,7 @@ function step(dt){
   for(const o of hitList(s.p[0], s.p[2])){
     const dx = s.p[0] - o.x, dz = s.p[2] - o.z; if(Math.abs(dx) > 3 || Math.abs(dz) > 3) continue; const d = Math.hypot(dx, dz), m = o.r + .85;
     if(d < m && d > 1e-3){ const nx = dx / d, nz = dz / d; s.p[0] = o.x + nx * m; s.p[2] = o.z + nz * m; const vn = s.v[0] * nx + s.v[2] * nz;
+      if(vn < -GAG.treeV && !fall && !gagHit && -vn > GAG.headOn * Math.hypot(s.v[0], s.v[2])) gagHit = {kind:'tree', o};      // fast and square on: the tree gag
       if(vn < 0){ s.v[0] -= nx * vn * 1.4; s.v[2] -= nz * vn * 1.4; s.w = mul(s.w, .6); if(vn < -3) landed = Math.max(landed, -vn * .8); } }
   }
   for(const b of BOXES){      // the cabin, porch, woodpile, fence and the rest: boxes on the ground
@@ -2373,6 +2375,194 @@ function endDunk(){
   snapCam(); drip = 3; toast = {text:DUNK_LINES[Math.floor(Math.random() * DUNK_LINES.length)], until:clock + 3};
 }
 for(const ev of ['keydown', 'pointerdown']) addEventListener(ev, () => { if(fall && fall.dunk) fall.dunk.skip = true; });
+// ---- The crash gags (the owner's, 23 Dec 2026), on the sled, the cliff gag's way: `fall` holds the gag, the sled stops dead where it
+// is, the camera eases in to him, a few sounds on the game's clock, any key, tap or button skips it after 0.4 s, and you're set back on
+// firm ground close by. Head-on into a tree: off over the bars, smack into the trunk, arms and legs round it, a pause, a quiet ouch.
+// Fast into a steep face (the mountainsides up by the lookout): splat, spread-eagled on it, sliding down. He's the on-foot body
+// (rider_foot.glb), posed here bone by bone: there are no clips for these. None in the stunt park or on a timed lap, and none on the quad
+const GAG = {treeV:6, headOn:.82, faceV:7, faceNy:.56, fly:.3};      // m/s into the trunk, cos of the most it can be off square (35 degrees), m/s, the face's normal.y, s off the seat
+const GAG_CUES = {tree:[[GAG.fly, 'treehit'], [GAG.fly + 1.35, 'ouch']], face:[[GAG.fly, 'splat']]};      // [seconds in, sound]
+const GAG_END = {tree:3.7, face:3.4}, GAG_SOUNDS = ['treehit', 'ouch', 'splat-1', 'splat-2'];
+const GAG_LINES = {tree:["That tree didn't move. At all.", "I hugged a tree. It didn't hug back.", 'Ouch. I saw that one coming.'],
+  face:['The mountain won.', 'Solid rock. Who knew.', "I'll feel that in the morning."]};
+let gagHit = null, gagAt = 0, gagNear = 0; const gagBack = [];      // a hit the physics saw this frame; where you've been on firm ground (newest last)
+// firm, open ground for putting you back: no tree within reach, no water, bridge or park, not steep, clear of the yard's buildings
+function firmSpot(x, z){
+  if(normalAt(x, z)[1] < .9 || (SUMMER ? wetSurface(x, z) : surfaceAt(x, z)) === WATER || SUMMER && (surfaceAt(x, z) === ICE || quadDepth(x, z) > .03)) return false;
+  if(BRCELL && bridgeAt(x, z) || STUNT && inStunt(x, z)) return false;
+  // the gorge and the pond: in winter their ice is good footing, just not up against their rock, banks or trees
+  if(CREEK && inCreek(x, z) && (SUMMER || creekPush(x, z, 1.4)) || POND && inPond(x, z) && (SUMMER || pondPush(x, z, 1.4))) return false;
+  if(BOXES.some(b => x > b[0] - 2 && x < b[2] + 2 && z > b[1] - 2 && z < b[3] + 2)) return false;
+  return hitList(x, z).every(o => Math.hypot(o.x - x, o.z - z) > o.r + 1.6);
+}
+const plainGround = (x, z) => !(BRCELL && bridgeAt(x, z)) && !(CREEK && inCreek(x, z)) && !(POND && inPond(x, z)) && !(STUNT && inStunt(x, z));
+const gagFree = () => !QUAD && !lap.on && !(STUNT && inStunt(sled.p[0], sled.p[2]));      // not on the quad, a timed lap or in the stunt park
+// called every frame you're riding the sled (not over a cliff, not on foot)
+function checkGags(dt){
+  const s = sled, sp = Math.hypot(s.v[0], s.v[2]);
+  if(!gagFree()){ gagHit = null; return; }
+  if(s.ground >= 3 && sp > .5 && clock - gagAt > .3){ gagAt = clock; if(firmSpot(s.p[0], s.p[2])){ gagBack.push([s.p[0], s.p[2], s.v[0] / sp, s.v[2] / sp]); if(gagBack.length > 60) gagBack.shift(); } }
+  if(gagHit){ const h = gagHit; gagHit = null; const at = h.o ? [h.o.x, h.o.z] : [h.c[0], h.c[2]];
+    if(Math.hypot(at[0] - s.p[0], at[1] - s.p[2]) < (h.o ? h.o.r + 1.5 : 3.5)) return startGag(h); }      // (still right there: not one left over from before a reset)
+  const d = sp > 1 ? [s.v[0] / sp, s.v[2] / sp] : [0, 0];
+  // into a face: the ground a metre or two ahead rears up steeper than about 56 degrees (and steeper than where you are), square
+  // across your way, and you're going at it fast. Snow slopes you could nearly ride up don't count
+  const n0 = normalAt(s.p[0], s.p[2])[1];
+  if(sp > GAG.faceV && s.ground >= 2 && n0 > .6 && plainGround(s.p[0], s.p[2])){ const h0 = heightAt(s.p[0], s.p[2]);
+    for(const L of [1.2, 1.8, 2.4]){ const x = s.p[0] + d[0] * L, z = s.p[2] + d[1] * L, n = normalAt(x, z), nh = Math.hypot(n[0], n[2]) || 1, into = -(d[0] * n[0] + d[1] * n[2]) / nh;
+      if(n[1] < GAG.faceNy && n0 - n[1] > .15 && into > .7 && sp * into > GAG.faceV && heightAt(x, z) - h0 > L * .9 && plainGround(x, z)){
+        let c = null; for(let k = 8; k <= 50 && !c; k++){ const X = s.p[0] + d[0] * k / 10, Z = s.p[2] + d[1] * k / 10; if(heightAt(X, Z) > h0 + 1.5) c = [X, heightAt(X, Z), Z]; }      // he lands up the face, over the bonnet
+        if(c) return startGag({kind:'face', c, n:normalAt(c[0], c[2])}); } } }
+  // the sounds and his on-foot body, fetched the first time one of these might be coming: going fast at trees or a face
+  if(clock - gagNear > .5){ gagNear = clock; const ahead = [s.p[0] + d[0] * 10, s.p[2] + d[1] * 10];
+    if(sp > GAG.treeV * .8 && (hitList(ahead[0], ahead[1]).some(o => Math.hypot(o.x - ahead[0], o.z - ahead[1]) < 6) || normalAt(ahead[0], ahead[1])[1] < .75)) gagWant(); }
+}
+function gagWant(){ if(ears) wantSounds(GAG_SOUNDS, () => {}); if(!FOOT) loadFoot().catch(e => console.warn('walker model', e)); }
+// set up the gag: the body's frame (M: right = his left, up, forward, origin), where he leaves the seat, and the camera
+function startGag(h){
+  const s = sled, F = qrot(s.q, [0, 0, 1]), U = qrot(s.q, [0, 1, 0]), f = norm([F[0], 0, F[2]]);
+  gagWant(); toast = null; const G = {kind:h.kind, cue:0, skip:false, snd:[], p0:[...s.p], f:[f[0], f[2]]};      // (clears the last line: its own comes after the reset)
+  const seat = add(add(s.p, mul(U, .42)), mul(F, -.35));      // where his hips are, sitting
+  if(h.kind === 'tree'){ const o = h.o, gy = heightAt(o.x, o.z), Fw = norm([o.x - seat[0], 0, o.z - seat[2]]), zc = o.r + .16;
+    G.r = o.r; G.zc = zc; G.M = basis(cross([0, 1, 0], Fw), [0, 1, 0], Fw, [o.x - Fw[0] * zc, gy, o.z - Fw[2] * zc]); G.look = [o.x, gy + 1, o.z];
+    G.trunk = [o.x, gy - .1, o.z, o.r < .19]; G.cam = gagCam(G.look, [Fw[0], Fw[2]], 4.6, .9); }
+  else { const n = h.n, Fw = mul(n, -1), Uw = norm(sub([0, 1, 0], mul(n, n[1])));
+    G.M = basis(cross(Uw, Fw), Uw, Fw, h.c); G.look = h.c; G.cam = faceCam(h.c, n); G.wall = !!h.wall; }
+  G.seat = toBody(G.M, seat);
+  fall = {t:0, scream:null, ledge:null, gag:G}; s.v = [0, 0, 0]; s.w = [0, 0, 0];
+  if(camMode) cam.p = add(add(s.p, mul(f, -4.5)), [0, 1.9, 0]);      // from his eyes: out from behind the bars first, then eased in to see him
+}
+// where the camera eases to: back from what he hits along the way he was going and off to one side (to see him past the machine), whichever has no
+// trees in the way (not counting the one he's on)
+function gagCam(look, fw, back, up){
+  let best = null;
+  for(const [b, a] of [[back, .75], [back, -.75], [back, 1.1], [back, -1.1], [back, .35], [back + 2, 0]]){ const d = [fw[0] * Math.cos(a) - fw[1] * Math.sin(a), fw[0] * Math.sin(a) + fw[1] * Math.cos(a)], p = [look[0] - d[0] * b, 0, look[2] - d[1] * b];
+    p[1] = Math.max(look[1] + up, heightAt(p[0], p[2]) + 1.2); const block = camBlock(p, look);
+    if(!best || block < best[1]) best = [p, block]; if(!block) break; }
+  return best[0];
+}
+function camBlock(p, look){ let block = 0;      // how many trunks are in the way (not counting the one he's on)
+  for(let i = 1; i < 9; i++){ const x = mix(p[0], look[0], i / 10), z = mix(p[2], look[2], i / 10); block += hitList(x, z).filter(o => Math.hypot(o.x - x, o.z - z) < o.r + .6 && Math.hypot(o.x - look[0], o.z - look[2]) > 1.5).length; }
+  return block; }
+function faceCam(c, n){      // out from the face behind him, a little to one side (so the machine at the foot isn't in the way), looking at his back
+  let best = null;
+  for(const a of [.35, -.35, .6, -.6, 0]){ const ca = Math.cos(a), sa = Math.sin(a), d = norm([n[0] * ca - n[2] * sa, Math.max(n[1], .2), n[0] * sa + n[2] * ca]), p = add(c, add(mul(d, 3.6), [0, .25, 0]));
+    p[1] = Math.max(p[1], heightAt(p[0], p[2]) + 1.2); const b = camBlock(p, c); if(!best || b < best[1]) best = [p, b]; if(!b) break; }
+  return best[0]; }
+const toBody = (M, w) => { const o = [M[12], M[13], M[14]], d = sub(w, o); return [d[0] * M[0] + d[1] * M[1] + d[2] * M[2], d[0] * M[4] + d[1] * M[5] + d[2] * M[6], d[0] * M[8] + d[1] * M[9] + d[2] * M[10]]; };      // world to the body's frame
+function gagTick(dt){
+  const f = fall, G = f.gag, s = sled; f.t += dt; const t = f.t, cues = GAG_CUES[G.kind];
+  const k = 1 - Math.exp(-dt * 2.6); cam.p = add(cam.p, mul(sub(G.cam, cam.p), k)); cam.look = add(cam.look, mul(sub(G.look, cam.look), Math.min(1, k * 2)));      // the camera in to him
+  s.v = [0, 0, 0]; s.w = [0, 0, 0]; s.rpm += (1500 - s.rpm) * Math.min(1, dt * 3);      // the engine drops back to idle
+  while(G.cue < cues.length && t >= cues[G.cue][0]){ let n = cues[G.cue][1]; if(n === 'splat') n = Math.random() < .5 ? 'splat-1' : 'splat-2';
+    if(ears && !SND[n] && t < cues[G.cue][0] + .5 && SNDINFO?.[n]) break;      // still on its way: give it half a second
+    G.cue++; if(ears) G.snd.push(playOnce(n, n === 'ouch' ? .8 : 1));
+    if(n !== 'ouch') shake = G.kind === 'face' ? .9 : .75; }
+  if(G.kind === 'face' && !G.print && t >= GAG.fly && FOOT?.rig){ G.print = true; addPrint(G); }      // his print on the face
+  // a button pressed afresh skips it (not the throttle you were already holding when you hit)
+  if(!G.skip){ const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; G.held ||= new Set();
+    for(const p of pads) p.buttons.forEach((b, i) => { const k = p.index + ':' + i; if(!b.pressed) G.held.delete(k); else if(t < .05) G.held.add(k); else if(!G.held.has(k) && t > .4) G.skip = true; }); }
+  if(G.skip && t > .4 || t >= GAG_END[G.kind]) endGag();
+}
+// Where he's set down after a gag: on the nearest firm, open ground he came by, within about 20 m. Only his own breadcrumbs count (they're
+// on his side of everything by definition), newest first, at least 5 m back off the tree or the face, and only if the ground straight
+// between there and here crosses no trunk, rock wall, pond solid or open water: so never across a creek, never into or out of the pond
+// or the gorge. Nothing like that within 20 m: backed off 2-6 m along the way he came in, onto firm ground if there is some, or failing
+// that left where the sled stopped. He faces the way he was going, turned as little as it takes to have a clear way on. (R still finds a trail.)
+const GAGSET = {near:20, hit:5};
+function gagLine(x0, z0, x1, z1){      // nothing solid or wet on the ground straight from one to the other
+  const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .5));
+  for(let i = 0; i <= n; i++){ const x = mix(x0, x1, i / n), z = mix(z0, z1, i / n);
+    if(hitList(x, z).some(o => Math.hypot(o.x - x, o.z - z) < o.r + .3) || CREEK && inCreek(x, z) && creekPush(x, z, .3) || POND && pondPush(x, z, .3)) return false;
+    if((SUMMER ? wetSurface(x, z) : surfaceAt(x, z)) === WATER) return false; }
+  return true;
+}
+function gagFacing(x, z, f){      // the heading nearest f with a clear way on: no trunk, rock or solid in the next 9 m (so a throttle still held doesn't take him straight back into the tree)
+  const ok = d => [1.5, 3, 4.5, 6, 7.5, 9].every(L => { const X = x + d[0] * L, Z = z + d[1] * L; return hitList(X, Z).every(o => Math.hypot(o.x - X, o.z - Z) > o.r + .9) && !(CREEK && inCreek(X, Z) && creekPush(X, Z, .8)) && !(POND && pondPush(X, Z, .8)); });
+  for(const a of [0, .3, -.3, .6, -.6, .9, -.9, 1.3, -1.3, 1.8, -1.8, 2.4, -2.4, Math.PI]){ const d = [f[0] * Math.cos(a) - f[1] * Math.sin(a), f[0] * Math.sin(a) + f[1] * Math.cos(a)]; if(ok(d)) return d; }
+  return f;
+}
+function endGag(){
+  const G = fall.gag; for(const n of G.snd) try { n?.stop(); } catch {} endFall();
+  const p = G.p0, far = GAGSET.hit; let at = null;
+  for(let i = gagBack.length - 1; i >= 0 && !at; i--){ const c = gagBack[i], d = Math.hypot(c[0] - p[0], c[1] - p[2]);
+    if(d > far && d < GAGSET.near && firmSpot(c[0], c[1]) && gagLine(p[0], p[2], c[0], c[1])) at = c; }
+  if(!at){ const f = G.f, Ls = [3.5, 4.5, 6, 2.5];      // backed off the way he came in: firm ground first, else anything clear
+    const back = firm => { for(const L of Ls){ const x = p[0] - f[0] * L, z = p[2] - f[1] * L;
+      if(!at && (!firm || firmSpot(x, z)) && gagLine(p[0], p[2], x, z) && hitList(x, z).every(o => Math.hypot(o.x - x, o.z - z) > o.r + 1)) at = [x, z, f[0], f[1]]; } };
+    back(true); if(!at) back(false); }
+  if(!at) at = [p[0], p[2], G.f[0], G.f[1]];      // where it stopped
+  const d = gagFacing(at[0], at[1], norm2([at[2], at[3]])); placeAt(at[0], at[1], d[0], d[1]); sled.fwd = 0;      // (the speedometer from 0 too)
+  gagBack.length = 0; snapCam(); toast = {text:GAG_LINES[G.kind][Math.floor(Math.random() * 3)], until:clock + 3};
+}
+for(const ev of ['keydown', 'pointerdown']) addEventListener(ev, e => { if(fall && fall.gag && !e.repeat) fall.gag.skip = true; });      // (a key held from before doesn't)
+// ---- His body in the gags: the rest stance, then each limb aimed in the body's own frame (the rig's bind pose has every bone
+// unrotated, so a bone's world turn is just from its bind direction to where it should point), arms and legs by two-bone IK
+const GAGP = {A:null, M4:new Float32Array(16)};
+function gagAim(rg, A, b, d){
+  const hb = rg.head, c = rg.parent.indexOf(b), v = [hb[c * 3] - hb[b * 3], hb[c * 3 + 1] - hb[b * 3 + 1], hb[c * 3 + 2] - hb[b * 3 + 2]], W = qfromto(v, d), [Wp] = boneWorld(rg, A.q, A.p, rg.parent[b]);
+  A.q.set(qmul([-Wp[0], -Wp[1], -Wp[2], Wp[3]], W), b * 4);
+}
+function gagLimb(rg, A, b1, target, pole){      // the hand (foot) onto target, the elbow (knee) bent toward pole; the hand (foot) as the forearm (shin)
+  const hb = rg.head, b2 = rg.parent.indexOf(b1), b3 = rg.parent.indexOf(b2), seg = (a, b) => Math.hypot(hb[b * 3] - hb[a * 3], hb[b * 3 + 1] - hb[a * 3 + 1], hb[b * 3 + 2] - hb[a * 3 + 2]);
+  const l1 = seg(b1, b2), l2 = seg(b2, b3), [, h1] = boneWorld(rg, A.q, A.p, b1), d = sub(target, h1), dl = len(d) || 1e-4, a = Math.min(dl, (l1 + l2) * .999), t = mul(d, 1 / dl);
+  let pp = sub(pole, mul(t, dot(pole, t))); pp = len(pp) > 1e-5 ? norm(pp) : [0, 0, -1];
+  const ca = clamp((l1 * l1 + a * a - l2 * l2) / (2 * l1 * a), -1, 1), E = add(h1, add(mul(t, l1 * ca), mul(pp, l1 * Math.sqrt(1 - ca * ca))));
+  gagAim(rg, A, b1, sub(E, h1)); gagAim(rg, A, b2, sub(madd(h1, t, a), E)); A.q.set([0, 0, 0, 1], b3 * 4);
+}
+function gagPose(G, t){
+  const m = FOOT, rg = m.rig, A = GAGP.A || (GAGP.A = rigPose(rg.bones.length)), B = rg.bones, bi = n => B.indexOf(n), P = A.p, side = [1, -1];
+  clipAt(m.clips.rest, 0, A); const pelvisRot = q => A.q.set(q, 0), local = (n, q) => A.q.set(q, bi(n) * 4);
+  // off the seat over the bars, nose first, into the body's spot at GAG.fly; then the hug, or the splat
+  const u = clamp(t / GAG.fly, 0, 1), hug = G.kind === 'tree', slide = hug ? .5 * smooth(GAG.fly + .5, GAG.fly + 2.8, t) : .9 * smooth(GAG.fly + .9, GAG.fly + 2.9, t) ** 1.6;      // the splat: a beat stuck, then down slowly
+  const squash = hug ? 0 : .05 * Math.exp(-Math.max(0, t - GAG.fly) * 14) * (t > GAG.fly ? 1 : 0), end = hug ? [0, 1.25 - slide, .02] : [0, -.12 - slide, -.14 + squash], arc = Math.sin(Math.PI * u) * .35, at = [mix(G.seat[0], end[0], u), mix(G.seat[1], end[1], u) + arc, mix(G.seat[2], end[2], u)];
+  P[0] = at[0]; P[1] = at[1]; P[2] = at[2]; const pitch = 1.25 * Math.sin(Math.PI * Math.min(1, u * 1.1)), q = qaxis([1, 0, 0], pitch), k = smooth(.55, 1, u), rel = o => add(P, qrot(q, o));
+  pelvisRot(q); local('head', qaxis([0, 1, 0], (hug ? -1.25 : 1.3) * k)); if(hug) local('chest', qaxis([1, 0, 0], .1 * k));
+  side.forEach(sd => { const L = sd > 0 ? 'L' : 'R';
+    let arm, leg, ap, lp;
+    if(hug){ const rr = G.r + .05, rl = G.r + .08, a = 2, b = 2.2; arm = [sd * Math.sin(a) * rr, P[1] + .45, G.zc - Math.cos(a) * rr]; leg = [sd * Math.sin(b) * rl, P[1] - .2, G.zc - Math.cos(b) * rl]; ap = [sd, 0, -.5]; lp = [sd, .3, 0]; }
+    else { arm = rel([sd * .7, .8, .1]); leg = rel([sd * .4, -.84, .08]); ap = [sd * .3, -.4, -1]; lp = [sd * .3, 0, -1]; }      // an X flat on the face: hands out and up, feet wide
+    gagLimb(rg, A, bi('uarm' + L), mix3(rel([sd * .24, .55, .45]), arm, k), mix3([sd * .5, 0, -1], ap, k));      // in the air: arms out in front, legs trailing
+    gagLimb(rg, A, bi('thigh' + L), mix3(rel([sd * .18, -.62, -.18]), leg, k), mix3([0, 0, 1], lp, k)); });
+  return A;
+}
+let GAGTRUNK = null;      // the spruce he's round: its card shows branches to the ground, not a trunk you could hold on to, so one is drawn while he's on it
+function gagTrunk(){ if(GAGTRUNK) return GAGTRUNK; const m = new Mesh(), N = 7;
+  for(let j = 0; j < 4; j++) for(let i = 0; i < N; i++){ const a0 = i / N * 6.283, a1 = (i + 1) / N * 6.283, y0 = j / 4, y1 = (j + 1) / 4, r0 = 1 - .2 * y0, r1 = 1 - .2 * y1, col = [.3 + .04 * ((i + j) % 2), .23, .17];
+    m.quad([Math.cos(a0) * r0, y0, Math.sin(a0) * r0], [Math.cos(a1) * r0, y0, Math.sin(a1) * r0], [Math.cos(a1) * r1, y1, Math.sin(a1) * r1], [Math.cos(a0) * r1, y1, Math.sin(a0) * r1], col, [0, (y0 + y1) / 2, 0]); }
+  return GAGTRUNK = m.upload(); }
+// The print he leaves on a face: his spread shape pressed into the snow (scuffed into the grass in summer), a shade darker, laid on the
+// ground right under where he hit. Like the tracks it stays: the last four, until you're well away
+const PRINTS = [], PRINTC = SUMMER ? [.21, .21, .13] : [.62, .67, .78];
+function addPrint(G){
+  const rg = FOOT.rig, A = gagPose(G, GAG.fly + .6), bi = n => rg.bones.indexOf(n), M = G.M, R = [M[0], M[1], M[2]], U = [M[4], M[5], M[6]], o = [M[12], M[13], M[14]], up = {dir:[-M[8], -M[9], -M[10]]};
+  const xy = n => { const h = boneWorld(rg, A.q, A.p, bi(n))[1]; return [h[0], h[1]]; }, pm = new Mesh();      // across and up the face (the body's x and y)
+  const at = (x, y) => { const p = add(o, add(mul(R, x), mul(U, y))); if(G.wall) return add(p, mul(up.dir, .03));      // on the gorge's wall: in its plane
+    const ny = Math.max(normalAt(p[0], p[2])[1], .25); return [p[0], heightAt(p[0], p[2]) + .03 / ny, p[2]]; };      // else onto the ground
+  const strip = (a, b, w) => { const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(d[0], d[1]) || 1e-4, sx = -d[1] / l * w / 2, sy = d[0] / l * w / 2;
+    for(let i = 0; i < 3; i++){ const P = (t, k) => at(a[0] + d[0] * t + sx * k, a[1] + d[1] * t + sy * k); pm.quad(P(i / 3, -1), P((i + 1) / 3, -1), P((i + 1) / 3, 1), P(i / 3, 1), PRINTC, up); } };
+  const disc = (c, r) => { for(let k = 0; k < 8; k++){ const a0 = k / 8 * 6.283, a1 = (k + 1) / 8 * 6.283; pm.tri(at(c[0], c[1]), at(c[0] + r * Math.cos(a0), c[1] + r * Math.sin(a0)), at(c[0] + r * Math.cos(a1), c[1] + r * Math.sin(a1)), PRINTC, up); } };
+  const pel = xy('pelvis'), hd = xy('head'), nk = [hd[0] - pel[0], hd[1] - pel[1]], nl = Math.hypot(nk[0], nk[1]) || 1;
+  strip([pel[0] - nk[0] / nl * .14, pel[1] - nk[1] / nl * .14], hd, .36); disc([hd[0] + nk[0] / nl * .12, hd[1] + nk[1] / nl * .12], .13);      // body and head
+  for(const L of 'LR'){ const a = xy('uarm' + L), e = xy('farm' + L), h = xy('hand' + L), t = xy('thigh' + L), k = xy('shin' + L), f = xy('foot' + L);
+    strip(a, e, .14); strip(e, h, .12); strip(h, [h[0] + (h[0] - e[0]) * .4, h[1] + (h[1] - e[1]) * .4], .11); strip(t, k, .18); strip(k, f, .15); disc(f, .09); }
+  if(PRINTS.length >= 4) dropPrint(0);
+  PRINTS.push({m:pm.upload(), x:o[0], z:o[2]});
+}
+function dropPrint(i){ const P = PRINTS.splice(i, 1)[0]; gl.deleteVertexArray(P.m.vao); gl.deleteBuffer(P.m.buf); }
+function drawPrints(I){      // (inside the ground's pulled-forward pass; I the identity)
+  for(let i = PRINTS.length - 1; i >= 0; i--) if(Math.hypot(PRINTS[i].x - sled.p[0], PRINTS[i].z - sled.p[2]) > 350) dropPrint(i);
+  for(const P of PRINTS) drawMesh(P.m, I);
+}
+const gagOff = () => fall && fall.gag && FOOT?.rig;      // his body's off the seat (drawn by drawGag)
+function drawGag(u){
+  const G = fall.gag, m = FOOT; skinRig(m, gagPose(G, fall.t));
+  if(G.trunk && !G.trunk[3] && fall.t >= GAG.fly * .7){      // (a birch card shows its own trunk)
+    const [x, y, z] = G.trunk, r = G.r * .8; drawMesh(gagTrunk(), basis([r, 0, 0], [0, 2.6, 0], [0, 0, r], [x, y, z])); }
+  gl.activeTexture(gl.TEXTURE2); gl.uniform1i(u.uPaint, 2); gl.bindTexture(gl.TEXTURE_2D, m.tex); drawMesh(m, G.M, {map:1, col:[1, 1, 1]});
+  if(FOOTHELM && wearingHelmet()){ gl.bindTexture(gl.TEXTURE_2D, FOOTHELM.tex); for(const pt of FOOTHELM.parts){ if(pt.bi < 0) pt.bi = Math.max(0, m.rig.bones.indexOf(pt.bone)); boneMat(m, pt.bi, G.M, GAGP.M4); drawMesh(pt, GAGP.M4, {map:1, col:[1, 1, 1]}); } }
+  gl.activeTexture(gl.TEXTURE0);
+}
 
 // ---- Track marks: a 256 m square of texture around you that the skis and track press into. When you near its edge it moves
 // along by 64 m, keeping what's still inside, so the marks behind you stay for a while.
@@ -2436,9 +2626,9 @@ const ENGINE = QUAD ? ['quad/loop_idle', 'quad/loop_low', 'quad/loop_mid', 'quad
 const SOUND_FILES = [...ENGINE, 'land-1', 'land-2', 'wind', 'scream', 'thud'];
 async function startSound(){
   if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
-  const info = SNDINFO = await (await fetch('sounds/sounds.json?v=404f4c91')).json();
+  const info = SNDINFO = await (await fetch('sounds/sounds.json?v=eccdbf24')).json();
   // the lake gag's sounds (the quad only; each loads if sounds.json lists it). The summer creek's are fetched later, when wanted (summerWater)
-  await Promise.all([...SOUND_FILES, ...(QUAD ? DUNK_SOUNDS.filter(n => info[n]) : [])].map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=404f4c91`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
+  await Promise.all([...SOUND_FILES, ...(QUAD ? DUNK_SOUNDS.filter(n => info[n]) : [])].map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=eccdbf24`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
   engine = ENGINE.map(n => soundLoop(n)); windLoop = soundLoop('wind');
 }
 // a loop, silent until its gain is turned up, from a random point in it; through a low-pass filter if asked (the falls, muffled behind the rim)
@@ -2449,7 +2639,7 @@ function soundLoop(n, filtered){ const src = ears.createBufferSource(), g = ears
 // nearest (the creeks and fords, the pond's two legs, the remote creek's gully; not the lake or the pond itself). Wading: a splash a step
 const sndWant = {}, WADES = ['wade-1', 'wade-2', 'wade-3', 'wade-4'];
 function wantSounds(names, then){ const k = names.join(); if(sndWant[k] || !SNDINFO) return; sndWant[k] = 1;
-  Promise.all(names.filter(n => Array.isArray(SNDINFO[n])).map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=404f4c91`)).arrayBuffer()), vol:SNDINFO[n][1], rpm:SNDINFO[n][2]}; })).then(then, () => {}); }
+  Promise.all(names.filter(n => Array.isArray(SNDINFO[n])).map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=eccdbf24`)).arrayBuffer()), vol:SNDINFO[n][1], rpm:SNDINFO[n][2]}; })).then(then, () => {}); }
 let runW = null, nearW = 1e9, fallsBlk = 0, wadeStep = null, sndTick = 0;
 function runningWater(){      // points every 3-4 m along all running water (game x, z), in 48 m squares
   const G = new Map(), add = (x, z) => { const k = Math.floor(x / 48) * 4096 + Math.floor(z / 48); let a = G.get(k); if(!a) G.set(k, a = []); a.push(x, z); };
@@ -2551,7 +2741,7 @@ const CARDS = SUMMER ? [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med'
 const mip = {bias:-.8, keep:.5};      // tree mipmaps: picked by eye with sliders, sharp enough without flicker, solid far off
 let treeTex = null; { const im = new Image(); im.onload = () => { treeTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = SUMMER ? 'summer_trees.png' : 'trees.png?v=404f4c91'; }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = SUMMER ? 'summer_trees.png' : 'trees.png?v=eccdbf24'; }
 // ---- The snowmobile model (models/snowmobile.glb): an orange vintage sled. Read straight from the file, then split into its parts
 // so the skis can steer and ride the bumps and the bars can turn. It is scaled up a little and set so its skis sit on the physics' ski springs.
 const SM = {scale:1.25, at:[0, -.42, .25], skiPivot:[.29, 0, .58], barPivot:[0, .76, .07]};
@@ -2590,7 +2780,7 @@ async function loadSledModel(url){
   out.rider = buildRider(-.21, .23, [.02, -.28]);      // boots on the running boards
   MODEL = out;
 }
-if(QUAD) loadQuadModel('models/quad.glb?v=404f4c91').catch(e => console.warn('quad model', e)); else loadSledModel('models/snowmobile.glb?v=404f4c91').catch(e => console.warn('sled model', e));
+if(QUAD) loadQuadModel('models/quad.glb?v=eccdbf24').catch(e => console.warn('quad model', e)); else loadSledModel('models/snowmobile.glb?v=eccdbf24').catch(e => console.warn('sled model', e));
 // ---- The quad's model (models/quad.glb, summer only): 14 parts in a tree, each with its origin where it turns (for_ride.md). Read the
 // tree as it is (translations only), then every frame each part's joint is set from the ride: the bars and hubs steer, the wheels roll,
 // the front arms and springs follow each wheel's travel, the swingarm the rear axle's, and the axle turns both rear wheels as one.
@@ -2824,7 +3014,7 @@ function drawFootRig(u, dt){
 // the pole grip) by two-bone IK, so the skis stay flat on the snow and the fists on the grips in every blend.
 let SKIRIG = null, SKIFAIL = false, SKILOAD = false, FOOTP = null;
 const SKIANIM = {A:null, O:null, key:'', M4:new Float32Array(16), T:new Float32Array(24)};
-function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=404f4c91').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=404f4c91').then(m => { FOOTHELM = m; })])); }
+function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=eccdbf24').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=eccdbf24').then(m => { FOOTHELM = m; })])); }
 function boneWorld(rg, q, root, b){      // bone b's world rotation and head, from local rotations q and the root position
   const path = []; for(let i = b; i >= 0; i = rg.parent[i]) path.push(i); const hb = rg.head; let W = [0, 0, 0, 1], H = [root[0], root[1], root[2]], prev = -1;
   for(let k = path.length - 1; k >= 0; k--){ const i = path[k]; if(prev >= 0) H = add(H, qrot(W, [hb[i * 3] - hb[prev * 3], hb[i * 3 + 1] - hb[prev * 3 + 1], hb[i * 3 + 2] - hb[prev * 3 + 2]])); W = qmul(W, [q[i * 4], q[i * 4 + 1], q[i * 4 + 2], q[i * 4 + 3]]); prev = i; }
@@ -2874,9 +3064,9 @@ function drawSkiRig(u){
   gl.activeTexture(gl.TEXTURE0);
 }
 let YOU = null, HELMET = null;
-loadPart(QUAD ? 'models/rider_quad.glb?v=404f4c91' : 'models/rider.glb?v=404f4c91').then(m => { YOU = m; }, e => console.warn('rider model', e));
+loadPart(QUAD ? 'models/rider_quad.glb?v=eccdbf24' : 'models/rider.glb?v=eccdbf24').then(m => { YOU = m; }, e => console.warn('rider model', e));
 // The helmet (models/helmet.glb, fitted to your head): you wear it once it's in your bag in the cabin (?helmet=1 to try it on).
-loadPart('models/helmet.glb?v=404f4c91').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
+loadPart('models/helmet.glb?v=eccdbf24').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
 let helmetAt = -9, helmetOn = false;
 function wearingHelmet(){
   const now = performance.now(); if(now - helmetAt < 1000) return helmetOn; helmetAt = now;
@@ -2895,12 +3085,12 @@ function drawHud(t){
   if(t - hudAt < .1) return; hudAt = t; const g = hud; g.clearRect(0, 0, W, H); g.font = 'bold 10px monospace'; g.textBaseline = 'top';
   const kmh = Math.round((skier.on ? len(skier.v) : Math.abs(sled.fwd || 0)) * 3.6), txt = (sled.rev && !skier.on ? 'R ' : '') + kmh + ' km/h';
   const sh = (s, x, y, c = '#ffe6a0') => { g.fillStyle = '#000'; g.fillText(s, x + 1, y + 1); g.fillStyle = c; g.fillText(s, x, y); };
-  g.textAlign = 'right'; sh(txt, W - 6, TOUCH ? 6 : H - 16); g.textAlign = 'left';
+  const gagOn = fall && fall.gag; if(!gagOn){ g.textAlign = 'right'; sh(txt, W - 6, TOUCH ? 6 : H - 16); g.textAlign = 'left'; }      // (no speed while a crash gag plays)
   const y0 = 6 + Math.ceil(48 * (devicePixelRatio || 1) / scale);      // below the buttons at the top
   if(t < 14 && !TOUCH){ sh('W/S: go, brake, reverse   A/D: steer' + (QUAD ? '   Shift: lean back' : ''), 6, y0, '#fff'); sh('R: back on a trail   C: camera   M: map   N: sound', 6, y0 + 12, '#fff'); if(window.parent !== window) sh('Esc: back to the cabin', 6, y0 + 24, '#fff'); }
   if(lap.on && hasStopwatch()){ g.textAlign = 'center'; sh(fmtLap(clock - lap.t0) + (lap.ok ? '' : '  off track'), W / 2, y0, lap.ok ? '#fff' : '#f99'); g.textAlign = 'left'; }
   if(lap.shown && clock < lap.shown.until){ g.textAlign = 'center'; sh(`Lap ${fmtLap(lap.shown.t)}   ${lap.shown.nb ? 'new best!' : 'best ' + fmtLap(lap.shown.best)}`, W / 2, y0 + 12, '#ffe6a0'); g.textAlign = 'left'; }
-  if(toast && clock < toast.until){ g.textAlign = 'center'; sh(toast.text, W / 2, Math.round(H * .3), '#fff'); g.textAlign = 'left'; }
+  if(toast && clock < toast.until && !gagOn){ g.textAlign = 'center'; sh(toast.text, W / 2, Math.round(H * .3), '#fff'); g.textAlign = 'left'; }
   if(muted) sh('sound off (N)', W - 6 - g.measureText('sound off (N)').width, TOUCH ? 18 : H - 28, '#fff');
   gl.bindTexture(gl.TEXTURE_2D, hudTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, g.canvas);
 }
@@ -2949,6 +3139,7 @@ function render(t, dt){
   for(const {ch, near} of drawn) if(near && ch.ribbon){ gl.bindVertexArray(ch.ribbon.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.ribbon.n); }
   if(SUMMER) for(const {ch, near} of drawn) if(near && ch.water){ gl.bindVertexArray(ch.water.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.water.n); }      // the creeks' running water
   if(STUNT?.mesh){ gl.polygonOffset(-2, -4); gl.bindVertexArray(STUNT.mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, STUNT.mesh.n); }
+  if(PRINTS.length){ gl.polygonOffset(-2, -4); drawPrints(I); }      // his prints on the faces
   gl.disable(gl.POLYGON_OFFSET_FILL); gl.vertexAttrib2f(3, 0, 0);
   gl.enable(gl.CULL_FACE); if(YARD) drawMesh(YARD, I); if(LAKEM) drawMesh(LAKEM, I); if(POND?.water){ gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-3, -6); drawMesh(POND.water, I); gl.disable(gl.POLYGON_OFFSET_FILL); }      // pulled forward past the pond's bed (drawn pulled forward itself) where it's shallow
   if(STUNT?.props) drawMesh(STUNT.props, I); if(SHACKM) drawMesh(SHACKM, I); if(BRIDGEM) drawMesh(BRIDGEM, I);      // own line: a comment before them on the pond's line hid the stunt props, the shack and the bridges
@@ -2969,16 +3160,17 @@ function render(t, dt){
       for(const m of [SKIER, SKIPOLES, wearingHelmet() ? SKIHELM : null]) if(m){ gl.bindTexture(gl.TEXTURE_2D, m.tex); drawMesh(m, M, {map:1, col:[1, 1, 1]}); } gl.activeTexture(gl.TEXTURE0); }
     else { if(!SKIM) SKIM = buildSkierStandIn(); drawMesh(SKIM, M); } }
   if(climbKeep) skier.p = climbKeep;
+  if(gagOff()) drawGag(u);      // a crash gag: him, off the seat
   // the sled: body, then skis on their springs and steering, then the handlebars
   const body = basis(R, U, F, s.p);
   if(QUAD) drawQuad(u, R, U, F);
   else if(MODEL){
     const K = SM.scale, X = SM.skiPivot[0] * K, Z = SM.skiPivot[2] * K + SM.at[2], BY = SM.barPivot[1] * K + SM.at[1], BZ = SM.barPivot[2] * K + SM.at[2];
     if(skier.on){}      // off the sled, skiing
-    else if(YOU){ const b = clamp(s.steer / .5, -1, 1), l = clamp(s.lean, -1, 1), w = {barLeft:Math.max(0, b), barRight:Math.max(0, -b), leanLeft:Math.max(0, l), leanRight:Math.max(0, -l)};
+    else if(YOU && !gagOff()){ const b = clamp(s.steer / .5, -1, 1), l = clamp(s.lean, -1, 1), w = {barLeft:Math.max(0, b), barRight:Math.max(0, -b), leanLeft:Math.max(0, l), leanRight:Math.max(0, -l)};
       pose(YOU, w); if(HELMET) pose(HELMET, w); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, YOU.tex); gl.uniform1i(u.uPaint, 2); drawMesh(YOU, body, {map:1, col:[1, 1, 1]});
       if(HELMET && wearingHelmet()){ gl.bindTexture(gl.TEXTURE_2D, HELMET.tex); drawMesh(HELMET, body, {map:1, col:[1, 1, 1]}); } }
-    else drawMesh(MODEL.rider, body);
+    else if(!gagOff()) drawMesh(MODEL.rider, body);
     gl.disable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, MODEL.tex); gl.uniform1i(u.uPaint, 2);
     drawMesh(MODEL.body, body, {map:1, col:[1, 1, 1]});
     for(const [m, n, x] of [[MODEL.skiL, 0, -X], [MODEL.skiR, 1, X]]){
@@ -2988,7 +3180,7 @@ function render(t, dt){
     { const sr = Math.cos(s.steer * .7), si = Math.sin(s.steer * .7), Fb = add(mul(F, sr), mul(R, si)), Rb = sub(mul(R, sr), mul(F, si)); drawMesh(MODEL.bars, basis(mul(Rb, K), mul(U, K), mul(Fb, K), add(add(s.p, mul(U, BY)), mul(F, BZ))), {map:1, col:[1, 1, 1]}); }
     gl.enable(gl.CULL_FACE);
   } else {
-  drawMesh(SLED.body, body); drawMesh(RIDER, body);
+  drawMesh(SLED.body, body); if(!gagOff()) drawMesh(RIDER, body);
   for(const [m, n, x] of [[SLED.skiL, 0, -.5], [SLED.skiR, 1, .5]]){
     const ys = -.12 - REST + s.comp[n] + .06, sr = Math.cos(s.steer), si = Math.sin(s.steer), Fs = add(mul(F, sr), mul(R, si)), Rs = sub(mul(R, sr), mul(F, si));
     drawMesh(m, basis(Rs, U, Fs, add(add(add(s.p, mul(R, x)), mul(U, Math.min(ys, -.1))), mul(F, 1.0))));
@@ -3151,7 +3343,7 @@ function placeSheet(){
 function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
 function openMap(){
   if(mapOpen || asking || !running || fall) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
-  if(!mapImg.src) mapImg.src = 'world/map.webp?v=404f4c91';      // loaded the first time it's opened, not at the start
+  if(!mapImg.src) mapImg.src = 'world/map.webp?v=eccdbf24';      // loaded the first time it's opened, not at the start
   const [px, py] = toMap(sled.p[0], -sled.p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
   mapEl.hidden = false; placeSheet();
 }
@@ -3220,6 +3412,7 @@ function startFall(){
 }
 function fallTick(dt){
   if(fall.dunk) return dunkTick(dt);      // the quad in the lake
+  if(fall.gag) return gagTick(dt);      // a crash gag
   fall.t += dt;
   if(!fall.thud && fall.t >= fall.thudAt){ fall.thud = true; if(ears) playOnce('thud', 1, .62); shake = 1; }
   if(fall.thud && fall.t >= fall.thudAt + 1.1) respawnTop(fall.ledge);
@@ -3346,19 +3539,19 @@ const skier = {on:false, mode:'ski', p:[0, 0, 0], v:[0, 0, 0], yaw:0, edge:0, le
 let SKIM = null, SKIER = null, SKIHELM = null, SKIPOLES = null;
 function skiPlace(x, z, yaw){ skier.slip = false; skier.climb = null; skier.p = [x, heightAt(x, z), z]; skier.v = [0, 0, 0]; skier.yaw = yaw; skier.edge = 0; skier.lean = 0; skier.flounder = 0; skier.stop = 0; skier.air = 0; skier.down = 0; skier.last = null; }
 function skisOn(){      // step off to the left of the sled, facing the way it faces (the skier's models load the first time, not before)
-  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=404f4c91').then(m => { SKIRIG = m; }, skiFallback); }
+  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=eccdbf24').then(m => { SKIRIG = m; }, skiFallback); }
   const F = qrot(sled.q, [0, 0, 1]), R = qrot(sled.q, [1, 0, 0]), yaw = Math.atan2(F[0], F[2]); skiPlace(sled.p[0] + R[0] * 1.6, sled.p[2] + R[2] * 1.6, yaw); skier.on = true; introOn = false; sled.v = [0, 0, 0]; sled.w = [0, 0, 0]; cam.p = add(skier.p, [-Math.sin(yaw) * 5.6, 2.6, -Math.cos(yaw) * 5.6]); cam.look = add(skier.p, [0, .7, 0]);
 }
 function skiFallback(e){      // the bone version didn't load: the old morph-target skier instead
   console.warn('skier rig', e); if(SKIFAIL) return; SKIFAIL = true;
-  loadPart('models/rider_ski.glb?v=404f4c91').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=404f4c91').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=404f4c91').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
+  loadPart('models/rider_ski.glb?v=eccdbf24').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart('models/helmet_ski.glb?v=eccdbf24').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=eccdbf24').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
 }
 function skisOff(){ skier.on = false; }
 // the debug menu's gear: skis, snowshoes, plain boots or skates. Already off the sled, you change gear where you stand
 function gearOn(mode){
   if(mode !== 'ski' && !FOOT) loadFoot().catch(e => console.warn('walker model', e));
-  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=404f4c91').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
-  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=404f4c91').then(m => { SKATES = m; }, e => console.warn('skates model', e));
+  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=eccdbf24').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
+  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=eccdbf24').then(m => { SKATES = m; }, e => console.warn('skates model', e));
   if(!skier.on){ skisOn(); } skier.mode = mode; skier.v = [0, 0, 0]; skier.down = 0; skier.flounder = 0;
 }
 
@@ -3670,7 +3863,7 @@ function physStep(n){
 }
 function frame(){
   const now = performance.now() / 1000, dt = Math.min(.1, now - lastT); lastT = now; fpsN++; if(now - fpsT > 1){ fpsNow = fpsN / (now - fpsT); fpsN = 0; fpsT = now; }
-  if(running && !asking && !mapOpen){ readInput(); if(fall) input.throttle = input.brake = input.steer = 0; acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ physStep(n); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; introT += dt; if(fall) fallTick(dt); else if(skier.on){ checkHome(); } else { checkHome(); checkLookout(dt); checkShack(dt); checkCliff(dt); checkPark(); checkLap(dt); } if(!fall){ checkWater(dt); creekTreeSki(); if(skier.on) linkTick(); } }
+  if(running && !asking && !mapOpen){ readInput(); if(fall) input.throttle = input.brake = input.steer = 0; acc += dt; let n = 0; while(acc >= 1 / 240 && n++ < 24){ physStep(n); acc -= 1 / 240; } throwSnow(dt); flushMarks(); sound(); clock += dt; introT += dt; if(fall) fallTick(dt); else if(skier.on){ checkHome(); } else { checkHome(); checkLookout(dt); checkShack(dt); checkCliff(dt); if(!fall) checkGags(dt); checkPark(); checkLap(dt); } if(!fall){ checkWater(dt); creekTreeSki(); if(skier.on) linkTick(); } }
   else if(running){ acc = 0; padWhilePaused(dt); sled.rpm += (1600 - sled.rpm) * Math.min(1, dt * 3); input.throttle = input.brake = 0; sound(); clock += dt; }      // paused for the question or the map: idle
   showCoords(now);      // TEMPORARY
   shake = Math.max(0, shake - dt * 1.6);
@@ -3701,5 +3894,6 @@ startBox.addEventListener('pointerdown', () => { if(ears && ears.state === 'susp
   } catch(err){ console.error(err); startGo.textContent = 'The valley did not load. Try again in a moment.'; }
 })();
 window.__game = {link:LINK, linkUrl, linkPath, linkGo, valleyAt, valleyRockAt, normalAt, SEASON, waterDepth, wetSurface, FORDS, get DEPTH(){ return DEPTH; }, get LAKEM(){ return LAKEM; }, get CREEK(){ return CREEK; }, get POND(){ return POND; }, PONDP, PONDSET, pondE, pondPush, get toast(){ return toast; }, get fall(){ return fall; }, get cam(){ return cam; }, climbAt, set climbClip(v){ CLIMB_CLIP = v; }, FALLS, creekPush, fenceSD, gearOn, footStep, get FOOT(){ return FOOT; }, get SKIRIG(){ return SKIRIG; }, skiPose, skinRig, get BRIDGES(){ return BRIDGES; }, bridgeAt:(x, z) => BRCELL && bridgeAt(x, z), onClearing, skierDbg:() => ({air:skier.air, down:skier.down, g:heightAt(skier.p[0], skier.p[2]), y:skier.p[1], tilt:Math.acos(skierBasis().U[1]) * 57.3, slope:Math.acos(normalAt(skier.p[0], skier.p[2])[1]) * 57.3}), skier, skisOn, skisOff, skiStep, get STUNT(){ return STUNT; }, get lap(){ return lap; }, LAP, sled, input, place:placeOnTrail, start:placeAtStart, at:placeAt, sim:(sec, inp) => { for(let i = 0; i < sec * 240; i++){ Object.assign(input, inp); step(1 / 240); if(i % 2) leaveTracks(); } flushMarks(); },
-  fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, openAsk, openMap, closeMap, get asking(){ return asking; }, get mapOpen(){ return mapOpen; }, intro:t => { if(t !== undefined){ introT = t; introOn = true; } return [introOn, introT]; }, dropped:() => droppedTrees, teleport, debug:DEBUG, run:(sec, inp) => { for(let f = 0; f < sec * 60; f++){ Object.assign(input, fall ? {throttle:0, brake:0, steer:0} : inp); for(let i = 0; i < 4; i++) physStep(i); clock += 1 / 60; if(fall) fallTick(1 / 60); else if(skier.on){} else { checkHome(); checkLookout(1 / 60); checkShack(1 / 60); checkCliff(1 / 60); checkPark(); checkLap(1 / 60); } if(!fall){ checkWater(1 / 60); creekTreeSki(); } if(asking) break; shake = Math.max(0, shake - 1 / 60 * 1.6); } flushMarks(); return {fall:fall && {t:+fall.t.toFixed(2), thud:fall.thud}, p:sled.p.map(v => +v.toFixed(1)), shake:+shake.toFixed(2)}; }, PLACES, get fall(){ return fall; }, climbLookout, lookNear, get lookArmed(){ return lookArmed; }, get startAt(){ return startAt; }, get shake(){ return shake; }, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};
+  fps:() => fpsNow, bench:n => { const t0 = performance.now(); for(let i = 0; i < n; i++){ budget = 3; render(clock, 1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return (performance.now() - t0) / n; }, marks:() => marks.reduce((a, b) => a + (b > 0), 0), spray, heightAt, surfaceAt, nearTrail, openAsk, openMap, closeMap, get asking(){ return asking; }, get mapOpen(){ return mapOpen; }, intro:t => { if(t !== undefined){ introT = t; introOn = true; } return [introOn, introT]; }, dropped:() => droppedTrees, teleport, debug:DEBUG, run:(sec, inp) => { for(let f = 0; f < sec * 60; f++){ Object.assign(input, fall ? {throttle:0, brake:0, steer:0} : inp); for(let i = 0; i < 4; i++) physStep(i); clock += 1 / 60; if(fall) fallTick(1 / 60); else if(skier.on){} else { checkHome(); checkLookout(1 / 60); checkShack(1 / 60); checkCliff(1 / 60); if(!fall) checkGags(1 / 60); checkPark(); checkLap(1 / 60); } if(!fall){ checkWater(1 / 60); creekTreeSki(); } if(asking) break; shake = Math.max(0, shake - 1 / 60 * 1.6); } flushMarks(); return {fall:fall && {t:+fall.t.toFixed(2), thud:fall.thud}, p:sled.p.map(v => +v.toFixed(1)), shake:+shake.toFixed(2)}; }, PLACES, get fall(){ return fall; }, climbLookout, lookNear, get lookArmed(){ return lookArmed; }, get startAt(){ return startAt; }, get shake(){ return shake; }, TRAILPTS, CHUNKS, BOXES, hitList, set dither(v){ dither = v; }, get W(){ return W; }, get H(){ return H; }};
 Object.assign(window.__game, {QT, QT_DEF, QT_UI, quad, QD, quadDepth}); Object.defineProperty(window.__game, 'QMODEL', {get:() => QMODEL});
+Object.assign(window.__game, {GAG, firmSpot, gagBack}); Object.defineProperties(window.__game, {gagHit:{get:() => gagHit, set:v => { gagHit = v; }}, camMode:{get:() => camMode, set:v => { camMode = v; }}});      // the crash gags, for tests
