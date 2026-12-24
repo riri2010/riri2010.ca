@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Under the bridge</title>
+<meta name="theme-color" content="#2c190d">
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#140c08;color:#f4ecd8}footer{visibility:hidden}</style>
+</head>
+<body>
+<main id="stage"><canvas id="pic" width="640" height="350" role="img" aria-label="A frozen creek running under an old timber bridge."></canvas><div id="map" role="group" aria-label="Things you can click"></div><div id="ways" role="group" aria-label="Ways on"></div><div id="nav"><button id="left" type="button" aria-label="Turn left" hidden><img alt=""></button><button id="right" type="button" aria-label="Turn right" hidden><img alt=""></button><button id="back" type="button" aria-label="Go back" hidden><img alt=""></button></div></main>
+<footer><a id="home" href="../../#desk" target="_top">Cabin</a><p id="line" aria-live="polite"></p><button id="spots" type="button" aria-pressed="false" aria-label="Show clickable spots"><img alt=""></button><button id="sound" type="button" aria-pressed="true" aria-label="Sound"><img alt=""></button></footer>
+<noscript><p>This one needs JavaScript.</p></noscript>
+<script>
+// now.json, asked for fresh every time, says which engine and which data belong together. Both are folders named after their contents, so old and new files can never mix.
+if(parent === window) location.replace('../../'); else (async () => {
+  let n; try { n = await (await fetch('now.json', {cache:'no-cache'})).json(); } catch { return; }
+  window.SCENE_AT = n.data + '/'; window.SCENE_LOOKS = n.looks?.filter(l => l !== n.base); window.SCENE_ROOMS = n.rooms; window.SCENE_BASE = n.base; const s = document.createElement('script'); s.src = `../${n.engine}/hybrid.js`; document.body.append(s);
+})();
+</script>
+</body>
+</html>
