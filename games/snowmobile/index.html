@@ -67,6 +67,22 @@
 </div>
 <div class="pad" id="steer"><button data-touch="left" aria-label="Steer left">&#9664;</button><button data-touch="right" aria-label="Steer right">&#9654;</button></div>
 <div class="pad" id="pedals"><button data-touch="brake" aria-label="Brake">STOP</button><button data-touch="gas" aria-label="Throttle">GO</button></div>
-<script src="game.js?v=b1bc29cb"></script>
+<script src="game.js?v=7421e082"></script>
+<script>
+// ?debug=1 only (in this address or the site's around it): the teleport menu with what isn't open yet taken out of it, and a time-of-day menu.
+if(DEBUG){
+  const tp = document.getElementById('tp'); if(!DEBUG_ALLOWED) for(const o of [...tp.options]){ if(/skis|snowshoe|link to the hybrid/i.test(o.text)) o.remove(); else if(o.text === 'Skates, under the bridge'){ o.text = 'Under the bridge'; tp.options[0].after(o); } }
+  tp.title = 'Teleport';
+  const css = document.createElement('style'); css.textContent = '#coords, #qtune, #tunebtn { display: none !important; } #tp { max-width: 9em; } #todpick { max-width: 8.6em; appearance: auto; } #todpick option { background: #222; color: #fff; } @media (max-width: 600px){ #bar { flex-wrap: wrap; max-width: 232px; gap: 6px; } }'; document.head.append(css);
+  const top = window.parent, framed = top !== window, page = new URLSearchParams((framed ? top : window).location.search), s = document.createElement('select'); s.className = 'btn'; s.id = 'todpick'; s.title = 'Time of day';
+  for(const [v, n] of [['', 'Time: right now'], ['sunrise', 'Sunrise'], ['noon', 'Noon'], ['sunset', 'Sunset'], ['dusk', 'Dusk'], ['night', 'Night'], ['ocday', 'Cloudy day'], ['ocdusk', 'Cloudy dusk'], ['ocnight', 'Cloudy night']]) s.add(new Option(n, v));
+  s.value = page.get('tod') || ''; for(const ev of ['pointerdown', 'keydown']) s.addEventListener(ev, e => e.stopPropagation());
+  // after a change of time he's back at the place he last picked in the Teleport menu, once he sets off
+  let place = ''; const AGAIN = 'ride.again'; tp.addEventListener('change', () => { const o = tp.selectedOptions[0]; if(o && /^\d+$/.test(o.value) && !/^Summer/.test(o.text)) place = o.text; }, true);
+  try { const want = sessionStorage[AGAIN]; delete sessionStorage[AGAIN]; const o = want && [...tp.options].find(o => o.text === want); if(o){ const go = setInterval(() => { if(typeof running === 'undefined' || !running) return; clearInterval(go); tp.value = o.value; tp.dispatchEvent(new Event('change', {bubbles:true})); }, 50); } } catch {}
+  s.addEventListener('change', () => { try { if(place) sessionStorage[AGAIN] = place; } catch {} s.value ? page.set('tod', s.value) : page.delete('tod'); if(framed){ page.set('out', '1'); top.location.replace(top.location.pathname + '?' + page + '#outside'); } else location.search = page; });
+  tp.after(s);
+}
+</script>
 </body>
 </html>
