@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>{
+  // This copy never touches the site's own save: every key gets a prefix.
+  const PRE = 'skates-bridge:'; for(const name of ['localStorage', 'sessionStorage']){ let real = null; try { real = window[name]; } catch {}
+    const keys = () => Object.keys(real).filter(k => k.startsWith(PRE)).map(k => k.slice(PRE.length)), M = {getItem:k => real.getItem(PRE + k), setItem:(k, v) => real.setItem(PRE + k, v), removeItem:k => real.removeItem(PRE + k), clear:() => keys().forEach(k => real.removeItem(PRE + k)), key:i => keys()[i] ?? null};
+    const box = real && new Proxy({}, {get:(_, k) => typeof k === 'symbol' ? undefined : k in M ? M[k] : k === 'length' ? keys().length : M.getItem(k) ?? undefined, set:(_, k, v) => (M.setItem(k, v), true), has:(_, k) => k in M || M.getItem(k) !== null, deleteProperty:(_, k) => (M.removeItem(k), true), ownKeys:keys, getOwnPropertyDescriptor:(_, k) => typeof k === 'string' && M.getItem(k) !== null ? {value:M.getItem(k), writable:true, enumerable:true, configurable:true} : undefined});
+    Object.defineProperty(window, name, {configurable:true, get(){ if(!box) throw new DOMException('no storage', 'SecurityError'); return box; }}); }
+  // What is new or changed lies beside this page; the rest is the live site's own.
+  const OWN = new Set(["game.js", "index.html", "models/skates.glb", "models/snowshoes.glb", "pond_walls.png", "sounds/README.md", "sounds/arrgg.wav", "sounds/mud-churn.wav", "sounds/mud-splat.wav", "sounds/sounds.json", "summer_pond_walls.png", "world/creek_ice.bin.gz", "world/look-dusk.txt", "world/look-night.txt", "world/look-ocday.txt", "world/look-ocdusk.txt", "world/look-ocnight.txt", "world/look-sunrise.txt", "world/look-sunset.txt"]), LIVE = '/games/snowmobile/', at = u => typeof u !== 'string' || /^([a-z][a-z0-9+.-]*:|[\/#?.]|$)/i.test(u) || OWN.has(u.split(/[?#]/)[0]) ? u : LIVE + u; window.__at = at;
+  const ask = window.fetch; window.fetch = (u, o) => ask.call(window, at(u), o);
+  for(const C of [HTMLImageElement, HTMLScriptElement, HTMLMediaElement, HTMLIFrameElement, HTMLSourceElement]){ const d = Object.getOwnPropertyDescriptor(C.prototype, 'src'); Object.defineProperty(C.prototype, 'src', {...d, set(v){ d.set.call(this, at(v)); }}); }
+}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Skates and the bridge</title>
+<meta name="robots" content="noindex">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+  #start { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; font: bold 15px/1.5 monospace; text-align: center; background: rgb(0 0 0 / .45); cursor: pointer; text-shadow: 2px 2px 0 #000; }
+  #start[hidden] { display: none; }
+  #start h1 { margin: 0 0 .5em; font-size: 26px; color: #ffc56a; }
+  #start p { margin: .3em; }
+  #start .go { margin-top: 1.2em; color: #ffe6a0; animation: blink 1.2s steps(2) infinite; }
+  #start a { color: #9cc4ff; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .pad { position: fixed; bottom: 18px; display: none; gap: 14px; }
+  .pad button { width: 76px; height: 76px; border-radius: 50%; border: 3px solid rgb(255 255 255 / .6); background: rgb(0 0 0 / .3); color: #fff; font: bold 16px monospace; touch-action: none; }
+  .pad button.on { background: rgb(255 197 106 / .5); }
+  #steer { left: 18px; } #pedals { right: 18px; }
+  #bar { position: fixed; top: 10px; left: 10px; z-index: 5; display: flex; gap: 8px; }
+  .btn { padding: 7px 12px; border: 2px solid rgb(255 255 255 / .6); border-radius: 6px; background: rgb(0 0 0 / .45); color: #fff; font: bold 13px monospace; cursor: pointer; touch-action: manipulation; }
+  .btn:hover, .btn:focus-visible, .btn.sel { background: rgb(255 197 106 / .45); outline: none; }
+  .alone #exit { display: none; }
+  /* Head back to the cabin? */
+  #ask { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; background: rgb(0 0 0 / .35); color: #fff; font: bold 16px/1.5 monospace; text-align: center; text-shadow: 2px 2px 0 #000; }
+  #ask[hidden], #map[hidden] { display: none; }
+  #ask .box { padding: 18px 26px; border: 2px solid rgb(255 255 255 / .6); border-radius: 8px; background: rgb(10 14 20 / .8); }
+  #ask p { margin: 0 0 14px; color: #ffc56a; font-size: 19px; }
+  #ask .btn { min-width: 92px; margin: 0 8px; padding: 10px 16px; font-size: 16px; }
+  #ask small { display: block; margin-top: 12px; color: #cbd5e1; font-size: 12px; }
+  /* the trail map */
+  #map { position: fixed; inset: 0; z-index: 7; overflow: hidden; background: rgb(8 10 14 / .88); touch-action: none; cursor: grab; }
+  #map.drag { cursor: grabbing; }
+  #sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #sheet img { display: block; width: 2134px; height: 2196px; max-width: none; pointer-events: none; -webkit-user-drag: none; }
+  #you { position: absolute; width: 0; height: 0; pointer-events: none; }
+  #you svg { position: absolute; left: -22px; top: -22px; filter: drop-shadow(1px 1px 0 #000); }
+  #map .help { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); margin: 0; padding: 4px 10px; border-radius: 6px; background: rgb(0 0 0 / .6); color: #fff; font: bold 12px monospace; width: max-content; max-width: 88vw; text-align: center; }
+  #mapclose { position: absolute; top: 10px; right: 10px; }
+  /* DEBUG: the teleport menu, only with ?debug=1 (remove with #tp below and the DEBUG block in game.js) */
+  #tp { width: 9em; appearance: auto; }
+  #tp option { background: #222; color: #fff; }
+  /* TEMPORARY, only with ?debug=1: the coordinate readout for finding spots (remove with #coords below and the block marked TEMPORARY in game.js) */
+  #coords { position: fixed; left: 10px; bottom: 10px; z-index: 4; padding: 3px 8px; border-radius: 4px; background: rgb(0 0 0 / .55); color: #ffe6a0; font: bold 12px monospace; white-space: pre; pointer-events: none; }
+  @media (pointer: coarse) { #coords { left: auto; bottom: auto; right: 10px; top: 46px; } }
+  @media (pointer: coarse) { .pad { display: flex; } #keys { display: none; } }
+  #coords, #qtune, #tunebtn { display: none !important; }
+  #todpick { max-width: 8.6em; }
+  #tp { max-width: 9em; }
+  @media (max-width: 600px){ #tp, #todpick { width: 76px; padding: 7px 2px; font-size: 12px; } #tp { width: 84px; } #bar { gap: 5px; } #exit { max-width: 98px; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="bar"><button class="btn" id="exit" data-exit>&#9664; Back to the cabin</button><button class="btn" id="mapbtn">Map</button><select class="btn" id="tp" title="Debug: teleport"><option value="">Teleport</option></select></div>
+<div id="coords"></div>
+<div id="ask" hidden><div class="box"><p>Head back to the cabin?</p><button class="btn" id="askyes">Yes</button><button class="btn" id="askno">No</button><small id="askhint">Y / N, or arrows and Enter</small></div></div>
+<div id="map" hidden><div id="sheet"><img id="mapimg" alt="Trail map of the valley around the cabin"></div>
+  <div id="you"><svg width="44" height="44" viewBox="-22 -22 44 44"><circle r="15" fill="rgb(255 255 255 / .35)" stroke="#ff3d1f" stroke-width="3"/><path id="youarrow" d="M0,-20 L9,9 L0,3 L-9,9 Z" fill="#ff3d1f" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+  <button class="btn" id="mapclose">Close</button><p class="help">Drag to move, wheel or pinch to zoom &middot; M or Esc to close</p></div>
+<div id="start">
+  <div>
+    <h1>Out on the snowmobile</h1>
+    <p>A test page with its own save. Take the keys from the card table, ride the snowmobile down to the bridge, get off, take the skates and skate under it. The Teleport menu has &ldquo;Under the bridge&rdquo;, and the menu beside it changes the time of day.</p>
+    <p id="keys">W / up arrow: throttle &nbsp; S / down / space: brake, hold to reverse<br>A D / arrows: steer &nbsp; F: get off and walk (once stopped), back on at the sled &nbsp; R: back on a trail &nbsp; C: camera &nbsp; M: map &nbsp; N: sound &nbsp; Esc: back to the cabin</p>
+    <p>Gamepad: stick to steer, right trigger to go, left trigger to brake, d-pad down to get off or on, Back for the map</p>
+    <p class="go">Click, tap or press a key to start</p>
+    <p><a href="sounds/README.md" target="_blank" rel="noopener">Sound credits</a></p>
+  </div>
+</div>
+<div class="pad" id="steer"><button data-touch="left" aria-label="Steer left">&#9664;</button><button data-touch="right" aria-label="Steer right">&#9654;</button></div>
+<div class="pad" id="pedals"><button data-touch="brake" aria-label="Brake">STOP</button><button data-touch="gas" aria-label="Throttle">GO</button></div>
+<script src="game.js?v=dec4c922"></script>
+<script>{ // the menus: "Under the bridge" first, and nothing that isn't in this release
+  const tp = document.getElementById('tp'); for(const o of [...tp.options]){ if(/skis|snowshoe|link to the hybrid/i.test(o.text)) o.remove(); else if(o.text === 'Skates, under the bridge'){ o.text = 'Under the bridge'; tp.options[0].after(o); } }
+  const q = new URLSearchParams(location.search), s = document.createElement('select'); s.className = 'btn'; s.id = 'todpick'; s.title = 'Time of day'; for(const [v, n] of [['', 'Time: right now'], ['sunrise', 'Sunrise'], ['noon', 'Noon'], ['sunset', 'Sunset'], ['dusk', 'Dusk'], ['night', 'Night'], ['ocday', 'Cloudy day'], ['ocdusk', 'Cloudy dusk'], ['ocnight', 'Cloudy night']]) s.add(new Option(n, v));
+  const top = window.parent, framed = top !== window, page = framed ? new URLSearchParams(top.location.search) : q; s.value = page.get('tod') || ''; for(const ev of ['pointerdown', 'keydown']) s.addEventListener(ev, e => e.stopPropagation());
+  s.addEventListener('change', () => { s.value ? page.set('tod', s.value) : page.delete('tod'); if(framed){ page.set('out', '1'); top.location.replace(top.location.pathname + '?' + page + '#outside'); } else location.search = page; }); tp.after(s); }</script>
+</body>
+</html>
