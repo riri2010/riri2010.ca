@@ -605,8 +605,8 @@ const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 260], rooms = {};
 // picture back means waiting for the chip, every frame. Phones feel that most.
 const layer = (w, h, o = {willReadFrequently:true}) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = 'e2f66561';
-const PAGE = '636f6d07';
+const PICS = '2fad8564';
+const PAGE = 'ef8bf487';
 fetch('version.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : null).then(v => {
   v = v?.trim(); if(!v || v === PAGE) return;
   try { if(sessionStorage.reloadedFor === v) return; sessionStorage.reloadedFor = v; } catch { return; }
@@ -1761,7 +1761,7 @@ const ITEMS = {log:['Firewood', 'It would burn well. The stove is downstairs.', 
 // Winter gear is in one place at a time: out in the valley, in the bag, or in the trunk by the stove (localStorage 'trunk'). The skis are taken and put back at the bus only, so the trunk never holds them: any an old save has there are simply at the bus.
 const GEAR = ['snowshoes', 'skates', 'skis'], KEPT = ['snowshoes', 'skates'];
 // GEAR_OPEN: the gear this site has so far. Any other is refused when the ride offers it. If a save has it already, it stays in the save, unseen and taking no slot, until the list has it.
-const GEAR_OPEN = ['skates'], opened = k => !GEAR.includes(k) || GEAR_OPEN.includes(k), unseen = {bag:[], trunk:[]};
+const GEAR_OPEN = ['skates', 'skis'], opened = k => !GEAR.includes(k) || GEAR_OPEN.includes(k), unseen = {bag:[], trunk:[]};
 let bag = [], trunk = null, saving = true;      // saving: false once the browser refuses to store anything. From then on the lists only live on this page.
 const known = text => { try { const a = JSON.parse(text); return Array.isArray(a) ? [...new Set(a)].filter(k => typeof k === 'string' && Object.hasOwn(ITEMS, k)) : null; } catch { return null; } };
 function fresh(){      // another tab may have moved something since
