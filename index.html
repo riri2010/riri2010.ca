@@ -90,7 +90,7 @@ body.bookopen #back{display:none}
 #window[hidden]{display:none}
 #mapview{position:absolute;inset:6px;z-index:4;display:flex;flex-direction:column;background:#0d0705;border:2px solid;border-color:#9a6740 #2a170b #1a0d06 #855733;border-radius:6px;box-shadow:0 6px 30px rgb(0 0 0/.75);overflow:hidden}
 #mapview[hidden]{display:none}
-#ride{position:fixed;inset:0;z-index:50;background:#000}#ride[hidden]{display:none}#ride iframe{display:block;width:100%;height:100%;border:0}
+#ride{position:fixed;inset:0;z-index:50;background:#000}#ride[hidden]{display:none}#ride.inside{visibility:hidden}body.holding,body.holding *{cursor:grabbing!important}body.dashslim #back{left:auto;right:calc(var(--side) - 2*var(--px))}#ride iframe{display:block;width:100%;height:100%;border:0}
 #kit{position:absolute;right:18px;bottom:max(18px,8vh);display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px;pointer-events:none}#kit>*{pointer-events:auto}
 #kitbag{width:56px;height:56px;padding:0;display:flex;align-items:center;justify-content:center;background:rgb(14 7 3/.66);touch-action:manipulation}#kitbag img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}#kitbag.worn{outline:2px solid var(--glow);outline-offset:-2px}
 #kitline{position:absolute;right:0;bottom:calc(100% + 8px);margin:0;padding:6px 12px;width:max-content;max-width:min(340px,calc(100vw - 36px));font-size:16px;line-height:1.25;background:rgb(14 7 3/.8);border-radius:4px;pointer-events:none}#kitline[hidden]{display:none}
@@ -237,6 +237,15 @@ const SCENES = {
   shackin: {alt:'Inside the club cabin, one bare plywood room: a counter under a window that looks out to the track, a stopwatch hanging from a beam above it, a bench, a pegboard with rope and a drive belt, and a small stove.', back:['shack','Go outside'], line:"It smells of plywood and two-stroke oil.",
     spots:{stopwatch:['Take the stopwatch',stopwatch], laps:['Lap sheet',null,"Lap times, kept in pencil. One has been crossed out by someone else."], window:['Window',null,"You can see the track from here, so nobody cuts a corner unnoticed."], stove:['Stove',null,"Cold. The chimney cost more than the stove."],
       belt:['Drive belt',null,"A spare drive belt. The day you leave without one is the day you need it."], firstaid:['First aid tin',null,"Bandages and duct tape. Mostly duct tape."]}},
+  // Inside the old bus at the foot of the ski hill, reached from the ride only. Its engine turns the rope tow.
+  bus: {alt:'Inside an old school bus turned warming hut, looking forward: the driver\'s seat and the wheel, a dash with a panel of gauges, a key and a choke knob wired into it, a painted trail board over the windshield, and socks and mitts drying on a line.', left:'busback', right:'busback', back:['busout','Step outside'], line:"It smells of wet wool and woodsmoke.",
+    spots:{panel:['Look at the dash','#busdash'], seat:["Sit in the driver's seat",'#busseat'], board:['Trail board',null,"Every run on the hill, in somebody's careful brush. The bus is the green one at the bottom."]}},
+  busback: {alt:'The back of the bus: a small wood stove burning in the corner with a kettle on it, a workbench, and the open door with the steps, the snow and the rope tow outside.', left:'bus', right:'bus', line:"The stove is going, whether the engine is or not.",
+    spots:{door:['Step outside','#busout'], stove:['Wood stove',null,"Warm enough to dry mitts. The kettle is nearly there."]}},
+  busseat: {alt:"The view from the driver's seat: a big thin steering wheel, the dash with the start panel to the right of it, and snow up over the hood outside.", back:['bus','Get up'], line:"It isn't going anywhere, but it's a good seat.",
+    spots:{panel:['Look at the dash','#busdash']}},
+  busdash: {alt:'The dash of the bus, close up: a battery gauge, a heat gauge and a red lamp over a key on an orange tag and a black choke knob, with the gas pedal below. Hold Space to crank, Up and Down work the choke, G is the gas.', back:['busout','Step outside'], get line(){ return window.BUSD?.line || busHow(); },
+    spots:{key:[() => inBus?.on ? 'Shut it off' : 'Key: hold to crank',() => BUSD.tap('key')], choke:['Choke: drag it out or in',() => BUSD.tap('choke')], pedal:['Gas',() => BUSD.tap('pedal')]}},
   // The fire lookout on Lookout Hill, reached on the snowmobile. Its pictures are in scenes/tower.
   tower: {alt:'A fire lookout on a snowy summit: a glassed-in cab with a railed deck, high up on braced timber legs, with stairs climbing inside them. An orange snowmobile is parked in front.',
     get back(){ return has('keys') ? null : ['outside', 'Walk back to the cabin']; }, line:"The old fire lookout. The stairs start around the side.",
@@ -353,7 +362,7 @@ function mend(room, name){
   room.mended = true; if(room.light) dimAt(room[p[0]], room.light, p[2][0], p[2][1]); room.img.getContext('2d').drawImage(room[p[0]], p[2][0], p[2][1]);
 }
 const OUTSIDE = ['outside', 'mailbox', 'yard', 'yardopen', 'lookout', 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towerout', 'shack'];
-const atShack = name => /^shack(in)?(-|$)/.test(name), away = name => atTower(name) || atShack(name);      // the club's shack; away: anywhere you need the snowmobile for
+const atShack = name => /^shack(in)?(-|$)/.test(name), atBus = name => /^bus/.test(name), away = name => atTower(name) || atShack(name) || atBus(name);      // the club's shack; away: anywhere you need the snowmobile for
 const atTower = name => !!name && name.startsWith('tower');      // its scenes, and the files that go with them
 
 // The trunk: the lid opens and closes in place, and the map can be taken.
@@ -444,7 +453,8 @@ function outThere(key){      // clicked during the ride: gear goes on or comes o
 }
 function fromRide(m, source){
   if(!riding) return false; const first = !told;
-  if(m.snowmobile === 'started'){ told = true; wearing(null); tell(); return true; }
+  if(m.snowmobile === 'started'){ told = true; wearing(null); tell(); post({snowmobile:'inside', bus:true}, source); return true; }
+  if(m.snowmobile === 'bus'){ if(source === $('rideframe').contentWindow) busEnter(m, source); return true; }
   if(m.snowmobile === 'wearing'){ told = true; fresh(); if(first) tell(); wearing(m.name); return true; }
   if(m.snowmobile === 'put'){      // the skis, put back by the bus's door: out of the bag, and not into the trunk
     told = true; fresh(); const ok = m.name === 'skis' && opened('skis') && m.at === 'bus'; if(ok && has('skis')){ bag = bag.filter(k => k !== 'skis'); save('trunk'); showBag(); } post({snowmobile:'put', name:m.name, ok}, source); tell(); return true;
@@ -453,8 +463,39 @@ function fromRide(m, source){
   told = true; fresh(); const mine = has(m.name), ok = GEAR_OPEN.includes(m.name) && !trunk.includes(m.name) && (mine || bag.length < SLOTS);
   if(ok && !mine){ bag.push(m.name); save(); showBag(); } post({snowmobile:'got', name:m.name, ok}, source); if(first || (ok && !mine)) tell(); return true;
 }
+// ---- Inside the bus. The ride waits, dark and still, in its frame; the bus's rooms are shown in its place, and the footer is the page's own again.
+// inBus: how the engine is (on, warm: it has run this visit), while he's inside. busFrom: the place under the ride, which the address goes back to. The address is '#bus...' only in here: one step in the browser's history, so its back button steps out.
+var inBus = null, busFrom = null, homeward = false;
+const busHow = () => inBus?.on ? 'Running fine.' : inBus?.warm ? 'Still warm. It should catch right away.' : 'Cold as iron.';      // what the text box says until the engine has something to add
+const outing = () => riding && !inBus;      // out on the ride itself
+function busKeep(){ try { inBus.on ? sessionStorage.setItem('ride.bus', '1') : sessionStorage.removeItem('ride.bus'); } catch {} for(const k of ['bus', 'busback', 'busseat']) AIR[k] = {'wind-in':.3, stove:.4, ...SOUNDS['bus-idle'] && inBus.on ? {'bus-idle':.4} : {}}; }      // the ride reads this too, should it be put away or the page reloaded meanwhile
+function busEnter(m, source){
+  post({snowmobile:'busin'}, source); if(!riding || inBus) return; inBus = {on:m.on === true, warm:m.warm === true || m.on === true}; busFrom = here; homeward = false; busKeep();
+  kit(false); $('tray').prepend($('bag')); showBag(); blackout(); $('ride').classList.add('inside'); $('rideframe').blur(); window.focus();
+  if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .1); came = 'quiet'; sound(pick('step-wood-1', 'step-wood-2', 'step-wood-3'), .45, .15); busGame().then(() => { busKeep(); air(); BUSD.go(); }).catch(() => {}); location.hash = 'bus';
+}
+function busGo(to){ if(!inBus || inBus.leaving) return; if(to === 'busout') busOut(); else if(to !== here) location.replace('#' + to); }
+function busOut(){      // he steps out: dark, the inside away, and the ride has him at the door
+  if(!inBus || inBus.leaving) return; inBus.leaving = true; if(aiming) lookWith(false); if(!$('mapview').hidden) closeMap(); darken(true); hurry(); setTimeout(() => { if(inBus) busEnd(); }, OUT * 1000 + 50);
+}
+function busDown(){ const s = inBus; window.BUSD?.leave(); inBus = null; $('ride').classList.remove('inside'); return s; }
+function busEnd(gone){      // gone: the address has left the bus already
+  const s = busDown(); $('kit').append($('bag')); kit(false); showBag(); if(master) master.gain.setTargetAtTime(0, ears.currentTime, .1); post({snowmobile:'busback', on:s.on, warm:s.warm}); $('rideframe').focus();
+  if(!gone){ came = 'quiet'; history.back(); setTimeout(() => { if(riding && !inBus && atBus(here)){ history.replaceState(null, '', '#' + busFrom); show(); } }, 600); }
+}
+function busAt(hash){      // an address in the bus: only good while he's in there. Reloaded or typed in, it leads to the cabin, and out on the ride to nowhere
+  if(inBus && hash === 'busout'){ history.replaceState(null, '', '#' + here); busOut(); return null; } if(inBus && Object.hasOwn(SCENES, hash)) return hash;
+  const to = !riding ? 'outside' : atBus(here) ? busFrom : here; history.replaceState(null, '', '#' + to); return to;
+}
+let busInfo = null; const busFile = f => again(() => fetch(`scenes/bus/${f}.json?${PICS}`).then(r => { if(!r.ok) throw Error(r.status); return r.json(); }));
+const busData = () => busInfo ??= settled.then(() => Promise.all([busFile('look-' + TOD), busFile('spots')])).then(([look, {at, busdash, ...spots}]) => ({...look, at, moves:busdash, spots:{...spots, busdash:Object.fromEntries(Object.entries(busdash).map(([k, all]) => [k, all[0]]))}})).catch(e => { busInfo = null; throw e; });
+const busGame = () => (window.busScript ??= again(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `scenes/bus/bus.js?${PICS}`; s.onload = ok; s.onerror = () => { s.remove(); no(Error('no bus')); }; document.head.append(s); })).catch(e => { window.busScript = null; throw e; })).then(() => BUSD.ready);
+function busLit(room){ if(!room.on || shown === 'busdash') return; room.dark ??= room.img; room.img = room.dark; if(!inBus?.on) return; if(!room.lamps) busInfo.then(({at}) => { const g = layer(room.dark.width, room.dark.height, {willReadFrequently:true}); g.drawImage(room.dark, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - (1 - at.day) * KEEP[TOD][1]; g.drawImage(room.on, 0, 0); room.lamps = g.canvas; if(onStage?.room === room && inBus?.on){ room.img = room.lamps; lastRoom = null; repaint?.(); } }); else room.img = room.lamps; }      // the bus's own lamps, while its engine runs
+document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#bus"]'); if(a && inBus && !e.defaultPrevented && !e.button && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)){ e.preventDefault(); busGo(a.hash.slice(1)); } });
+$('name').addEventListener('click', () => { if(inBus) homeward = true; }, true);      // the sign means the cabin, from in here too
+
 function park(silent, side){
-  if(!riding) return; riding = false; kit(false); $('tray').prepend($('bag')); told = false; wearing(null); stir(); $('ride').hidden = true; $('rideframe').src = 'about:blank';
+  if(!riding) return; if(inBus) busDown(); riding = false; kit(false); $('tray').prepend($('bag')); told = false; wearing(null); stir(); $('ride').hidden = true; $('rideframe').src = 'about:blank';
   if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .1);
   if(silent) return;      // you come back to the side of the cabin you rode up to
   if(away(here)) blackout();
@@ -592,7 +633,7 @@ function openDoor(to){
 }
 addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
 document.addEventListener('visibilitychange', () => { if(ears) document.hidden ? ears.suspend() : quiet || ears.resume(); });
-addEventListener('click', e => { const b = e.target.closest('button'); if(b && b.id !== 'sound' && !('quiet' in b.dataset) && !['binoculars', 'fire', 'lid', 'trunk', 'map', 'keys', 'tarp'].includes(b.dataset.spot)) sound('click', .5); }, true);
+addEventListener('click', e => { const b = e.target.closest('button'); if(b && b.id !== 'sound' && !('quiet' in b.dataset) && !['binoculars', 'fire', 'lid', 'trunk', 'map', 'keys', 'tarp', 'key', 'choke', 'pedal'].includes(b.dataset.spot)) sound('click', .5); }, true);
 // ---- Picture ----------------------------------------------------------------------------------
 // Each room is a full-colour 640x350 picture. One picture pixel is always a whole number of screen dots, so every
 // pixel is the same size in any window. Bigger windows show more of the picture; at least LEAST always shows.
@@ -605,8 +646,8 @@ const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 260], rooms = {};
 // picture back means waiting for the chip, every frame. Phones feel that most.
 const layer = (w, h, o = {willReadFrequently:true}) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = '2fad8564';
-const PAGE = 'ef8bf487';
+const PICS = '7b204c69';
+const PAGE = '63c91097';
 fetch('version.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : null).then(v => {
   v = v?.trim(); if(!v || v === PAGE) return;
   try { if(sessionStorage.reloadedFor === v) return; sessionStorage.reloadedFor = v; } catch { return; }
@@ -663,7 +704,7 @@ function dimAt(c, L, x, y, sx = 0, sy = 0, w = c.width, ht = c.height){
 let xmasData = null;
 const xmasFile = f => again(() => fetch(`scenes/xmas/${f}.json?${PICS}`).then(r => { if(!r.ok) throw Error(r.status); return r.json(); })), xmasInfo = () => xmasData ??= xmasFile('spots').catch(e => { xmasData = null; throw e; });
 async function withTree(all, f){ try { const more = f === 'spots' ? (await xmasInfo()).spots : await xmasFile(f); for(const [n, v] of Object.entries(more)){ all[n] = f === 'spots' ? {...all[n], ...v} : v; if(v.tree) delete all[n].frontleft; } } catch {} return all; }
-if(XMAS){ LIGHT.add('xmastree'); AIR.xmastree = AIR.door; }
+for(const n of ['bus', 'busback', 'busseat', 'busdash']) LIGHT.add(n); if(XMAS){ LIGHT.add('xmastree'); AIR.xmastree = AIR.door; }
 const xmasGame = () => (window.xmasScript ??= again(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `scenes/xmas/tree.js?${PICS}`; s.onload = ok; s.onerror = () => { s.remove(); no(Error('no tree')); }; document.head.append(s); })).catch(e => { window.xmasScript = null; throw e; })).then(() => XT.ready);
 // The tree in a room, over the room's own picture: only the part that changes, with soft edges. With decorations on it from before, the game's own drawing of them is fetched too.
 async function festive(room, name){
@@ -690,16 +731,17 @@ function trim(){
 function fit(){
   trim(); tuck();
   const d = devicePixelRatio, box = $('stage').getBoundingClientRect(), sx = Math.round(box.left * d), sy = Math.round(box.top * d), W = Math.round(box.right * d) - sx, H = Math.round(box.bottom * d) - sy;
-  const most = Math.max(1, Math.floor(Math.min(W / LEAST[0], H / LEAST[1]))), n = shown === 'xmastree' ? Math.min(most, Math.max(1, Math.ceil(Math.max(W / FULL[0], H / FULL[1]) - .02))) : most, w = Math.max(1, Math.min(FULL[0], Math.ceil(W / n))), h = Math.max(1, Math.min(FULL[1], Math.ceil(H / n)));
+  const most = Math.max(1, Math.floor(Math.min(W / (shown === 'busdash' ? 256 : LEAST[0]), H / (shown === 'busdash' ? 296 : LEAST[1])))), n = shown === 'xmastree' ? Math.min(most, Math.max(1, Math.ceil(Math.max(W / FULL[0], H / FULL[1]) - .02))) : most, w = Math.max(1, Math.min(FULL[0], Math.ceil(W / n))), h = Math.max(1, Math.min(FULL[1], Math.ceil(H / n)));
   const px = n / d, ox = Math.floor((W - w * n) / 2), oy = Math.floor((H - h * n) / 2), view = $('view').style;
   view.left = (sx + ox) / d - box.left + 'px'; view.top = (sy + oy) / d - box.top + 'px'; view.width = w * px + 'px'; view.height = h * px + 'px';
   // arrows sit on the same grid as the picture; on phones, where those pixels are tiny, they are drawn twice as big
   const a = px < 1.6 ? 2 : 1, at = v => Math.round(v / n) * px, vis = Math.min(h * n, H), top = Math.max(0, -oy), side = Math.max(0, -ox);
   view.setProperty('--px', a * px + 'px'); view.setProperty('--mid', at(top + vis / 2) + 'px'); view.setProperty('--side', Math.ceil(side / n) * px + 'px'); view.setProperty('--low', Math.ceil(Math.max(0, h * n + oy - H) / n) * px + 'px');
   DOT = px;
-  const rows = shown === 'xmastree' ? Math.min(FULL[1] - h >> 1, 8) : FULL[1] - h >> 1;      // the top of the tree matters more than the floor under it
+  const rows = shown === 'xmastree' ? Math.min(FULL[1] - h >> 1, 8) : shown === 'busdash' ? Math.round((FULL[1] - h) * .7) : FULL[1] - h >> 1;      // the top of the tree matters more than the floor under it
   // On a narrow screen at Christmas the two rooms with the tree are seen a little to its side, and their arrows sit down on the floor, so the whole tree is clear.
-  const mid = FULL[0] - w >> 1, cols = !XMAS || w > 400 ? mid : shown === 'door' ? Math.max(mid, Math.min(541 - w, 222)) : shown === 'desk' ? Math.min(mid, 84) : mid; if(cols !== mid) view.setProperty('--mid', (Math.min(shown === 'door' ? 308 : 333, rows + h - 17) - rows) * px + 'px');
+  const mid = FULL[0] - w >> 1, cols = shown === 'busdash' && w < 520 ? Math.max(0, Math.min(FULL[0] - w, 334 - (w >> 1))) : !XMAS || w > 400 ? mid : shown === 'door' ? Math.max(mid, Math.min(541 - w, 222)) : shown === 'desk' ? Math.min(mid, 84) : mid; if(cols !== mid && shown !== 'busdash') view.setProperty('--mid', (Math.min(shown === 'door' ? 308 : 333, rows + h - 17) - rows) * px + 'px');
+  document.body.classList.toggle('dashslim', shown === 'busdash' && w < 480);      // the way out beside the gas pedal, not on it
   if(w === PW && h === PH && rows === Y0 && cols === X0) return;
   PW = w; PH = h; X0 = cols; Y0 = rows; LEFT = 120 - X0; TOP = 50 - Y0; lastRoom = null;
   for(const g of [mix, screen2d, ...chip ? [chip] : []]){ g.canvas.width = w; g.canvas.height = h; }
@@ -768,7 +810,7 @@ function table(base64){
 // A room with a fire has its lighting baked three ways: burning low, leaning left and leaning right. The mask says what stands in front of the flames.
 const FIRES = {hearth: {box: [170, 174, 60, 50], sheets: [[200, 208.9, 88], [200, 211.4, 90], [200, 216.2, 94]], sparks: [178, 180, 44, 36], count: 7, fps: 15}, fireside: {box: [48, 20, 304, 206], sheets: [[200, 180.7, 341], [200, 187.7, 366], [200, 203.4, 422]], sparks: [51, 22, 298, 198], count: 26, fps: 20}};
 const WINDOWS = ['backleft', 'backright', 'frontleft', 'frontright', 'lakeview'];
-const PARTS = {shack:['mask'], shackin:['mask', 'ns'], tower:['mask','lamp'], towerfoot:['mask'], towerdoor:['mask','lamp'], towercorner:['mask','lamp'], towercab:['mask','lamp'], towerstove:['mask','lamp'], towerdesk:['mask','lamp'], towerout:['mask','lamp'], landing:['nh'], cards:['nk'], trunkopen:['nm', 'gear'], outside:['door', 'sway'], door:['door', 'nk'], mailbox:['sway'], yard:['sway'], yardopen:['sway'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
+const PARTS = {bus:['mask', 'on'], busback:['mask', 'on'], busseat:['mask', 'on'], busdash:['on'], shack:['mask'], shackin:['mask', 'ns'], tower:['mask','lamp'], towerfoot:['mask'], towerdoor:['mask','lamp'], towercorner:['mask','lamp'], towercab:['mask','lamp'], towerstove:['mask','lamp'], towerdesk:['mask','lamp'], towerout:['mask','lamp'], landing:['nh'], cards:['nk'], trunkopen:['nm', 'gear'], outside:['door', 'sway'], door:['door', 'nk'], mailbox:['sway'], yard:['sway'], yardopen:['sway'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
 // Footprints: every few trips between the cabin and the snow, the path gets more worn. -2 and -3 are the same view with more prints.
 const TRACKS = ['outside', 'frontleft', 'frontright']; let trips = 0;
 try { trips = +sessionStorage.trips || 0; } catch {}
@@ -778,7 +820,7 @@ const worn = () => trips >= 8 ? 3 : trips >= 3 ? 2 : 1;
 const YTRAIL = {"outside":[323,221,77,25]}; let yardTrips = 0;
 try { yardTrips = +sessionStorage.yardTrips || 0; } catch {}
 const trodden = () => yardTrips >= 8 ? 3 : yardTrips >= 3 ? 2 : yardTrips >= 1 ? 1 : 0;
-const load = (file, warm) => again(async () => { const img = new Image(); await settled; img.src = file.includes('/') ? file : file.startsWith('xmas') ? `scenes/xmas/${file.slice(4)}.webp?${PICS}` : atShack(file) ? `scenes/shack/${/-(mask|sky)$/.test(file) ? '' : TOD + '/'}${file}.webp?${PICS}` : atTower(file) ? `scenes/tower/${file.includes('-') ? '' : TOD + '/'}${file}.webp?${PICS}` : TOD !== 'noon' && TODFILES.has(file) ? `scenes/tod/${TOD}/${file}.webp?${PICS}` : `scenes/${file}.webp?${PICS}`; if(warm){ await new Promise((ok, no) => { img.onload = ok; img.onerror = no; }); return; } await img.decode(); return img; });   // warm: only get it into the browser's cache
+const load = (file, warm) => again(async () => { const img = new Image(); await settled; img.src = file.includes('/') ? file : atBus(file) ? `scenes/bus/${file}.webp?${PICS}` : file.startsWith('xmas') ? `scenes/xmas/${file.slice(4)}.webp?${PICS}` : atShack(file) ? `scenes/shack/${/-(mask|sky)$/.test(file) ? '' : TOD + '/'}${file}.webp?${PICS}` : atTower(file) ? `scenes/tower/${file.includes('-') ? '' : TOD + '/'}${file}.webp?${PICS}` : TOD !== 'noon' && TODFILES.has(file) ? `scenes/tod/${TOD}/${file}.webp?${PICS}` : `scenes/${file}.webp?${PICS}`; if(warm){ await new Promise((ok, no) => { img.onload = ok; img.onerror = no; }); return; } await img.decode(); return img; });   // warm: only get it into the browser's cache
 const flat = img => { const g = layer(img.width, img.height, {willReadFrequently:true}); g.drawImage(img, 0, 0); return g.canvas; };   // decoded once, so every drawing of it is identical
 // The lookout's colours, lamp curve and click shapes, asked for the first time one of its scenes is.
 let towerInfo = null;
@@ -790,10 +832,10 @@ function picture(name){
   name = SCENES[name]?.book ? 'book' : name;   // every book opens on the same desk
   const file = TRACKS.includes(name) && worn() > 1 ? `${name}-${worn()}` : name, lvl = YTRAIL[name] ? trodden() : 0, key = lvl ? `${file}+yt${lvl}` : file;
   return rooms[key] ??= (async () => {
-    const parts = PARTS[name] ?? [], [pals, all, img, yt, ...more] = await Promise.all([atTower(name) ? towerData().then(t => t.palettes) : atShack(name) ? shackData().then(t => t.palettes) : palettes, atTower(name) ? towerData().then(t => t.spots) : atShack(name) ? shackData().then(t => t.spots) : shapes, load(file), lvl ? load(`${name}-yt`) : null, ...parts.map(p => load(`${name}-${p}`))]);
+    const parts = PARTS[name] ?? [], [pals, all, img, yt, ...more] = await Promise.all([atTower(name) ? towerData().then(t => t.palettes) : atShack(name) ? shackData().then(t => t.palettes) : atBus(name) ? busData().then(t => t.palettes) : palettes, atTower(name) ? towerData().then(t => t.spots) : atShack(name) ? shackData().then(t => t.spots) : atBus(name) ? busData().then(t => t.spots) : shapes, load(file), lvl ? load(`${name}-yt`) : null, ...parts.map(p => load(`${name}-${p}`))]);
     const room = {file, img:flat(img), pal:pals[name], spots:Object.fromEntries(Object.entries(all[name] ?? {}).map(([k, v]) => [k, outline(v)]))};
     parts.forEach((p, i) => { room[p] = flat(more[i]); });
-    if(room.lamp) room.curve = (await towerData()).curve;
+    if(room.lamp) room.curve = (await towerData()).curve; if(name === 'busdash') await busGame();
     if(away(name) && SKIES[name]) load(name + '-sky', true).catch(() => {});
     if(name === 'lookout' && lampOn && FARLAMP?.looks.includes(TOD)) room.img.getContext('2d').drawImage(await load('towerfar'), ...FARLAMP.at);
     if(lvl){ const [x, y, w, ht] = YTRAIL[name]; room.img.getContext('2d').drawImage(yt, 0, (lvl - 1) * ht, w, ht, x, y, w, ht); }
@@ -802,6 +844,7 @@ function picture(name){
       for(const k of ['img', 'left', 'right']) if(room[k]) dimAt(room[k], L, 0, 0);
       if(room.nb) for(let i = 0; i < 3; i++) dimAt(room.nb, L, NB[0], NB[1], 0, i * NB[3], NB[2], NB[3]);
     }
+    if(atBus(name) && name !== 'busdash' && (TOD === 'sunrise' || TOD === 'sunset')) room.img.getContext('2d').drawImage(await load(`${name}-${TOD}`), 0, 0);      // low sun on the snow outside
     layGear(room, name); if(XMAS) await festive(room, name); if(name === 'books') await shelve(room);
     return room;
   })().catch(e => { delete rooms[key]; throw e; });
@@ -826,7 +869,7 @@ function doorway(g, name, room){
 }
 // Effects that stay in one corner of the picture say so here (x, y, width, height), and only that corner is drawn again. null: only snow and sway,
 // which need no drawing. A room that isn't listed is drawn whole.
-const WHOLE = [0, 0, ...FULL], CORNERS = {outside:[245, 36, 145, 168], yard:[308, 130, 120, 29], yardopen:[308, 130, 120, 29], loft:[324, 183, 50, 50], mailbox:null, ...Object.fromEntries([...WINDOWS, 'shack', 'shackin', 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towercab', 'towerstove', 'towerdesk', 'towerout'].map(n => [n, null]))};      // the lookout's get one while its lamp is on
+const WHOLE = [0, 0, ...FULL], CORNERS = {outside:[245, 36, 145, 168], yard:[308, 130, 120, 29], yardopen:[308, 130, 120, 29], loft:[324, 183, 50, 50], mailbox:null, ...Object.fromEntries([...WINDOWS, 'bus', 'busback', 'busseat', 'shack', 'shackin', 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towercab', 'towerstove', 'towerdesk', 'towerout'].map(n => [n, null]))};      // the lookout's get one while its lamp is on
 const skyRows = name => { const rows = SKIES[name](null, 0, true), c = CORNERS[name]; return rows ? [0, 0, FULL[0], c ? Math.max(rows, c[1] + c[3]) : rows] : WHOLE; };
 const cornerOf = name => !swinging(name) && away(name) && SKIES[name] ? skyRows(name) : swinging(name) || !(name in CORNERS) || (typeof SKIES !== 'undefined' && SKIES[name]) ? WHOLE : CORNERS[name];
 let snowing = null;      // what snow() dueSoon for this time
@@ -1193,6 +1236,7 @@ settled.then(() => {
   SKIES = skies(); for(const [n, draw] of Object.entries(SKIES)){ const before = EFFECTS[n]; EFFECTS[n] = (g, t, room) => { draw(g, t); before?.(g, t, room); }; }
   if(SMOKE[TOD]){ const c = puff.getContext ? puff : puff.canvas, g = c.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = SMOKE[TOD]; g.fillRect(0, 0, c.width, c.height); }
 });
+EFFECTS.busdash = (g, t, room) => window.BUSD?.draw(g, room);      // needles, key, choke, smoke: scenes/bus/bus.js
 EFFECTS.hearth = (g, t, room) => {
   g.save(); fire(g, t, room, 'hearth'); g.restore();
   glow(g, 141, 101.4, 15, .08 + .26 * flicker(t, 11));   // lantern
@@ -1205,7 +1249,7 @@ for(const n of WINDOWS) EFFECTS[n] = (g, t, room) => snow(g, t, [[420, 1, 8, 2, 
 // The lookout: snow outside, more sideways up on the deck, and behind the windows inside. Far flakes keep behind whatever is close by (<view>-mask).
 const UPHILL = [[200, 1, 9, 1.5, .55, 1], [150, 1, 15, 3, .85, 1], [60, 1.5, 24, 5, .85], [16, 2, 34, 8, .8]], ALOFT = [[220, 1, 9, 4, .55, 1], [150, 1, 15, 7, .85, 1], [60, 1.5, 24, 11, .85, 1], [10, 2, 34, 16, .8]], PANES = [[420, 1, 8, 2, .6, 1], [260, 1, 15, 4, .85, 1], [60, 2, 27, 7, .8, 1]];
 const ALL = new Path2D('M-140 -60H540V310H-140Z');
-for(const [n, kinds] of Object.entries({tower:UPHILL, towerfoot:UPHILL, towerdoor:ALOFT, towercorner:ALOFT, towerout:ALOFT, shack:UPHILL, shackin:PANES, towercab:PANES, towerstove:PANES, towerdesk:PANES})) EFFECTS[n] = (g, t, room) => {
+for(const [n, kinds] of Object.entries({tower:UPHILL, towerfoot:UPHILL, towerdoor:ALOFT, towercorner:ALOFT, towerout:ALOFT, shack:UPHILL, shackin:PANES, bus:PANES, busback:PANES, busseat:PANES, towercab:PANES, towerstove:PANES, towerdesk:PANES})) EFFECTS[n] = (g, t, room) => {
   if(lampOn && room.flicker){ g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 * flicker(t * .8, 21); g.drawImage(room.flicker, LAMPAT[n][0] - 120, LAMPAT[n][1] - 50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
   snow(g, t, kinds, room.mask ?? ALL);
 };
@@ -1245,8 +1289,8 @@ EFFECTS.loft = (g, t) => glow(g, 228.6, 157.8, 22, .05 + .24 * flicker(t, 14));
 let timer = 0, repaint, costs = [], cost = 0, due = 0;   // costs: ms for recent drawings; the odd hiccup doesn't count
 let onStage = null;      // the room on screen: {room, name}
 const clock = () => still.matches && shown !== 'bed' ? 100 : secs();   // with reduced motion, time stands still
-const resting = () => document.hidden || riding || playing || !$('mapview').hidden;      // nobody can see the picture, so it stands still
-const moving = () => onStage && !(nightfall && gloom() === 1) && (fading() || swinging(shown) || (shown === 'bed' ? tv.on || secs() - tv.since < 1 : shown === 'xmastree' ? XT.busy() : EFFECTS[shown] && !still.matches));
+const resting = () => document.hidden || outing() || playing || !$('mapview').hidden;      // nobody can see the picture, so it stands still
+const moving = () => onStage && !(nightfall && gloom() === 1) && (fading() || swinging(shown) || (shown === 'bed' ? tv.on || secs() - tv.since < 1 : shown === 'xmastree' ? XT.busy() : shown === 'busdash' ? false : EFFECTS[shown] && !still.matches));
 function frame(){ const t0 = performance.now(); draw(onStage.room, onStage.name, clock()); const ms = performance.now() - t0; meter?.(ms); return ms; }
 function beat(){
   timer = 0; if(resting() || !onStage) return;
@@ -1270,9 +1314,9 @@ async function paint(name){
   if(now === s && nightfall && gloom() < 1) await new Promise(r => setTimeout(r, (1 - gloom()) * OUT * 1000));
   if(now !== s) return;
   const arrived = shown !== name; if(arrived && swing.room === name && swing.dir < 0 && secs() - from > OUT + .1) swing.at = secs();      // it was slow to load: the door still closes behind you
-  shown = name; pocket(room); mend(room, name); lampLight(room, name); if(XMAS && name !== 'xmastree') window.XT?.trim(room, name); rooms.now = room; onStage = {room, name}; lastRoom = null; costs = []; fit(); leaf(); if(XMAS && arrived) window.XT?.[name === 'xmastree' ? 'enter' : 'leave'](); $('book').style.visibility = $('note').style.visibility = ''; if(nightfall) darken(false); if(SCENES[name].book) window.Book?.arrive();
+  shown = name; pocket(room); mend(room, name); lampLight(room, name); busLit(room); if(XMAS && name !== 'xmastree') window.XT?.trim(room, name); rooms.now = room; onStage = {room, name}; lastRoom = null; costs = []; fit(); leaf(); if(XMAS && arrived) window.XT?.[name === 'xmastree' ? 'enter' : 'leave'](); $('book').style.visibility = $('note').style.visibility = ''; if(arrived) window.BUSD?.[name === 'busdash' ? 'enter' : 'leave'](); if(nightfall) darken(false); if(SCENES[name].book) window.Book?.arrive();
   repaint = () => { stale = true; ask(); };
-  frame(); $('pic').dataset.room = name; steady(arrived); hurry(); $('view').style.touchAction = GLASS[name] ? 'pinch-zoom' : ''; glaze(name);      // a finger on the glass draws, it doesn't scroll
+  frame(); $('pic').dataset.room = name; steady(arrived); hurry(); $('view').style.touchAction = GLASS[name] ? 'pinch-zoom' : name === 'busdash' ? 'none' : ''; glaze(name);      // a finger on the glass draws, it doesn't scroll
   if(arrived && document.readyState === 'complete') setTimeout(ready, 450);
 }
 // ?perf=1 : a small readout, for trying the page on a real phone
@@ -1619,7 +1663,7 @@ function makeChip(){
         place(fall); q.uniform2f(fall.E, LEFT, TOP); q.uniform1f(fall.T, t % 4096); q.uniform3fv(fall.F, FLAKE.map(v => v / 255)); q.enable(q.BLEND); q.drawArrays(q.POINTS, 0, set.length / 12); q.disable(q.BLEND);
       }
     }
-    const marks = L ? lit(room) : [], key = name + marks.map(([k]) => k + (k === pointed || k === focused ? '!' : '')).join();
+    const marks = L ? lit(room) : [], key = name + marks.map(([k, s]) => k + (s.n ?? '') + (k === pointed || k === focused ? '!' : '')).join();
     if(key !== marked){ marked = key; const m = new Uint8Array(FULL[0] * FULL[1]); for(const [k, s] of marks){ const a = k === pointed || k === focused ? .26 : .2; for(const p of s.fill) m[p] = Math.round(255 - (255 - m[p]) * (1 - a)); } fill(3, ...FULL, m, q.LUMINANCE); }
     q.bindFramebuffer(q.FRAMEBUFFER, null); place(dither); q.uniform1f(dither.L, L); triangle();
     if(slow && ++count > 4 && count < 10){ const t0 = performance.now(); q.readPixels(0, 0, 1, 1, q.RGBA, q.UNSIGNED_BYTE, new Uint8Array(4)); slow.push(performance.now() - t0); if(count === 9 && HOW !== 'gl' && slow.sort((a, b) => a - b)[2] > 20){ chipTries = 9; why = 'chip too slow: ' + Math.round(slow[2]) + ' ms'; setTimeout(noChip); } }      // is the chip really quick? five frames tell
@@ -1787,8 +1831,8 @@ function showBag(){
     const li = document.createElement('li'), key = bag[i];
     if(!key){ li.setAttribute('aria-label', 'Empty'); li.onpointerenter = e => { if(e.pointerType === 'mouse') say(bag.length ? 'An empty slot in your inventory.' : 'Your inventory is empty.'); }; li.onpointerleave = e => { if(e.pointerType === 'mouse') say(idle()); }; return li; }
     const [name, words, use] = ITEMS[key], b = document.createElement('button'), img = new Image();
-    img.src = `items/${key}.webp`; img.alt = name; b.type = 'button'; if(key === 'binoculars') b.setAttribute('aria-pressed', aiming); if(riding && GEAR.includes(key)) b.setAttribute('aria-pressed', onFeet === key); b.append(img); b.onclick = () => riding ? outThere(key) : use?.() || say(words);
-    b.onpointerenter = e => { if(e.pointerType === 'mouse') riding ? kitSay(name) : say(aiming && key === 'binoculars' ? idle() : name); }; b.onpointerleave = e => { if(e.pointerType === 'mouse' && !riding) say(idle()); }; li.append(b); return li;
+    img.src = `items/${key}.webp`; img.alt = name; b.type = 'button'; if(key === 'binoculars') b.setAttribute('aria-pressed', aiming); if(outing() && GEAR.includes(key)) b.setAttribute('aria-pressed', onFeet === key); b.append(img); b.onclick = () => outing() ? outThere(key) : use?.() || say(words);
+    b.onpointerenter = e => { if(e.pointerType === 'mouse') outing() ? kitSay(name) : say(aiming && key === 'binoculars' ? idle() : name); }; b.onpointerleave = e => { if(e.pointerType === 'mouse' && !outing()) say(idle()); }; li.append(b); return li;
   }));
 }
 
@@ -1806,7 +1850,7 @@ const idle = () => aiming ? 'Use the binoculars on what?' : playing ? `${PROGRAM
 const labelOf = k => { if(aiming) return AIMS[here + '.' + k] ?? 'Use the binoculars on this'; const l = now.spots[k][0]; return typeof l === 'function' ? l() : l; };
 const relabel = () => { for(const el of $('map').children) el.setAttribute('aria-label', labelOf(el.dataset.spot)); };
 function show(){
-  const hash = location.hash.slice(1), id = MOVED[hash] ?? hash; if(/^post-[a-z0-9][a-z0-9-]*$/.test(hash)) addPost(hash.slice(5));
+  let hash = location.hash.slice(1); if(atBus(hash) && (hash = busAt(hash)) === null) return; const id = MOVED[hash] ?? hash; if(/^post-[a-z0-9][a-z0-9-]*$/.test(hash)) addPost(hash.slice(5));
   const name = Object.hasOwn(SCENES, id) ? id : 'outside', s = SCENES[name], from = here;
   if(from && from !== name){
     if((WINDOWS.includes(name) || name === 'xmastree') && Object.values(now.spots).some(x => x[1] === '#'+name)) s.back[0] = from;   // step back to where you were
@@ -1825,14 +1869,14 @@ function show(){
     else sound(OUT.includes(name) ? pick('step-snow-1', 'step-snow-2', 'step-snow-3') : pick('step-wood-1', 'step-wood-2', 'step-wood-3'), .45);
     if(hint && !OUT.includes(name) && !away(name)){ hint = null; try { localStorage.inside = 1; } catch {} }
   }
-  came = null; if(!$('mapview').hidden){ $('mapview').hidden = true; stir(); } if(from !== name) park(true);      // the ride ends only if you go somewhere else
+  came = null; if(!$('mapview').hidden){ $('mapview').hidden = true; stir(); } if(inBus && !atBus(name) && name === busFrom && !homeward) busEnd(true); if(from !== name && !(riding && (atBus(name) || (atBus(from) && name === busFrom && !homeward)))) park(true); homeward = false;      // the ride ends only if you go somewhere else, and the bus isn't
   if(from && from !== name && !inPlace(from, name)){ $('spots').setAttribute('aria-pressed', false); if(s.book) $('book').style.visibility = 'hidden'; if(s.list) $('note').style.visibility = 'hidden'; }      // a book's words wait for its picture
   now = s; here = name; pointed = focused = null; air();
   if(s.book) openBook(s.book); else window.Book?.shut();
   if(s.list) openNote(); else $('note').hidden = true;
   if(video) name === 'bed' && tv.on ? video.play().catch(() => {}) : video.pause();
   paint(name); $('pic').setAttribute('aria-label', s.alt);
-  link($('left'), s.left, 'Turn left'); link($('right'), s.right, 'Turn right'); link($('back'), s.left || s.right ? null : s.back?.[0], s.back?.[1]);   // where you can turn around, there's no need for it
+  link($('left'), s.left, 'Turn left'); link($('right'), s.right, 'Turn right'); link($('back'), (s.left || s.right) && name !== 'bus' ? null : s.back?.[0], s.back?.[1]);   // where you can turn around, there's no need for it
   // Links and buttons for the spots. They are invisible: the highlight is drawn into the picture. The one under the pointer
   // covers the view (.at), so clicks, middle clicks and right clicks all work as they would on any link.
   $('map').replaceChildren(...Object.entries(s.spots).map(([key, [, to, words]]) => {
@@ -1843,7 +1887,7 @@ function show(){
     el.onblur = () => { if(focused === key){ focused = null; repaint?.(); } };
     return el;
   }));
-  (atTower(name) ? towerData().then(t => t.spots) : atShack(name) ? shackData().then(t => t.spots) : shapes).then(all => { for(const el of $('map').children){ const b = all[name]?.[el.dataset.spot]; if(b) for(const [k, i, n] of [['left', 0, 640], ['top', 1, 350], ['width', 2, 640], ['height', 3, 350]]) el.style[k] = b[i] / n * 100 + '%'; } }).catch(() => {});
+  (atTower(name) ? towerData().then(t => t.spots) : atShack(name) ? shackData().then(t => t.spots) : atBus(name) ? busData().then(t => t.spots) : shapes).then(all => { for(const el of $('map').children){ const b = all[name]?.[el.dataset.spot]; if(b) for(const [k, i, n] of [['left', 0, 640], ['top', 1, 350], ['width', 2, 640], ['height', 3, 350]]) el.style[k] = b[i] / n * 100 + '%'; } }).catch(() => {});
   say(idle()); steady(from !== name && shown === name);
   if(name === 'guestbook') writeVisits();
 }
@@ -1860,7 +1904,7 @@ const aim = e => {
 };
 // ---- With a mouse, the edges of the picture are the way out of it, and the pointer says so. (Decorating the tree needs the whole picture, so there the arrow stays; so it does while aiming the binoculars.)
 let mouse = matchMedia('(hover:hover) and (pointer:fine)').matches, toward = null, lastAt = null, hinting = 0, learned = 0; try { learned = +localStorage.edges || 0; } catch {}
-const edges = () => mouse && !aiming && here !== 'xmastree';
+const edges = () => mouse && !aiming && here !== 'xmastree' && !document.body.classList.contains('holding');
 const reading = () => !!window.Book?.G && document.body.classList.contains('bookopen') && !!now.book, ways = () => reading() ? {left:$('prev'), right:$('next'), back:$('shut')} : {left:$('left'), right:$('right'), back:$('back')};
 // Which way this point of the screen leads, if any: the bottom first, then the sides. The dark bars beside a narrow picture belong to its edges.
 function wayAt(x, y){
@@ -1932,8 +1976,8 @@ addEventListener('keydown', e => {
   if(e.altKey || e.ctrlKey || e.metaKey) return;
   if(playing){ if(e.key === 'Escape') quit(); return; }
   if(now.book && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return turn(e.key === 'ArrowLeft' ? -1 : 1);
-  const to = {ArrowLeft: now.left, ArrowRight: now.right, ArrowDown: now.back?.[0], Escape: now.back?.[0]}[e.key];
-  if(to) location.hash = to;
+  const to = {ArrowLeft: now.left, ArrowRight: now.right, ArrowDown: now.back?.[0], Escape: inBus ? 'busout' : now.back?.[0]}[e.key];
+  if(to) inBus ? busGo(to) : location.hash = to;
 });
 // The magnifying glass lights up everything that can be clicked. Off to begin with, and off again as soon as you go somewhere else.
 const spotsOn = () => $('spots').getAttribute('aria-pressed') === 'true';
