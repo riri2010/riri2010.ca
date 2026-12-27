@@ -237,6 +237,20 @@ const SCENES = {
   shackin: {alt:'Inside the club cabin, one bare plywood room: a counter under a window that looks out to the track, a stopwatch hanging from a beam above it, a bench, a pegboard with rope and a drive belt, and a small stove.', back:['shack','Go outside'], line:"It smells of plywood and two-stroke oil.",
     spots:{stopwatch:['Take the stopwatch',stopwatch], laps:['Lap sheet',null,"Lap times, kept in pencil. One has been crossed out by someone else."], window:['Window',null,"You can see the track from here, so nobody cuts a corner unnoticed."], stove:['Stove',null,"Cold. The chimney cost more than the stove."],
       belt:['Drive belt',null,"A spare drive belt. The day you leave without one is the day you need it."], firstaid:['First aid tin',null,"Bandages and duct tape. Mostly duct tape."]}},
+  // Dale's old trapline cabin by Cold Creek, reached from the ride only.
+  dale1: {alt:'A tiny log cabin under a thick roof of snow, half hidden between tall spruces.', back:['daleout','Back to the trail'], line:"That must be Dale's old trapline cabin.",
+    spots:{cabin:['Walk up to it','#dale2']}},
+  dale2: {alt:'The front of the cabin: grey logs under a heavy roof of snow, a plank door, a toboggan and some pointed boards leaning on the wall, and a snowed-in sawhorse.', back:['dale1','Step back'], line:"Nobody's been by in years.",
+    spots:{door:['Go inside','#dale3'], toboggan:['Toboggan',null,"Frozen in at the bottom. It's staying."], boards:['Stretching boards',null,"For drying pelts. Out of work, like the rest of the place."], sawhorse:['Sawhorse',null,"All it's holding up now is snow."]}},
+  dale3: {alt:'Inside the cabin, one low log room: a stove made from an oil drum on the left, a bunk of spruce boughs under old newspapers at the back, and a plank table under a small window on the right.', back:['dale2','Step outside'], line:"Colder in here than outside.",
+    spots:{stove:['Look at the stove','#dale5'], shelf:['Look at the shelf','#dale5'], bunk:['Look at the bunk','#dale4'], table:['Look at the table','#dale6'], window:['Look at the window','#dale6']}},
+  dale4: {alt:'The bunk in the corner: poles, spruce boughs and a striped wool blanket. Old newspapers are nailed to the logs above it, and a shelf of tins hangs on the left over some traps.', left:'dale5', right:'dale6', back:['dale3','Step back'], line:"One bunk. He didn't get much company.",
+    spots:{bunk:['Bunk',null,"Spruce boughs and a wool blanket. I've slept on worse."], papers:['Newspapers',null,"Eggs up two cents, it says. Mostly it stops the draft."], shelf:['Shelf',null,"Tins with no labels. Supper must have been a surprise."], traps:['Traps',null,"More rust than trap. That suits me fine."], saw:['Bow saw',null,"It would take all day to cut one log with that."]}},
+  dale5: {get alt(){ return 'The front corner of the cabin: the plank door, a stove made from an oil drum with its pipe going up through the roof, and a shelf of tins with traps hanging under it. ' + (gone('snowshoes') ? 'Two bare nails stick out of the wall by the door.' : 'A pair of old wooden snowshoes hangs on two nails by the door.'); }, left:'dale6', right:'dale4', back:['dale3','Step back'],
+    get line(){ return gone('snowshoes') ? "A cold stove, and two bare nails by the door." : "Those snowshoes by the door still look good."; },
+    spots:{door:['Step outside','#dale2'], snowshoes:['Take the snowshoes',snowshoes], stove:['Stove',null,"It used to be an oil drum. Stone cold."], shelf:['Shelf',null,"Tins with no labels. Supper must have been a surprise."], traps:['Traps',null,"More rust than trap. That suits me fine."], bunk:['Look at the bunk','#dale4'], papers:['Newspapers',null,"Old news. It was never up there for reading, it stops the draft."]}},
+  dale6: {alt:'A plank table under the only window, with a mug, a candle in a can and an old paper on it, and more newspapers on the logs to either side.', left:'dale4', right:'dale5', back:['dale3','Step back'], line:"The only window in the place.",
+    spots:{table:['Table',null,"A mug, a candle stub and something to read. All the comforts."], window:['Window',null,"It lets in more cold than light."], papers:['Newspapers',null,"The hay crop looks good, it says. Glad to hear it."]}},
   // Inside the old bus at the foot of the ski hill, reached from the ride only. Its engine turns the rope tow.
   bus: {alt:'Inside an old school bus turned warming hut, looking forward: the driver\'s seat and the wheel, a dash with a panel of gauges, a key and a choke knob wired into it, a painted trail board over the windshield, and socks and mitts drying on a line.', left:'busback', right:'busback', back:['busout','Step outside'], line:"It smells of wet wool and woodsmoke.",
     spots:{panel:['Look at the dash','#busdash'], seat:["Sit in the driver's seat",'#busseat'], board:['Trail board',null,"Every run on the hill, in somebody's careful brush. The bus is the green one at the bottom."]}},
@@ -356,13 +370,13 @@ function binoculars(){
 }
 
 // Taken things leave their place empty: the patch covers where they were.
-const PATCHES = {shackin:['ns', 'stopwatch', [386,5,34,152]], landing:['nh', 'helmet', [478,211,62,59]], door:['nk', 'keys', [331,169,9,11]], cards:['nk', 'keys', [373,240,39,42]], trunkopen:['nm', 'map', [223,180,67,61]]};   // part, item, x, y, width, height
+const PATCHES = {dale5:['nt', 'snowshoes', [171,72,70,91]], shackin:['ns', 'stopwatch', [386,5,34,152]], landing:['nh', 'helmet', [478,211,62,59]], door:['nk', 'keys', [331,169,9,11]], cards:['nk', 'keys', [373,240,39,42]], trunkopen:['nm', 'map', [223,180,67,61]]};   // part, item, x, y, width, height
 function mend(room, name){
-  const p = PATCHES[name]; if(!p || room.mended || !room[p[0]] || !has(p[1])) return;
+  const p = PATCHES[name]; if(!p || room.mended || !room[p[0]] || !gone(p[1])) return;
   room.mended = true; if(room.light) dimAt(room[p[0]], room.light, p[2][0], p[2][1]); room.img.getContext('2d').drawImage(room[p[0]], p[2][0], p[2][1]);
 }
-const OUTSIDE = ['outside', 'mailbox', 'yard', 'yardopen', 'lookout', 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towerout', 'shack'];
-const atShack = name => /^shack(in)?(-|$)/.test(name), atBus = name => /^bus/.test(name), away = name => atTower(name) || atShack(name) || atBus(name);      // the club's shack; away: anywhere you need the snowmobile for
+const OUTSIDE = ['outside', 'mailbox', 'yard', 'yardopen', 'lookout', 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towerout', 'shack', 'dale1', 'dale2'];
+const atShack = name => /^shack(in)?(-|$)/.test(name), atBus = name => /^bus/.test(name), atDale = name => /^dale/.test(name), visiting = name => atBus(name) || atDale(name), away = name => atTower(name) || atShack(name) || visiting(name);      // visiting: rooms that only open from the ride, while it waits.      // the club's shack; away: anywhere you need the snowmobile for
 const atTower = name => !!name && name.startsWith('tower');      // its scenes, and the files that go with them
 
 // The trunk: the lid opens and closes in place, and the map can be taken.
@@ -405,6 +419,12 @@ function helmet(){
   if(full()) return;   give('helmet'); delete SCENES.landing.spots.helmet; show();
   say("You take the snowmobile helmet. You wouldn't race or jump without it.");
 }
+// Dale's snowshoes, by the door of his cabin. gone: he has it, here or in the trunk at home, so it isn't where it came from.
+const gone = key => has(key) || !!trunk?.includes(key);
+function snowshoes(){
+  if(full("No room for these. There's space in the trunk at home.")) return; if(gone('snowshoes')) return elsewhere();
+  give('snowshoes'); homes(); sound('click', .5); show(); say("Dale won't mind if I borrow these.");
+}
 // The stopwatch in the club's shack. With it in your bag the snowmobile times your laps.
 function stopwatch(){
   if(full()) return;   give('stopwatch'); delete SCENES.shackin.spots.stopwatch; sound('click', .7); show();
@@ -432,10 +452,11 @@ function sled(){
 var riding = false;      // var: the room code can ask before this line has run
 // Every address opened in the ride's frame goes through here, the ride itself and any scene it leads to and back, so they all share one look. TOD and FALL are settled once a visit and never change under an outing.
 const outdoors = url => TOD ? `${url}${url.includes('?') ? '&' : '?'}tod=${TOD}&snow=${+FALL.toFixed(2)}` : url;
+function freshFrame(){ const old = $('rideframe'), f = old.cloneNode(); f.removeAttribute('src'); old.replaceWith(f); return f; }      // each outing in a frame of its own: a used one leaves its addresses in the browser's history
 // at: 'lookout' starts it beside the tower, 'shack' beside the club's shack, or else it starts at the cabin.
 function ride(at){
   if(riding) return; riding = true; say('You turn the key and pull the cord. The old engine catches.');
-  const f = $('rideframe'); f.src = outdoors(`games/snowmobile/index.html?${PICS}${at ? '&at=' + at : ''}${new URLSearchParams(location.search).get('debug') === '1' ? '&debug=1' : ''}`); $('ride').hidden = false; told = false; $('kit').append($('bag')); kit(false); wearing(null);
+  const f = freshFrame(); f.src = outdoors(`games/snowmobile/index.html?${PICS}${at ? '&at=' + at : ''}${new URLSearchParams(location.search).get('debug') === '1' ? '&debug=1' : ''}`); $('ride').hidden = false; told = false; $('kit').append($('bag')); kit(false); wearing(null);
   if(at !== 'shack') setTimeout(() => { if(riding) load('shack', true).catch(() => {}); }, at ? 3e4 : 6e3);      // the shack is only a short ride from the cabin
   if(!at) setTimeout(() => { if(riding) load('tower', true).catch(() => {}); }, 2e4);      // it takes longer than that to get to the tower: have the first picture of it ready
   if(master) master.gain.setTargetAtTime(0, ears.currentTime, .1);
@@ -453,14 +474,15 @@ function outThere(key){      // clicked during the ride: gear goes on or comes o
 }
 function fromRide(m, source){
   if(!riding) return false; const first = !told;
-  if(m.snowmobile === 'started'){ told = true; wearing(null); tell(); post({snowmobile:'inside', bus:true}, source); return true; }
+  if(m.snowmobile === 'started'){ told = true; wearing(null); tell(); post({snowmobile:'inside', bus:true, dale:true}, source); return true; }
+  if(m.snowmobile === 'dale'){ if(source === $('rideframe').contentWindow) daleEnter(source); return true; }
   if(m.snowmobile === 'bus'){ if(source === $('rideframe').contentWindow) busEnter(m, source); return true; }
   if(m.snowmobile === 'wearing'){ told = true; fresh(); if(first) tell(); wearing(m.name); return true; }
   if(m.snowmobile === 'put'){      // the skis, put back by the bus's door: out of the bag, and not into the trunk
     told = true; fresh(); const ok = m.name === 'skis' && opened('skis') && m.at === 'bus'; if(ok && has('skis')){ bag = bag.filter(k => k !== 'skis'); save('trunk'); showBag(); } post({snowmobile:'put', name:m.name, ok}, source); tell(); return true;
   }
   if(m.snowmobile !== 'got') return false;
-  told = true; fresh(); const mine = has(m.name), ok = GEAR_OPEN.includes(m.name) && !trunk.includes(m.name) && (mine || bag.length < SLOTS);
+  told = true; fresh(); const mine = has(m.name), ok = GEAR_OPEN.includes(m.name) && !trunk.includes(m.name) && (mine || (m.name !== 'snowshoes' && bag.length < SLOTS));      // the snowshoes come from Dale's cabin, never from the ride
   if(ok && !mine){ bag.push(m.name); save(); showBag(); } post({snowmobile:'got', name:m.name, ok}, source); if(first || (ok && !mine)) tell(); return true;
 }
 // ---- Inside the bus. The ride waits, dark and still, in its frame; the bus's rooms are shown in its place, and the footer is the page's own again.
@@ -474,28 +496,43 @@ function busEnter(m, source){
   kit(false); $('tray').prepend($('bag')); showBag(); blackout(); $('ride').classList.add('inside'); $('rideframe').blur(); window.focus();
   if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .1); came = 'quiet'; sound(pick('step-wood-1', 'step-wood-2', 'step-wood-3'), .45, .15); busGame().then(() => { busKeep(); air(); BUSD.go(); }).catch(() => {}); location.hash = 'bus';
 }
-function busGo(to){ if(!inBus || inBus.leaving) return; if(to === 'busout') busOut(); else if(to !== here) location.replace('#' + to); }
+// At Dale's cabin: the same, but inBus says {dale:true}. DEEP: how many steps in each view is.
+const DEEP = {dale1:1, dale2:2, dale3:3, dale4:4, dale5:4, dale6:4};
+// Where he is in the browser's history since he walked up (at), and what is at each step (path): each entry carries its own number, so the way out is right however he got to a view, by the back button or an address too.
+function daleStep(view){
+  const s = inBus, n = history.state?.dale; if(n > 0 && n <= s.path.length) s.at = n; else { if(!s.swap && s.path[s.at] !== view) s.at++; s.path.length = s.at; history.replaceState({dale:s.at}, ''); }
+  s.swap = false; s.path[s.at] = view;
+}
+function daleEnter(source){
+  post({snowmobile:'dalein'}, source); if(!riding || inBus) return; inBus = {dale:true, at:0, path:[]}; busFrom = here; homeward = false;
+  kit(false); $('tray').prepend($('bag')); showBag(); blackout(); $('ride').classList.add('inside'); $('rideframe').blur(); window.focus();
+  if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .1); came = 'quiet'; sound(pick('step-snow-1', 'step-snow-2', 'step-snow-3'), .45, .15); location.hash = 'dale1';
+}
+function busGo(to){
+  if(!inBus || inBus.leaving) return; if(to === 'busout' || to === 'daleout') return busOut(); if(to === here) return; if(!inBus.dale) return location.replace('#' + to);
+  if(inBus.step > secs()) return; const d = DEEP[to] - DEEP[here], i = d < 0 ? inBus.path.lastIndexOf(to, inBus.at - 1) : -1; if(i > 0){ inBus.step = secs() + .8; history.go(i - inBus.at); } else if(d > 0) location.hash = to; else { inBus.swap = true; location.replace('#' + to); }
+}
 function busOut(){      // he steps out: dark, the inside away, and the ride has him at the door
   if(!inBus || inBus.leaving) return; inBus.leaving = true; if(aiming) lookWith(false); if(!$('mapview').hidden) closeMap(); darken(true); hurry(); setTimeout(() => { if(inBus) busEnd(); }, OUT * 1000 + 50);
 }
 function busDown(){ const s = inBus; window.BUSD?.leave(); inBus = null; $('ride').classList.remove('inside'); return s; }
 function busEnd(gone){      // gone: the address has left the bus already
-  const s = busDown(); $('kit').append($('bag')); kit(false); showBag(); if(master) master.gain.setTargetAtTime(0, ears.currentTime, .1); post({snowmobile:'busback', on:s.on, warm:s.warm}); $('rideframe').focus();
-  if(!gone){ came = 'quiet'; history.back(); setTimeout(() => { if(riding && !inBus && atBus(here)){ history.replaceState(null, '', '#' + busFrom); show(); } }, 600); }
+  const s = busDown(); $('kit').append($('bag')); kit(false); showBag(); if(master) master.gain.setTargetAtTime(0, ears.currentTime, .1); post(s.dale ? {snowmobile:'daleback'} : {snowmobile:'busback', on:s.on, warm:s.warm}); $('rideframe').focus();
+  if(!gone){ came = 'quiet'; history.go(s.dale ? -s.at : -1); setTimeout(() => { if(riding && !inBus && visiting(here)){ history.replaceState(null, '', '#' + busFrom); show(); } }, 600); }
 }
 function busAt(hash){      // an address in the bus: only good while he's in there. Reloaded or typed in, it leads to the cabin, and out on the ride to nowhere
-  if(inBus && hash === 'busout'){ history.replaceState(null, '', '#' + here); busOut(); return null; } if(inBus && Object.hasOwn(SCENES, hash)) return hash;
-  const to = !riding ? 'outside' : atBus(here) ? busFrom : here; history.replaceState(null, '', '#' + to); return to;
+  if(inBus && (hash === 'busout' || hash === 'daleout')){ history.replaceState(null, '', '#' + here); if(inBus.dale) inBus.at++; busOut(); return null; } if(inBus && Object.hasOwn(SCENES, hash) && atDale(hash) === !!inBus.dale){ inBus.step = 0; if(inBus.dale) daleStep(hash); return hash; }
+  const to = !riding ? 'outside' : visiting(here) ? busFrom : here; history.replaceState(null, '', '#' + to); return to;
 }
 let busInfo = null; const busFile = f => again(() => fetch(`scenes/bus/${f}.json?${PICS}`).then(r => { if(!r.ok) throw Error(r.status); return r.json(); }));
 const busData = () => busInfo ??= settled.then(() => Promise.all([busFile('look-' + TOD), busFile('spots')])).then(([look, {at, busdash, ...spots}]) => ({...look, at, moves:busdash, spots:{...spots, busdash:Object.fromEntries(Object.entries(busdash).map(([k, all]) => [k, all[0]]))}})).catch(e => { busInfo = null; throw e; });
 const busGame = () => (window.busScript ??= again(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `scenes/bus/bus.js?${PICS}`; s.onload = ok; s.onerror = () => { s.remove(); no(Error('no bus')); }; document.head.append(s); })).catch(e => { window.busScript = null; throw e; })).then(() => BUSD.ready);
 function busLit(room){ if(!room.on || shown === 'busdash') return; room.dark ??= room.img; room.img = room.dark; if(!inBus?.on) return; if(!room.lamps) busInfo.then(({at}) => { const g = layer(room.dark.width, room.dark.height, {willReadFrequently:true}); g.drawImage(room.dark, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - (1 - at.day) * KEEP[TOD][1]; g.drawImage(room.on, 0, 0); room.lamps = g.canvas; if(onStage?.room === room && inBus?.on){ room.img = room.lamps; lastRoom = null; repaint?.(); } }); else room.img = room.lamps; }      // the bus's own lamps, while its engine runs
-document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#bus"]'); if(a && inBus && !e.defaultPrevented && !e.button && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)){ e.preventDefault(); busGo(a.hash.slice(1)); } });
+document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#bus"],a[href^="#dale"]'); if(a && inBus && !e.defaultPrevented && !e.button && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)){ e.preventDefault(); busGo(a.hash.slice(1)); } });
 $('name').addEventListener('click', () => { if(inBus) homeward = true; }, true);      // the sign means the cabin, from in here too
 
 function park(silent, side){
-  if(!riding) return; if(inBus) busDown(); riding = false; kit(false); $('tray').prepend($('bag')); told = false; wearing(null); stir(); $('ride').hidden = true; $('rideframe').src = 'about:blank';
+  if(!riding) return; if(inBus) busDown(); riding = false; kit(false); $('tray').prepend($('bag')); told = false; wearing(null); stir(); $('ride').hidden = true; freshFrame().src = 'about:blank';
   if(master) master.gain.setTargetAtTime(quiet ? 0 : 1, ears.currentTime, .1);
   if(silent) return;      // you come back to the side of the cabin you rode up to
   if(away(here)) blackout();
@@ -580,7 +617,7 @@ const AIR = {outside:{wind:.5}, mailbox:{wind:.55}, yard:{wind:.5}, yardopen:{wi
   lounge:{'wind-in':.35, stove:.3}, door:{'wind-in':.4, stove:.22}, desk:{'wind-in':.35, stove:.3}, games:{'wind-in':.35, stove:.28}, experiments:{'wind-in':.35, stove:.28}, cards:{'wind-in':.42, stove:.2}, guestbook:{'wind-in':.42, stove:.2},
   loft:{'wind-in':.5, stove:.1}, bed:{'wind-in':.5, stove:.08}, landing:{'wind-in':.5, stove:.12}, photo:{'wind-in':.45, stove:.1}, photoback:{'wind-in':.45, stove:.1},
   backleft:{'wind-in':.6, stove:.35}, backright:{'wind-in':.6, stove:.35}, frontleft:{'wind-in':.6, stove:.2}, frontright:{'wind-in':.6, stove:.2}, lakeview:{'wind-in':.65, stove:.08},
-  shack:{wind:.45}, shackin:{'wind-in':.4},
+  shack:{wind:.45}, shackin:{'wind-in':.4}, dale1:{wind:.35}, dale2:{wind:.35}, dale3:{'wind-in':.4}, dale4:{'wind-in':.35}, dale5:{'wind-in':.35}, dale6:{'wind-in':.45},
   tower:{wind:.55}, towerfoot:{wind:.5}, towerdoor:{wind:.65}, towercorner:{wind:.75}, towerout:{wind:.7}, towercab:{'wind-in':.5}, towerstove:{'wind-in':.42}, towerdesk:{'wind-in':.55}};
 let ears, master, quiet = false, came = null; const tracks = {}, loops = {};
 try { quiet = localStorage.quiet === '1'; } catch {}
@@ -646,8 +683,8 @@ const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 260], rooms = {};
 // picture back means waiting for the chip, every frame. Phones feel that most.
 const layer = (w, h, o = {willReadFrequently:true}) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = '7b204c69';
-const PAGE = '63c91097';
+const PICS = 'bda3ba69';
+const PAGE = 'efa5903c';
 fetch('version.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : null).then(v => {
   v = v?.trim(); if(!v || v === PAGE) return;
   try { if(sessionStorage.reloadedFor === v) return; sessionStorage.reloadedFor = v; } catch { return; }
@@ -810,7 +847,7 @@ function table(base64){
 // A room with a fire has its lighting baked three ways: burning low, leaning left and leaning right. The mask says what stands in front of the flames.
 const FIRES = {hearth: {box: [170, 174, 60, 50], sheets: [[200, 208.9, 88], [200, 211.4, 90], [200, 216.2, 94]], sparks: [178, 180, 44, 36], count: 7, fps: 15}, fireside: {box: [48, 20, 304, 206], sheets: [[200, 180.7, 341], [200, 187.7, 366], [200, 203.4, 422]], sparks: [51, 22, 298, 198], count: 26, fps: 20}};
 const WINDOWS = ['backleft', 'backright', 'frontleft', 'frontright', 'lakeview'];
-const PARTS = {bus:['mask', 'on'], busback:['mask', 'on'], busseat:['mask', 'on'], busdash:['on'], shack:['mask'], shackin:['mask', 'ns'], tower:['mask','lamp'], towerfoot:['mask'], towerdoor:['mask','lamp'], towercorner:['mask','lamp'], towercab:['mask','lamp'], towerstove:['mask','lamp'], towerdesk:['mask','lamp'], towerout:['mask','lamp'], landing:['nh'], cards:['nk'], trunkopen:['nm', 'gear'], outside:['door', 'sway'], door:['door', 'nk'], mailbox:['sway'], yard:['sway'], yardopen:['sway'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
+const PARTS = {dale1:['mask'], dale2:['mask'], dale3:['mask'], dale6:['mask'], dale5:['nt'], bus:['mask', 'on'], busback:['mask', 'on'], busseat:['mask', 'on'], busdash:['on'], shack:['mask'], shackin:['mask', 'ns'], tower:['mask','lamp'], towerfoot:['mask'], towerdoor:['mask','lamp'], towercorner:['mask','lamp'], towercab:['mask','lamp'], towerstove:['mask','lamp'], towerdesk:['mask','lamp'], towerout:['mask','lamp'], landing:['nh'], cards:['nk'], trunkopen:['nm', 'gear'], outside:['door', 'sway'], door:['door', 'nk'], mailbox:['sway'], yard:['sway'], yardopen:['sway'], hearth:['left', 'right', 'mask', 'nb'], fireside:['left', 'right', 'mask'], ...Object.fromEntries(WINDOWS.map(n => [n, ['mask']]))};
 // Footprints: every few trips between the cabin and the snow, the path gets more worn. -2 and -3 are the same view with more prints.
 const TRACKS = ['outside', 'frontleft', 'frontright']; let trips = 0;
 try { trips = +sessionStorage.trips || 0; } catch {}
@@ -820,7 +857,7 @@ const worn = () => trips >= 8 ? 3 : trips >= 3 ? 2 : 1;
 const YTRAIL = {"outside":[323,221,77,25]}; let yardTrips = 0;
 try { yardTrips = +sessionStorage.yardTrips || 0; } catch {}
 const trodden = () => yardTrips >= 8 ? 3 : yardTrips >= 3 ? 2 : yardTrips >= 1 ? 1 : 0;
-const load = (file, warm) => again(async () => { const img = new Image(); await settled; img.src = file.includes('/') ? file : atBus(file) ? `scenes/bus/${file}.webp?${PICS}` : file.startsWith('xmas') ? `scenes/xmas/${file.slice(4)}.webp?${PICS}` : atShack(file) ? `scenes/shack/${/-(mask|sky)$/.test(file) ? '' : TOD + '/'}${file}.webp?${PICS}` : atTower(file) ? `scenes/tower/${file.includes('-') ? '' : TOD + '/'}${file}.webp?${PICS}` : TOD !== 'noon' && TODFILES.has(file) ? `scenes/tod/${TOD}/${file}.webp?${PICS}` : `scenes/${file}.webp?${PICS}`; if(warm){ await new Promise((ok, no) => { img.onload = ok; img.onerror = no; }); return; } await img.decode(); return img; });   // warm: only get it into the browser's cache
+const load = (file, warm) => again(async () => { const img = new Image(); await settled; img.src = file.includes('/') ? file : atBus(file) ? `scenes/bus/${file}.webp?${PICS}` : atDale(file) ? `scenes/dale/${file.endsWith('-mask') ? '' : daleLook(file) + '/'}${file}.webp?${PICS}` : file.startsWith('xmas') ? `scenes/xmas/${file.slice(4)}.webp?${PICS}` : atShack(file) ? `scenes/shack/${/-(mask|sky)$/.test(file) ? '' : TOD + '/'}${file}.webp?${PICS}` : atTower(file) ? `scenes/tower/${file.includes('-') ? '' : TOD + '/'}${file}.webp?${PICS}` : TOD !== 'noon' && TODFILES.has(file) ? `scenes/tod/${TOD}/${file}.webp?${PICS}` : `scenes/${file}.webp?${PICS}`; if(warm){ await new Promise((ok, no) => { img.onload = ok; img.onerror = no; }); return; } await img.decode(); return img; });   // warm: only get it into the browser's cache
 const flat = img => { const g = layer(img.width, img.height, {willReadFrequently:true}); g.drawImage(img, 0, 0); return g.canvas; };   // decoded once, so every drawing of it is identical
 // The lookout's colours, lamp curve and click shapes, asked for the first time one of its scenes is.
 let towerInfo = null;
@@ -828,11 +865,15 @@ const towerData = () => towerInfo ??= settled.then(() => Promise.all([TOD + '/lo
 // The same for the club's shack.
 let shackInfo = null;
 const shackData = () => shackInfo ??= settled.then(() => Promise.all([TOD + '/look', 'spots'].map(f => again(() => fetch(`scenes/shack/${f}.json?${PICS}`).then(r => { if(!r.ok) throw Error(r.status); return r.json(); }))))).then(([look, spots]) => ({...look, spots})).catch(e => { shackInfo = null; throw e; });
+// And for Dale's cabin. By flashlight the inside looks the same under cloud as under a clear sky: those share their pictures.
+const daleLook = file => /^dale[3-6]/.test(file) ? {ocdusk:'dusk', ocnight:'night'}[TOD] ?? TOD : TOD;
+let daleInfo = null;
+const daleData = () => daleInfo ??= settled.then(() => Promise.all([TOD + '/look', 'spots'].map(f => again(() => fetch(`scenes/dale/${f}.json?${PICS}`).then(r => { if(!r.ok) throw Error(r.status); return r.json(); }))))).then(([look, spots]) => ({...look, spots})).catch(e => { daleInfo = null; throw e; });
 function picture(name){
   name = SCENES[name]?.book ? 'book' : name;   // every book opens on the same desk
   const file = TRACKS.includes(name) && worn() > 1 ? `${name}-${worn()}` : name, lvl = YTRAIL[name] ? trodden() : 0, key = lvl ? `${file}+yt${lvl}` : file;
   return rooms[key] ??= (async () => {
-    const parts = PARTS[name] ?? [], [pals, all, img, yt, ...more] = await Promise.all([atTower(name) ? towerData().then(t => t.palettes) : atShack(name) ? shackData().then(t => t.palettes) : atBus(name) ? busData().then(t => t.palettes) : palettes, atTower(name) ? towerData().then(t => t.spots) : atShack(name) ? shackData().then(t => t.spots) : atBus(name) ? busData().then(t => t.spots) : shapes, load(file), lvl ? load(`${name}-yt`) : null, ...parts.map(p => load(`${name}-${p}`))]);
+    const parts = PARTS[name] ?? [], [pals, all, img, yt, ...more] = await Promise.all([atTower(name) ? towerData().then(t => t.palettes) : atShack(name) ? shackData().then(t => t.palettes) : atBus(name) ? busData().then(t => t.palettes) : atDale(name) ? daleData().then(t => t.palettes) : palettes, atTower(name) ? towerData().then(t => t.spots) : atShack(name) ? shackData().then(t => t.spots) : atBus(name) ? busData().then(t => t.spots) : atDale(name) ? daleData().then(t => t.spots) : shapes, load(file), lvl ? load(`${name}-yt`) : null, ...parts.map(p => load(`${name}-${p}`))]);
     const room = {file, img:flat(img), pal:pals[name], spots:Object.fromEntries(Object.entries(all[name] ?? {}).map(([k, v]) => [k, outline(v)]))};
     parts.forEach((p, i) => { room[p] = flat(more[i]); });
     if(room.lamp) room.curve = (await towerData()).curve; if(name === 'busdash') await busGame();
@@ -869,7 +910,7 @@ function doorway(g, name, room){
 }
 // Effects that stay in one corner of the picture say so here (x, y, width, height), and only that corner is drawn again. null: only snow and sway,
 // which need no drawing. A room that isn't listed is drawn whole.
-const WHOLE = [0, 0, ...FULL], CORNERS = {outside:[245, 36, 145, 168], yard:[308, 130, 120, 29], yardopen:[308, 130, 120, 29], loft:[324, 183, 50, 50], mailbox:null, ...Object.fromEntries([...WINDOWS, 'bus', 'busback', 'busseat', 'shack', 'shackin', 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towercab', 'towerstove', 'towerdesk', 'towerout'].map(n => [n, null]))};      // the lookout's get one while its lamp is on
+const WHOLE = [0, 0, ...FULL], CORNERS = {outside:[245, 36, 145, 168], yard:[308, 130, 120, 29], yardopen:[308, 130, 120, 29], loft:[324, 183, 50, 50], mailbox:null, ...Object.fromEntries([...WINDOWS, 'bus', 'busback', 'busseat', 'dale1', 'dale2', 'dale3', 'dale6', 'shack', 'shackin', 'tower', 'towerfoot', 'towerdoor', 'towercorner', 'towercab', 'towerstove', 'towerdesk', 'towerout'].map(n => [n, null]))};      // the lookout's get one while its lamp is on
 const skyRows = name => { const rows = SKIES[name](null, 0, true), c = CORNERS[name]; return rows ? [0, 0, FULL[0], c ? Math.max(rows, c[1] + c[3]) : rows] : WHOLE; };
 const cornerOf = name => !swinging(name) && away(name) && SKIES[name] ? skyRows(name) : swinging(name) || !(name in CORNERS) || (typeof SKIES !== 'undefined' && SKIES[name]) ? WHOLE : CORNERS[name];
 let snowing = null;      // what snow() dueSoon for this time
@@ -1249,7 +1290,7 @@ for(const n of WINDOWS) EFFECTS[n] = (g, t, room) => snow(g, t, [[420, 1, 8, 2, 
 // The lookout: snow outside, more sideways up on the deck, and behind the windows inside. Far flakes keep behind whatever is close by (<view>-mask).
 const UPHILL = [[200, 1, 9, 1.5, .55, 1], [150, 1, 15, 3, .85, 1], [60, 1.5, 24, 5, .85], [16, 2, 34, 8, .8]], ALOFT = [[220, 1, 9, 4, .55, 1], [150, 1, 15, 7, .85, 1], [60, 1.5, 24, 11, .85, 1], [10, 2, 34, 16, .8]], PANES = [[420, 1, 8, 2, .6, 1], [260, 1, 15, 4, .85, 1], [60, 2, 27, 7, .8, 1]];
 const ALL = new Path2D('M-140 -60H540V310H-140Z');
-for(const [n, kinds] of Object.entries({tower:UPHILL, towerfoot:UPHILL, towerdoor:ALOFT, towercorner:ALOFT, towerout:ALOFT, shack:UPHILL, shackin:PANES, bus:PANES, busback:PANES, busseat:PANES, towercab:PANES, towerstove:PANES, towerdesk:PANES})) EFFECTS[n] = (g, t, room) => {
+for(const [n, kinds] of Object.entries({dale1:UPHILL, dale2:UPHILL, dale3:PANES, dale6:PANES, tower:UPHILL, towerfoot:UPHILL, towerdoor:ALOFT, towercorner:ALOFT, towerout:ALOFT, shack:UPHILL, shackin:PANES, bus:PANES, busback:PANES, busseat:PANES, towercab:PANES, towerstove:PANES, towerdesk:PANES})) EFFECTS[n] = (g, t, room) => {
   if(lampOn && room.flicker){ g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 * flicker(t * .8, 21); g.drawImage(room.flicker, LAMPAT[n][0] - 120, LAMPAT[n][1] - 50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
   snow(g, t, kinds, room.mask ?? ALL);
 };
@@ -1799,13 +1840,13 @@ const ITEMS = {log:['Firewood', 'It would burn well. The stove is downstairs.', 
   keys:['Snowmobile keys', 'A ring of keys on an orange float.', () => (here === 'yardopen' || here === 'tower' || here === 'shack') && (sled(), true)],
   helmet:['Snowmobile helmet', 'Black with an orange stripe. You put it on for racing or stunts; easy riding is fine without it.'],
   stopwatch:['Stopwatch', "It starts at the plank sign and stops when you're back around. Cutting corners doesn't count."],
-  snowshoes:['Snowshoes', "Dale's old wooden pair. The iron teeth underneath hold on ice.", () => stow('snowshoes')],
+  snowshoes:['Snowshoes', "Dale's old wooden pair. They float on deep snow, and the iron teeth hold on ice.", () => stow('snowshoes')],
   skates:['Skates', "An old brown pair. Good on ice, no use on anything else.", () => stow('skates')],
   skis:['Skis', "Old orange skis, with the poles. Going down is easy. Going up takes a while.", () => stow('skis')]}, SLOTS = 8;
 // Winter gear is in one place at a time: out in the valley, in the bag, or in the trunk by the stove (localStorage 'trunk'). The skis are taken and put back at the bus only, so the trunk never holds them: any an old save has there are simply at the bus.
 const GEAR = ['snowshoes', 'skates', 'skis'], KEPT = ['snowshoes', 'skates'];
 // GEAR_OPEN: the gear this site has so far. Any other is refused when the ride offers it. If a save has it already, it stays in the save, unseen and taking no slot, until the list has it.
-const GEAR_OPEN = ['skates', 'skis'], opened = k => !GEAR.includes(k) || GEAR_OPEN.includes(k), unseen = {bag:[], trunk:[]};
+const GEAR_OPEN = ['snowshoes', 'skates', 'skis'], opened = k => !GEAR.includes(k) || GEAR_OPEN.includes(k), unseen = {bag:[], trunk:[]};
 let bag = [], trunk = null, saving = true;      // saving: false once the browser refuses to store anything. From then on the lists only live on this page.
 const known = text => { try { const a = JSON.parse(text); return Array.isArray(a) ? [...new Set(a)].filter(k => typeof k === 'string' && Object.hasOwn(ITEMS, k)) : null; } catch { return null; } };
 function fresh(){      // another tab may have moved something since
@@ -1822,7 +1863,7 @@ function save(first = 'bag'){      // first: the list that got longer, so if sto
   for(const k of old ?? []) if(!opened(k)){ if(!unseen.bag.includes(k)) unseen.bag.push(k); } else if(!bag.includes(k) && !trunk.includes(k)){ if(bag.length < SLOTS) bag.push(k); else if(KEPT.includes(k)) trunk.push(k); }
   save(); if(saving) try { localStorage.removeItem('ride.items'); } catch {} }
 const has = key => bag.includes(key);
-function full(){ fresh(); if(bag.length < SLOTS) return false; say(away(here) ? "No room for it. The trunk at home has some." : "No room for it. Some of your gear could go in the trunk."); return true; }
+function full(words){ fresh(); if(bag.length < SLOTS) return false; say(words ?? (away(here) ? "No room for it. The trunk at home has some." : "No room for it. Some of your gear could go in the trunk.")); return true; }
 function give(key){ fresh(); if(!has(key) && bag.length < SLOTS){ bag.push(key); save(); showBag(); tell(); } if(key === 'log') fetchLog(); }
 function fetchLog(){ if(!logPic){ logPic = {}; load('items/log-big.webp').then(i => { logPic = i; }, () => { logPic = null; }); } }
 function take(key){ fresh(); bag = bag.filter(k => k !== key); save(); showBag(); tell(); }
@@ -1850,7 +1891,7 @@ const idle = () => aiming ? 'Use the binoculars on what?' : playing ? `${PROGRAM
 const labelOf = k => { if(aiming) return AIMS[here + '.' + k] ?? 'Use the binoculars on this'; const l = now.spots[k][0]; return typeof l === 'function' ? l() : l; };
 const relabel = () => { for(const el of $('map').children) el.setAttribute('aria-label', labelOf(el.dataset.spot)); };
 function show(){
-  let hash = location.hash.slice(1); if(atBus(hash) && (hash = busAt(hash)) === null) return; const id = MOVED[hash] ?? hash; if(/^post-[a-z0-9][a-z0-9-]*$/.test(hash)) addPost(hash.slice(5));
+  let hash = location.hash.slice(1); if(visiting(hash) && (hash = busAt(hash)) === null) return; const id = MOVED[hash] ?? hash; if(/^post-[a-z0-9][a-z0-9-]*$/.test(hash)) addPost(hash.slice(5));
   const name = Object.hasOwn(SCENES, id) ? id : 'outside', s = SCENES[name], from = here;
   if(from && from !== name){
     if((WINDOWS.includes(name) || name === 'xmastree') && Object.values(now.spots).some(x => x[1] === '#'+name)) s.back[0] = from;   // step back to where you were
@@ -1865,18 +1906,18 @@ function show(){
     else if(door){ if(DOORS[name]){ swing = {room:name, at:performance.now() / 1000 + .15, dir:-1}; sound('door-close', .7, .15 + OPEN); } else sound('door-close', .7, .3); }
     else if(s.book) sound('book-open', .8);
     else if(SCENES[from].book) sound('book-close', .8);
-    else if((atTower(name) && atTower(from)) || (atShack(name) && atShack(from))) towerSteps(from, name);
+    else if((atTower(name) && atTower(from)) || (atShack(name) && atShack(from)) || (atDale(name) && atDale(from) && OUTSIDE.includes(name) !== OUTSIDE.includes(from))) towerSteps(from, name);      // the door
     else sound(OUT.includes(name) ? pick('step-snow-1', 'step-snow-2', 'step-snow-3') : pick('step-wood-1', 'step-wood-2', 'step-wood-3'), .45);
     if(hint && !OUT.includes(name) && !away(name)){ hint = null; try { localStorage.inside = 1; } catch {} }
   }
-  came = null; if(!$('mapview').hidden){ $('mapview').hidden = true; stir(); } if(inBus && !atBus(name) && name === busFrom && !homeward) busEnd(true); if(from !== name && !(riding && (atBus(name) || (atBus(from) && name === busFrom && !homeward)))) park(true); homeward = false;      // the ride ends only if you go somewhere else, and the bus isn't
+  came = null; if(!$('mapview').hidden){ $('mapview').hidden = true; stir(); } if(inBus && !visiting(name) && name === busFrom && !homeward) busEnd(true); if(from !== name && !(riding && (visiting(name) || (visiting(from) && name === busFrom && !homeward)))) park(true); homeward = false;      // the ride ends only if you go somewhere else, and the bus isn't
   if(from && from !== name && !inPlace(from, name)){ $('spots').setAttribute('aria-pressed', false); if(s.book) $('book').style.visibility = 'hidden'; if(s.list) $('note').style.visibility = 'hidden'; }      // a book's words wait for its picture
   now = s; here = name; pointed = focused = null; air();
   if(s.book) openBook(s.book); else window.Book?.shut();
   if(s.list) openNote(); else $('note').hidden = true;
   if(video) name === 'bed' && tv.on ? video.play().catch(() => {}) : video.pause();
   paint(name); $('pic').setAttribute('aria-label', s.alt);
-  link($('left'), s.left, 'Turn left'); link($('right'), s.right, 'Turn right'); link($('back'), (s.left || s.right) && name !== 'bus' ? null : s.back?.[0], s.back?.[1]);   // where you can turn around, there's no need for it
+  link($('left'), s.left, 'Turn left'); link($('right'), s.right, 'Turn right'); link($('back'), (s.left || s.right) && name !== 'bus' && !atDale(name) ? null : s.back?.[0], s.back?.[1]);   // where you can turn around, there's no need for it
   // Links and buttons for the spots. They are invisible: the highlight is drawn into the picture. The one under the pointer
   // covers the view (.at), so clicks, middle clicks and right clicks all work as they would on any link.
   $('map').replaceChildren(...Object.entries(s.spots).map(([key, [, to, words]]) => {
@@ -1887,7 +1928,7 @@ function show(){
     el.onblur = () => { if(focused === key){ focused = null; repaint?.(); } };
     return el;
   }));
-  (atTower(name) ? towerData().then(t => t.spots) : atShack(name) ? shackData().then(t => t.spots) : atBus(name) ? busData().then(t => t.spots) : shapes).then(all => { for(const el of $('map').children){ const b = all[name]?.[el.dataset.spot]; if(b) for(const [k, i, n] of [['left', 0, 640], ['top', 1, 350], ['width', 2, 640], ['height', 3, 350]]) el.style[k] = b[i] / n * 100 + '%'; } }).catch(() => {});
+  (atTower(name) ? towerData().then(t => t.spots) : atShack(name) ? shackData().then(t => t.spots) : atBus(name) ? busData().then(t => t.spots) : atDale(name) ? daleData().then(t => t.spots) : shapes).then(all => { for(const el of $('map').children){ const b = all[name]?.[el.dataset.spot]; if(b) for(const [k, i, n] of [['left', 0, 640], ['top', 1, 350], ['width', 2, 640], ['height', 3, 350]]) el.style[k] = b[i] / n * 100 + '%'; } }).catch(() => {});
   say(idle()); steady(from !== name && shown === name);
   if(name === 'guestbook') writeVisits();
 }
@@ -1954,13 +1995,13 @@ $('view').addEventListener('click', e => {      // a click that began on the sce
 $('view').onpointerleave = e => point(null, e.pointerType === 'mouse' && !toward);
 $('view').onclick = e => { if(e.target === $('pic') || e.target === $('map') || e.target === $('view')){ const k = hit(e); if(k) $('map').querySelector(`[data-spot=${k}]`).click(); } };   // a tap that landed before its link was in place
 $('stop').onclick = stop;
-const HOMES = [['binoculars', 'hearth'], ['map', 'trunkopen'], ['keys', 'cards'], ['helmet', 'landing'], ['stopwatch', 'shackin']].map(([k, r]) => [k, r, SCENES[r].spots[k]]);
-function homes(){ for(const [k, r, spot] of HOMES) if(has(k)) delete SCENES[r].spots[k]; else SCENES[r].spots[k] ??= spot; gearSpots(); }
+const HOMES = [['binoculars', 'hearth'], ['map', 'trunkopen'], ['keys', 'cards'], ['helmet', 'landing'], ['stopwatch', 'shackin'], ['snowshoes', 'dale5']].map(([k, r]) => [k, r, SCENES[r].spots[k]]);
+function homes(){ for(const [k, r, spot] of HOMES) if(gone(k)) delete SCENES[r].spots[k]; else SCENES[r].spots[k] ??= spot; gearSpots(); }
 homes();
 function elsewhere(){      // something was taken or put away in another tab
   const was = JSON.stringify([bag, trunk]); fresh(); if(was === JSON.stringify([bag, trunk])) return;
-  if(aiming && !has('binoculars')) lookWith(false); homes(); if(has('log')) fetchLog(); const touched = [...Object.keys(GEARAT), 'hearth', 'cards', 'door', 'landing', 'shackin']; for(const r of touched) delete rooms[r];
-  showBag(); tell(); if(!riding && !playing && $('mapview').hidden && touched.includes(here)) show();
+  if(aiming && !has('binoculars')) lookWith(false); homes(); if(has('log')) fetchLog(); const touched = [...Object.keys(GEARAT), 'hearth', 'cards', 'door', 'landing', 'shackin', 'dale5']; for(const r of touched) delete rooms[r];
+  showBag(); tell(); if(!outing() && !playing && $('mapview').hidden && touched.includes(here)) show();
 }
 addEventListener('storage', e => { if(e.key === null || e.key === 'bag' || e.key === 'trunk') elsewhere(); }); addEventListener('pageshow', e => { if(e.persisted) elsewhere(); });
 // while aiming the binoculars, a click on a spot is a choice of what to look at, not the spot's usual action
@@ -1976,7 +2017,7 @@ addEventListener('keydown', e => {
   if(e.altKey || e.ctrlKey || e.metaKey) return;
   if(playing){ if(e.key === 'Escape') quit(); return; }
   if(now.book && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return turn(e.key === 'ArrowLeft' ? -1 : 1);
-  const to = {ArrowLeft: now.left, ArrowRight: now.right, ArrowDown: now.back?.[0], Escape: inBus ? 'busout' : now.back?.[0]}[e.key];
+  const to = {ArrowLeft: now.left, ArrowRight: now.right, ArrowDown: now.back?.[0], Escape: inBus && !inBus.dale ? 'busout' : now.back?.[0]}[e.key];
   if(to) inBus ? busGo(to) : location.hash = to;
 });
 // The magnifying glass lights up everything that can be clicked. Off to begin with, and off again as soon as you go somewhere else.
