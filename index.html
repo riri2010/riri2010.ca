@@ -268,7 +268,7 @@ const SCENES = {
     spots:{stairs:['Climb the stairs','#towerdoor'], sign:['Sign',null,"1,622 metres is the ground. The deck adds nine more."]}},
   towerdoor: {alt:'The deck at the top of the stairs: a peeling green door with four panes, windows into the cab, and the walkway going around the corner on the right.', back:['tower','Go down the stairs'], line:"The door is unlocked.",
     spots:{door:['Go inside','#towercab'], walkway:['Walk around the corner','#towercorner']}},
-  towercorner: {alt:'The view south from the corner of the deck: a wide forested valley with a road through it, and a wall of snowy mountains behind.', back:['towerdoor','Go back to the door'], line:"The whole valley, all the way to the mountains on the far side.",
+  towercorner: {alt:'The view south from the corner of the deck: a wide forested valley with a road and a river through it, ski runs on a low hill to the right, and a wall of snowy mountains behind.', back:['towerdoor','Go back to the door'], line:"The whole valley, all the way to the mountains on the far side.",
     spots:{cabin:['The cabin',null,"That speck by the lake is the cabin. The long line behind it is the Whiskeyjack road."]}},
   towercab: {alt:'Inside the lookout: one room with windows all around, a desk on the left, a brass fire finder on a stand in the middle, a small stove, a bunk, and an oil lamp hanging from the rafters.', left:'towerdesk', line:"One room, and windows all the way around. The desk is on the left.",
     spots:{door:['Go outside','#towerout'], desk:['Look at the desk','#towerdesk'], stove:['Look at the stove','#towerstove'], lamp:[() => lampOn ? 'Put out the lamp' : 'Light the lamp',lamp],
@@ -558,7 +558,7 @@ function lamp(){
   relabel(); paint(here); say(!lampOn ? "You put out the lamp." : TOD === 'noon' || TOD === 'ocday' ? "You light the lamp. It would do more after dark." : "You light the lamp.");
 }
 // Lights a view, or puts it out again: worked out once per view, and only when it's shown. LAMPAT: the part of each view that flickers (x, y, width, height).
-const LAMPAT = {"tower":[262,42,94,44],"towerdoor":[3,0,165,79],"towercorner":[0,288,83,48],"towercab":[269,31,165,125],"towerstove":[494,0,146,63],"towerdesk":[147,0,165,63],"towerout":[524,142,116,69]}, FARLAMP = {"at":[278,122],"looks":["dusk","night","ocdusk","ocnight"]};      // FARLAMP: the lit window as seen from the cabin through the binoculars, once there is a picture of it
+const LAMPAT = {"tower":[262,42,94,44],"towerdoor":[3,0,165,79],"towercorner":[248,292,42,53],"towercab":[269,31,165,125],"towerstove":[494,0,146,63],"towerdesk":[147,0,165,63],"towerout":[524,142,116,69]}, FARLAMP = {"at":[278,122],"looks":["dusk","night","ocdusk","ocnight"]};      // FARLAMP: the lit window as seen from the cabin through the binoculars, once there is a picture of it
 function lampLight(room, name){
   if(!room.lamp) return; room.dark ??= room.img; const day = TOD === 'noon' || TOD === 'ocday'; CORNERS[name] = lampOn && !day ? LAMPAT[name] : null;
   if(!lampOn){ room.img = room.dark; return; }
@@ -683,8 +683,8 @@ const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 260], rooms = {};
 // picture back means waiting for the chip, every frame. Phones feel that most.
 const layer = (w, h, o = {willReadFrequently:true}) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = 'bda3ba69';
-const PAGE = 'efa5903c';
+const PICS = 'dcdca898';
+const PAGE = '07f0ffef';
 fetch('version.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : null).then(v => {
   v = v?.trim(); if(!v || v === PAGE) return;
   try { if(sessionStorage.reloadedFor === v) return; sessionStorage.reloadedFor = v; } catch { return; }
