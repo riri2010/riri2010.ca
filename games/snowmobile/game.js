@@ -16,6 +16,9 @@ const QUAD = SUMMER && new URLSearchParams(location.search).get('ride') !== 'sle
 const DEBUG_ALLOWED = false;      // ?debug=1: the teleport menu, Fly and Copy spot, the readouts; also ?items=, ?oldtrail=1 and ?at=old-trail
 const DALE_ON = true;      // the trapper's cabin up Cold Creek, the old trapline trail to it, and his snowshoes (the block 'The trapper's cabin'); false: none of it
 const JACK_ON = true;      // the whiskeyjack that comes to see him now and then (the block 'The whiskeyjack'); false: none of it
+const MINE_ON = true;      // the old mine, its grade from the forest road, and the way in to its pictures (the block 'The old mine'); false: none of it
+let MINEQ = null;      // the box round the ground dug before its mouth (game x0, x1, z0, z1), once it's in
+const TRAIL_ON = true;      // the old trail through the snapped poplars is walked in its HD scene (the block 'The old trail through the snapped poplars, walked'); false: in Retro 3D
 const SHOES_OPEN = DALE_ON;      // Dale's snowshoes: they hang in his cabin and nowhere else; false: nothing makes snowshoes his
 const RIVER_ON = true;      // the Whiskeyjack River (the block 'The Whiskeyjack River'); false: the valley without it
 let RIVER = null;      // it, once it's in the ground
@@ -156,7 +159,7 @@ const TOD = (() => {
   T.apply = () => { if(!T.refs || summer) return; const r = T.refs, L = T.L; fill(r.sun, L.sun); fill(r.fog, L.fog); fill(r.top, L.top); fill(r.fogR, L.fogR); };
   T.set = async k => {      // a look, its palette and the dither tables for it
     if(!TIMES.includes(k)) k = 'noon'; let pal = null;
-    if(k !== 'noon' && !summer) pal = await fetch(`world/look-${k}.txt?v=6bbfdc46`).then(r => r.ok ? r.text() : null).then(t => t && /^[A-Za-z0-9+/=]{1024}$/.test(t.trim()) ? t.trim() : null).catch(() => null);
+    if(k !== 'noon' && !summer) pal = await fetch(`world/look-${k}.txt?v=ea8ae167`).then(r => r.ok ? r.text() : null).then(t => t && /^[A-Za-z0-9+/=]{1024}$/.test(t.trim()) ? t.trim() : null).catch(() => null);
     if(k !== 'noon' && !pal) k = 'noon';      // no palette, no look: noon rather than banding
     const prevLook = T.look; T.look = k; T.L = {...NOON, ...LOOKS[k]}; snowAmt(T.L); const hadTrees = T.treesOn; T.treesOn = !!T.L.trees;      // the shadow strips are made with the cards: remade when that changes
    
@@ -271,6 +274,7 @@ void main(){ vE = aE; float d = distance(aPos, uCam); vF = max(clamp((d - uFog.x
     gl.useProgram(P.p); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uCam, cp); gl.uniform2f(u.uFog, ...fogR);
     gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-3, -6);
     { const S = daleShade(cp); if(S){ gl.bindVertexArray(S.vao); gl.drawArrays(gl.TRIANGLES, 0, S.n); } }
+    { const S = mineShade(cp); if(S){ gl.bindVertexArray(S.vao); gl.drawArrays(gl.TRIANGLES, 0, S.n); } }
     { const S = truckShade(cp); if(S){ gl.bindVertexArray(S.vao); gl.drawArrays(gl.TRIANGLES, 0, S.n); } }
     for(const {ch, d} of drawn) if(ch.shade && d < 220){ gl.bindVertexArray(ch.shade.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.shade.n); }
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.blendEquation(gl.FUNC_ADD); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -512,7 +516,7 @@ async function pixels(url){
   return g.getImageData(0, 0, c.width, c.height).data;
 }
 async function loadWorld(){
-  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=6bbfdc46').then(r => r.json()), fetch('world/world.json?v=6bbfdc46').then(r => r.json()), pixels('world/valley.png?v=6bbfdc46'), pixels('world/forest.png?v=6bbfdc46')]);
+  const [vj, wj, V, Fo] = await Promise.all([fetch('world/valley.json?v=ea8ae167').then(r => r.json()), fetch('world/world.json?v=ea8ae167').then(r => r.json()), pixels('world/valley.png?v=ea8ae167'), pixels('world/forest.png?v=ea8ae167')]);
   VJ = vj; WJ = wj; CELL = vj.cell; NC = vj.columns; NR = vj.rows; X0 = vj.x0; Z0 = -vj.y1;
   const n = NC * NR, Q = new Int32Array(n); HT = new Float32Array(n); SURF = new Uint8Array(n); FOREST = new Uint8Array(n);
   for(let j = 0, k = 0; j < NR; j++) for(let i = 0; i < NC; i++, k++){      // each height is stored as its change from what its neighbours predict
@@ -523,9 +527,9 @@ async function loadWorld(){
   if(Q[0] !== vj.check.z_at_0_0 || Q[(NR >> 1) * NC + (NC >> 1)] !== vj.check.z_mid) console.warn('valley.png did not decode exactly');
 }
 function cellAt(x, z){ const gx = clamp((x - X0) / CELL, 0, NC - 1.0001), gz = clamp((z - Z0) / CELL, 0, NR - 1.0001), i = Math.floor(gx), j = Math.floor(gz); return [gx - i, gz - j, j * NC + i]; }
-function heightAt(x, z){ if(DALEQ !== null && x > DALEQ[0] && x < DALEQ[1] && z > DALEQ[2] && z < DALEQ[3]){ const h = daleHeight(x, z); if(h !== null) return h; } if(TRUCKQ !== null && x > TRUCKQ[0] && x < TRUCKQ[1] && z > TRUCKQ[2] && z < TRUCKQ[3]){ const h = truckHeight(x, z); if(h !== null) return h; } if(BUSQ !== null && x > BUSQ[0] && x < BUSQ[1] && z > BUSQ[2] && z < BUSQ[3]){ const h = busHeight(x, z); if(h !== null) return h; } const b = BRCELL && bridgeAt(x, z); if(b) return b.h; if(HILL && hillIn(x, z)) return hillHeight(x, z); const g0 = groundAt(x, z), g = FZ ? Math.max(g0, iceAt(x, z)) : g0; return RIVER ? riverTop(x, z, g) : g; }
+function heightAt(x, z){ if(MINEQ !== null && x > MINEQ[0] && x < MINEQ[1] && z > MINEQ[2] && z < MINEQ[3]){ const h = mineHeight(x, z); if(h !== null) return h; } if(DALEQ !== null && x > DALEQ[0] && x < DALEQ[1] && z > DALEQ[2] && z < DALEQ[3]){ const h = daleHeight(x, z); if(h !== null) return h; } if(TRUCKQ !== null && x > TRUCKQ[0] && x < TRUCKQ[1] && z > TRUCKQ[2] && z < TRUCKQ[3]){ const h = truckHeight(x, z); if(h !== null) return h; } if(BUSQ !== null && x > BUSQ[0] && x < BUSQ[1] && z > BUSQ[2] && z < BUSQ[3]){ const h = busHeight(x, z); if(h !== null) return h; } const b = BRCELL && bridgeAt(x, z); if(b) return b.h; if(HILL && hillIn(x, z)) return hillHeight(x, z); const g0 = groundAt(x, z), g = FZ ? Math.max(g0, iceAt(x, z)) : g0; return RIVER ? riverTop(x, z, g) : g; }
 function groundAt(x, z){ return CREEK && inCreek(x, z) ? creekHeight(x, z) : POND && inPond(x, z) ? pondHeight(x, z) : STUNT && inStunt(x, z) ? stuntHeight(x, z) : FZ && FZ.am ? Math.max(baseHeight(x, z), apronAt(x, z)) : baseHeight(x, z); }      // under the winter creeks' ice, and the snow banked beside it
-function normalAt(x, z){ if(DALEQ !== null && x > DALEQ[0] && x < DALEQ[1] && z > DALEQ[2] && z < DALEQ[3]){ const h = daleNormal(x, z); if(h !== null) return h; } if(TRUCKQ !== null && x > TRUCKQ[0] && x < TRUCKQ[1] && z > TRUCKQ[2] && z < TRUCKQ[3]){ const h = truckNormal(x, z); if(h !== null) return h; } if(BUSQ !== null && x > BUSQ[0] && x < BUSQ[1] && z > BUSQ[2] && z < BUSQ[3]){ const h = busNormal(x, z); if(h !== null) return h; } const b = BRCELL && bridgeAt(x, z); if(b) return b.B.n; if(HILL && hillIn(x, z)) return hillNormal(x, z); if(RIVER && riverFlat(x, z)) return [0, 1, 0]; if(FZ && iceAt(x, z) > groundAt(x, z)) return iceNormal(x, z); if(CREEK && inCreek(x, z)) return creekNormal(x, z); if(POND && inPond(x, z)) return pondNormal(x, z); return STUNT && inStunt(x, z) ? stuntNormal(x, z) : FZ && FZ.am && apronAt(x, z) > baseHeight(x, z) ? iceNormal(x, z) : baseNormal(x, z); }
+function normalAt(x, z){ if(MINEQ !== null && x > MINEQ[0] && x < MINEQ[1] && z > MINEQ[2] && z < MINEQ[3]){ const h = mineNormal(x, z); if(h !== null) return h; } if(DALEQ !== null && x > DALEQ[0] && x < DALEQ[1] && z > DALEQ[2] && z < DALEQ[3]){ const h = daleNormal(x, z); if(h !== null) return h; } if(TRUCKQ !== null && x > TRUCKQ[0] && x < TRUCKQ[1] && z > TRUCKQ[2] && z < TRUCKQ[3]){ const h = truckNormal(x, z); if(h !== null) return h; } if(BUSQ !== null && x > BUSQ[0] && x < BUSQ[1] && z > BUSQ[2] && z < BUSQ[3]){ const h = busNormal(x, z); if(h !== null) return h; } const b = BRCELL && bridgeAt(x, z); if(b) return b.B.n; if(HILL && hillIn(x, z)) return hillNormal(x, z); if(RIVER && riverFlat(x, z)) return [0, 1, 0]; if(FZ && iceAt(x, z) > groundAt(x, z)) return iceNormal(x, z); if(CREEK && inCreek(x, z)) return creekNormal(x, z); if(POND && inPond(x, z)) return pondNormal(x, z); return STUNT && inStunt(x, z) ? stuntNormal(x, z) : FZ && FZ.am && apronAt(x, z) > baseHeight(x, z) ? iceNormal(x, z) : baseNormal(x, z); }
 // ---- Bridges (valley.json "bridges": deck ends a and b on the bank tops, cabin map x, y, h): the deck is solid and straight from end to
 // end, so the sled rides over the creek's little valley rather than down into it. BRCELL marks the 7.5 m cells a deck touches.
 let BRIDGES = [], BRCELL = null, BRIDGEM = null;
@@ -717,7 +721,7 @@ function fzUnpack(u, H){      // the chains, and the ground changed as it was wh
   } catch(e){ return false; } }
 function loadIceBake(){      // world/creek_ice.bin.gz unzipped, or null
   if(SUMMER || BAKEQ === '0' || BAKING || typeof DecompressionStream === 'undefined') return Promise.resolve(null);
-  return fetch('world/creek_ice.bin.gz?v=6bbfdc46').then(r => r.ok ? r.arrayBuffer() : null).then(a => { if(!a) return null; const u = new Uint8Array(a); if(u[0] !== 0x1f || u[1] !== 0x8b) return u;      // (a server may have unzipped it already)
+  return fetch('world/creek_ice.bin.gz?v=ea8ae167').then(r => r.ok ? r.arrayBuffer() : null).then(a => { if(!a) return null; const u = new Uint8Array(a); if(u[0] !== 0x1f || u[1] !== 0x8b) return u;      // (a server may have unzipped it already)
     return new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(b => new Uint8Array(b)); }).catch(() => null); }
 function fzBuild(chains){      // the strips' segments, and which cells each is in
   const n = NC * NR, seg = [];
@@ -2169,7 +2173,7 @@ let wallTex = null;
 function buildPondWalls(){
   { const im = new Image(); im.onload = () => { wallTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, wallTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
     gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = SUMMER ? 'summer_pond_walls.png?v=6bbfdc46' : 'pond_walls.png?v=6bbfdc46'; }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = SUMMER ? 'summer_pond_walls.png?v=ea8ae167' : 'pond_walls.png?v=ea8ae167'; }
   const P = PONDP, [route, inlet] = POND.chans, out = [], segs = [], HD = PONDSET.trees || [];
   const blocked = (x, y, pad) => { for(const ch of POND.chans){ const [s, d] = creekSD(ch.C, x, y); if(s > ch.a[0] - 1 && s < ch.b[0] && Math.abs(d) < ch.hw(clamp(s, 0, ch.len)) + pad) return true; } const [dd, t, west] = damAt(x, y); return dd < 1.7 || (west && dd < 4.5 && t > .5 && t < POND.dl - .5); };
   const fits = (A, B, ok) => { for(let i = 0; i <= 8; i++){ const x = mix(A[0], B[0], i / 8), y = mix(A[1], B[1], i / 8); if(!ok(x, y)) return false; } return true; };
@@ -2678,7 +2682,7 @@ function chunkTrees(ch){
       if(hash(i * 2 + t + .5, j + .25) >= f * (t ? .45 : .95)) continue;
       const x = X0 + (i + hash(i + 3.1, j * 7 + t)) * CELL, z = Z0 + (j + hash(j + 1.7, i * 5 + t + 11)) * CELL;
       const ny = normalAt(x, z)[1], vt = valleyAt(x, z) > .3 && valleyRockAt(x, z, ny, heightAt(x, z)) < .35 && !creekRim(x, z);      // the canyon's sides take trees steeper than anywhere else, not on its rock
-      if(x * x + z * z < 55 * 55 || surfaceAt(x, z) !== POWDER || HILL && hillClear(x, z) || FZC && FZC[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)] || FZ && nearIce(x, z, 1.4) || ny < (vt ? .42 : .6) || (STUNT && inStunt(x, z) && STUNT.clear[stuntCell(x, z)]) || shackClear(x, -z) || onClearing(x, z) || daleClear(x, z) || riverClear(x, z) || creekClear(x, z) || pondClear(x, z) || poplarClear(x, z)) continue;
+      if(x * x + z * z < 55 * 55 || surfaceAt(x, z) !== POWDER || HILL && hillClear(x, z) || FZC && FZC[clamp(Math.round((z - Z0) / CELL), 0, NR - 1) * NC + clamp(Math.round((x - X0) / CELL), 0, NC - 1)] || FZ && nearIce(x, z, 1.4) || ny < (vt ? .42 : .6) || (STUNT && inStunt(x, z) && STUNT.clear[stuntCell(x, z)]) || shackClear(x, -z) || onClearing(x, z) || daleClear(x, z) || mineClear(x, z) || riverClear(x, z) || creekClear(x, z) || pondClear(x, z) || poplarClear(x, z)) continue;
       if(near.some(e => Math.abs(e.x - x) < 4 && Math.abs(e.z - z) < 4)) continue;
       const h = hash(x * .13, z * .29), birch = hash(z * .7, x * .3) < (SUMMER ? .3 : .07) && HT[j * NC + i] < 200;
       list.push(treeFor(x, z, birch ? 'birch' : 'spruce', birch ? 6 + 4 * h : 5 + 11 * h ** .8, h));
@@ -2757,7 +2761,7 @@ const HILL_DROP = 6, HILL_NEAR = [70, 140, 300], HILL_FAR = 850, HILL_T = 8;    
 let HILLD = null, HILL = null;
 async function hillLoad(){
   if(!SKIHILL_ON) return;
-  try { const [j, d] = await Promise.all([fetch('world/skihill.json?v=6bbfdc46').then(r => { if(!r.ok) throw Error(r.status); return r.json(); }), pixels('world/skihill.png?v=6bbfdc46')]); HILLD = {j, d}; } catch(e){ console.warn('the ski hill did not load', e); }
+  try { const [j, d] = await Promise.all([fetch('world/skihill.json?v=ea8ae167').then(r => { if(!r.ok) throw Error(r.status); return r.json(); }), pixels('world/skihill.png?v=ea8ae167')]); HILLD = {j, d}; } catch(e){ console.warn('the ski hill did not load', e); }
 }
 function hillRoutes(){      // the lane in for the sled, off the forest road over the creek, as the other routes and bridges have it
   if(!HILLD) return; const J = HILLD.j; VJ.routes.ski_lane = {width:J.lane.width, points:J.lane.points}; VJ.routes.ski_lane_fork = {width:J.fork.width, points:J.fork.points}; (VJ.bridges ||= []).push(...J.bridges);
@@ -3866,7 +3870,7 @@ const plainGround = (x, z) => !(BRCELL && bridgeAt(x, z)) && !(CREEK && inCreek(
 const gagFree = () => !lap.on && !(STUNT && inStunt(sled.p[0], sled.p[2]));      // not on a timed lap or in the stunt park (as on the main site)
 function checkGags(dt){
   const s = sled, sp = Math.hypot(s.v[0], s.v[2]);
-  if(!gagFree()){ gagHit = null; return; }
+  if(!gagFree() || gagHit?.o?.low){ gagHit = null; return; }
   if(s.ground >= 3 && sp > .5 && clock - gagAt > .3){ gagAt = clock; if(firmSpot(s.p[0], s.p[2])){ gagBack.push([s.p[0], s.p[2], s.v[0] / sp, s.v[2] / sp]); if(gagBack.length > 60) gagBack.shift(); } }
   if(gagHit){ const h = gagHit; gagHit = null; const at = h.o ? [h.o.x, h.o.z] : [h.c[0], h.c[2]];
     if(Math.hypot(at[0] - s.p[0], at[1] - s.p[2]) < (h.o ? h.o.r + 1.5 : 3.5)) return startGag(h); }      // (still right there: not one left over from before a reset)
@@ -4116,9 +4120,9 @@ const ENGINE = QUAD ? ['quad/loop_idle', 'quad/loop_low', 'quad/loop_mid', 'quad
 const SOUND_FILES = [...ENGINE, 'land-1', 'land-2', 'wind', 'scream', 'thud'];
 async function startSound(){
   if(ears) return; ears = new AudioContext(); master = ears.createGain(); master.gain.value = muted ? 0 : .9; master.connect(ears.destination);
-  const info = SNDINFO = await (await fetch('sounds/sounds.json?v=6bbfdc46')).json();
+  const info = SNDINFO = await (await fetch('sounds/sounds.json?v=ea8ae167')).json();
   // the lake gag's sounds (the quad only; each loads if sounds.json lists it). The summer creek's are fetched later, when wanted (summerWater)
-  await Promise.all([...SOUND_FILES, ...(QUAD ? DUNK_SOUNDS.filter(n => info[n]) : [])].map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=6bbfdc46`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
+  await Promise.all([...SOUND_FILES, ...(QUAD ? DUNK_SOUNDS.filter(n => info[n]) : [])].map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=ea8ae167`)).arrayBuffer()), vol:info[n][1], rpm:info[n][2]}; }));
   engine = ENGINE.map(n => soundLoop(n)); windLoop = soundLoop('wind');
 }
 // a loop, silent until its gain is turned up, from a random point in it; through a low-pass filter if asked (the falls, muffled behind the rim)
@@ -4129,7 +4133,7 @@ function soundLoop(n, filtered){ const src = ears.createBufferSource(), g = ears
 // nearest (the creeks and fords, the pond's two legs, the remote creek's gully; not the lake or the pond itself). Wading: a splash a step
 const sndWant = {}, WADES = ['wade-1', 'wade-2', 'wade-3', 'wade-4'];
 function wantSounds(names, then){ const k = names.join(); if(sndWant[k] || !SNDINFO) return; sndWant[k] = 1;
-  Promise.all(names.filter(n => Array.isArray(SNDINFO[n])).map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=6bbfdc46`)).arrayBuffer()), vol:SNDINFO[n][1], rpm:SNDINFO[n][2]}; })).then(then, () => {}); }
+  Promise.all(names.filter(n => Array.isArray(SNDINFO[n])).map(async n => { SND[n] = {buf:await ears.decodeAudioData(await (await fetch(`sounds/${n}.wav?v=ea8ae167`)).arrayBuffer()), vol:SNDINFO[n][1], rpm:SNDINFO[n][2]}; })).then(then, () => {}); }
 let runW = null, nearW = 1e9, fallsBlk = 0, wadeStep = null, sndTick = 0;
 function runningWater(){      // points every 3-4 m along all running water (game x, z), in 48 m squares
   const G = new Map(), add = (x, z) => { const k = Math.floor(x / 48) * 4096 + Math.floor(z / 48); let a = G.get(k); if(!a) G.set(k, a = []); a.push(x, z); };
@@ -4243,7 +4247,7 @@ const CARDS = SUMMER ? [['spruce_tall', 0.0, 0.09766, 3.23, 8.32], ['spruce_med'
 const mip = {bias:-.8, keep:.5};      // tree mipmaps: picked by eye with sliders, sharp enough without flicker, solid far off
 let treeTex = null; { const im = new Image(); im.onload = () => { treeTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, treeTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = SUMMER ? 'summer_trees.png?v=6bbfdc46' : 'trees.png?v=6bbfdc46'; }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; im.src = SUMMER ? 'summer_trees.png?v=ea8ae167' : 'trees.png?v=ea8ae167'; }
 // ---- The snowmobile model (models/snowmobile.glb): an orange vintage sled. Read straight from the file, then split into its parts
 // so the skis can steer and ride the bumps and the bars can turn. It is scaled up a little and set so its skis sit on the physics' ski springs.
 const SM = {scale:1.25, at:[0, -.42, .25], skiPivot:[.29, 0, .58], barPivot:[0, .76, .07]};
@@ -4282,7 +4286,7 @@ async function loadSledModel(url){
   out.rider = buildRider(-.21, .23, [.02, -.28]);      // boots on the running boards
   MODEL = out;
 }
-if(QUAD) loadQuadModel('models/quad.glb?v=6bbfdc46').catch(e => console.warn('quad model', e)); else loadSledModel('models/snowmobile.glb?v=6bbfdc46').catch(e => console.warn('sled model', e));
+if(QUAD) loadQuadModel('models/quad.glb?v=ea8ae167').catch(e => console.warn('quad model', e)); else loadSledModel('models/snowmobile.glb?v=ea8ae167').catch(e => console.warn('sled model', e));
 // ---- The quad's model (models/quad.glb, summer only): 14 parts in a tree, each with its origin where it turns (for_ride.md). Read the
 // tree as it is (translations only), then every frame each part's joint is set from the ride: the bars and hubs steer, the wheels roll,
 // the front arms and springs follow each wheel's travel, the swingarm the rear axle's, and the axle turns both rear wheels as one.
@@ -4521,7 +4525,7 @@ function drawFootRig(u, dt){
 // the pole grip) by two-bone IK, so the skis stay flat on the snow and the fists on the grips in every blend.
 let SKIRIG = null, SKIFAIL = false, SKILOAD = false, FOOTP = null;
 const SKIANIM = {A:null, O:null, key:'', M4:new Float32Array(16), T:new Float32Array(24)};
-function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=6bbfdc46').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=6bbfdc46').then(m => { FOOTHELM = m; })])); }
+function loadFoot(){ return FOOTP || (FOOTP = Promise.all([loadRig('models/rider_foot.glb?v=ea8ae167').then(m => { FOOT = m; if(m.clips.climb) CLIMB_CLIP = true; }), loadRig('models/helmet_foot.glb?v=ea8ae167').then(m => { FOOTHELM = m; })])); }
 function boneWorld(rg, q, root, b){      // bone b's world rotation and head, from local rotations q and the root position
   const path = []; for(let i = b; i >= 0; i = rg.parent[i]) path.push(i); const hb = rg.head; let W = [0, 0, 0, 1], H = [root[0], root[1], root[2]], prev = -1;
   for(let k = path.length - 1; k >= 0; k--){ const i = path[k]; if(prev >= 0) H = add(H, qrot(W, [hb[i * 3] - hb[prev * 3], hb[i * 3 + 1] - hb[prev * 3 + 1], hb[i * 3 + 2] - hb[prev * 3 + 2]])); W = qmul(W, [q[i * 4], q[i * 4 + 1], q[i * 4 + 2], q[i * 4 + 3]]); prev = i; }
@@ -4733,9 +4737,9 @@ function drawSkiRig(u, dt){
   gl.activeTexture(gl.TEXTURE0);
 }
 let YOU = null, HELMET = null;
-loadPart(QUAD ? 'models/rider_quad.glb?v=6bbfdc46' : 'models/rider.glb?v=6bbfdc46').then(m => { YOU = m; }, e => console.warn('rider model', e));
+loadPart(QUAD ? 'models/rider_quad.glb?v=ea8ae167' : 'models/rider.glb?v=ea8ae167').then(m => { YOU = m; }, e => console.warn('rider model', e));
 // The helmet (models/helmet.glb, fitted to your head): you wear it once it's in your bag in the cabin (?helmet=1 to try it on).
-loadPart('models/helmet.glb?v=6bbfdc46').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
+loadPart('models/helmet.glb?v=ea8ae167').then(m => { HELMET = m; }, e => console.warn('helmet model', e));
 let helmetAt = -9, helmetOn = false;
 function wearingHelmet(){
   const now = performance.now(); if(now - helmetAt < 1000) return helmetOn; helmetAt = now;
@@ -4818,7 +4822,7 @@ function render(t, dt){ if(JACK.keep) jackKeep();
   drawRiverIce(VP);      // the river's shelves of ice
   if(STUNT?.mesh){ gl.polygonOffset(-2, -4); gl.bindVertexArray(STUNT.mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, STUNT.mesh.n); }
   if(PRINTS.length){ gl.polygonOffset(-2, -4); drawPrints(I); }      // his prints on the faces
-  gl.polygonOffset(-1, -2); gl.vertexAttrib2f(3, 0, 0); drawDaleSnow();      // the old trail to the trapper's cabin, and the drifts about it
+  gl.polygonOffset(-1, -2); gl.vertexAttrib2f(3, 0, 0); drawDaleSnow(); drawMineSnow();      // the old trail to the trapper's cabin, and the drifts about it
   gl.disable(gl.POLYGON_OFFSET_FILL); gl.vertexAttrib2f(3, 0, 0);
   TOD.drawShade(VP, drawn, cam.p, FOGR);      // TOD: the trees' long shadows
   drawRiver(VP, t, I);
@@ -4868,7 +4872,7 @@ function render(t, dt){ if(JACK.keep) jackKeep();
   }
   { const sr = Math.cos(s.steer * .7), si = Math.sin(s.steer * .7), Fb = add(mul(F, sr), mul(R, si)), Rb = sub(mul(R, sr), mul(F, si)); drawMesh(SLED.bars, basis(Rb, U, Fb, add(add(s.p, mul(U, .86)), mul(F, .06)))); }
   }
-  drawDale(u);      // the trapper's cabin, and the old trail to it
+  drawDale(u); drawMine();      // the trapper's cabin, and the old trail to it
   drawJack(u); drawSkateSpot(u);      // his skates under the spur bridge, the net, the stick and the puck (SKATESPOT)
   drawBus(u); drawTruck(u); drawSkiSpot(u);      // the skis by the bus's door (SKISPOT), once the bus has its place
   if(CREEK?.props) drawMesh(CREEK.props, I);      // the frozen creek: rock walls, the frozen falls, boulders, the log
@@ -4896,7 +4900,7 @@ function render(t, dt){ if(JACK.keep) jackKeep();
   const gh = heightAt(s.p[0], s.p[2]), ng = normalAt(s.p[0], s.p[2]), fs = norm(sub(flat, mul(ng, dot(flat, ng)))), k = clamp(1 - (s.p[1] - gh) / 8, 0, 1) * (fall && (fall.dunk || fall.river && !skier.on) ? 0 : 1);
   drawMesh(shadowMesh, TOD.shadow(basis(mul(cross(ng, fs), k), ng, mul(fs, k), [s.p[0], gh + .03, s.p[2]]), k), {alpha:TOD.L.shadow * k});      // TOD: softer or longer
   gl.disable(gl.POLYGON_OFFSET_FILL);
-  if(MODEL){ const g = MODEL.glassCol; gl.disable(gl.CULL_FACE); drawMesh(MODEL.glass, body, {col:g.slice(0, 3), alpha:g[3]}); } drawBusSmoke(u);
+  if(MODEL){ const g = MODEL.glassCol; gl.disable(gl.CULL_FACE); drawMesh(MODEL.glass, body, {col:g.slice(0, 3), alpha:g[3]}); } drawBusSmoke(u); drawMineSteam();
   gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.CULL_FACE);
   // snow in the air
   gl.useProgram(POINTS.p); const pu = POINTS.u; gl.uniformMatrix4fv(pu.uVP, false, VP); gl.uniform3fv(pu.uCam, cam.p); gl.uniform1f(pu.uTime, t); gl.uniform1f(pu.uH, H / 22); gl.uniform2f(pu.uFog, 10, 60); gl.uniform3fv(pu.uFogCol, FOG);
@@ -5042,7 +5046,7 @@ function placeSheet(){
 function zoomAt(x, y, f){ const z = clamp(view.z * f, fitZoom(), 2.5); view.tx = x - (x - view.tx) * z / view.z; view.ty = y - (y - view.ty) * z / view.z; view.z = z; }
 function openMap(){
   if(mapOpen || asking || !running || fall) return; mapOpen = true; padReady = false; keys.clear(); for(const k in touch) touch[k] = 0;
-  if(!mapImg.src) mapImg.src = 'world/map.webp?v=6bbfdc46';      // loaded the first time it's opened, not at the start
+  if(!mapImg.src) mapImg.src = 'world/map.webp?v=ea8ae167';      // loaded the first time it's opened, not at the start
   const {p} = mapWho(), [px, py] = toMap(p[0], -p[2]); view.z = clamp(fitZoom() * 2.4, fitZoom(), 1); view.tx = innerWidth / 2 - px * view.z; view.ty = innerHeight / 2 - py * view.z;
   mapEl.hidden = false; placeSheet();
 }
@@ -5202,7 +5206,7 @@ function cone(m, x, g, y, col){      // a traffic cone: a black square base and 
 }
 function shackNear(){ return placeNear(SHACK, skier.on ? skier.p : sled.p).d; }
 function checkShack(dt){
-  sceneTick(dt);      // the way into the hybrid old trail (OLDTRAIL), checked here so it runs on the sled and on foot
+  trailTick(); sceneTick(dt);      // the way into the hybrid old trail (OLDTRAIL), checked here so it runs on the sled and on foot
   const d = shackNear(); if(!shackArmed){ if(d > SHACK.arm) shackArmed = true; return; }
   const {ax, ay} = placeNear(SHACK, skier.on ? skier.p : sled.p); shackSlow = skier.on || sled.ground >= 3 ? zoneT(shackSlow, d, ax, ay, zoneR('shack'), dt) : 0;      // in with no question (ZONE)
   if(shackSlow >= ZONE.hold){ shackSlow = 0; shackArmed = false; zoneGo(enterShack); }
@@ -5242,19 +5246,19 @@ const skier = {on:false, mode:'ski', p:[0, 0, 0], v:[0, 0, 0], yaw:0, edge:0, le
 let SKIM = null, SKIER = null, SKIHELM = null, SKIPOLES = null;
 function skiPlace(x, z, yaw){ SKA.reset(); skier.un = null; if(SKIMOVES_ON) mvClear(skier); skier.spin = 0; skier.squash = 0; skier.skid = 0; skier.tow = null; skier.downT = 0; skier.slip = false; skier.climb = null; skier.p = [x, heightAt(x, z), z]; skier.v = [0, 0, 0]; skier.yaw = yaw; skier.edge = 0; skier.lean = 0; skier.flounder = 0; skier.stop = 0; skier.air = 0; skier.down = 0; skier.last = null; }
 function skisOn(){      // step off to the left of the sled, facing the way it faces (the skier's models load the first time, not before)
-  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=6bbfdc46').then(m => { SKIRIG = m; }, skiFallback); }
+  if(!SKILOAD){ SKILOAD = true; loadFoot().catch(skiFallback); loadRig('models/skis_rig.glb?v=ea8ae167').then(m => { SKIRIG = m; }, skiFallback); }
   const F = qrot(sled.q, [0, 0, 1]), R = qrot(sled.q, [1, 0, 0]), yaw = Math.atan2(F[0], F[2]); skiPlace(sled.p[0] + R[0] * 1.6, sled.p[2] + R[2] * 1.6, yaw); skier.on = true; introOn = false; sled.v = [0, 0, 0]; sled.w = [0, 0, 0]; cam.p = add(skier.p, [-Math.sin(yaw) * 5.6, 2.6, -Math.cos(yaw) * 5.6]); cam.look = add(skier.p, [0, .7, 0]);
 }
 function skiFallback(e){      // the bone version didn't load: the old morph-target skier instead
   console.warn('skier rig', e); if(SKIFAIL) return; SKIFAIL = true;
-  loadPart('models/rider_ski.glb?v=6bbfdc46').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart(SKIGEAR_ON ? 'models/ski_helmet_morph.glb?v=6bbfdc46' : 'models/helmet_ski.glb?v=6bbfdc46').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=6bbfdc46').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
+  loadPart('models/rider_ski.glb?v=ea8ae167').then(m => { SKIER = m; }, e => console.warn('skier model', e)); loadPart(SKIGEAR_ON ? 'models/ski_helmet_morph.glb?v=ea8ae167' : 'models/helmet_ski.glb?v=ea8ae167').then(m => { SKIHELM = m; }, e => console.warn('ski helmet', e)); loadPart('models/skis_poles.glb?v=ea8ae167').then(m => { SKIPOLES = m; }, e => console.warn('skis model', e));
 }
 function skisOff(){ skier.on = false; }
 // the debug menu's gear: skis, snowshoes, plain boots or skates. Already off the sled, you change gear where you stand
 function gearOn(mode){
   if(mode !== 'ski' && !FOOT) loadFoot().catch(e => console.warn('walker model', e));
-  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=6bbfdc46').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
-  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=6bbfdc46').then(m => { SKATES = m; }, e => console.warn('skates model', e));
+  if(mode === 'shoe' && !SHOES) loadRig('models/snowshoes.glb?v=ea8ae167').then(m => { SHOES = m; }, e => console.warn('snowshoes model', e));
+  if(mode === 'skate' && !SKATES) loadRig('models/skates.glb?v=ea8ae167').then(m => { SKATES = m; }, e => console.warn('skates model', e));
   if(!skier.on){ skisOn(); } skier.mode = mode; skier.v = [0, 0, 0]; skier.down = 0; skier.flounder = 0;
 }
 
@@ -5311,7 +5315,8 @@ function footStep(dt){
     let sp = want * (G0.speed[sf] ?? .5) * clamp(1 - Math.max(0, grade) / (climb * 1.5), 0, 1) * (1 + .3 * clamp(-grade, 0, .5));
     if(grade > climb){ sp *= .1; if(Math.abs(want) > .1){ if(!(sf === ICE && CREEK && inCreek(k.p[0], k.p[2]))) footSay('steep' + k.mode, k.mode === 'shoe' ? 'Too steep, even on snowshoes.' : k.mode === 'skate' ? 'Too steep to skate up here.' : 'Too steep to get up here on foot.'); else if(k.mode === 'walk' && onChute(k)) chuteSay(); } }
     // plain boots (or skates) in powder: you keep getting stuck, and now and then you go face first
-    if(k.mode !== 'shoe' && sf === POWDER && Math.abs(want) > .1){
+    const firm = mineFirm(k); if(firm) sp *= 1.5;
+    if(!firm && k.mode !== 'shoe' && sf === POWDER && Math.abs(want) > .1){
       if(k.flounder <= 0 && Math.random() < dt * (k.mode === 'skate' ? .9 : .45)){ k.flounder = 1.1 + Math.random() * .6; footSay('deep' + k.mode, k.mode === 'skate' ? 'Skates in deep snow. Hopeless.' : 'Up to my knees. This is hard going.'); if(Math.random() < .14){ k.down = 1.7; k.flounder = 0; landed = 3; footSay('faceplant', 'Face first into the powder.'); } }
     }
     if(k.flounder > 0){ k.flounder -= dt; sp *= .12; }
@@ -5465,7 +5470,7 @@ function buildSkierStandIn(){      // boxes until the posed skier model is in: b
 // {snowmobile:'started'} on every load asks for; till then it reads what the site last saved). On its own page the ride reads and
 // writes 'bag' itself, and moves 'ride.items' into it once. ?items=skates,skis (a comma list) and
 // the debug menu give (or take) things for this visit only. window.__game.items / hasItem(name)
-const FRAMED = window.parent !== window, BAG_SLOTS = 8, GEAR_ITEMS = ['snowshoes', 'skis', 'skates'], GEARMSG = new Set(['bag', 'got', 'wear', 'inside', 'busin', 'busback', 'dalein', 'daleback']);
+const FRAMED = window.parent !== window, BAG_SLOTS = 8, GEAR_ITEMS = ['snowshoes', 'skis', 'skates'], GEARMSG = new Set(['bag', 'got', 'wear', 'inside', 'busin', 'busback', 'dalein', 'daleback', 'minein', 'mineback']);
 const itemMem = new Set(), itemOff = new Set(), gotNow = new Set(); let itemsAt = -1e9, itemsNow = [], siteBag = null, siteTrunk = null;
 function readList(key){ try { const a = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(a) ? a.filter(n => typeof n === 'string') : []; } catch { return []; } }
 if(!FRAMED) try { if(localStorage.getItem('ride.items') !== null){ const b = readList('bag'), t = readList('trunk'), t0 = t.length;      // once: the old list into the bag (what doesn't fit into the trunk), then gone
@@ -5560,7 +5565,7 @@ function skiTestSpot(){      // the debug menu's: a stand-in bus spot 8 m out in
 function drawSkiSpot(u){ if(SKIBUS_ON) return;
   const S = SKISPOT; if(!S.at || SUMMER) return; if(!S.p) skiSpotPlace(); if(Math.hypot(cam.p[0] - S.p[0], cam.p[2] - S.p[2]) > S.seen) return;
   if(S.m) drawMesh(S.m, basis([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0]));
-  if(itemAway(S.item) || putq.name) return; if(!SKIRIG){ if(!S.loading){ S.loading = true; loadRig('models/skis_rig.glb?v=6bbfdc46').then(m => { SKIRIG = SKIRIG || m; }, e => console.warn('skis model', e)); } return; }
+  if(itemAway(S.item) || putq.name) return; if(!SKIRIG){ if(!S.loading){ S.loading = true; loadRig('models/skis_rig.glb?v=ea8ae167').then(m => { SKIRIG = SKIRIG || m; }, e => console.warn('skis model', e)); } return; }
   // stood on their tails against the bus beside the door, leaning back a little, tops out, the poles either side of them baskets down: the
   // worn pair's parts (skis on footL/footR, poles on handL/handR), each turned on end (its length up) and moved in beside the others (the poles from hand height in to the wall)
   const f = S.f, s = [f[2], 0, -f[0]], U = norm(madd([0, 1, 0], f, -.16)), X = mul(s, -1), N = cross(U, X), cf = gl.isEnabled(gl.CULL_FACE); gl.disable(gl.CULL_FACE);
@@ -5816,8 +5821,8 @@ function busOut(on, warm){      // at the door again, facing out, the engine as 
 }
 addEventListener('message', e => { if(!SKIBUS_ON || e.origin !== location.origin || e.source !== window.parent) return; const d = e.data, m = d?.snowmobile, R = BUS.room;
   if(m === 'inside') BUS.page = d.bus === true;
-  else if(m === 'busin' && R && !R.dale && !R.ok && R.at){ R.ok = true; R.since = performance.now(); running = false; away = true; keys.clear(); for(const k in touch) touch[k] = 0; if(ears) ears.suspend(); }
-  else if(m === 'busback' && R && !R.dale && R.at) busOut(d.on === true, d.warm === true);
+  else if(m === 'busin' && R && !R.dale && !R.mine && !R.ok && R.at){ R.ok = true; R.since = performance.now(); running = false; away = true; keys.clear(); for(const k in touch) touch[k] = 0; if(ears) ears.suspend(); }
+  else if(m === 'busback' && R && !R.dale && !R.mine && R.at) busOut(d.on === true, d.warm === true);
   else if(m === 'resume' && R){ BUS.room = null; fadeOff(); } });      // (the page put the whole ride away meanwhile)
 addEventListener('pointerdown', () => { const R = BUS.room; if(R?.ok && performance.now() - R.since > 3000) R.out ? R.out() : busOut(BUS.on, BUS.warm); }, true);      // the page's inside lies over the ride: a press that gets here means it never showed
 
@@ -5849,7 +5854,7 @@ const BUSACT = {none:{}, letgo:{btn:'LET GO', hint:'F: let go', aria:'Let go of 
   go:{btn:'GO IN', hint:'F: go in', aria:'Go into the bus'}, start:{btn:'START', hint:'F: start the bus', aria:'Start the bus'}, stop:{btn:'SHUT OFF', hint:'F: shut it off', aria:'Shut the bus off'},
   wear:{btn:'SKIS ON', hint:'F: skis on', aria:'Put the skis on'}, off:{btn:'SKIS OFF', hint:'F: skis off', aria:'Take the skis off'}};
 for(const k in BUSACT){ const a = BUSACT[k]; a.id = k; a.btn ??= ''; a.hint ??= ''; }
-function busAct(){ { const a = daleAct(); if(a) return a; }
+function busAct(){ { const a = daleAct() || mineAct(); if(a) return a; }
   if(!BUS.ok || SUMMER || !running) return null; const A = BUSACT, k = skier; if(BUS.room) return A.none; if(k.on && k.tow) return FADE.s ? A.none : k.tow.mode === 'on' && clock > BUS.lock ? A.letgo : A.none; if(!k.on || k.climb) return null;
   const [lx, lz] = BUS.toL(k.p[0], k.p[2]), R = towRope(k.p[0], k.p[2]), ski = k.mode === 'ski', here = Math.abs(lx) < 6 && lz > -9 && lz < 6, by = R.s < TOW.L - 5 && R.s > TOW.from - 9 && R.r < 9; if(!here && !by && !BUS.in) return null;
   if(k.down > 0) return ski && by && R.r < 4.5 ? A.near : null; if(clock < BUS.lock || pick.name || putq.name || BUS.wear) return A.none; const sp = Math.hypot(k.v[0], k.v[2]), slow = sp < 2.6, have = hasItem('skis');
@@ -5861,7 +5866,7 @@ function busAct(){ { const a = daleAct(); if(a) return a; }
   return R.r < 2.2 && R.r < ds ? have && slow ? A.wear : A.boots : null;
 }
 function busDo(id){
-  if(id === 'none') return; if(id === 'dale'){ daleGoIn(); return; } BUS.lock = clock + .35; const stop = () => { skier.v = [0, 0, 0]; }, say = text => { toast = {text, until:clock + 2.6}; };      // (he stops for it: a press on the walk up counts)
+  if(id === 'none') return; if(id === 'dale'){ daleGoIn(); return; } if(id === 'mine'){ mineGoIn(); return; } BUS.lock = clock + .35; const stop = () => { skier.v = [0, 0, 0]; }, say = text => { toast = {text, until:clock + 2.6}; };      // (he stops for it: a press on the walk up counts)
   if(id === 'letgo') towLetGo(0); else if(id === 'grab') towGrab(); else if(id === 'go'){ stop(); busGoIn(); } else if(id === 'start'){ stop(); BUS.said.start = clock; busStart(); } else if(id === 'stop'){ stop(); busStop(); }
   else if(id === 'wear'){ stop(); if(hasItem('skis')) wearGear('skis'); else { SKISPOT.refused = false; BUS.wear = clock; pickUp(SKISPOT); } }      // his again: on they go as soon as he has them
   else if(id === 'off'){ stop(); if(Math.hypot(sled.p[0] - BUS.x, sled.p[2] - BUS.z) > 60) wearGear(null); else skisBack(); }      // back in the snow by the steps; far from the sled he keeps them with him
@@ -5872,7 +5877,7 @@ function busSay(key, text, again){ if(clock - (BUS.said[key] ?? -99) < again) re
 function busTick(dt){      // every frame he's out there and not falling off something
   if(!SKIBUS_ON || !busSetup()) return; const k = skier, p = k.on ? k.p : sled.p, near = Math.hypot(p[0] - BUS.x, p[2] - BUS.z);
   if(!k.on || k.mode !== 'ski') k.tow = null; skipTick(); if(!BUS.load && near < 750){ BUS.load = true; busLoad().catch(e => console.warn('bus model', e)); }
-  if(SUMMER) return; if(near < 120 && !SKILOAD){ SKILOAD = true; if(!FOOT) loadFoot().catch(skiFallback); if(!SKIRIG) loadRig('models/skis_rig.glb?v=6bbfdc46').then(m => { SKIRIG = SKIRIG || m; }, skiFallback); }      // on his feet before he's at the door
+  if(SUMMER) return; if(near < 120 && !SKILOAD){ SKILOAD = true; if(!FOOT) loadFoot().catch(skiFallback); if(!SKIRIG) loadRig('models/skis_rig.glb?v=ea8ae167').then(m => { SKIRIG = SKIRIG || m; }, skiFallback); }      // on his feet before he's at the door
   if(BUS.place) busPut(); busEngine(dt); busSound(near);
   if(BUS.wear){ if(hasItem('skis')){ BUS.wear = 0; if(k.on) wearGear('skis'); } else if(!pick.name || clock - BUS.wear > 4) BUS.wear = 0; }
   if(k.on && k.tow) return; const R = towRope(p[0], p[2]), v = k.on ? k.v : sled.v, sp = Math.hypot(v[0], v[2]), by = R.s > TOW.from - .5 && R.s < 40 && R.r < 1.3 && !BUS.in;
@@ -5919,7 +5924,7 @@ const TAPS = new Set(['grab', 'near', 'still', 'round']);
 
 // ---- Drawing it
 async function busLoad(){
-  const get = async u => { const r = await fetch(u); if(!r.ok) throw Error(u + ' ' + r.status); return r; }, [a, blob] = await Promise.all([get('models/bus.bin.gz?v=6bbfdc46').then(r => r.arrayBuffer()), get('models/bus.webp?v=6bbfdc46').then(r => r.blob())]);
+  const get = async u => { const r = await fetch(u); if(!r.ok) throw Error(u + ' ' + r.status); return r; }, [a, blob] = await Promise.all([get('models/bus.bin.gz?v=ea8ae167').then(r => r.arrayBuffer()), get('models/bus.webp?v=ea8ae167').then(r => r.blob())]);
   let b = a; if(new Uint8Array(a, 0, 2)[0] === 31) b = await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();      // (a server may have unpacked it already)
   const hl = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))), n = h.parts.reduce((t, p) => t + p.nv, 0); let o = 4 + hl; const take = (T, w, m) => { const v = new T(b.slice(o, o + m * w)); o += m * w; return v; };
   const X = take(Int16Array, 2, n), Y = take(Int16Array, 2, n), Z = take(Int16Array, 2, n), NX = take(Int8Array, 1, n), NY = take(Int8Array, 1, n), NZ = take(Int8Array, 1, n); o += o % 2; const U = take(Uint16Array, 2, n), V = take(Uint16Array, 2, n), I = take(Uint16Array, 2, h.parts.reduce((t, p) => t + p.ni, 0));
@@ -6047,7 +6052,7 @@ function drawBusSmoke(u){      // among the see-through things: soft discs, thin
 // The helmet goes on and off with the skis and takes no slot: on skis it's always this one, never the sled's. Off them it hangs on the tips of
 // the pair by the bus
 let SKIHAT = null, SKIHATQ = false;
-function skiHat(){ if(!SKIHATQ && !SUMMER){ SKIHATQ = true; loadRig('models/ski_helmet.glb?v=6bbfdc46').then(m => { SKIHAT = m; }, e => console.warn('ski helmet', e)); } return SKIHAT; }
+function skiHat(){ if(!SKIHATQ && !SUMMER){ SKIHATQ = true; loadRig('models/ski_helmet.glb?v=ea8ae167').then(m => { SKIHAT = m; }, e => console.warn('ski helmet', e)); } return SKIHAT; }
 const HAT_AT = [0, 1.60, .02], HAT_HANG = [-.02, 1.49, .235];      // its middle as it's worn, and where that hangs from the skis' feet (the bus's axes)
 function skiHatDraw(u, M, g){      // M: the bus's own frame; g: the snow at the skis' feet, in it
   const m = skiHat(); if(!m) return; const a = .24, c = Math.cos(a), s = Math.sin(a), t = 3.0, ct = Math.cos(t), st = Math.sin(t), X = [ct, 0, -st], Z0 = [st, 0, ct], Y = norm([0, c, s]), Z = norm(cross(X, Y)), R = cross(Y, Z);      // facing whoever comes for them, tipped back with the skis
@@ -6105,7 +6110,7 @@ function truckTick(){      // every frame he's out there
   if(k.on && !TRUCK.said && TRUCK.m && d < 7 && Math.hypot(k.v[0], k.v[2]) < 9 && !(toast && clock < toast.until)){ TRUCK.said = true; toast = {text:'They ran it off this one first.', until:clock + 4}; }
 }
 async function truckLoad(){
-  const get = async u => { const r = await fetch(u); if(!r.ok) throw Error(u + ' ' + r.status); return r; }, [a, blob] = await Promise.all([get('models/truck.bin.gz?v=6bbfdc46').then(r => r.arrayBuffer()), get('models/truck.webp?v=6bbfdc46').then(r => r.blob())]);
+  const get = async u => { const r = await fetch(u); if(!r.ok) throw Error(u + ' ' + r.status); return r; }, [a, blob] = await Promise.all([get('models/truck.bin.gz?v=ea8ae167').then(r => r.arrayBuffer()), get('models/truck.webp?v=ea8ae167').then(r => r.blob())]);
   let b = a; if(new Uint8Array(a, 0, 2)[0] === 31) b = await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const hl = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))), n = h.parts.reduce((t, p) => t + p.nv, 0); let o = 4 + hl; const take = (T, w, m) => { const v = new T(b.slice(o, o + m * w)); o += m * w; return v; };
   const X = take(Int16Array, 2, n), Y = take(Int16Array, 2, n), Z = take(Int16Array, 2, n), NX = take(Int8Array, 1, n), NY = take(Int8Array, 1, n), NZ = take(Int8Array, 1, n); o += o % 2; const U = take(Uint16Array, 2, n), V = take(Uint16Array, 2, n), I = take(Uint16Array, 2, h.parts.reduce((t, p) => t + p.ni, 0)), D = h.drift, G = take(Uint8Array, 1, D.nx * D.nz);
@@ -6329,7 +6334,7 @@ let RIVERD = null, RSF = 0;
 const RV = {i:0, s:0, d:0, hw:0, L:0, tx:1, tz:0, nx:0, nz:0, e:0};      // riverAt's answer: d from its middle (+ on the left bank, looking downstream), hw, water level, the way it runs, the way to its left bank, e: where its ice begins
 const RIV = {step:2.5, shelf:.16, rise:.015, reach:15, far:760, fall:.95, crumb:null, segs:[], mist:null, prog:null, mprog:null, defs:null};
 async function riverLoad(){
-  if(!RIVER_ON) return; try { const r = await fetch('world/river.json?v=6bbfdc46'); if(!r.ok) throw Error(r.status); RIVERD = await r.json(); } catch(e){ console.warn('the river did not load', e); } }
+  if(!RIVER_ON) return; try { const r = await fetch('world/river.json?v=ea8ae167'); if(!r.ok) throw Error(r.status); RIVERD = await r.json(); } catch(e){ console.warn('the river did not load', e); } }
 function riverWorld(){
   if(!RIVERD) return; const J = RIVERD, u = Uint8Array.from(atob(J.d), c => c.charCodeAt(0)), n = J.n, idx = new Int32Array(n); let o = 0, last = 0; const vint = () => { let v = 0, m = 1, c; do { c = u[o++]; v += (c & 127) * m; m *= 128; } while(c & 128); return v; };
   for(let i = 0; i < n; i++) idx[i] = last += vint(); for(let i = 0; i < n; i++){ const v = vint(); HT[idx[i]] += (v % 2 ? -(v + 1) / 2 : v / 2) / 100; } for(let i = 0; i < n; i++) FOREST[idx[i]] = u[o++] * 2; for(let i = 0; i < n; i++) SURF[idx[i]] = u[o++];
@@ -6652,6 +6657,221 @@ function drawJack(u){
   if(cf) gl.enable(gl.CULL_FACE);
 }
 if(JACK_ON && DEBUG_ALLOWED && DEBUG) document.getElementById('tp')?.addEventListener('change', e => { const tp = e.target; if(tp.value !== 'jack') return; e.stopImmediatePropagation(); tp.value = ''; tp.blur(); JACK.b = null; if(!running) begin(); introOn = false; JACK.due = 0; JACK.need = .5; JACK.met = false; if(!jkOk()) toast = {text:'No jay here: too near a place, or not by day.', until:clock + 3}; });      // the debug menu: he comes as soon as you keep still; before the teleport's own handler
+// ---- The old mine (S/mine/README.md): a small hand-dug coal mine at the foot of Ptarmigan Ridge, long left, and the old grade up to it from the forest road.
+// No signs. By the road a broken sleigh lies against a tree; then two soft ruts through the spruce, young trees coming up in them, over a shoulder of
+// the hill and up along the side of a draw on a bench dug for it, to a wide place where windfall lies right across: that's as far as anything rides, and the
+// last 60 m are on foot, through the gap in each trunk. At the mouth he can go up to it: the page round the ride takes over with its own pictures (the
+// messages: MINE_PAGE below), as at the trapper's cabin. Everything here is in the HD scene's own metres (S/mine/plan.py): x to the right and y into the
+// hill as he walks up, z up from the floor of the mouth, so what's built here is where it is in the pictures.
+// Map metres: x east, y north (game z = -y)
+const MINE = {at:[2140, 440], c:Math.cos(Math.PI / 6), s:.5, y:0, G:null, box:[-27.3, -45.8, 76, 98, .7], page:false, summer:false, lock:-9, near:330, gradeNear:250, parts:[], ok:false, said:-99, len:0,
+  grade:[[1499.3,-875.7],[1502.1,-870.4],[1504.7,-865.0],[1507.6,-859.7],[1510.4,-854.4],[1513.2,-849.0],[1516.0,-843.7],[1518.7,-838.4],[1521.5,-833.0],[1524.2,-827.7],[1526.9,-822.3],[1529.6,-816.9],[1532.2,-811.5],[1534.9,-806.1],[1537.5,-800.7],[1540.2,-795.3],[1542.8,-789.9],[1545.4,-784.5],[1548.1,-779.1],[1550.7,-773.7],[1553.3,-768.3],[1555.9,-762.9],[1558.5,-757.5],[1561.1,-752.1],[1563.8,-746.7],[1566.4,-741.3],[1569.0,-735.9],[1571.7,-730.5],[1574.3,-725.1],[1577.0,-719.7],[1579.7,-714.3],[1582.4,-709.0],[1585.1,-703.6],[1587.9,-698.2],[1590.6,-692.9],[1593.4,-687.6],[1596.2,-682.3],[1599.0,-677.0],[1601.9,-671.7],[1604.8,-666.4],[1607.7,-661.1],[1610.6,-655.9],[1613.6,-650.7],[1616.6,-645.5],[1619.6,-640.3],[1622.7,-635.1],[1625.8,-630.0],[1628.9,-624.8],[1632.1,-619.8],[1635.4,-614.7],[1638.6,-609.6],[1641.9,-604.6],[1645.2,-599.6],[1648.6,-594.6],[1652.0,-589.7],[1655.4,-584.7],[1658.7,-579.7],[1662.1,-574.8],[1665.5,-569.8],[1668.9,-564.8],[1672.3,-559.9],[1675.6,-554.9],[1679.0,-549.9],[1682.3,-544.8],[1685.5,-539.8],[1688.7,-534.7],[1691.9,-529.6],[1695.0,-524.5],[1698.1,-519.3],[1701.1,-514.1],[1704.0,-508.8],[1706.8,-503.5],[1709.6,-498.2],[1712.2,-492.8],[1714.7,-487.3],[1717.2,-481.8],[1719.5,-476.3],[1721.7,-470.7],[1723.7,-465.0],[1725.6,-459.4],[1727.4,-453.6],[1729.0,-447.8],[1730.5,-442.0],[1731.7,-436.1],[1732.9,-430.2],[1733.9,-424.3],[1734.8,-418.4],[1735.7,-412.4],[1736.4,-406.4],[1737.1,-400.5],[1737.7,-394.5],[1738.3,-388.5],[1738.9,-382.5],[1739.5,-376.5],[1740.0,-370.6],[1740.6,-364.6],[1741.2,-358.6],[1741.7,-352.6],[1742.3,-346.6],[1742.9,-340.7],[1743.4,-334.7],[1744.0,-328.7],[1744.6,-322.7],[1745.2,-316.7],[1745.8,-310.7],[1746.4,-304.8],[1746.9,-298.8],[1747.6,-292.8],[1748.2,-286.8],[1748.8,-280.8],[1749.4,-274.9],[1750.0,-268.9],[1750.6,-262.9],[1751.3,-256.9],[1751.9,-251.0],[1752.4,-245.0],[1752.9,-239.0],[1753.4,-233.0],[1753.8,-227.0],[1754.2,-221.0],[1754.5,-215.0],[1754.7,-209.0],[1754.8,-203.0],[1754.8,-197.0],[1754.7,-191.0],[1754.5,-185.0],[1754.2,-179.0],[1753.8,-173.0],[1753.2,-167.0],[1752.5,-161.0],[1751.6,-155.1],[1750.6,-149.1],[1749.4,-143.2],[1748.1,-137.4],[1746.6,-131.6],[1744.9,-125.8],[1743.0,-120.1],[1740.9,-114.5],[1738.6,-108.9],[1736.3,-103.4],[1733.7,-97.9],[1731.1,-92.5],[1728.4,-87.2],[1725.5,-81.9],[1722.7,-76.6],[1719.7,-71.4],[1716.7,-66.1],[1713.7,-60.9],[1710.7,-55.7],[1707.7,-50.5],[1704.7,-45.3],[1701.7,-40.1],[1698.8,-34.9],[1695.9,-29.6],[1693.1,-24.3],[1690.4,-18.9],[1687.8,-13.5],[1685.2,-8.1],[1682.8,-2.6],[1680.4,3.0],[1678.2,8.5],[1676.1,14.2],[1674.1,19.8],[1672.3,25.6],[1670.6,31.3],[1669.1,37.2],[1667.8,43.0],[1666.6,48.9],[1665.6,54.8],[1664.9,60.8],[1664.3,66.8],[1664.0,72.8],[1663.9,78.8],[1664.0,84.8],[1664.3,90.8],[1664.9,96.8],[1665.6,102.8],[1666.5,108.7],[1667.6,114.6],[1668.8,120.5],[1670.1,126.4],[1671.6,132.2],[1673.2,138.0],[1674.9,143.7],[1676.7,149.5],[1678.6,155.2],[1680.6,160.9],[1682.6,166.5],[1684.7,172.1],[1686.9,177.7],[1689.1,183.3],[1691.4,188.9],[1693.8,194.4],[1696.3,199.8],[1699.0,205.2],[1701.7,210.6],[1704.7,215.8],[1707.7,221.0],[1711.0,226.0],[1714.4,230.9],[1718.1,235.7],[1721.9,240.3],[1726.0,244.8],[1730.3,248.9],[1734.9,252.9],[1739.6,256.5],[1744.6,259.9],[1749.8,262.9],[1755.1,265.7],[1760.6,268.2],[1766.2,270.5],[1771.8,272.6],[1777.4,274.6],[1783.1,276.5],[1788.9,278.4],[1794.6,280.2],[1800.3,282.0],[1806.0,283.8],[1811.8,285.7],[1817.5,287.5],[1823.2,289.3],[1828.9,291.2],[1834.6,293.1],[1840.3,294.9],[1846.1,296.8],[1851.8,298.7],[1857.4,300.6],[1863.1,302.6],[1868.8,304.5],[1874.5,306.5],[1880.2,308.5],[1885.8,310.5],[1891.5,312.6],[1897.1,314.7],[1902.7,316.8],[1908.4,318.9],[1914.0,321.1],[1919.6,323.3],[1925.1,325.5],[1930.7,327.7],[1936.3,330.0],[1941.8,332.4],[1947.3,334.8],[1952.8,337.2],[1958.3,339.6],[1963.8,342.1],[1969.2,344.7],[1974.6,347.3],[1980.0,349.9],[1985.4,352.6],[1990.7,355.4],[1996.1,358.1],[2001.4,360.9],[2006.7,363.7],[2012.0,366.5],[2017.4,369.3],[2022.8,372.0],[2028.1,374.6],[2033.6,377.2],[2039.0,379.7],[2044.6,382.1],[2050.1,384.3],[2055.8,386.4],[2061.4,388.4],[2067.2,390.2],[2073.0,391.8],[2078.8,393.2],[2084.7,394.5],[2090.6,395.5],[2096.5,396.5],[2102.5,397.5],[2108.4,398.6],[2114.2,400.1],[2119.8,402.2],[2125.1,405.1],[2129.6,409.0],[2132.8,414.1],[2134.8,419.7],[2136.1,425.6],[2136.9,431.6],[2137.5,437.5]],      // every 6 m, the road first
+  prof:[[0, 0], [11, 0], [64, -4.9], [90, -4.9]], bench:292, cut:470, out:20, wind:[50, 54.5, 59], wide:77,      // metres back from its end: how high the grade is over the mouth's floor; from where it climbs on a bench, and from where it's dug level across the hillside at all; the three trunks across it; the wide place
+  gap:[[1476.5, -868.2, 11], [1480.4, -870.4, 8.5], [1484, -867.6, 13], [1488.2, -869.6, 9.5], [1507.6, -873.4, 12], [1511.2, -871.2, 8], [1514.6, -873.6, 13.5], [1518.6, -871.4, 10], [1522.8, -873.8, 11.5]],      // spruce thick along the road either side of where it leaves, so the gap is a gap: map x, y, how tall
+  mouth:[.25, -2.3], rail:[[-3.35, -15.4], [-2.9, -13.2], [-1.9, -10.6], [-.75, -8], [-.12, -5.2], [0, -2.6], [0, .3]], chute:[-3.35, -15.6],
+  trees:[[10.4, -20.6, 15], [-2.6, -26.8, 13.5], [-1.2, -21.8, 1.5], [8.6, -15, 12], [7.0, -10.2, 13.5], [7.4, -6.2, 11], [-5.6, -7.6, 13], [-8.4, -9.2, 12.5], [3.9, -4.4, 1.9], [-3.7, -3.4, 2.1], [-4.6, -1.1, 14], [5.2, .2, 13], [2.6, 3.6, 12.5], [-1.9, 3.9, 14], [.5, 5.6, 13], [-7.8, -13.2, 11.5], [-9.5, -17, 13], [-7.6, -22.6, 10]]};
+const mineW = (x, y) => [MINE.at[0] + MINE.c * x + MINE.s * y, -(MINE.at[1] - MINE.s * x + MINE.c * y)];      // its metres to the game's x, z
+const mineL = (X, Z) => { const dx = X - MINE.at[0], dy = -Z - MINE.at[1]; return [MINE.c * dx - MINE.s * dy, MINE.s * dx + MINE.c * dy]; };
+const mineP = (x, y, z) => { const p = mineW(x, y); return [p[0], MINE.y + z, p[1]]; };
+const mineDir = (x, y) => [MINE.c * x + MINE.s * y, 0, MINE.s * x - MINE.c * y];
+const minePt = e => { const P = MINE.grade, st = MINE.len / (P.length - 1), v = clamp((MINE.len - e) / st, 0, P.length - 1), i = Math.min(P.length - 2, Math.floor(v)), t = v - i, a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [mix(a[0], b[0], t), mix(a[1], b[1], t), (b[0] - a[0]) / l, (b[1] - a[1]) / l]; };      // a place on the grade so many metres back from its end, and the way it goes there (up it)
+const mineO = (e, o) => { const [x, y, dx, dy] = minePt(e); return [x + dy * o, -(y - dx * o)]; };      // so far to the right of it (going up): game x, z
+function mineNear(x, z, e1){      // how far from the last e1 metres of the grade, and how far back from its end that is
+  const P = MINE.grade, st = MINE.len / (P.length - 1); let bd = 1e9, be = 0; for(let i = P.length - 1; i > 0 && (P.length - 1 - i) * st < e1; i--){ const [d, t] = segD(x, -z, P[i - 1][0], P[i - 1][1], P[i][0], P[i][1]); if(d < bd){ bd = d; be = MINE.len - (i - 1 + t) * st; } } return [bd, be]; }
+function mineRoad(e){ const q = MINE.prof; for(let i = 1; i < q.length; i++) if(e <= q[i][0]) return MINE.y + mix(q[i - 1][1], q[i][1], (e - q[i - 1][0]) / (q[i][0] - q[i - 1][0])); const l = q[q.length - 1]; if(e > MINE.bench){ const v = Math.min((e - MINE.bench) / 6, MINE.nat.length - 1.001), i = Math.floor(v); return mix(MINE.nat[i], MINE.nat[i + 1], v - i); } return mix(MINE.y + l[1], MINE.foot, clamp((e - l[0]) / (MINE.bench - l[0]), 0, 1)); }      // the height it was dug to
+function mineTrail(){      // among the old trails, before the trees and (in summer) the fords are worked out
+  if(!MINE_ON) return; const P = MINE.grade; MINE.len = 0; for(let i = 1; i < P.length; i++) MINE.len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); ((VJ.clearings ||= {}).oldtrails ||= []).push({name:'Old grade to the mine', kind:'old trail', points:P, width:3.5}); }
+function mineRoute(){      // R puts the sled back on it, too, as far as it rides
+  if(!MINE_ON) return; const p = MINE.grade, n = p.length - 1 - Math.ceil((MINE.wide - 2) / 6); for(let i = 2; i <= n; i++){ const a = p[i - 1], b = p[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); TRAILPTS.push({x:p[i][0], z:-p[i][1], dx:(b[0] - a[0]) / l, dz:-(b[1] - a[1]) / l, name:'oldgrade'}); } }
+function mineGround(){      // the bench along the draw, in the 7.5 m ground itself; then the last 35 m before the mouth on a grid of its own. After the ice is laid, and nowhere near any
+  if(!MINE_ON) return; const lower = (q, d) => { HT[q] += d; if(HT0) HT0[q] += d; }; MINE.y = baseHeight(MINE.at[0], -MINE.at[1]) - 3.1; { const at = e => { let h = 0; for(let k = -3; k <= 3; k++){ const p = minePt(e + k * 5); h += baseHeight(p[0], -p[1]) / 7; } return h; }; MINE.nat = Array.from({length:Math.ceil((MINE.cut + 50 - MINE.bench) / 6) + 1}, (_, i) => at(MINE.bench + i * 6)); MINE.foot = MINE.nat[0]; }      // below the climb it lies on the hill as it is, only level across
+  { const P = MINE.grade.slice(-Math.ceil((MINE.cut + 40) / 6)), xs = P.map(p => p[0]), ys = P.map(p => -p[1]), m = MINE.out + CELL, nh = [], at = (v, o) => Math.round((v - o) / CELL);
+    for(let j = at(Math.min(...ys) - m, Z0); j <= at(Math.max(...ys) + m, Z0); j++) for(let i = at(Math.min(...xs) - m, X0); i <= at(Math.max(...xs) + m, X0); i++){ const q = j * NC + i, [d, e] = mineNear(X0 + i * CELL, Z0 + j * CELL, MINE.cut + 40), wd = smooth(17, 4, Math.abs(e - MINE.wide));
+      const w = smooth(mix(17, 19, wd), mix(8.5, 10.5, wd), d) * smooth(MINE.cut + 22, MINE.cut - 10, e) * smooth(22, 32, e); if(w > 0 && SURF[q] === POWDER) nh.push([q, (mineRoad(e) - HT[q]) * w]); } for(const [q, d] of nh) lower(q, d); }
+  const [x0, y0, nx, ny, st] = MINE.box, w = nx + 1, G = new Float32Array(w * (ny + 1)), N = new Float32Array(G.length), y = MINE.y;
+  for(let j = 0; j <= ny; j++) for(let i = 0; i <= nx; i++){ const lx = x0 + i * st, ly = y0 + j * st, p = mineW(lx, ly), h = N[j * w + i] = baseHeight(p[0], p[1]), b = Math.min(i, nx - i, j, ny - j) * st; G[j * w + i] = mix(h, mineDug(lx, ly, h), smooth(0, 3.5, b)); }
+  // under what's dug, the 7.5 m ground goes down out of the way; where it can't (its next corner is past the edge), the grid stays over it
+  const low = new Map(); for(let j = 0; j <= ny; j++) for(let i = 0; i <= nx; i++){ const k = j * w + i; if(G[k] > N[k] - .02) continue; const p = mineW(x0 + i * st, y0 + j * st), [, , q] = cellAt(p[0], p[1]); for(const c of [q, q + 1, q + NC, q + NC + 1]) low.set(c, 1e9); }
+  for(const q of [...low.keys()]){ const X = X0 + (q % NC) * CELL, Z = Z0 + Math.floor(q / NC) * CELL, [lx, ly] = mineL(X, Z), m = CELL * 1.42; if(lx < x0 + m || lx > x0 + nx * st - m || ly < y0 + m || ly > y0 + ny * st - m) low.delete(q); }
+  for(let j = 0; j <= ny; j++) for(let i = 0; i <= nx; i++){ const p = mineW(x0 + i * st, y0 + j * st); for(const [q, v] of low) if(Math.abs(X0 + (q % NC) * CELL - p[0]) < CELL + .01 && Math.abs(Z0 + Math.floor(q / NC) * CELL - p[1]) < CELL + .01 && G[j * w + i] < v) low.set(q, G[j * w + i]); }
+  for(const [q, v] of low) if(HT[q] > v - .4) lower(q, v - .4 - HT[q]); MINE.sunk = low;
+  for(let j = 0; j <= ny; j++) for(let i = 0; i <= nx; i++){ const p = mineW(x0 + i * st, y0 + j * st), k = j * w + i; G[k] = Math.max(G[k], baseHeight(p[0], p[1])); }
+  MINE.G = G; const C = [[0, 0], [nx, 0], [0, ny], [nx, ny]].map(([i, j]) => mineW(x0 + i * st, y0 + j * st)); MINEQ = [Math.min(...C.map(c => c[0])), Math.max(...C.map(c => c[0])), Math.min(...C.map(c => c[1])), Math.max(...C.map(c => c[1]))];
+}
+function mineDug(x, y, h){      // the ground there as they left it: the road, the level bench before the mouth, the cut through to it, the pit under the chute; h: the hillside
+  const p = mineW(x, y), [d, e] = mineNear(p[0], p[1], 66), Y = MINE.y, bench = Math.hypot((x + 1.5) / 3.3, (y + 12.8) / 3.6), n = vnoise(x * .9 + 3, y * .9) - .5;
+  const fl = [[Math.max(0, d - 1.7 - 1.5 * smooth(24, 14, e)), mineRoad(e)], [Math.max(0, bench - 1) * 3.3, Y]]; if(y > -11) fl.push([Math.max(0, Math.abs(x) - 1.42 - .1 * Math.max(0, -y)), Y]); const [f, r] = fl.reduce((a, b) => b[0] < a[0] || b[0] === a[0] && b[1] > a[1] ? b : a);
+  const o = smooth(.7, 2.2, -y), up = y > -12 ? (x > 0 ? 3.1 - .5 * o : 3.1 - 1.6 * o) : mix(1.1, x > 0 ? 2.6 : 1.5, smooth(-17, -12, y)), noise = f > .3 ? 1 + .5 * n : 1; let H = clamp(h, r - .75 * f, r + up * f * noise);
+  if(y > .7) H = Math.max(h, Y + 2.95 + .3 * y); else if(y < -14) H = Math.min(H, Math.max(Y - 2.0 + Math.max(0, Math.hypot((x + 4.6) / 1.15, y + 20.4) - 2.5) * .8, f < .2 ? r : -1e9));
+  for(const [a, b, u, v, t] of [[-2.45, -1.75, .95, .8, 1.1], [-2.9, -3.5, .9, 1.2, .85], [3.1, -1.9, .7, .6, .75]]) { const q = Math.exp(-(Math.abs((x - a) / u) ** 2.4) - Math.abs((y - b) / v) ** 2.2); if(q > .05) H = Math.max(H, Y + (SUMMER ? .6 : 1) * t * q - .05); }      // what has slid off the banks
+  return H + (SUMMER ? .05 : .09) * n * smooth(.2, 1.4, f + Math.max(0, -y - 4) * .1);
+}
+function mineHeight(X, Z){      // exactly the triangle that's drawn there
+  const [x0, y0, nx, ny, st] = MINE.box, [lx, ly] = mineL(X, Z), u = (lx - x0) / st, v = (ly - y0) / st; if(u < 0 || v < 0 || u >= nx || v >= ny) return null; const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, w = nx + 1, k = j * w + i, G = MINE.G;
+  return a > b ? G[k] + (G[k + 1] - G[k]) * a + (G[k + w + 1] - G[k + 1]) * b : G[k] + (G[k + w + 1] - G[k + w]) * a + (G[k + w] - G[k]) * b; }
+function mineNormal(X, Z){ const e = .35; return mineHeight(X, Z) === null ? null : norm([heightAt(X - e, Z) - heightAt(X + e, Z), 2 * e, heightAt(X, Z - e) - heightAt(X, Z + e)]); }
+function mineClear(x, z){      // where no tree of the forest's own may stand: the cut, the bench, the pit, before the chute, and the way in to them (the grade itself is a clearing); the wide place
+  if(!MINE_ON) return false; const [lx, ly] = mineL(x, z); if(lx > -60 && lx < 30 && ly > -110 && ly < 34 && MINE.len){ const p = mineW(0, 0); if(Math.abs(lx) < 3.7 && ly > -10 && ly < 2.4 || lx > -8.2 && lx < 4 && ly > -23 && ly < -6 || mineNear(x, z, 66)[0] < 4.1 || Math.hypot(lx, ly) < 40 && MINE.trees.some(t => Math.hypot(lx - t[0], ly - t[1]) < 2.4)) return true;
+    const w = minePt(MINE.wide); if(Math.hypot(x - w[0], -z - w[1]) < 7.5) return true; const c = segD(lx, ly, 6.2, -29, -1.2, -11); if(c[0] < mix(2.6, 4.4, c[1])) return true; for(const e of MINE.wind){ const a = mineO(e, 9), b = mineO(e, -11); if(segD(x, z, ...a, ...b)[0] < 1.6) return true; } } return false;
+}
+const MINE_C = {log:[[.52, .46, .39], [.46, .4, .34], [.56, .5, .43], [.42, .36, .3]], face:[[.36, .29, .23], [.42, .35, .28], [.31, .25, .2], [.4, .32, .25]], butt:[.6, .54, .45], board:[[.55, .52, .47], [.49, .46, .42], [.6, .56, .5], [.45, .42, .38]], dark:[.02, .02, .022], rust:[.33, .19, .12], rust2:[.27, .16, .11], rock:SUMMER ? [.45, .42, .37] : [.47, .44, .4], rock2:[.36, .33, .3], earth:[.33, .26, .19], gravel:SUMMER ? [.43, .41, .38] : [.36, .34, .33], coal:[.07, .07, .075], ice:[.72, .84, .92], bark:DALE_C.bark, snow:DALE_C.snow, needle:SUMMER ? [.2, .3, .15] : [.14, .21, .14]};
+const mineLog = (m, a, b, r0, r1, col, n = 6) => daleLog(m, a, b, r0, r1, col, n, MINE_C.butt);
+function minePillow(m, F, L, W, t, nx = 6, ny = 3){ daleGrid(m, nx, ny, (u, v) => { const e = ((1 - Math.abs(2 * u - 1) ** 5) * (1 - Math.abs(2 * v - 1) ** 4)) ** .42; const p = F(L * (u - .5), W * (v - .5)), w = vnoise(p[0] * 1.3, p[2] * 1.3); p[1] += -.03 + t * e * (.8 + .45 * w); return p; }, SUMMER ? daleMossC : daleSnowC); }      // snow lying on something flat (moss in summer): F(along, across) is its top
+// The mouth: a porch of round logs, a crib over it, wings of logs either side; boards nailed over the lower left half, room to step through on the right
+function minePortal(){
+  const m = new Mesh(), C = MINE_C, P = mineP, h = (a, b) => hash(a * 1.37 + .3, b * 2.11 + .7), F = (i, k = 1) => dalePick(C.face, h(i, k)), YF = -1.05;
+  { const x = .98, z = 2.12, y0 = -.98, y1 = .42, k = mineDir(0, -1), D = C.dark, q = (a, b, c, d, col, n) => m.quad(a, b, c, d, col, {dir:n}); q(P(-x, y1, -.1), P(x, y1, -.1), P(x, y1, z), P(-x, y1, z), D, k); for(const s of [-1, 1]) q(P(s * x, y1, -.1), P(s * x, .02, -.1), P(s * x, .02, z), P(s * x, y1, z), D, mineDir(-s, 0)); q(P(-x, .02, z), P(x, .02, z), P(x, y1, z), P(-x, y1, z), D, [0, -1, 0]); q(P(-x, .0, .015), P(x, .0, .015), P(x, y1, .015), P(-x, y1, .015), [.06, .055, .05], [0, 1, 0]); }      // the dark
+  for(const [y, r, c] of [[YF, .118, 0], [-.04, .11, 2]]){ for(const s of [-1, 1]) mineLog(m, P(s * .86, y, -.15), P(s * .79, y, 1.84), r, r * .95, C.log[(c + (s > 0 ? 2 : 0)) % 4], 7); mineLog(m, P(-1.12, y, 1.94), P(1.12, y, 1.94), r, r, C.log[c + 1], 7); }
+  for(let i = 0, u = -1.12; i < 13; i++, u += .187) mineLog(m, P(u, YF - .24 - .16 * h(i, 2), 2.13), P(u, .2, 2.13), .09, .088, F(i), 6);
+  for(let k = 0; k < 6; k++){ const w = [2.06, 1.98, 2.1, 1.94, 1.9, 1.76][k]; mineLog(m, P(-w - .1 * h(k, 3), -.03 + .02 * (k % 2), 2.17 + k * .185), P(w + .1 * h(k, 4), -.03 + .02 * (k % 2), 2.17 + k * .185), .1, .094, F(k, 5)); }
+  for(const s of [-1, 1]){ for(let k = 0; k < 11; k++) mineLog(m, P(s * .96, -.02, .06 + k * .187), P(s * (1.76 + .05 * k + .12 * h(k, s + 6)), -.05, .06 + k * .187), .096, .092, F(k, s + 8)); mineLog(m, P(s * 1.52, -.27, -.2), P(s * 1.46, -.17, 3.0), .1, .088, C.log[1], 7); }
+  // the boards
+  for(const [z, x0, x1, t] of [[.23, -.88, .2, .02], [.44, -.9, .3, -.03], [.68, -.92, .05, .015], [.9, -.86, .22, -.05]]) m.beam(P(x0, YF - .135, z - t * .5), P(x1, YF - .135, z + t * .5), .03, .15, dalePick(C.board, h(z, 1)));
+  mineLog(m, P(.2, YF - .05, -.1), P(.13, YF - .055, 1.12), .045, .04, C.log[2], 5); m.beam(P(-.8, YF - .17, .98), P(-.42, YF - .17, 1.98), .15, .026, C.board[2]); m.beam(P(-1.2, YF - .5, -.05), P(-1.14, YF - .1, 1.32), .16, .028, C.board[0]);
+  m.beam(P(.02, YF - .8, .07), P(1.2, YF - .4, .1), .16, .03, C.board[1]);
+  // the rails, out of the dark and under the snow (in summer all the way to the chute)
+  { const R = MINE.rail, far = SUMMER ? 0 : 3; for(let i = R.length - 1; i > far; i--){ const a = R[i], b = R[i - 1], d = norm2([b[0] - a[0], b[1] - a[1]]), z = q => SUMMER ? .05 : mix(.05, -.12, smooth(-3.2, -6.5, q[1])); for(const s of [-.3, .3]) m.beam(P(a[0] - d[1] * s, a[1] + d[0] * s, z(a)), P(b[0] - d[1] * s, b[1] + d[0] * s, z(b)), .045, .07, C.rust);
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]); for(let t = .3; t < L; t += .75){ const x = a[0] + d[0] * t, y = a[1] + d[1] * t, k = z([x, y]) - .06; if(k > -.06 || SUMMER) m.beam(P(x - d[1] * .48, y + d[0] * .48, k), P(x + d[1] * .48, y - d[0] * .48, k), .14, .08, C.log[3]); } } }
+  minePillow(m, (u, v) => P(u, -.55 + v, 2.2), 2.36, 1.5, SUMMER ? .06 : .3, 8, 4); minePillow(m, (u, v) => P(u, .72 + v, 3.12 - .1 * smooth(0, -.9, v)), 5.5, 2.0, SUMMER ? .1 : .5, 10, 4);
+  if(!SUMMER){ const ice = (x, y, z, L, r) => { const b = [0, 1, 2].map(k => { const a = k * 2.094 + x * 9; return P(x + Math.cos(a) * r, y + Math.sin(a) * r, z); }), t = P(x, y, z - L), c = P(x, y, z - L * .4); for(let k = 0; k < 3; k++) m.tri(b[k], b[(k + 1) % 3], t, C.ice, c); };
+    for(let i = 0; i < 30; i++){ const x = -1.05 + 2.15 * i / 29, L = .06 + .5 * h(i, 11) ** 2 * (1.2 - .8 * Math.exp(-(((x - .1) / .45) ** 2))); ice(x, YF - .3 + .06 * h(i, 12), 2.06, L, .014 + .03 * L); } for(let i = 0; i < 12; i++) ice((i % 2 ? 1 : -1) * (1.2 + .7 * h(i, 13)), -.14, 2.12, .08 + .24 * h(i, 14), .02); }
+  return m;
+}
+// The rock either side of the cut: a broken face standing just proud of the bank as it's drawn, snow on its ledges (moss in summer), lower further out until it's gone into the snow
+function mineRock(){
+  const m = new Mesh(), C = MINE_C, n = 13, k = 6, sn = SUMMER ? [.3, .38, .19] : [.88, .9, .95]; for(const s of [-1, 1]){ const h = (a, b) => hash(a * 3.7 + s * 5.1, b * 5.3 + s * 2.3);
+    const P = Array.from({length:n + 1}, (_, i) => { const y0 = -.12 - 5.4 * (i / n) ** 1.15; return Array.from({length:k + 1}, (_, j) => { const y = y0 + (i && i < n ? .34 * (h(i, j) - .5) : 0), g = u => heightAt(...mineW(s * u, y)) - MINE.y, wide = s > 0 ? 3.1 : 3.3, x = z => { let u = 1.2; while(u < wide && g(u) < z) u += .04; return u; }; let top = .12; for(let u = 1.4; u <= wide; u += .1) top = Math.max(top, g(u) - .04);
+      const t = j / k, z = j ? top * clamp(t + (j < k ? .13 * (h(i, j + 9) - .5) : 0), 0, 1) : -.2, out = (j === k ? -.12 : (.12 + .46 * h(i, j + 20) * (1 - .4 * t))) * (1 - .8 * (i / n) ** 2); const u = x(z) - out; return mineP(s * u, y, (j === k ? g(u) - .1 : z) - .55 * smooth(.62, 1, i / n)); }); });
+    for(let i = 0; i < n; i++) for(let j = 0; j < k; j++) for(const t of (h(i + 40, j) < .5 ? [[[i, j], [i + 1, j], [i + 1, j + 1]], [[i, j], [i + 1, j + 1], [i, j + 1]]] : [[[i, j], [i + 1, j], [i, j + 1]], [[i + 1, j], [i + 1, j + 1], [i, j + 1]]])){ const [a, b, c] = t.map(([u, v]) => P[u][v]), to = add(mineDir(-s, 0), [0, .5, 0]); let q = norm(cross(sub(b, a), sub(c, a))); if(dot(q, to) < 0) q = mul(q, -1); const v = .8 + .36 * h(i * 1.9 + 60, j * 2.7 + t[1][0]), w = q[1] + .16 * (h(i + 80, j + t[2][1]) - .5);
+      m.tri(a, b, c, mix3(mix3(C.rock, h(i + 7, j * 3) < .4 ? C.earth : C.rock2, .5 * h(j + 4, i * 2.2)).map(x => x * v), sn, smooth(.64, .8, w) * (SUMMER ? .85 : .95)), {dir:to}); } }
+  return m;
+}
+// The loading chute, leaning out over its pit: a deck and a roof on four posts, one side boarded, the trough down in front; sleighs were loaded under it
+function mineChute(){
+  const m = new Mesh(), C = MINE_C, [cx, cy] = MINE.chute, ax = 5.5 * Math.PI / 180, ay = -3.5 * Math.PI / 180, az = -9 * Math.PI / 180, h = (a, b) => hash(a * 1.7 + 4.3, b * 2.3 + 1.7), B = i => dalePick(C.board, h(i, 1));
+  const T = (x, y, z) => { let y1 = y * Math.cos(ax) - z * Math.sin(ax), z1 = y * Math.sin(ax) + z * Math.cos(ax), x1 = x * Math.cos(ay) + z1 * Math.sin(ay), z2 = -x * Math.sin(ay) + z1 * Math.cos(ay); return mineP(cx + x1 * Math.cos(az) - y1 * Math.sin(az), cy + x1 * Math.sin(az) + y1 * Math.cos(az), z2); };
+  const foot = (x, y) => { const p = T(x, y, -1); return Math.min(-.35, heightAt(p[0], p[2]) - MINE.y - .35); }, L = (a, b, r0, r1, c, n) => mineLog(m, T(...a), T(...b), r0, r1, C.log[c], n);
+  for(const x of [-1, 1]) for(const y of [-1.15, 1.15]) L([x * 1.1, y * 1.06, foot(x * 1.1, y * 1.06)], [x * .94, y * .94, y > 0 ? 2.72 : 2.3], .105, .085, (x + y > 0 ? 2 : 0), 7);
+  for(const [y, z] of [[-1.1, 2.3], [1.1, 2.72]]) L([-1.32, y, z], [1.32, y, z], .085, .08, 1); for(const x of [-1, 1]){ L([x * 1.02, -1.55, 2.36], [x * .97, 1.5, 2.86], .075, .07, 1); L([x * 1.02, -1.5, 0], [x * 1.02, 1.6, .02], .09, .085, 3); L([x * 1.09, -1.18, -1.25], [x * 1.06, 1.12, -.12], .05, .045, 3, 5); L([x * 1.02, 1.1, .15], [x * .98, -1.08, 1.25], .045, .04, 0, 5); }
+  for(const y of [-1.15, 1.15]) L([-1.15, y, 0], [1.15, y, 0], .085, .08, 3); L([-1.06, -1.2, -1.3], [1.02, -1.2, -.15], .05, .045, 3, 5); L([1.06, -1.24, -1.3], [-1.02, -1.24, -.15], .05, .045, 3, 5);
+  for(let i = 0; i < 8; i++) if(i !== 2) m.beam(T(-1.14, -1.36 + i * .39, .1), T(1.14, -1.36 + i * .39, .1), .37, .032, B(i));      // the deck
+  const rz = y => 2.7 + (y + .05) * .164; for(let i = 0; i < 9; i++) if(i !== 2){ const x = -1.3 + i * .325; m.beam(T(x, -1.72 + .12 * h(i, 5), rz(-1.7)), T(x, 1.62 - .1 * h(i, 6), rz(1.6)), .305, .026, B(i + 9)); }      // the roof
+  for(let i = 0; i < 5; i++) m.beam(T(-1.07, -1.2, .36 + i * .23), T(-1.07, 1.2 - .3 * h(i, 7), .36 + i * .23), .026, .2, B(i + 20));
+  { const c = Math.cos(33 * Math.PI / 180), s = Math.sin(33 * Math.PI / 180), Q = (x, y, z) => T(.05 + x, -2.35 + y * c - z * s, -.62 + y * s + z * c); for(let i = 0; i < 3; i++) m.beam(Q(-.24 + i * .24, -1.55, 0), Q(-.24 + i * .24, 1.35, 0), .225, .03, B(i + 30)); for(const x of [-.37, .37]) m.beam(Q(x, -1.55, .14), Q(x, 1.35, .14), .03, .3, B(x * 9 + 40)); for(const y of [-1.2, 0, 1.1]) m.beam(Q(-.44, y, -.05), Q(.44, y, -.05), .08, .07, C.log[3]);
+    for(const x of [-.42, .42]) L([x, -3.25, foot(x, -3.25)], [x * .86, -3.15, -1.12], .06, .055, 0, 5); if(!SUMMER) minePillow(m, (u, v) => Q(v, -.1 + u, .02), 2.8, .62, .16, 6, 2); }
+  if(!SUMMER){ minePillow(m, (u, v) => T(v, -.05 + u, rz(-.05 + u) + .02), 3.45, 2.86, .3, 7, 6); minePillow(m, (u, v) => T(u, -.92 + v, .12), 2.1, 1.1, .13, 5, 3); }
+  // props cut for the mine and never used
+  { const g = heightAt(...mineW(-5.2, -9.6)) - MINE.y - .06; for(const [r, n, z] of [[0, 5, .1], [1, 4, .265], [2, 2, .43]]) for(let i = 0; i < n; i++){ const x = -5.6 + .17 * i + .085 * r; mineLog(m, mineP(x, -10.7 + .16 * h(i, r + 50), g + z), mineP(x, -8.8 + .16 * h(i, r + 60), g + z), .088, .082, dalePick(C.log, h(i, r + 70)), 6); } if(!SUMMER) minePillow(m, (u, v) => mineP(-5.2 + v, -9.75 + u, g + .44), 2, .9, .2, 5, 3); }
+  if(SUMMER) for(let i = 0; i < 26; i++){ const x = -4.2 + 1.5 * (h(i, 80) - .5) * 1.6, y = -19.6 + 2.2 * (h(i, 81) - .5), r = .06 + .13 * h(i, 82), p = mineW(x, y), g = heightAt(...p); m.cone(p[0], g - .02, p[1], r, r * .4, r * .9, 5, C.coal, null, i); }      // coal that missed the sleigh
+  return m;
+}
+function mineSleigh(m, at, yaw, up, box){      // one of the sleighs: two runners turned up in front, shod with iron, bunks across; up: which way its deck looks; box: what's left of its sides
+  const C = MINE_C, f = [Math.sin(yaw), 0, Math.cos(yaw)], u = norm(up), r = norm(cross(u, f)), F = cross(r, u), P = (x, y, z) => add(at, add(add(mul(r, x), mul(F, y)), mul(u, z)));
+  for(const x of [-.52, .52]){ const S = [[-1.25, .02], [.75, .02], [1.12, .14], [1.36, .42]]; for(let i = 0; i < 3; i++){ m.beam(P(x, S[i][0], S[i][1] + .07), P(x, S[i + 1][0], S[i + 1][1] + .07), .09, .15, C.log[i % 2 ? 1 : 3]); m.beam(P(x, S[i][0], S[i][1] - .015), P(x, S[i + 1][0], S[i + 1][1] - .015), .075, .025, C.rust); } for(const y of [-.85, .45]) m.beam(P(x, y, .14), P(x, y, .4), .1, .1, C.log[0]); }
+  for(const y of [-.85, .45]){ m.beam(P(-.8, y, .46), P(.8, y, .46), .15, .14, C.log[2]); for(const x of [-.74, .74]) m.beam(P(x, y - .09, .46), P(x, y + .09, .46), .04, .17, C.rust2); } m.beam(P(-.5, 1.2, .34), P(.5, 1.2, .3), .07, .07, C.log[1]); mineLog(m, P(.1, 1.2, .3), P(.55, 2.5, .1), .045, .035, C.log[0], 5);
+  if(box){ for(const [x, z, a, b] of [[-.3, .55, -1.2, .9], [.05, .55, -1.2, .6], [.4, .55, -1.05, .9]]) m.beam(P(x, a, z), P(x, b, z), .3, .03, dalePick(C.board, hash(x, z))); for(const z of [.7, .92]) m.beam(P(-.62, -1.2, z), P(-.62, z > .8 ? .2 : .9, z), .03, .2, C.board[1]); m.beam(P(.62, -1.2, .7), P(.66, .5, .68), .03, .2, C.board[3]); }
+}
+const mineStop = (x, z, r) => chunkAt(x, z).exact.push({x, z, card:0, w:0, h:0, tint:1, r, wall:true, prop:true, low:true});      // solid, with nothing of its own to draw
+const mineRow = (a, b, r) => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .42)); for(let i = 0; i <= n; i++) mineStop(mix(a[0], b[0], i / n), mix(a[1], b[1], i / n), r); };
+function mineTrunk(m, a, b, r0, r1, seed, o = {}){      // a fallen spruce between two points, lying as high as they say; broken off at its ends or not
+  const C = MINE_C, L = len(sub(b, a)), d = norm(sub(b, a)), s = norm(cross([0, 1, 0], d)), u = cross(d, s), h = (i, k) => hash(i * 3.1 + seed, k * 1.9 + seed * .7), at = (t, k, v) => add(madd(a, d, t), add(mul(s, k), mul(u, v)));
+  daleLog(m, a, b, r0, r1, C.bark, 7, C.butt); if(o.root){ const R = 1.15, n = 9, e = Array.from({length:n}, (_, i) => { const t = i / n * 6.2832, q = R * (.7 + .5 * h(i, 3)); return at(-.12 * h(i, 4), Math.cos(t) * q, Math.sin(t) * q); }), f = at(-.35, 0, 0), g = at(.45, 0, 0); for(let i = 0; i < n; i++){ const j = (i + 1) % n; m.tri(f, e[i], e[j], C.earth.map(v => v * (.8 + .4 * h(i, 5))), {dir:mul(d, -1)}); m.tri(g, e[i], e[j], C.earth.map(v => v * .7), {dir:d}); } for(let i = 0; i < 7; i++){ const t = i / 7 * 6.2832 + h(i, 6), q = R * (1 + .5 * h(i, 7)); daleLog(m, at(.1, 0, 0), at(-.4 * h(i, 8), Math.cos(t) * q, Math.sin(t) * q), .09, .02, C.bark, 4, null); } }
+  for(let i = 0, t = .8; t < L - .3; i++, t += .5 + .4 * h(i, 9)){ const k = (h(i, 10) - .5) * 2.6, q = (o.boughs && t > L * o.boughs ? 1.1 : .45) * (.6 + .6 * h(i, 11)), c = Math.sin(k), v = Math.cos(k), r = mix(r0, r1, t / L) * .7, p = at(t, c * r, v * r), e = at(t + .35 * q, c * (r + q), v * (r + q)); m.beam(p, e, .045, .045, C.bark); if(o.boughs && t > L * o.boughs) for(const w of [-1, 1]) m.tri(p, add(e, mul(d, .3 * w)), add(e, [0, -.45, 0]), C.needle.map(x => x * (.8 + .5 * h(i, 12 + w))), {dir:[0, 1, 0]}); }      // stubs; towards its top, what's left of its boughs
+  if(!SUMMER) for(let i = 0, t = .3; t < L - .9; i++){ const l = Math.min(L - t - .1, 1.2 + 1.9 * h(i, 20)), r = q => mix(r0, r1, q / L), t0 = t; minePillow(m, (y, x) => { const q = t0 + l / 2 + y; return at(q, x * r(q) * 1.7, r(q) * (.93 - .78 * Math.abs(x * 2) ** 2)); }, l, 1, .17, 4, 2); t += l + .3 + .5 * h(i, 21); }
+}
+function mineWindfall(m){      // three trunks down across the grade, each snapped where it hit the edge of the bench: a man's width between, no more
+  const on = (e, o, v) => { const p = mineO(e, o); return [p[0], heightAt(p[0], p[1]) + v, p[1]]; };
+  MINE.wind.forEach((e, i) => { const g = [[.75, 2.7], [-2.3, -.35], [.5, 2.45]][i], sk = [1.6, -1.1, .9][i], r = [.36, .3, .27][i], A = on(e - sk * .8, 7.6 - i * .7, .45), a = on(e - sk * .12, g[1], .42), b = on(e + sk * .1, g[0], .36), B = on(e + sk, -9.5 + i, .3);      // (the gap's sides: right of the middle, left of it)
+    const mid = (p, q, t) => { const x = mix(p[0], q[0], t), z = mix(p[2], q[2], t); return heightAt(x, z); }; for(const [p, q] of [[A, a], [b, B]]) for(const t of [.35, .7]) { const over = mid(p, q, t) + .1 - mix(p[1], q[1], t); if(over > 0){ p[1] += over; q[1] += over * .5; } }
+    mineTrunk(m, A, a, r, r * .9, i + 1, {root:true}); mineTrunk(m, b, B, r * .88, r * .4, i + 5, {boughs:.35}); mineRow([A[0], A[2]], [a[0], a[2]], .3); mineRow([b[0], b[2]], [B[0], B[2]], .3); });
+}
+function mineBrush(){      // the forest taking the grade back: seedlings between the ruts and along its edges. The low ones brush past; the taller ones stand clear of a rider
+  const put = (e, o, h, r) => { const p = mineO(e, o), k = Math.floor(hash(p[0], p[1]) * 3), c = CARDS[k], s = h / c[4]; chunkAt(p[0], p[1]).exact.push({x:p[0], z:p[1], card:k, w:c[3] * s * 1.15, h, tint:.86 + .2 * hash(p[1], p[0]), r, soft:!r, prop:true}); }, keep = e => MINE.down.some(d => Math.abs(d[0] - e) < 9);
+  for(let e = 96; e < MINE.len - 8; e += 4.6){ const a = hash(e, 1.3), b = hash(e, 2.7), thick = .35 + .5 * vnoise(e / 47, 5.1); if(a < thick) put(e + 2 * b, (b - .5) * .55, .3 + .6 * hash(e, 3.1), 0); for(const s of [-1, 1]) if(hash(e + s * .4, 4.9) < thick * 1.1){ const h = .5 + 2.6 * hash(e, 5.7 + s) ** 1.6; put(e + 3 * hash(e, 6.1 + s), s * (h > 1.3 ? 2.25 + .6 * hash(e, 7.3 + s) : 1.45 + 1.1 * hash(e, 7.3 + s)), h, h > 1.3 && !keep(e) ? .1 : 0); } }
+}
+function minePart(m, tex){ const M = dalePart(m, tex); DALE.parts.pop(); MINE.parts.push(M); return M; }
+const mineRockC = (p, n) => { const [x, y] = mineL(p[0], p[2]), C = MINE_C, v = vnoise(p[0] * 1.1 + 5, p[1] * 1.9 + p[2]) - .5, near = Math.hypot(x / 1.5, (y + .5) / 3.1), way = mineNear(p[0], p[2], 66)[0], base = SUMMER ? mix3(daleMossC(p, n), C.gravel, .75 * smooth(2.4, .6, way) + .25 * smooth(4.5, 2, Math.hypot(x + 1.5, y + 12.8))) : daleGroundC(p), rock = smooth(SUMMER ? .84 : .72, SUMMER ? .62 : .5, n[1] + .22 * v) * smooth(16, 11, Math.hypot(x, y + 2));
+  let c = mix3(SUMMER ? base : mix3(base, [.83, .865, .94], .75 * smooth(1.75, .8, way)), mix3(C.rock, y > -9 && v > 0 ? C.rock2 : C.earth, .5 + v), rock); c = mix3(c, C.gravel.map(q => q * (.8 + .3 * v)), (SUMMER ? .8 : .85) * smooth(1.75, .7, near + .5 * v)); return SUMMER ? mix3(c, C.coal, .75 * smooth(2.1, .5, Math.hypot(x + 4.2, y + 19.6) + v)) : c; };
+function mineGroundMesh(){      // the grid as it's walked on, wherever the 7.5 m ground isn't what shows
+  const m = new Mesh(), [x0, y0, nx, ny, st] = MINE.box, w = nx + 1, at = (i, j) => { const p = mineW(x0 + i * st, y0 + j * st); return [p[0], MINE.G[j * w + i] + .004, p[1]]; }, n = new Map(), N = (i, j) => { const k = j * w + i; let q = n.get(k); if(!q){ const a = at(Math.max(0, i - 1), j), b = at(Math.min(nx, i + 1), j), c = at(i, Math.max(0, j - 1)), d = at(i, Math.min(ny, j + 1)); q = norm(cross(sub(b, a), sub(d, c))); if(q[1] < 0) q = mul(q, -1); n.set(k, q); } return q; };
+  for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++){ const Q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], P = Q.map(q => at(...q)); if(P.every(p => p[1] - .004 - baseHeight(p[0], p[2]) < .015)) continue; for(const t of [[0, 1, 2], [0, 2, 3]]){ if(cross(sub(P[t[1]], P[t[0]]), sub(P[t[2]], P[t[0]]))[1] < 0) t.reverse(); for(const k of t){ const q = N(...Q[k]); m.d.push(...P[k], ...q, ...mineRockC(P[k], q)); } } }
+  return m;
+}
+function mineThings(){      // once the ground and its chunks are in
+  if(!MINE_ON) return; const X = (x, y) => mineW(x, y), a = minePortal(), b = mineChute(), tree = (x, z, H) => { const t = treeFor(x, z, 'spruce', H, hash(x, z)); if(H < 5) t.r = .12; chunkAt(x, z).exact.push(t); };
+  // solid: the porch and the boards (nobody goes in but by the pictures), the wings, the chute, the props
+  mineRow(X(-1, -1.1), X(1, -1.1), .14); mineRow(X(-2.3, -.2), X(-1, -.3), .16); mineRow(X(1, -.3), X(2.3, -.2), .16); { const [u, v] = MINE.chute; for(const [p, q] of [[[-1.3, -1.5], [1.2, -1.7]], [[1.2, -1.7], [1.4, 1.3]], [[1.4, 1.3], [-1.1, 1.5]], [[-1.1, 1.5], [-1.3, -1.5]], [[-.3, -1.6], [-.55, -3.7]], [[.35, -1.6], [.1, -3.7]]]) mineRow(X(u + p[0], v + p[1]), X(u + q[0], v + q[1]), .12); } mineRow(X(-5.25, -10.5), X(-5.25, -9), .4);
+  for(const [x, y, H] of MINE.trees){ const p = X(x, y); tree(p[0], p[1], H); if(H > 13) daleTrunk(a, p[0], -p[1], H, .26); }
+  // the slope above and beside it, bare in the forest map: spruce as in the pictures, leaving the first look at it open
+  const put = []; for(let i = 0; i < 520 && put.length < 120; i++){ const x = -34 + 66 * hash(i, 1.7), y = -30 + 72 * hash(i, 8.3), p = X(x, y); if(Math.abs(x) < 4 && y < 3 || mineClear(p[0], p[1]) || mineNear(p[0], p[1], 90)[0] < 4.2 || MINE.trees.some(t => Math.hypot(t[0] - x, t[1] - y) < 2.6) || put.some(t => Math.hypot(t[0] - x, t[1] - y) < 3.1) || normalAt(p[0], p[1])[1] < .7) continue; put.push([x, y]); tree(p[0], p[1], 7 + 8 * hash(i, 5.5)); }
+  minePart(a); minePart(mineRock()); minePart(b); minePart(mineGroundMesh(), 1).fine = true;
+  // the windfall, and young spruce thick on either side of it, so the way through is the way through
+  { const m = new Mesh(); mineWindfall(m); minePart(m); for(const s of [1, -1]) for(let i = 0; i < 13; i++){ const p = mineO(MINE.wind[1] + (i % 2 ? 1.1 : -1.1) + .7 * (hash(i, s) - .5), s * (s > 0 ? 7.8 : 9.6) + s * i * 1.55), t = treeFor(p[0], p[1], 'spruce', 3.5 + 5 * hash(i, 9 + s), hash(i, s)); t.r = .3; t.prop = true; chunkAt(p[0], p[1]).exact.push(t); } }
+  // two trees down half across lower on the grade; a sleigh by the road and one that never got down
+  for(const [e, sd, tip, r] of MINE.down){ const m = new Mesh(), on = (d, o, v) => { const p = mineO(e + d, o); return [p[0], heightAt(p[0], p[1]) + v, p[1]]; }, A = on(2.5, sd * 9.5, .5), B = on(-.6, sd * tip, .28); mineTrunk(m, A, B, r, r * .5, e, {root:true, boughs:.55}); mineRow([A[0], A[2]], [B[0], B[2]], .24); minePart(m); }
+  { const m = new Mesh(), e = MINE.len - 3.5, p = mineO(e, -4.5), q = mineO(e - .6, -5.7), t = mineO(MINE.len - 9.5, -6.2); tree(t[0], t[1], 14); tree(q[0] - .6, q[1] - .5, 12.5); daleTrunk(m, q[0] - .6, -(q[1] - .5), 12.5, .25); const d = norm([.62, 0, .78]), u = [d[0] * .93, .36, d[2] * .93]; mineSleigh(m, [p[0] - d[0] * .25, heightAt(p[0], p[1]) + .42, p[1] - d[2] * .25], Math.atan2(-d[2], d[0]), u); mineRow([p[0] - d[2] * 1.2, p[1] + d[0] * 1.2], [p[0] + d[2] * 1.2, p[1] - d[0] * 1.2], .3); minePart(m); }
+  { const m = new Mesh(), e = 640, p = mineO(e, 3.9), g = heightAt(p[0], p[1]), t = minePt(e), yaw = Math.atan2(-t[2], t[3]) + .35; mineSleigh(m, [p[0], g - (SUMMER ? .04 : .16), p[1]], yaw, add(normalAt(p[0], p[1]), [.12, 0, .16]), true); if(!SUMMER) minePillow(m, (u, v) => { const f = [Math.sin(yaw), Math.cos(yaw)]; return [p[0] + f[0] * u + f[1] * v, g + .42, p[1] + f[1] * u - f[0] * v]; }, 1.9, 1.1, .28, 5, 4); mineRow([p[0] - Math.sin(yaw), p[1] - Math.cos(yaw)], [p[0] + Math.sin(yaw), p[1] + Math.cos(yaw)], .55); minePart(m); }
+  for(const [x, y, H] of MINE.gap) tree(x, -y, H);
+  mineBrush(); mineRuts(); MINE.d = X(...MINE.mouth); MINE.ok = true;
+}
+function mineRuts(){      // two soft ruts, drifted nearly level, a stretch to a mesh
+  const N = Math.floor((MINE.len - 13) / 4), st = 22, O = [-1.55, -.98, -.62, 0, .62, .98, 1.55], tone = SUMMER ? null : [[.9, .925, .975], [.85, .88, .94], [.915, .94, .985], [.85, .88, .94], [.9, .925, .975]];
+  for(let a = 0; a < N; a += st){ const m = new Mesh(); let last = null;
+    for(let i = a; i <= Math.min(N, a + st); i++){ const e = MINE.len - i * 4, [x, y, dx, dy] = minePt(e); if(surfaceAt(x, -y) !== POWDER || mineHeight(x, -y) !== null){ last = null; continue; } const j = (vnoise(i * .4, 7) - .5) * .5, row = O.map((o, k) => { const u = o + j * (1 - Math.abs(o) / 3), px = x + dy * u, pz = -(y - dx * u), p = [px, heightAt(px, pz) + .03, pz], v = .02 * (hash(i, k) - .5), g = k === 0 || k === 6; let c; if(SUMMER){ c = groundUnder(px, pz); if(!g) c = mix3(c, [.47, .38, .26], [0, .3, .62, .12, .62, .3][k]); } else c = g ? daleGroundC(p) : tone[k - 1].map(q => q + v); return {p, n:normalAt(px, pz), c}; });
+      if(last) for(let k = 0; k < 6; k++) for(const t of [[last[k], row[k], row[k + 1]], [last[k], row[k + 1], last[k + 1]]]){ if(cross(sub(t[1].p, t[0].p), sub(t[2].p, t[0].p))[1] < 0) t.reverse(); for(const q of t) m.d.push(...q.p, ...q.n, ...q.c); } last = row; }
+    if(m.d.length) minePart(m, 1).flat = true; }
+}
+MINE.down = [[352, 1, 1.95, .26], [1015, -1, 1.95, .24]];      // the two half across: metres back from the end, which side they fell from, how far from the middle they reach, how thick
+function minePartsNow(ground, fn){      // the parts near enough and in sight
+  if(!MINE.ok) return; const c = cam.p; if(c[0] < 1130 || c[2] < -800 || c[2] > 1250) return; const F = frustum(cam.VP);
+  for(const M of MINE.parts) if(!!M.tex === ground && Math.hypot(c[0] - M.c[0], c[2] - M.c[2]) < (M.flat ? MINE.gradeNear : M.fine ? 520 : MINE.near) + M.r && F.every(p => p[0] * M.c[0] + p[1] * M.c[1] + p[2] * M.c[2] + p[3] > -M.r)) fn(M);
+}
+function drawMineSnow(){ minePartsNow(true, M => { gl.bindVertexArray(M.vao); gl.drawArrays(gl.TRIANGLES, 0, M.n); }); }      // the ruts and the dug ground, with the packed trails: before the trees' long shadows fall on them
+function drawMine(){ const I = MINE.I ??= basis([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0]); minePartsNow(false, M => drawMesh(M, I)); }
+function mineShade(eye){      // those shadows where they cross the dug ground, as at the trapper's cabin (daleShade)
+  if(!MINEQ || !MINE.ok || Math.hypot(eye[0] - MINE.at[0], eye[2] + MINE.at[1]) > 220) return null; if(MINE.shadeL === TOD.L) return MINE.shade; if(MINE.shade){ gl.deleteVertexArray(MINE.shade.vao); gl.deleteBuffer(MINE.shade.b); } MINE.shadeL = TOD.L; const list = [], [X, Z] = mineW(0, -14);
+  for(const ch of CHUNKS) if(ch.x0 < X + 50 && ch.x1 > X - 50 && ch.z0 < Z + 50 && ch.z1 > Z - 50) for(const t of chunkTrees(ch)) if(!t.wall && !t.soft && Math.abs(t.x - X) < 50 && Math.abs(t.z - Z) < 50) list.push(t);
+  return MINE.shade = TOD.fineShade(list, (x, z) => { const h = mineHeight(x, z); return h !== null && h > baseHeight(x, z) + .015; });
+}
+// The mine's own air is warmer than a winter's day: a thin steam from under the porch. Soft discs that keep their size and only come and go
+const MSTEAM = {vao:null, b:null, n:0, d:null, a:{noon:.07, sunrise:.11, sunset:.1, dusk:.075, night:.06, ocday:.065, ocdusk:.065, ocnight:.05}};
+function drawMineSteam(){
+  if(SUMMER || !MINE.ok) return; const c = mineP(0, -1.2, 2), S = MSTEAM; if(Math.hypot(cam.p[0] - c[0], cam.p[2] - c[2]) > 150) return; const nq = 40;
+  if(!S.vao){ S.d = new Float32Array(nq * 8 * 3 * 9); S.vao = gl.createVertexArray(); S.b = gl.createBuffer(); gl.bindVertexArray(S.vao); gl.bindBuffer(gl.ARRAY_BUFFER, S.b); gl.bufferData(gl.ARRAY_BUFFER, S.d.byteLength, gl.DYNAMIC_DRAW); for(let i = 0; i < 3; i++){ gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); } gl.bindVertexArray(null); }
+  const f = norm(sub(cam.look, cam.p)), r = norm(cross(f, [0, 1, 0])), up = cross(r, f), D = S.d, t = performance.now() / 9000, out = mineDir(0, -1), sd = mineDir(1, 0); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindBuffer(gl.ARRAY_BUFFER, S.b);
+  for(const g of [0, 1, 2]){ let n = 0; for(let i = 0; i < nq; i++){ const u = (t + i / nq) % 1, k = Math.min(u * 4, (1 - u) * 1.6, 1); if(Math.min(2, Math.floor(k * 3)) !== g) continue; const w = Math.sin(t * 5 + i * 2.4), R = .2 + .34 * hash(i, 3), p = add(add(c, add(mul(out, .12 + .5 * Math.sin(u * 2.6)), mul(sd, (hash(i, 5) - .5) * 1.5 + .22 * w * u))), [0, -.25 + 3.1 * u, 0]);
+      for(let q = 0; q < 8; q++) for(const a of [null, q, q + 1]){ const v = a === null ? p : add(p, add(mul(r, Math.cos(a * .7854) * R), mul(up, Math.sin(a * .7854) * R))); D[n++] = v[0]; D[n++] = v[1]; D[n++] = v[2]; D[n++] = 0; D[n++] = 1; D[n++] = 0; D[n++] = .86; D[n++] = .88; D[n++] = .92; } }
+    if(n){ gl.bufferSubData(gl.ARRAY_BUFFER, 0, D, 0, n); S.n = n / 9; drawMesh(S, MINE.I ??= basis([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0]), {alpha:(S.a[TOD.look] ?? .06) * [.3, .65, 1][g]}); } }
+}
+// ---- MINE_PAGE: going up to it, the same way as into the trapper's cabin. {snowmobile:'inside', bus:true, dale:true, mine:true} from the page round the ride says it has the
+// mine's pictures (mine:'all': summer ones too; without it, in summer he's never offered it). Then, at the mouth: dark, {snowmobile:'mine', look, season} to the page,
+// {snowmobile:'minein'} from it (the ride holds still from there), and {snowmobile:'mineback'} when he turns back: he's where he left, facing away from it, on whatever he
+// came on. No answer in 2.5 s: he's back all the same, and isn't offered it again this visit. The dark and the waiting are the bus's own (fadeThrough, BUS.room)
+const MINEACT = {id:'mine', btn:'GO UP', hint:'F: up to the mouth', aria:'Go up to the mouth of the old mine'};
+const mineOpen = () => MINE.ok && FRAMED && (SUMMER ? MINE.summer : MINE.page);
+const mineFree = p => { if(!MINE.ok || p[0] < 2030 || p[2] > -340 || p[2] < -470) return false; const [lx, ly] = mineL(p[0], p[2]); if(Math.hypot(lx, ly + 12) < 24) return true; const [d, e] = mineNear(p[0], p[2], 100); return d < 8 && e < 98; };      // the last of it, where he can wade in his boots, however far the sled is
+const mineFirm = k => { if(k.mode !== 'walk' || !mineFree(k.p)) return false; const [lx, ly] = mineL(k.p[0], k.p[2]); return Math.abs(lx + .8) < 5 && ly > -18 || mineNear(k.p[0], k.p[2], 100)[0] < 3.4; };      // and there the wind has packed it on the old grade: boots go slowly, but they don't get stuck
+function mineAct(){
+  if(!mineOpen() || !running || BUS.room || FADE.s || fall || zoneBusy || clock < MINE.lock) return null; const on = skier.on, k = on ? skier : sled; if(on && (k.climb || k.down > 0 || k.tow) || pick.name || !on && k.upsideDown > 0) return null;
+  return Math.hypot(k.v[0], k.v[2]) < 2.6 && Math.hypot(k.p[0] - MINE.d[0], k.p[2] - MINE.d[1]) < (on ? 2.5 : 4) ? MINEACT : null;
+}
+function mineGoIn(){
+  const k = skier.on ? skier : sled; if(BUS.room || FADE.s) return; k.v = [0, 0, 0]; if(!skier.on) sled.w = [0, 0, 0]; const sp = sled.p.slice(), sq = sled.q.slice(), R = BUS.room = {mine:true, p:skier.p.slice(), put:() => { sled.p = sp.slice(); sled.q = sq.slice(); sled.v = [0, 0, 0]; sled.w = [0, 0, 0]; }, ok:false, at:0, out:mineOut};
+  fadeThrough({back:.4, mid:() => { R.at = performance.now(); closeMap(); closeAsk(); window.parent.postMessage({snowmobile:'mine', look:TOD.look, season:SEASON}, location.origin); },
+    hold:() => { if(BUS.room === R && !R.ok && performance.now() - R.at > 2500){ console.warn('no answer to mine'); MINE.page = MINE.summer = false; toast = {text:"Not today. I'll come back.", until:clock + 3}; mineOut(); } if(BUS.room === R) R.put(); return BUS.room === R; }, off:() => { if(BUS.room === R) BUS.room = null; }});
+}
+function mineOut(){      // where he left, turned round to face down the grade
+  const R = BUS.room; if(!R?.mine) return; R.put(); const v = mineDir(.24, -1), yaw = Math.atan2(v[0], v[2]); if(skier.on) skiPlace(skier.p[0], skier.p[2], yaw); else placeAt(sled.p[0], sled.p[2], v[0], v[2]); BUS.room = null; away = false; running = true; startBox.hidden = true; keys.clear(); if(ears) ears.resume(); MINE.lock = clock + 1.2; itemsAt = -1e9; }
+addEventListener('message', e => { if(!MINE_ON || e.origin !== location.origin || e.source !== window.parent) return; const d = e.data, m = d?.snowmobile, R = BUS.room;
+  if(m === 'inside'){ MINE.page = !!d.mine; MINE.summer = d.mine === 'all'; }
+  else if(m === 'minein' && R?.mine && !R.ok && R.at){ R.ok = true; R.since = performance.now(); running = false; away = true; keys.clear(); for(const k in touch) touch[k] = 0; if(ears) ears.suspend(); }
+  else if(m === 'mineback' && R?.mine && R.at) mineOut(); });
+function mineTick(){      // what he says: at the windfall on the sled; at the mouth, when there's nothing to go up to
+  if(!MINE.ok) return; const k = skier.on ? skier : sled; if(k.p[0] < 2030 || k.p[2] > -340 || k.p[2] < -470) return;
+  if(!skier.on){ const e = MINE.wind[2], p = minePt(e); if(Math.hypot(k.p[0] - p[0], k.p[2] + p[1]) < 4.2 && Math.hypot(k.v[0], k.v[2]) < 1.5 && clock - MINE.said > 45){ MINE.said = clock; toast = {text:'Windfall, right across. On foot from here.', until:clock + 3.2}; } }
+  else if(!mineOpen() && Math.hypot(k.p[0] - MINE.d[0], k.p[2] - MINE.d[1]) < 1.8) footSay('mine', 'An old mine, half boarded up. Not today.'); }
+const minePlaces = () => { const on = (e, x) => { const a = minePt(e); return [[a[0], a[1]], [a[2], a[3]], ...(x ? [x()] : [])]; }, foot = (x, y) => () => { const p = mineW(x, y), v = mineDir(0, 1); return [p[0], -p[1], v[0], -v[2]]; }; return [['Old grade to the mine, at the road', () => [[1484, -879.7], [1, 0]]], ['Old grade, over the shoulder', () => on(660)], ['Old grade, the wide place', () => on(MINE.wide + 8)],
+  ['Old mine, on the bench', () => on(MINE.wide, foot(6.6, -26)), 'boots'], ['Old mine, at the mouth', () => on(MINE.wide, foot(.4, -5)), 'boots']]; };
 // ---- His own skates, under the spur bridge nearest the cabin (the BRIDGES 'spur' deck nearest SKATESPOT.near, about 240 m out). An early
 // thaw ended last winter's skating there; he walked home in his boots and never came back for them. Where everything stands is the HD
 // bridge scene's (hd_posts.json; map x, y, each one setting): the skates hang on laces long enough to reach from the ice, their
@@ -6881,7 +7101,7 @@ function rideHint(){ if(TOUCH || !running) return ''; { const a = busAct(); if(a
 let parkStill = 0;
 // called every frame you're not going over a cliff
 function rideTick(dt){
-  skateSpotTick(); skiSpotTick(); truckTick(); jackTick(dt); pickWait(); putWait(); busTick(dt); daleTick();
+  skateSpotTick(); skiSpotTick(); truckTick(); jackTick(dt); pickWait(); putWait(); busTick(dt); daleTick(); mineTick();
   if(skier.on !== rideWas){ rideWas = skier.on; parkT = 0; if(!skier.on && engineOff){ engineOff = false; sled.rpm = 2900; } }      // back on: it catches, revs and settles to an idle
   if(skier.on && !engineOff){ parkT += dt; if(parkT > PARK.idleOff || Math.hypot(skier.p[0] - sled.p[0], skier.p[2] - sled.p[2]) > PARK.farOff){ engineOff = true; engineOffAt = clock; } }
   parkStill = !skier.on && Math.hypot(sled.v[0], sled.v[2]) < .3 ? parkStill + dt : 0;
@@ -6904,7 +7124,8 @@ function rideBlock(k, rad, dt){      // the parked sled or quad: two circles alo
 // and go back, or along the edge. Each time you're first held you say why (again only after LEASH.again seconds free)
 const LEASH = {sled:30, deep:7, again:6};
 const leash = {from:null, held:0, free:99};
-function bootLeash(k, dt){ if(DALE.ok && Math.hypot(k.p[0] - DALE.at[0], k.p[2] + DALE.at[1]) < 24){ leash.free = 99; leash.held = 0; leash.from = [k.p[0], k.p[2]]; return; }      // about the trapper's cabin, and back to the end of the trail, he can wade
+function bootLeash(k, dt){ if(mineFree(k.p)){ leash.free = 99; leash.held = 0; leash.from = [k.p[0], k.p[2]]; return; }      // the last of the old grade, from where the sled stops to the mine, he can wade
+  if(DALE.ok && Math.hypot(k.p[0] - DALE.at[0], k.p[2] + DALE.at[1]) < 24){ leash.free = 99; leash.held = 0; leash.from = [k.p[0], k.p[2]]; return; }      // about the trapper's cabin, and back to the end of the trail, he can wade
   if(BUS.ok && Math.hypot(k.p[0] - BUS.x, k.p[2] - BUS.z) < 24){ leash.free = 99; leash.held = 0; leash.from = [k.p[0], k.p[2]]; return; }      // about the bus he can walk as he likes
  
   if(!leash.from) leash.from = [k.p[0], k.p[2]];
@@ -6966,7 +7187,9 @@ const PLACES = [
 if(RIVER_ON) for(const p of riverPlaces()) PLACES.push(p);
 if(SKIHILL_ON) for(const p of hillPlaces()) PLACES.push(p);
 if(POPLAR_HILL) for(const p of poplarPlaces()) PLACES.push(p);
+if(TRAIL_ON && POPLAR_HILL) for(const p of trailPlaces()) PLACES.push(p);
 if(DALE_ON) for(const p of dalePlaces()) PLACES.push(p);
+if(MINE_ON) for(const p of minePlaces()) PLACES.push(p);
 function creekSpot(s, sl, down = false){      // [sled at, sled facing, skater at and facing] on the cabin's map: both on the ice facing up the creek (down: you facing down it)
   const C = CREEK.C, [x, y] = creekPoint(C, s, 0), t = CREEK.tanAt(s), u = CREEK.tanAt(sl), b = down ? 1 : -1;
   return [creekPoint(C, sl, 0), [-u[3], -u[4]], [x, y, b * t[3], b * t[4]]];
@@ -7237,6 +7460,52 @@ addEventListener('message', e => { if(e.origin !== location.origin || e.source !
   for(const L of SCENES) if(e.data.snowmobile !== 'resume' && e.data.snowmobile !== 'item' && !GEARMSG.has(e.data.snowmobile) && L.busy){ clearTimeout(L.timer); L.busy = false; linkAway(); } });      // the site has the scene up: wait here, out of sight
 if(DEBUG) document.getElementById('tp')?.add(new Option('Old trail: link to the hybrid scene on/off', 'oldtrail'));
 
+// ---- The old trail through the snapped poplars, walked in the HD scene (TRAIL_ON; hybrid/old-trail). Where the way in reaches the trail (HDT.gate metres
+// short of its start) and where the way out leaves the wood, going in darkens the ride and the scene comes up in a frame of its own over it, in the same
+// place, facing the same way. He walks in there: come on skis he has planted them in the snow at that end (the scene draws them), snowshoes stay on. Going out
+// at either end, the scene says {snowmobile:'trailback', by:'in' | 'out'}, the frame is taken away and he's back in the ride at that end, facing out, in what
+// he came on; out at the other end his skis are on him again (he went round for them). The site's page has nothing to do with it (its bag is only moved out of the way: hdtBag). The scene is asked for
+// once he's near (now.json: `doors`, and pictures of just this look); without it, and in summer, it's all ridden in Retro 3D as before
+const HDT = {at:'/hybrid/old-trail/', gate:{in:11, out:29}, back:{in:15, out:36.5}, near:170, wide:3.4, asked:false, now:null, armed:{in:false, out:false}, last:{in:null, out:null}, room:null, el:null, lock:-9, off:false, L:null};
+function hdtLines(){ return HDT.L ??= {in:PLACED.IN.slice().reverse(), out:PLACED.OUT}; }      // both from the trail's own end outward
+function hdtPt(k, s){ const P = hdtLines()[k]; let a = 0; for(let i = 0; i + 1 < P.length; i++){ const l = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); if(a + l >= s || i + 2 === P.length) return [mix(P[i][0], P[i + 1][0], (s - a) / l), mix(P[i][1], P[i + 1][1], (s - a) / l), (P[i + 1][0] - P[i][0]) / l, (P[i + 1][1] - P[i][1]) / l]; a += l; } }      // [x, y, the way out there]
+function hdtSD(k, x, y){ const P = hdtLines()[k]; let a = 0, b = [1e9, 0]; for(let i = 0; i + 1 < P.length && a < 90; i++){ const l = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]), [d, t] = segD(x, y, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]); if(d < b[0]) b = [d, a + t * l]; a += l; } return b; }      // how far off the line, how far along it
+async function hdtAsk(){      // is the scene there, with ways in at both ends and pictures of this look? And its bigger files ahead of time
+  HDT.asked = true; try { const r = await fetch(HDT.at + 'now.json', {cache:'no-cache'}); if(!r.ok) throw Error(r.status); const n = await r.json(); if(!n.doors?.includes('in') || !n.doors.includes('out')) throw Error('no ways in at both ends yet'); HDT.now = n;
+    if(hdtLook()) for(const f of [`../${n.engine}/hybrid.js`, `../${n.engine}/rider_foot.glb`, `${n.data}/scene.json`, `${n.data}/ground.gz`]) await fetch(HDT.at + f).then(q => q.blob()); } catch(e){ console.info('The old trail stays in Retro 3D:', e.message); } }
+const hdtLook = () => HDT.now && (TOD.look === 'noon' || HDT.now.looks?.includes(TOD.look));
+function trailTick(){      // every frame he's out there (from checkShack)
+  if(!TRAIL_ON || !POPLAR_HILL || SUMMER || HDT.off || !POPLAR.A) return; const k = skier.on ? skier : sled, x = k.p[0], y = -k.p[2]; if(Math.hypot(x - PLACED.to[0], y - PLACED.to[1]) > HDT.near + 160) return; if(!HDT.asked) hdtAsk();
+  for(const w of ['in', 'out']){ const [d, s] = hdtSD(w, x, y), o = HDT.last[w], G = HDT.gate[w]; HDT.last[w] = [x, y];
+    if(o && Math.hypot(x - o[0], y - o[1]) > 4) HDT.armed[w] = false; if(s > G + 2 && d < 12){ HDT.armed[w] = true; continue; } if(!HDT.armed[w]) continue; if(d > HDT.wide || s < G - 8){ HDT.armed[w] = false; continue; }      // only by coming in along the line himself, never by being put down there
+    if(s > G || !skier.on || !hdtLook() || clock < HDT.lock || BUS.room || FADE.s || fall || zoneBusy || LINK.busy || pick.name || skier.climb || skier.tow || skier.down > 0 || FLY.on) continue; const p = hdtPt(w, s); if(skier.v[0] * p[2] - skier.v[2] * p[3] > .1) continue; hdtIn(w); return; }
+}
+function hdtIn(w){      // dark while he glides on, then the scene
+  HDT.armed[w] = false; const R = {trail:true, w, mode:skier.mode, p:null, ok:false, at:0, el:null, out:() => hdtOut(null)}; HDT.room = R;
+  fadeThrough({out:.45, back:.45, mid:() => { R.p = skier.p.slice(); skier.v = [0, 0, 0]; R.yaw = skier.yaw; R.at = performance.now(); BUS.room = R; closeMap(); closeAsk(); keys.clear();
+    const f = R.el = document.createElement('iframe'); f.id = 'oldtrail'; f.title = 'The old trail'; f.allow = 'autoplay'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:30;background:#000;visibility:hidden';
+    f.src = HDT.at + '?from=' + w + '&' + TOD.q() + (R.mode === 'shoe' ? '&on=snowshoes' : R.mode === 'ski' ? '&with=skis' : '') + (muted ? '&quiet=1' : ''); document.body.append(f); },
+    hold:() => { if(HDT.room !== R || BUS.room !== R) return false; if(!R.ok){ let up = false; try { up = !!R.el.contentDocument?.querySelector('canvas')?.dataset.ready; } catch {} if(up) hdtUp(R); else if(performance.now() - R.at > 15000){ console.warn('the old trail did not come up'); HDT.off = true; hdtOut(null); return false; } } return true; },
+    off:() => { if(HDT.room === R) hdtShut(R); }});
+}
+function hdtUp(R){ R.ok = true; R.since = performance.now(); running = false; away = true; for(const k in touch) touch[k] = 0; if(ears) ears.suspend(); R.el.style.visibility = 'visible'; try { document.activeElement?.blur(); R.el.contentWindow.focus(); } catch {} hdtBag(); }      // the ride holds still under it
+function hdtShut(R){ R.el?.remove(); R.el = null; if(HDT.room === R) HDT.room = null; if(BUS.room === R) BUS.room = null; hdtBag(); window.focus(); }
+function hdtBag(){      // the page's bag lies over the ride's frame, and on a phone over the scene's words: while he's in there it's moved up, just clear of them
+  try { if(window.parent === window) return; const D = window.parent.document, k = D.getElementById('kit'), b = D.getElementById('kitbag'), R = HDT.room; if(!k || !b) return; k.style.bottom = ''; if(!R?.ok || !R.el) return;
+    const top = window.frameElement.getBoundingClientRect().top + R.el.contentDocument.querySelector('footer').getBoundingClientRect().top; if(b.getBoundingClientRect().bottom > top - 4) k.style.bottom = Math.round(window.parent.innerHeight - top + 10) + 'px'; } catch {}
+}
+addEventListener('resize', () => { if(HDT.room?.ok) requestAnimationFrame(hdtBag); }); addEventListener('pagehide', () => { if(HDT.room){ HDT.room.ok = false; hdtBag(); } });
+function hdtOut(by){      // back out at that end, or (null: it never came up) on from where he was
+  const R = HDT.room; if(!R?.at) return; hdtShut(R); away = false; running = true; startBox.hidden = true; keys.clear(); if(ears) ears.resume(); HDT.lock = clock + 1; HDT.armed.in = HDT.armed.out = false; itemsAt = -1e9;
+  if(by){ const [x, y, ux, uy] = hdtPt(by, HDT.back[by]), m = R.mode === 'skate' ? 'walk' : R.mode; skiPlace(x, -y, Math.atan2(ux, -uy)); skier.on = true; skier.mode = m; for(const w of ['in', 'out']) HDT.last[w] = [x, y]; followMarks(skier.p[0], skier.p[2]); const f = [ux, 0, -uy]; cam.p = add(skier.p, add(mul(f, -4.6), [0, 1.9, 0])); cam.look = add(skier.p, [0, .7, 0]);
+    if(by !== R.w && m === 'ski') toast = {text:'I went back round for my skis.', until:clock + 4}; }
+}
+addEventListener('message', e => { const R = HDT.room; if(!TRAIL_ON || !R || e.origin !== location.origin) return; const m = e.data?.snowmobile;
+  if(R.el && e.source === R.el.contentWindow && m === 'trailback') hdtOut(e.data.by === 'out' ? 'out' : 'in');
+  else if(e.source === window.parent && window.parent !== window && m === 'resume'){ hdtShut(R); fadeOff(); } });      // (the page round the ride put all of it away meanwhile)
+function trailPlaces(){ const put = (k, s) => { const [x, y, ux, uy] = hdtPt(k, s); return [[-2026, -634], [-1, 0], [x, y, -ux, -uy]]; }; return [['Old trail in HD: coming in by the cutline', () => put('in', 26), 'ski'], ['Old trail in HD: coming in from the bus', () => put('out', 50), 'ski']]; }
+setTimeout(() => { if(window.__game) Object.assign(window.__game, {HDT, hdtPt, hdtSD}); });      // for tests
+
 // ---- Run ------------------------------------------------------------------------------------------------------------
 let lastT = performance.now() / 1000, acc = 0, running = false, ready = false, away = false, clock = 0, introT = 0, introOn = true, fresh = false;
 let fpsNow = 0, fpsN = 0, fpsT = 0;
@@ -7313,7 +7582,7 @@ startBox.addEventListener('pointerdown', () => { if(ears && ears.state === 'susp
 (async () => {
   try {
     startGo.textContent = 'Loading the valley...';
-    const iceB = loadIceBake(); await Promise.all([loadWorld(), TOD.ready, riverLoad(), hillLoad()]); riverWorld(); hillRoutes(); daleTrail(); fallsTrail(); loadBridges(); loadClearings(); if(SUMMER) loadWater(); loadRoutes(); daleRoute(); buildStunt(); buildShack(); buildCreek(); if(SUMMER) shapeFords(); buildPond(); if(!SUMMER) freezeCreeks(await iceB); riverGround(); hillGround(); daleGround(); buildBridges(); makeChunks(); hillThings(); daleThings(); riverThings(); placeExactTrees(); creekTrees(); pondTrees(); buildRibbons(); if(SUMMER) buildSummerWater(); else buildIce(); YARD = buildYard();
+    const iceB = loadIceBake(); await Promise.all([loadWorld(), TOD.ready, riverLoad(), hillLoad()]); riverWorld(); hillRoutes(); daleTrail(); mineTrail(); fallsTrail(); loadBridges(); loadClearings(); if(SUMMER) loadWater(); loadRoutes(); daleRoute(); mineRoute(); buildStunt(); buildShack(); buildCreek(); if(SUMMER) shapeFords(); buildPond(); if(!SUMMER) freezeCreeks(await iceB); riverGround(); hillGround(); daleGround(); mineGround(); buildBridges(); makeChunks(); hillThings(); daleThings(); riverThings(); mineThings(); placeExactTrees(); creekTrees(); pondTrees(); buildRibbons(); if(SUMMER) buildSummerWater(); else buildIce(); YARD = buildYard();
     resize(); placeAtStart(); const F = qrot(sled.q, [0, 0, 1]); cam.p = add(sled.p, add(mul(F, -6.2), [0, 2.5, 0])); cam.look = add(sled.p, mul(F, 2.5)); followMarks(sled.p[0], sled.p[2]);
     budget = 400; render(0, 0); ready = true; startGo.textContent = TOD.benchOn ? TOD.benchHint : 'Click, tap or press a key to start';
     requestAnimationFrame(frame);
@@ -7326,7 +7595,7 @@ Object.assign(window.__game, {BUS, TOW, busAct, busDo, busStart, busStop, towP, 
 Object.assign(window.__game, {RIV, RV, riverAt, riverPt, riverSpot}); Object.defineProperty(window.__game, 'RIVER', {get:() => RIVER});
 Object.assign(window.__game, {TRUCK, truckLine, skiHat:() => SKIHAT});
 if(DEBUG) for(const n of GEAR_ITEMS) document.getElementById('tp')?.add(new Option('Items: ' + n + ', give or take', 'item:' + n));
-Object.assign(window.__game, {SKATESPOT, BRPOSTS, SPUR_BENT, wearGear, gearNext, itemAway, inTrunk, pick, hasItem, giveItem, takeItem, getOff, getOn, toggleRide, canGetOff, nearRide, parkGain, zoneBack, DALE, daleAct, daleGoIn, PARK, LEASH, ZONE, leash, HELMET_SEAT});
+Object.assign(window.__game, {SKATESPOT, BRPOSTS, SPUR_BENT, wearGear, gearNext, itemAway, inTrunk, pick, hasItem, giveItem, takeItem, getOff, getOn, toggleRide, canGetOff, nearRide, parkGain, zoneBack, DALE, daleAct, daleGoIn, MINE, mineAct, mineGoIn, PARK, LEASH, ZONE, leash, HELMET_SEAT});
 Object.defineProperties(window.__game, {items:{get:() => itemList().slice()}, park:{get:() => ({t:parkT, off:engineOff, gain:skier.on ? parkGain() : 1})}, zoneBusy:{get:() => zoneBusy}, zoneT:{get:() => ({home:homeT, lookout:lookSlow, shack:shackSlow})}, armed:{get:() => ({home:armed, lookout:lookArmed, shack:shackArmed})}});
 Object.assign(window.__game, {GAG, firmSpot, gagBack, gagPose, PRINTS}); Object.defineProperties(window.__game, {gagHit:{get:() => gagHit, set:v => { gagHit = v; }}, camMode:{get:() => camMode, set:v => { camMode = v; }}});      // the crash gags, for tests
 Object.assign(window.__game, {MOVES:{MV, MVJ, rails:mvRailList, near:mvNear, press:mvPress, lift:mvLift, tap:held => { MVJ.tap = {held, at:performance.now()}; }, grindOn:(i, s, v = 9) => { const R = mvRailList()[i], a = mvAt(R, s), k = skier; k.v = [a.T.x * v, a.T.y * v, a.T.z * v]; k.p = a.p.slice(); k.yaw = Math.atan2(a.T.x, a.T.z); return mvGrindOn(k, R, mvNear(R, a.p[0], a.p[2]), 1); }}});
