@@ -205,8 +205,8 @@ const SCENES = {
   experiments: {alt:'A sheet of paper pinned to the bulletin board: a handwritten list of my experiments.', list:true, back:['desk','Step back'], line:"Things I'm trying out. Pick one to open it.", spots:{}},
   games: {alt:'A bulletin board with a Corlanes Hunts poster and a handwritten note pinned to it.', back:['desk','Step back'], line:'Corlanes Hunts is ready to play.',
     spots:{main:['Play Corlanes Hunts',() => run('corlanes')], note:['Read my list of experiments','#experiments']}},
-  laptop: {alt:'The laptop up close. Its desktop has two programs on it: Corlanes Hunts and Align Five.', back:['desk','Step back'], line:'Click a program to start it.',
-    spots:{corlanes:['Play Corlanes Hunts',() => run('corlanes')], alignfive:['Play Align Five',() => run('alignfive')]}},
+  laptop: {alt:'The laptop up close. Its desktop has three programs on it: Corlanes Hunts, a low performance Corlanes Hunts for slower computers, and Align Five.', back:['desk','Step back'], line:'Click a program to start it. Corlanes Low is for slower computers.',
+    spots:{corlanes:['Play Corlanes Hunts',() => run('corlanes')], corlaneslow:['Play Corlanes Hunts on a slower computer',() => run('corlaneslow')], alignfive:['Play Align Five',() => run('alignfive')]}},
   cards: {alt:'A cork board with business cards for GitHub, YouTube and Discord.', back:['door','Step back'], line:'Pick a card.',
     spots:{github:['Visit my GitHub',GITHUB], youtube:['Visit my YouTube channel',YOUTUBE], discord:['Find me on Discord',DISCORD], keys:['Take the keys',keys]}},
   trunk: {alt:'A brown trunk with iron bands beside the firewood rack, its lid shut.', back:['hearth','Step back'], line:'An old trunk. Click the lid to open it.',
@@ -714,8 +714,8 @@ const FULL = [640, 350], CORE = [400, 250], LEAST = [360, 260], rooms = {};
 // picture back means waiting for the chip, every frame. Phones feel that most.
 const layer = (w, h, o = {willReadFrequently:true}) => Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', o);
 const mix = layer(8, 8, {willReadFrequently:true}), screen2d = $('pic').getContext('2d');
-const PICS = 'd06b2bb9';
-const PAGE = '4e0ba39c';
+const PICS = 'ca0cfaf8';
+const PAGE = '61667c4e';
 fetch('version.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : null).then(v => {
   v = v?.trim(); if(!v || v === PAGE) return;
   try { if(sessionStorage.reloadedFor === v) return; sessionStorage.reloadedFor = v; } catch { return; }
@@ -1755,7 +1755,7 @@ useChip();
 
 // ---- The laptop's programs ------------------------------------------------------------------------
 // Each one runs in a window over the cabin. Closing it unloads the program, so it stops making noise and frees its memory.
-const PROGRAMS = {corlanes:['Corlanes Hunts', GAME, 'ui/icon-corlanes.png'], alignfive:['Align Five', 'games/align-five/', 'ui/icon-alignfive.png']};
+const PROGRAMS = {corlanes:['Corlanes Hunts', GAME, 'ui/icon-corlanes.png'], corlaneslow:['Corlanes Hunts (Low)', 'games/corlanes-hunts-low/', 'ui/icon-corlanes-low.png'], alignfive:['Align Five', 'games/align-five/', 'ui/icon-alignfive.png']};
 let playing = null;
 function run(key){
   const [name, url, badge] = PROGRAMS[key]; playing = key;
